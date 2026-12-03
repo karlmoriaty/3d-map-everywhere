@@ -1,6 +1,6 @@
 {
   "character": {
-    "file": "character_luca_kid.glb",
+    "file": "triton.glb",
     "aliases": ["player.glb"],
     "anchor": "ANCHOR_PLAYER",
     "size": 1.35,
@@ -26,7 +26,7 @@
     "bubbleDirection": [1, 0.15, 0]
   },
   "seahorse": {
-    "file": "seahorse_fountain.glb",
+    "file": "hippocampus_fountain.glb",
     "anchor": "ANCHOR_SEAHORSE",
     "size": 2.6,
     "axis": "y",

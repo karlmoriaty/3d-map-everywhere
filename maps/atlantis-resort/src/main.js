@@ -36,7 +36,7 @@ const playerCaster = 2;
 const doorCaster = 3;
 const minimumBufferScale = 0.70;
 const qualityPresets = { auto: null, high: 1, balanced: 0.85, smooth: minimumBufferScale };
-const qualityPreferenceKey = 'portorosso-render-quality';
+const qualityPreferenceKey = 'atlantis-render-quality';
 
 function readQualityPreference() {
   try {
@@ -220,8 +220,8 @@ async function start() {
   const rootUrl = new URL(import.meta.env.BASE_URL, location.href);
   const loader = gltfLoader();
   const [{ scene: stage }, { scene: baked }, panorama] = await Promise.all([
-    loader.loadAsync(new URL('assets/portorosso_stage5.glb', rootUrl).href),
-    loader.loadAsync(new URL('assets/portorosso_stage5_baked.glb', rootUrl).href),
+    loader.loadAsync(new URL('assets/atlantis_polis.glb', rootUrl).href),
+    loader.loadAsync(new URL('assets/atlantis_polis_baked.glb', rootUrl).href),
     loadOceanPanorama(renderer, scene, new URL('assets/textures/undersea_skybox_2k.jpg', rootUrl).href, lighting.oceanYaw),
   ]);
   bloom.panorama = panorama;

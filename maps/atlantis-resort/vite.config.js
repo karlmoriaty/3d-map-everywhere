@@ -52,7 +52,7 @@ function serveCatalog(server, directory) {
 
 function externalAssetCatalog() {
   return {
-    name: 'portorosso-external-asset-catalog',
+    name: 'atlantis-external-asset-catalog',
     configureServer: (server) => serveCatalog(server, externalDir),
     configurePreviewServer: (server) => serveCatalog(server,
       resolve(server.config.root, server.config.build.outDir, assetPath)),
