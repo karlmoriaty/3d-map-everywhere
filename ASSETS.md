@@ -2,7 +2,7 @@
 
 网页源码采用 MIT 许可证，版权署名为 karlmoriaty。 [许可证](LICENSE)
 
-Atlantis Slums 使用了场景、模型、贴图、动画和试玩截图。素材使用适用相应权利人的授权条款。
+Atlantis Resort 使用了场景、模型、贴图、动画和试玩截图。素材使用适用相应权利人的授权条款。
 
 - 主角、海马、螺旋摩托和小丑鱼以 GPT 生成的图片为基础，通过 codex 生成 3D 模型。
 - 主角运行模型包含 Mixamo 动画。 [Adobe Mixamo 使用说明](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)

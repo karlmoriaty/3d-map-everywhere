@@ -2,7 +2,7 @@
 
 karlmoriaty 的可试玩地图作品集。每张地图都有独立的场景展示、网页源码和试玩地址。
 
-[浏览作品集](https://karlmoriaty.github.io/3d-map-everywhere/) · [试玩 Atlantis Slums · 亚特兰蒂斯贫民窟](https://karlmoriaty.github.io/3d-map-everywhere/play/3d-underwater-world/) · [地图源码](maps/3d-underwater-world/)
+[浏览作品集](https://karlmoriaty.github.io/3d-map-everywhere/) · [试玩 Atlantis Resort · 亚特兰蒂斯度假村](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) · [地图源码](maps/atlantis-resort/)
 
 [试玩木叶村 · 深蓝夏夜祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) · [木叶村源码](maps/konoha-night-festival/)
 
@@ -18,7 +18,7 @@ npm run dev
 ## 加一张新地图
 
 1. 在 `maps/` 内新建英文目录，例如 `maps/forest-world/`。放入可构建的网页源码和当前地图依赖的运行素材。
-2. 在地图目录放入 `package.json` 和 `map.json`。地图的 `npm run build` 需要输出 `dist/index.html`，并使用相对资源路径。封面和场景图放在地图目录下的 `images/`。 [现有地图清单示例](maps/3d-underwater-world/map.json)
+2. 在地图目录放入 `package.json` 和 `map.json`。地图的 `npm run build` 需要输出 `dist/index.html`，并使用相对资源路径。封面和场景图放在地图目录下的 `images/`。 [现有地图清单示例](maps/atlantis-resort/map.json)
 3. 在根目录运行 `npm install` 更新工作区锁文件，再运行 `npm run build`。首页目录、章节和试玩路径会随构建生成。清单中的 `added` 日期决定展示顺序。
 
 作品集的静态网页输出到 `dist/`。地图试玩使用 `play/<地图目录>/`。每张地图都可以单独访问。
