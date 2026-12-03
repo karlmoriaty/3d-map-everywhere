@@ -1,6 +1,6 @@
 {
-  "title": "3D Underwater World",
-  "name": "夏日气泡海城",
+  "title": "Atlantis Slums",
+  "name": "亚特兰蒂斯贫民窟",
   "summary": "穿过玻璃隧道，在珊瑚与穹顶之间漫游。推开冰淇淋店的门，或启动会冒泡的摩托车。",
   "added": "2026-11-27",
   "cover": "panorama.png",
@@ -11,7 +11,7 @@
       "alt": "玻璃隧道内亮起暖黄灯光，通向冰淇淋小铺"
     },
     {
-      "label": "小镇鸟瞰",
+      "label": "全景鸟瞰",
       "file": "panorama.png",
       "alt": "三座气泡穹顶与相连的玻璃隧道"
     },

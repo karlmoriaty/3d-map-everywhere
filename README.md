@@ -2,7 +2,7 @@
 
 karlmoriaty 的可试玩地图作品集。每张地图都有独立的场景展示、网页源码和试玩地址。
 
-[浏览作品集](https://karlmoriaty.github.io/3d-map-everywhere/) · [试玩 3D Underwater World](https://karlmoriaty.github.io/3d-map-everywhere/play/3d-underwater-world/) · [海底小镇源码](maps/3d-underwater-world/)
+[浏览作品集](https://karlmoriaty.github.io/3d-map-everywhere/) · [试玩 Atlantis Slums · 亚特兰蒂斯贫民窟](https://karlmoriaty.github.io/3d-map-everywhere/play/3d-underwater-world/) · [地图源码](maps/3d-underwater-world/)
 
 [试玩木叶村 · 深蓝夏夜祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) · [木叶村源码](maps/konoha-night-festival/)
 
