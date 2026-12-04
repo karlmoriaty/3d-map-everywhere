@@ -369,14 +369,14 @@ function screenMap(seed) {
 }
 
 function refreshments(parent, effects) {
-  const cup = group(parent, [-2.99, 1.113, -2.49]);
+  const cup = group(parent, [-3.36, 1.113, -2.62]);
   mesh(cup, new T.CylinderGeometry(0.108, 0.082, 0.168, 30, 1, true), jade, [0, 0.089, 0]);
   mesh(cup, new T.CylinderGeometry(0.081, 0.081, 0.019, 26), jade, [0, 0.012, 0]);
   mesh(cup, new T.CylinderGeometry(0.103, 0.103, 0.008, 30), cocoa, [0, 0.158, 0]);
   mesh(cup, new T.TorusGeometry(0.105, 0.006, 8, 32), jade, [0, 0.174, 0]).rotation.x = Math.PI / 2;
   mesh(cup, new T.TorusGeometry(0.045, 0.01, 9, 22, Math.PI * 1.55), jade, [0.113, 0.09, 0]).rotation.z =
     -2.42;
-  const plate = [-2.83, 1.13, -3.28];
+  const plate = [-2.66, 1.13, -3.05];
   mesh(parent, new T.CylinderGeometry(0.15, 0.135, 0.023, 24), linen, plate);
   const rand = random(78);
   for (let i = 0; i < 3; i++) {
@@ -556,11 +556,14 @@ function consoleFurniture(parent, moving, m, effects) {
   clock.rotation.y = Math.PI * 0.93;
   box(desk, m.rim, [-0.17, 1.173, -1.2], [0.52, 0.097, 0.126]);
 
-  // 署名铭牌：抬到桌面上方的墙面，避开饼干盘、杯子和时钟
-  const creditMount = group(effects, [-2.90, 1.46, -3.30]);
-  creditMount.rotation.y = Math.PI * 0.93;
-  box(creditMount, metal('#a07c4c', 0.36, 0.72), [0, 0, -0.008], [0.80, 0.22, 0.018]);
-  const credit = sign(creditMount, ['karlmoriaty'], [0, 0, 0.003], [0.74, 0.168], '#ffd98a', '#241812');
+  // 署名铭牌：桌面立牌（底座贴桌面 + 略后倾的牌面），占住桌面中段空位
+  const creditMount = group(effects, [-2.84, 1.111, -2.38]);
+  box(creditMount, metal('#8a6a42', 0.42, 0.68), [0, 0.009, 0], [0.66, 0.018, 0.11]);
+  const creditStand = group(creditMount, [0, 0.018, -0.008]);
+  creditStand.rotation.y = Math.PI;
+  creditStand.rotateX(-0.2);
+  box(creditStand, metal('#a07c4c', 0.36, 0.72), [0, 0.066, 0], [0.62, 0.14, 0.012]);
+  const credit = sign(creditStand, ['karlmoriaty'], [0, 0.066, 0.008], [0.58, 0.115], '#ffd98a', '#241812');
 
   return { steam: refreshments(parent, effects), drawers, credit };
 }
