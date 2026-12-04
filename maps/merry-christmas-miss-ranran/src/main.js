@@ -148,6 +148,7 @@ async function run() {
   beads.all.forEach((b, index) => register(b.m, 'bead', index));
   register(duvet.mesh, 'duvet');
   register(ship.details.credit, 'credit');
+  for (const plate of ship.aft.plates) register(plate, 'credit');
   register(duvet.postcard, 'duvet', 0, () => duvet.fold > 0);
   ship.details.drawers.forEach(({ front, handle, present }, index) => {
     register(front, 'drawer', index);

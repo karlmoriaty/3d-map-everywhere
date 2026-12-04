@@ -34,7 +34,7 @@ function hatch(parent, m) {
   box(p, m.black, [0, -0.37, 0.169], [0.025, 2.08, 0.012]);
   box(p, m.dark, [0, 1.99, 0.072], [1.5, 0.33, 0.19]);
   box(p, m.softWarm, [0, 2.084, 0.185], [0.68, 0.032, 0.016]);
-  sign(p, ['AIRLOCK  02', 'GREENHOUSE TRANSFER'], [0, 1.946, 0.177], [1.33, 0.25], '#dbad77');
+  const airlockPlate = sign(p, ['YHJFORYOU', 'you are a good girl'], [0, 1.946, 0.177], [1.33, 0.25], '#dbad77');
   box(p, m.brass, [0, -1.839, 0.24], [2.17, 0.086, 0.26]);
   for (let j = 0; j < 11; j++)
     box(p, m.black, [(j - 5) * 0.138, -1.79, 0.275], [0.066, 0.012, 0.086]);
@@ -76,6 +76,7 @@ function hatch(parent, m) {
   let turn = 0;
   return {
     wheel,
+    plate: airlockPlate,
     requestTransfer() {
       turn += Math.PI;
       return '深空温室走廊 · 即将解锁';
@@ -121,7 +122,7 @@ function musicCorner(parent, m) {
     box(panel, m.bronze, [0, h * 0.4, 0.111], [1.68, 0.025, 0.014]);
     for (const side of [-1, 1]) sphere(panel, m.brass, [0.914 * side, h * 0.326, 0.117], [0.017, 0.017, 0.014]);
   }
-  sign(insulation, ['CREW LOUNGE', 'ARCHIVE / 33 RPM'], [-0.36, 3.34, 0.132], [0.88, 0.166], '#e1b581', '#34241d');
+  const musicPlate = sign(insulation, ['MERRY CHRISTMAS', 'Thanks for your company'], [-0.36, 3.34, 0.132], [0.88, 0.166], '#e1b581', '#34241d');
   for (let i = 0; i < 7; i++) box(insulation, m.black, [0.46 + (i % 2) * 0.061, 3.29 - i * 0.072, 0.124], [0.61, 0.02, 0.029]);
   box(insulation, m.softWarm, [-0.39, 2.985, 0.121], [0.78, 0.025, 0.012]);
   const rug = mesh(parent, new T.PlaneGeometry(2.86, 2.49), metal('#ffffff', 0.96, 0, { map: rugMap() }), [2.28, 0.023, -6.75]);
@@ -195,6 +196,7 @@ function musicCorner(parent, m) {
   let playing = false, speed = 0;
   return {
     deck,
+    plate: musicPlate,
     get playing() { return playing; },
     toggle() {
       playing = !playing;
@@ -214,7 +216,7 @@ function lockers(parent, m) {
   const p = group(parent, [-2.541, 0, -8.086]);
   box(p, m.dark, [0, 1.48, 0], [2.5, 2.94, 0.53]);
   box(p, m.bronze, [0, 2.938, 0.061], [2.52, 0.14, 0.63]);
-  sign(p, ['CREW STORAGE'], [0, 3.186, 0.12], [1.94, 0.23], '#e0b386', '#37261d');
+  const storagePlate = sign(p, ['KARL MORIATY'], [0, 3.186, 0.12], [1.94, 0.23], '#e0b386', '#37261d');
   box(p, m.black, [0, 0.13, 0.25], [2.5, 0.24, 0.17]);
   box(p, m.warm, [0, 0.164, 0.351], [2.24, 0.029, 0.016]);
   for (let i = 0; i < 3; i++) {
@@ -248,19 +250,22 @@ function lockers(parent, m) {
     sphere(helmet, m.brass, [x * 1.1, -0.043, -0.022], [0.017, 0.059, 0.058]);
   }
   box(helmet, m.softWarm, [-0.094, 0.214, 0.163], [0.079, 0.021, 0.027]);
+  return { plate: storagePlate };
 }
 
 export function makeAftCabin(parent, m, batchStatic) {
   const fixed = group(parent);
   const airlock = hatch(group(fixed), m);
   const music = musicCorner(group(fixed), m);
-  lockers(fixed, m);
-  batchStatic(fixed, [airlock.wheel, music.deck]);
+  const lockers_ = lockers(fixed, m);
+  const plates = [airlock.plate, music.plate, lockers_.plate];
+  batchStatic(fixed, [airlock.wheel, music.deck, ...plates]);
   const light = new T.PointLight('#ffbd84', 2.6, 2.45, 2);
   light.position.set(-0.54, 2.94, -7.08);
   parent.add(light);
   return {
     airlock, music,
+    plates,
     update(dt) {
       airlock.update(dt);
       music.update(dt);
