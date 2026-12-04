@@ -1,0 +1,29 @@
+{
+  "title": "Merry Christmas, Miss Ranran",
+  "name": "圣诞快乐，冉然小姐",
+  "summary": "在阿尔忒弥斯号拆开圣诞礼盒，穿过舷窗飞向深空，在月球旁边过圣诞节。",
+  "added": "2026-12-04",
+  "cover": "cockpit.jpg",
+  "views": [
+    {
+      "label": "暖光圣诞舱",
+      "file": "cockpit.jpg",
+      "alt": "暖色船舱内，舷窗外是蓝色地球，圣诞树与礼盒亮着灯"
+    },
+    {
+      "label": "深空航线",
+      "file": "deep-space.jpg",
+      "alt": "阿尔忒弥斯号飞船掠过月球，背景是褐色星云"
+    },
+    {
+      "label": "礼盒与潮玩",
+      "file": "gift-blast.jpg",
+      "alt": "拆开的礼盒前摆着彩色潮玩与糖果珠"
+    },
+    {
+      "label": "工程视图",
+      "file": "engineering.jpg",
+      "alt": "金色线框勾勒出船舱、圣诞树与地球的网格结构"
+    }
+  ]
+}
