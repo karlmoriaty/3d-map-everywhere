@@ -740,7 +740,7 @@ async function run() {
   if (qaMode) {
     const world = v(),
       ndc = v();
-    window.artemisHoldFrame = (hold) => {
+    window.observatoryHoldFrame = (hold) => {
       if (hold) renderer.setAnimationLoop(null);
       else {
         lastFrame = performance.now();
@@ -754,15 +754,15 @@ async function run() {
       const bounds = canvas.getBoundingClientRect();
       return [bounds.left + ((ndc.x + 1) * bounds.width) / 2, bounds.top + ((1 - ndc.y) * bounds.height) / 2];
     };
-    window.artemisPick = (x, y) => {
+    window.observatoryPick = (x, y) => {
       const data = hit(pointer(x, y));
       return data ? {
         kind: data.kind, index: data.index, action: interactionAction(data), surface: data.surface,
         localPoint: data.localPoint?.toArray(),
       } : null;
     };
-    window.artemisDuvet = () => Array.from(duvet.mesh.geometry.attributes.position.array);
-    window.artemisFraming = () => {
+    window.observatoryDuvet = () => Array.from(duvet.mesh.geometry.attributes.position.array);
+    window.observatoryFraming = () => {
       const bounds = new T.Box3(), project = v(), giftRay = new T.Raycaster();
       const occluders = [];
       ship.cabin.traverseVisible((part) => {
@@ -803,7 +803,7 @@ async function run() {
         return { name: g.spec.kind, minMargin, clearCenter };
       });
     };
-    window.artemisDiagnostics = () => {
+    window.observatoryDiagnostics = () => {
       const targets = pickables.map((p) => ({
         kind: pickData.get(p).kind,
         index: pickData.get(p).index,

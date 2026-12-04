@@ -221,7 +221,7 @@ function bed(parent, moving, m) {
     c.font = 'italic 32px Georgia';
     c.fillText('Wish you were here.', 114, 221);
     c.font = 'italic 27px Georgia';
-    c.fillText('— from the Artemis crew', 232, 309);
+    c.fillText('— from the Cosmic Guard crew', 232, 309);
     for (let i = 0; i < 5; i++) c.fillText('✦', 46 + i * 134, 57 + i * 15);
   });
   const postcard = mesh(cloth, new T.PlaneGeometry(0.58, 0.363), metal('#ffffff', 0.88, 0, { map: cardMap }), [-0.746, 0.831, -1.56]);
@@ -351,7 +351,7 @@ function screenMap(seed) {
     for (let y = 74; y < 220; y += 21) c.strokeRect(20, y, w - 40, 1);
     c.fillStyle = color;
     c.font = '17px Consolas';
-    c.fillText(['ARTEMIS / TELEMETRY', 'ORBIT / 024', 'CABIN / NOMINAL'][seed], 22, 39);
+    c.fillText(['GUARD / TELEMETRY', 'ORBIT / 024', 'CABIN / NOMINAL'][seed], 22, 39);
     c.font = '12px Consolas';
     c.fillText('LIFE SUPPORT    ■      LINK   07      ■    UTC', 23, 255);
     c.lineWidth = 2.6;

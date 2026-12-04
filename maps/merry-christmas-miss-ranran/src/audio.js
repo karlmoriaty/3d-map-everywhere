@@ -19,7 +19,7 @@ export function createAudio() {
       if (typeof context.createMediaStreamDestination === 'function') {
         const mediaDest = context.createMediaStreamDestination();
         compressor.connect(mediaDest);
-        window.__artemisAudioStream = mediaDest.stream;
+        window.__observatoryAudioStream = mediaDest.stream;
       }
       music = context.createGain();
       music.gain.value = 0;
