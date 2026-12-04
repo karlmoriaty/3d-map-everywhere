@@ -556,11 +556,11 @@ function consoleFurniture(parent, moving, m, effects) {
   clock.rotation.y = Math.PI * 0.93;
   box(desk, m.rim, [-0.17, 1.173, -1.2], [0.52, 0.097, 0.126]);
 
-  // 署名铭牌：挂在 effects 上，避开静态合批，保证可单独拾取
-  const creditMount = group(effects, [-2.82, 1.21, -3.282]);
+  // 署名铭牌：抬到桌面上方的墙面，避开饼干盘、杯子和时钟
+  const creditMount = group(effects, [-2.90, 1.46, -3.30]);
   creditMount.rotation.y = Math.PI * 0.93;
-  box(creditMount, metal('#a07c4c', 0.36, 0.72), [0, 0, -0.008], [0.86, 0.23, 0.018]);
-  const credit = sign(creditMount, ['karlmoriaty'], [0, 0, 0.003], [0.8, 0.175], '#ffd98a', '#241812');
+  box(creditMount, metal('#a07c4c', 0.36, 0.72), [0, 0, -0.008], [0.80, 0.22, 0.018]);
+  const credit = sign(creditMount, ['karlmoriaty'], [0, 0, 0.003], [0.74, 0.168], '#ffd98a', '#241812');
 
   return { steam: refreshments(parent, effects), drawers, credit };
 }
