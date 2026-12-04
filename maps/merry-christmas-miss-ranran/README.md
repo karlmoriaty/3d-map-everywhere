@@ -60,3 +60,5 @@ npm run build
 - **构建工具**：`Vite 7`
 
 ---
+
+版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere) · [作品集说明](../../README.md) · [素材说明](../../ASSETS.md)

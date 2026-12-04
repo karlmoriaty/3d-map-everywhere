@@ -8,3 +8,7 @@
 - 用画质菜单调节清晰度。按 H 切换界面显示。
 
 在作品集根目录运行 `npm ci` 安装依赖。用 `npm run dev --workspace atlantis-resort` 单独启动本地图。 [作品集说明](../../README.md) · [素材授权](../../ASSETS.md)
+
+---
+
+版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)

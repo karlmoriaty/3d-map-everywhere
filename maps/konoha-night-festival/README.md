@@ -14,3 +14,7 @@ npm run dev --workspace konoha-night-festival
 ```
 
 网页使用 Three.js、Draco 和 Blender 烘焙光照。主角运行模型内含待机、步行、疾跑与跳跃四段动画。 [素材说明](../../ASSETS.md#木叶村--深蓝夏夜祭典)
+
+---
+
+版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)

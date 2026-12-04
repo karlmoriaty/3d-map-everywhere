@@ -1,6 +1,6 @@
 # 素材说明
 
-网页源码采用 MIT 许可证，版权署名为 karlmoriaty。 [许可证](LICENSE)
+网页源码采用 MIT 许可证，**版权所有人 © 2026 karlmoriaty**。 [许可证](LICENSE) · [个人主页](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
 
 Atlantis Resort 使用了场景、模型、贴图、动画和试玩截图。素材使用适用相应权利人的授权条款。
 

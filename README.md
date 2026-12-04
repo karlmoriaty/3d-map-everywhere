@@ -121,6 +121,9 @@ npm run dev --workspace merry-christmas-miss-ranran
 
 ## 许可
 
-网页源码采用 MIT。地图的运行资产和第三方素材依照各自条款使用。[源码许可](LICENSE) · [素材说明](ASSETS.md)
+**版权所有 © 2026 karlmoriaty**（[@karlmoriaty](https://github.com/karlmoriaty)）
+
+- 作品集仓库：[karlmoriaty/3d-map-everywhere](https://github.com/karlmoriaty/3d-map-everywhere)
+- 网页源码采用 MIT 许可证；地图的运行资产和第三方素材依照各自条款使用。[源码许可](LICENSE) · [素材说明](ASSETS.md)
 
 作品集的整屏叙事与章节目录参考了 Lemo-Opuscar，展页使用项目里的真实试玩画面。[视觉参考](https://lemomo-ai.github.io/lemo-opuscar/zh/#s01)
