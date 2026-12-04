@@ -15,6 +15,14 @@ npm ci
 npm run dev
 ```
 
+## 单独部署
+
+「圣诞快乐，冉然小姐」另有一份独立部署，供国内网络直接访问：
+
+[在腾讯云 CloudBase 上试玩](https://merry-christmas-godfather-d5gue4af7d05465c7.webapps.tcloudbase.com/)
+
+首次打开 CloudBase 默认域名会显示测试域名提示，点「确定访问」即可进入场景。
+
 ## 加一张新地图
 
 1. 在 `maps/` 内新建英文目录，例如 `maps/forest-world/`。放入可构建的网页源码和当前地图依赖的运行素材。
