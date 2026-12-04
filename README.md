@@ -2,7 +2,7 @@
 
 三张能直接在浏览器里走进去的地图。点开链接就能逛，不用下载、不用安装。
 
-**[🫧 亚特兰蒂斯度假村](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🍜 木叶村 · 深蓝夏夜祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🎄 圣诞快乐，冉然小姐](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)**
+**[🫧 亚特兰蒂斯度假村](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🍜 木叶村 · 深蓝夏夜祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🎄 圣诞快乐](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)**
 
 ---
 
@@ -48,9 +48,9 @@
 
 ---
 
-## 🎄 圣诞快乐，冉然小姐
+## 🎄 圣诞快乐
 
-**Merry Christmas, Miss Ranran** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/) ｜ [源码](maps/merry-christmas-miss-ranran/)
+**Merry Christmas** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/) ｜ [源码](maps/merry-christmas-miss-ranran/)
 
 宇宙警备队行星观测站的圣诞夜。舷窗外是发光的蓝色地球，舱里有一棵挂满彩球的圣诞树、六个能拆的礼盒，还有一台一直放着圣诞黑胶的唱机。
 
@@ -78,7 +78,7 @@
 | --- | --- | --- |
 | 亚特兰蒂斯度假村 | Three.js | 水面着色器、烘焙光照、可漫游第三人称角色 |
 | 木叶村 · 深蓝夏夜祭典 | Three.js | Draco 压缩模型、烘焙贴图、自定义角色控制 |
-| 圣诞快乐，冉然小姐 | Three.js + SparkJS | 3D 高斯泼溅、UnrealBloom 后处理、Web Audio 实时合成音效 |
+| 圣诞快乐 | Three.js + SparkJS | 3D 高斯泼溅、UnrealBloom 后处理、Web Audio 实时合成音效 |
 
 三张地图都是纯静态站点：零后端、零数据库，构建产物丢到任何静态托管上就能跑。
 
@@ -101,7 +101,7 @@ npm run dev --workspace merry-christmas-miss-ranran
 
 ## 单独部署
 
-「圣诞快乐，冉然小姐」除 GitHub Pages 外，另有一份腾讯云 CloudBase 部署，供国内网络直接访问：
+「圣诞快乐」除 GitHub Pages 外，另有一份腾讯云 CloudBase 部署，供国内网络直接访问：
 
 [在腾讯云 CloudBase 上试玩](https://merry-christmas-godfather-d5gue4af7d05465c7.webapps.tcloudbase.com/)
 
