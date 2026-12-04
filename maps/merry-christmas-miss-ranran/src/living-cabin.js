@@ -555,7 +555,14 @@ function consoleFurniture(parent, moving, m, effects) {
   const clock = sign(desk, ['14:07'], [-0.17, 1.216, -1.2], [0.51, 0.154], '#efa15d', '#211612');
   clock.rotation.y = Math.PI * 0.93;
   box(desk, m.rim, [-0.17, 1.173, -1.2], [0.52, 0.097, 0.126]);
-  return { steam: refreshments(parent, effects), drawers };
+
+  // 署名铭牌：挂在 effects 上，避开静态合批，保证可单独拾取
+  const creditMount = group(effects, [-2.82, 1.21, -3.282]);
+  creditMount.rotation.y = Math.PI * 0.93;
+  box(creditMount, metal('#a07c4c', 0.36, 0.72), [0, 0, -0.008], [0.86, 0.23, 0.018]);
+  const credit = sign(creditMount, ['karlmoriaty'], [0, 0, 0.003], [0.8, 0.175], '#ffd98a', '#241812');
+
+  return { steam: refreshments(parent, effects), drawers, credit };
 }
 
 function deskDrawers(desk, moving, m) {
@@ -632,13 +639,14 @@ export function makeLivingCabin(parent, m) {
     effects = group(parent);
   const duvet = bed(fixed, moving, m);
   const rail = bedsideRail(fixed, m);
-  const { steam, drawers } = consoleFurniture(fixed, moving, m, effects);
+  const { steam, drawers, credit } = consoleFurniture(fixed, moving, m, effects);
   ivy(fixed, m);
   return {
     fixed,
     rail,
     duvet,
     drawers,
+    credit,
     closeProps() {
       duvet.close();
       for (const drawer of drawers) drawer.close();

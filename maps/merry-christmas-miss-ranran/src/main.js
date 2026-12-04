@@ -147,6 +147,7 @@ async function run() {
   ship.floaters.forEach(({ p }, i) => target(p, 'balloon', i, [0, 0, 0], [0.27, 0.34, 0.27]));
   beads.all.forEach((b, index) => register(b.m, 'bead', index));
   register(duvet.mesh, 'duvet');
+  register(ship.details.credit, 'credit');
   register(duvet.postcard, 'duvet', 0, () => duvet.fold > 0);
   ship.details.drawers.forEach(({ front, handle, present }, index) => {
     register(front, 'drawer', index);
@@ -394,6 +395,7 @@ async function run() {
     gift: '拆开礼盒', mini: '拆开隐藏迷你礼盒', bead: '糖珠炸成爱心',
     hatch: '转动气密门锁', window: '穿窗飞入深空', sock: '晃动圣诞袜', balloon: '轻推气球',
     ornament: '轻拨圣诞挂饰', bell: '敲响圣诞铃铛',
+    credit: '访问 karlmoriaty 的 GitHub',
   };
   function interactionAction(data) {
     if (!data) return '';
@@ -433,6 +435,7 @@ async function run() {
       } else setGravity(!zero);
     }
     if (kind === 'window') commands.voyage();
+    if (kind === 'credit') window.open('https://github.com/karlmoriaty', '_blank', 'noopener,noreferrer');
     if (kind === 'ornament' || kind === 'bell') {
       const detached = kind === 'bell' && ship.tree.bells.find((b) => b.h === ship.tree.hangings[index])?.detached;
       if (detached) audio.play('impact', index, 0.75);
