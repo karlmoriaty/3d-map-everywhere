@@ -11,7 +11,7 @@ export function random(seed) {
     return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
   };
 }
-export const metal = (color, roughness = 0.41, metalness = 0.61, extra = {}) =>
+export const metal = (color, roughness = 0.41, metalness = 0.61, extra: any = {}) =>
   new T.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 export const luminous = (color, strength = 1) =>
   new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(strength) });
@@ -66,9 +66,9 @@ export function rounded(path, w, h, r) {
   path.quadraticCurveTo(-x, -y, -x + r, -y);
   return path;
 }
-export function roundedBlock(w, h, r, d, hole, bevel = 0.045) {
+export function roundedBlock(w, h, r, d, hole = undefined, bevel = 0.045) {
   const shape = rounded(new T.Shape(), w, h, r);
-  if (hole) shape.holes.push(rounded(new T.Path(), ...hole));
+  if (hole) shape.holes.push((rounded as any)(new T.Path(), ...hole));
   return new T.ExtrudeGeometry(shape, {
     depth: d,
     steps: 1,
@@ -89,7 +89,7 @@ export function canvasMap(w, h, paint, standard = true) {
   map.anisotropy = 4;
   return map;
 }
-export function sign(parent, lines, pos, size, ink = '#dec69d', backdrop) {
+export function sign(parent, lines, pos, size, ink = '#dec69d', backdrop = undefined) {
   const map = canvasMap(768, 192, (c, w, h) => {
     if (backdrop) {
       c.fillStyle = backdrop;

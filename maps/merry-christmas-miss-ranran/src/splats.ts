@@ -122,7 +122,7 @@ async function requestPlush(kind, modifier, span) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(kind + '.spz HTTP ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
-  const packed = new SplatMesh({
+  const packed: any = new SplatMesh({
     fileBytes: bytes,
     fileType: SplatFileType.SPZ,
     worldModifier: modifier,
@@ -159,7 +159,7 @@ async function requestPlush(kind, modifier, span) {
 
 export async function makeGiftBurst(deathRoot, size, palette, seed) {
   const death = animation(deathRoot.position, false);
-  const shrapnel = new SplatMesh({
+  const shrapnel: any = new SplatMesh({
     packedSplats: giftCloud(size, palette, seed),
     worldModifier: death.modifier,
     editable: false,

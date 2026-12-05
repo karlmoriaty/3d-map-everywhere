@@ -17,7 +17,7 @@ import { makeDoll } from './dolls';
 import { makeHearts } from './hearts';
 import { sparkle } from './tree';
 
-const plateName = {
+const plateName: any = {
   woobles: '毛线企鹅与圣诞树',
   blue_coat: '蓝大衣小胖',
   bear_torch: '火把熊娃',
@@ -122,7 +122,7 @@ const candyMats = colors.map(
     }),
 );
 const hardCandy = new T.IcosahedronGeometry(1, 1);
-const wrapCache = new Map();
+const wrapCache = new Map<any, any>();
 function wrapping(palette, pattern) {
   const code = palette.join() + pattern;
   if (wrapCache.has(code)) return wrapCache.get(code);

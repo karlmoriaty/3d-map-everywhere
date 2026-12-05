@@ -17,7 +17,7 @@ import { createAudio } from './audio';
 import { v, cube, orb, mesh, group } from './geometry';
 import './style.css';
 
-const dom = (id) => document.getElementById(id);
+const dom = (id): any => document.getElementById(id);
 const mount = dom('viewport'),
   loading = dom('loading'),
   root = dom('experience'),
@@ -26,9 +26,9 @@ const mount = dom('viewport'),
   crosshair = dom('crosshair');
 const audio = createAudio();
 const formats = ['full', 'portrait', 'wide'];
-const frameLabels = { full: '全画幅', portrait: '9:16', wide: '16:9' };
-const portraitCues = { button: 'director', duration: 22, gifts: [1.06, 1.82, 2.58, 3.3, 4.04, 4.74], float: 5.12, departure: 6.45, wire: 18.6, finishWire: 20.4 };
-const wideCues = { button: 'director-wide', duration: 24, gifts: [2.2, 2.99, 3.77, 4.58, 5.38, 6.17], float: 9.65, departure: wideDeparture, wire: 21.05, finishWire: 23.55 };
+const frameLabels: any = { full: '全画幅', portrait: '9:16', wide: '16:9' };
+const portraitCues: any = { button: 'director', duration: 22, gifts: [1.06, 1.82, 2.58, 3.3, 4.04, 4.74], float: 5.12, departure: 6.45, wire: 18.6, finishWire: 20.4 };
+const wideCues: any = { button: 'director-wide', duration: 24, gifts: [2.2, 2.99, 3.77, 4.58, 5.38, 6.17], float: 9.65, departure: wideDeparture, wire: 21.05, finishWire: 23.55 };
 async function run() {
   const mobile = matchMedia('(pointer:coarse)').matches;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,8 +63,8 @@ async function run() {
     sortRadial: false,
     maxStdDev: mobile ? 2.15 : 2.4,
     minSortIntervalMs: mobile ? 48 : 36,
-  });
-  spark.renderOrder = 4;
+  } as any);
+  (spark as any).renderOrder = 4;
   scene.add(spark);
   const spacePromise = makeSpace(scene),
     ship = makeShip(scene);
@@ -118,24 +118,24 @@ async function run() {
     ray = new T.Raycaster(),
     mouse = new T.Vector2(),
     centerAim = new T.Vector2(),
-    pickData = new Map(),
+    pickData = new Map<any, any>(),
     candidates = [],
     intersections = [];
   const duvet = ship.details.duvet;
   const noPaint = new T.MeshBasicMaterial({ visible: false, side: T.DoubleSide });
-  function target(parent, kind, index, position, size, geometry = orb) {
+  function target(parent, kind, index, position = undefined, size = undefined, geometry = orb) {
     const proxy = mesh(parent, geometry, noPaint, position, size);
     register(proxy, kind, index);
     return proxy;
   }
-  function register(object, kind, index = 0, enabled) {
+  function register(object, kind, index = 0, enabled = undefined) {
     pickData.set(object, { kind, index, enabled });
     pickables.push(object);
   }
   for (const [i, g] of gifts.entries()) {
     const [w, h, d] = g.spec.size;
     target(g.wrapped, 'gift', i, [0, (h + 0.071) * 0.5, 0], [w, h + 0.19, d], cube);
-    const [sx, sy, sz] = g.reveal.dimensions;
+    const [sx, sy, sz] = (g.reveal as any).dimensions;
     target(g.actor, 'plush', i, [0, sy / 2, 0], [sx, sy, sz], cube);
   }
   target(ship.tree.star, 'star', 0, [0, 0, 0], [0.46, 0.49, 0.36]);
@@ -229,7 +229,7 @@ async function run() {
   }
   function hideUi() {
     hidden = !hidden;
-    document.querySelectorAll('.hud').forEach((e) => (e.hidden = hidden));
+    document.querySelectorAll('.hud').forEach((e) => ((e as HTMLElement).hidden = hidden));
     showFrame();
     dom('restore').hidden = !hidden;
   }
@@ -337,7 +337,7 @@ async function run() {
   }
   for (const id of ['gift', 'gravity', 'voyage', 'frame', 'hide', 'restore', 'director', 'director-wide', 'roam', 'wire'])
     dom(id).addEventListener('click', (event) => {
-      event.currentTarget.blur();
+      (event.currentTarget as HTMLElement).blur();
       act(id);
     });
   const keys = { Space: 'gift', KeyG: 'gravity', KeyV: 'voyage', KeyE: 'wire', KeyH: 'hide', KeyC: 'crouch', KeyF: 'roam' };
@@ -688,7 +688,7 @@ async function run() {
     ship.cabin.visible = !flight.outside;
     ship.body.visible = !flight.outside;
     const showingScans = camera.position.z < -0.15 && ship.cabin.visible;
-    spark.visible = showingScans && !wire;
+    (spark as any).visible = showingScans && !wire;
     ship.update(presentationTime, physicsStep, zero, flight.windowSweep, bellImpact);
     giftFX.update(presentationTime, physicsStep, zero, wire, !showingScans, camera);
     reflection.visible = !wire && showingScans;
@@ -744,29 +744,29 @@ async function run() {
   if (qaMode) {
     const world = v(),
       ndc = v();
-    window.observatoryHoldFrame = (hold) => {
+    (window as any).observatoryHoldFrame = (hold) => {
       if (hold) renderer.setAnimationLoop(null);
       else {
         lastFrame = performance.now();
         renderer.setAnimationLoop(draw);
       }
     };
-    const projection = (p, offset) => {
+    const projection = (p, offset = undefined) => {
       if (offset) world.copy(offset).applyMatrix4(p.matrixWorld);
       else p.getWorldPosition(world);
       ndc.copy(world).project(camera);
       const bounds = canvas.getBoundingClientRect();
       return [bounds.left + ((ndc.x + 1) * bounds.width) / 2, bounds.top + ((1 - ndc.y) * bounds.height) / 2];
     };
-    window.observatoryPick = (x, y) => {
+    (window as any).observatoryPick = (x, y) => {
       const data = hit(pointer(x, y));
       return data ? {
         kind: data.kind, index: data.index, action: interactionAction(data), surface: data.surface,
         localPoint: data.localPoint?.toArray(),
       } : null;
     };
-    window.observatoryDuvet = () => Array.from(duvet.mesh.geometry.attributes.position.array);
-    window.observatoryFraming = () => {
+    (window as any).observatoryDuvet = () => Array.from(duvet.mesh.geometry.attributes.position.array);
+    (window as any).observatoryFraming = () => {
       const bounds = new T.Box3(), project = v(), giftRay = new T.Raycaster();
       const occluders = [];
       ship.cabin.traverseVisible((part) => {
@@ -775,10 +775,10 @@ async function run() {
         }
       });
       return gifts.map((g) => {
-        const subject = g.fired ? g.reveal.model ?? g.actor : g.wrapped;
+        const subject = g.fired ? (g.reveal as any).model ?? g.actor : g.wrapped;
         bounds.makeEmpty();
-        if (g.fired && !g.reveal.model) {
-          const [w, h, d] = g.reveal.dimensions, p = g.actor.getWorldPosition(v());
+        if (g.fired && !(g.reveal as any).model) {
+          const [w, h, d] = (g.reveal as any).dimensions, p = g.actor.getWorldPosition(v());
           bounds.set(v(p.x - w / 2, p.y, p.z - d / 2), v(p.x + w / 2, p.y + h, p.z + d / 2));
         } else {
           subject.traverseVisible((part) => {
@@ -807,7 +807,7 @@ async function run() {
         return { name: g.spec.kind, minMargin, clearCenter };
       });
     };
-    window.observatoryDiagnostics = () => {
+    (window as any).observatoryDiagnostics = () => {
       const targets = pickables.map((p) => ({
         kind: pickData.get(p).kind,
         index: pickData.get(p).index,
@@ -860,7 +860,7 @@ async function run() {
           ),
         targets,
         shipAim: v(0.05, 2.38, -3.33).project(camera).toArray(),
-        activeSplats: spark.visible ? spark.activeSplats : 0,
+        activeSplats: (spark as any).visible ? (spark as any).activeSplats : 0,
         trim: { tree: ship.tree.trim, floor: ship.trim },
         lighting: {
           ambient: ship.lighting.ambient.intensity, environment: scene.environmentIntensity,
@@ -890,21 +890,21 @@ async function run() {
         triangles: renderer.info.render.triangles,
         gifts: gifts.map((g) => ({
           fired: g.fired,
-          source: g.reveal.source,
-          count: g.reveal.count,
+          source: (g.reveal as any).source,
+          count: (g.reveal as any).count,
           name: g.spec.kind,
           base: g.base.toArray(),
-          dimensions: g.reveal.dimensions,
-          alignedMinY: g.reveal.alignedMinY,
-          packedVisible: g.reveal.plush?.visible ?? false,
-          pointCloud: g.reveal.cloud?.visible ?? false,
-          meshVisible: g.reveal.model?.visible ?? false,
-          meshWire: g.reveal.wire ?? false,
+          dimensions: (g.reveal as any).dimensions,
+          alignedMinY: (g.reveal as any).alignedMinY,
+          packedVisible: (g.reveal as any).plush?.visible ?? false,
+          pointCloud: (g.reveal as any).cloud?.visible ?? false,
+          meshVisible: (g.reveal as any).model?.visible ?? false,
+          meshWire: (g.reveal as any).wire ?? false,
           burst: g.burst.shrapnel.visible,
-          generatorError: String(g.reveal.plush?.generatorError ?? g.burst.shrapnel.generatorError ?? ''),
+          generatorError: String((g.reveal as any).plush?.generatorError ?? g.burst.shrapnel.generatorError ?? ''),
           position: g.actor.position.toArray(),
           rotation: g.actor.rotation.y,
-          scale: g.reveal.model?.scale.y ?? null,
+          scale: (g.reveal as any).model?.scale.y ?? null,
         })),
         accessories: {
           socks: ship.socks.map((s) => Math.abs(s.angle)),

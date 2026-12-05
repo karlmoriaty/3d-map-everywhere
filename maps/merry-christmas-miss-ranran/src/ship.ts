@@ -66,7 +66,7 @@ function wearMap(bump = false) {
 }
 const brushed = wearMap(true);
 const cabinFinish = wearMap();
-const finish = { map: cabinFinish, bumpMap: brushed, bumpScale: 0.042 };
+const finish: any = { map: cabinFinish, bumpMap: brushed, bumpScale: 0.042 };
 const hull = metal('#b79471', 0.61, 0.28, finish);
 const armor = metal('#e9c79d', 0.59, 0.31, finish);
 const dark = metal('#31231e', 0.46, 0.48, { bumpMap: brushed, bumpScale: 0.026 });
@@ -270,10 +270,10 @@ function balloons(parent) {
 }
 function batchStatic(root, moving = []) {
   root.updateMatrixWorld(true);
-  const excluded = new Set();
+  const excluded = new Set<any>();
   for (const part of moving) part.traverse((child) => excluded.add(child));
   const toRoot = root.matrixWorld.clone().invert(),
-    batches = new Map();
+    batches = new Map<any, any>();
   root.traverse((o) => {
     if (
       !o.isMesh || excluded.has(o) ||
@@ -311,7 +311,7 @@ const moduleMats = ['#a88462', '#be956b', '#8a644a', '#c49b70', '#9b7656', '#d1a
 );
 const panelGlow = [softWarm, cool, luminous('#83a693', 0.59)];
 const bolt = new T.CylinderGeometry(0.018, 0.019, 0.017, 6).rotateX(Math.PI / 2);
-const panels = [
+const panels: any[] = [
   [0.0, 2.5, 1.1, 1.47, 'rack'],
   [1.1, 2.5, 0.53, 0.72, 'vent'],
   [1.63, 2.5, 0.61, 0.72, 'light'],
@@ -593,7 +593,7 @@ export function makeShip(scene) {
     ['#ffbe7c', 9.4, 3.15, [-2.75, 1.74, -2.54]],
   ]) {
     const light = new T.PointLight(color, intensity, range, 2);
-    light.position.set(...position);
+    light.position.set(position[0], position[1], position[2]);
     light.layers.enable(1);
     lights.add(light);
   }

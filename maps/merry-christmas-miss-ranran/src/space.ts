@@ -25,7 +25,7 @@ const shading = [
   'float rim=pow(max(1e-5,1.-max(0.,dot(n,eye))),42.);',
   'return surface*.08+vec3(.87,.56,.30)*max(grid*.25,rim*.44);}',
 ].join('\n');
-function shader(fragment, uniforms = {}, options = {}) {
+function shader(fragment, uniforms: any = {}, options: any = {}) {
   return new T.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: shading + '\n' + fragment + '\n' + output + '\n}',

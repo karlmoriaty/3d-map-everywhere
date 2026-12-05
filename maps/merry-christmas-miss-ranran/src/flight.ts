@@ -112,7 +112,7 @@ function slideCabin(body, velocity, extension) {
     const distance = Math.hypot(dx, dz);
     if (distance < 1.08 + bodyRadius)
       resolveContact(body, velocity, distance - 1.08, distance ? dx / distance : 1, distance ? dz / distance : 0);
-    for (const box of cabinetFootprints) slideBox(body, velocity, ...box);
+    for (const box of cabinetFootprints) (slideBox as any)(body, velocity, ...box);
     if (extension > 0.041) slideBox(body, velocity, -3.52, -2.56, -3.42 - extension, -3.42);
     resolveContact(body, velocity, body.x - left, 1, 0);
     resolveContact(body, velocity, right - body.x, -1, 0);
@@ -145,7 +145,7 @@ export function cameraMotion(camera, element, drawers, { reducedMotion, onFootst
   const head = new T.Euler(0, 0, 0, 'YXZ');
   const targetSphere = new T.Spherical();
   const position = v(), speed = v(), desired = v(), forward = v(), right = v(), displacement = v();
-  const keys = new Set();
+  const keys = new Set<any>();
   const movingKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyZ']);
   const isPortrait = () => frame === 'portrait' || (frame !== 'wide' && aspect <= 0.75);
   const setup = () => (isPortrait() ? portrait : cabin);

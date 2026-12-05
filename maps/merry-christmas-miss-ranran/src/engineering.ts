@@ -92,7 +92,7 @@ export function makeEngineering(ship) {
   const clothWire = new T.MeshBasicMaterial({ color: '#a97246', side: T.DoubleSide, wireframe: true });
   const meshEntries = [],
     effects = [];
-  const edges = new Map();
+  const edges = new Map<any, any>();
 
   function collect(parent, accent) {
     parent.traverse((part) => {

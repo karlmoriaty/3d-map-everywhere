@@ -7,7 +7,7 @@ const carol = [
 ];
 export function createAudio() {
   let context, out, noiseBuffer, music, musicTimer = null, note = 0, nextNote = 0;
-  const Audio = window.AudioContext || window.webkitAudioContext;
+  const Audio = window.AudioContext || (window as any).webkitAudioContext;
   function unlock() {
     if (!Audio) return;
     if (!context) {
@@ -19,7 +19,7 @@ export function createAudio() {
       if (typeof context.createMediaStreamDestination === 'function') {
         const mediaDest = context.createMediaStreamDestination();
         compressor.connect(mediaDest);
-        window.__observatoryAudioStream = mediaDest.stream;
+        (window as any).__observatoryAudioStream = mediaDest.stream;
       }
       music = context.createGain();
       music.gain.value = 0;

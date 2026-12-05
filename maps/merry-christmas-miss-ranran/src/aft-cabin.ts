@@ -5,7 +5,7 @@ import {
 } from './geometry';
 
 function roundedBlock(w, h, ...dimensions) {
-  const geometry = extrudedBlock(w, h, ...dimensions);
+  const geometry = (extrudedBlock as any)(w, h, ...dimensions);
   const { position, normal, uv } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) {
     if (Math.abs(normal.getZ(i)) < 0.95) continue;
@@ -90,13 +90,13 @@ function rugMap() {
     const rand = random(1885);
     c.fillStyle = '#733d30';
     c.fillRect(0, 0, w, h);
-    for (const [offset, color, width] of [[21, '#302722', 14], [37, '#b37858', 4], [49, '#4b2a22', 12], [61, '#bc8862', 3]]) {
+    for (const [offset, color, width] of ([[21, '#302722', 14], [37, '#b37858', 4], [49, '#4b2a22', 12], [61, '#bc8862', 3]] as any[])) {
       c.strokeStyle = color;
       c.lineWidth = width;
       c.strokeRect(offset, offset, w - offset * 2, h - offset * 2);
     }
     for (const y of [184, 384, 584]) {
-      for (const [r, color] of [[148, '#4b2b24'], [126, '#a56249'], [103, '#d09e71'], [83, '#674139'], [53, '#9f5d45'], [31, '#cf9c72']]) {
+      for (const [r, color] of ([[148, '#4b2b24'], [126, '#a56249'], [103, '#d09e71'], [83, '#674139'], [53, '#9f5d45'], [31, '#cf9c72']] as any[])) {
         c.fillStyle = color;
         c.beginPath();
         c.moveTo(256, y - r * 0.61);

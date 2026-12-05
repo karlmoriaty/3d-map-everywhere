@@ -682,7 +682,7 @@ export function makeExterior(parent, m) {
     tree,
     update(t, dt) {
       clock.value = t;
-      if (parent.visible) tree.update(t, dt, false);
+      if (parent.visible) (tree as any).update(t, dt, false);
     },
   };
 }

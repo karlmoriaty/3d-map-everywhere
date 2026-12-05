@@ -18,7 +18,7 @@ const palette = colors.map((color) => new T.MeshStandardMaterial({
 
 export function makeHearts(scene) {
   const rand = random(8643);
-  const pool = Array.from({ length: 96 }, (_, i) => {
+  const pool: any[] = Array.from({ length: 96 }, (_, i) => {
     const heartMesh = mesh(scene, heart, palette[i % palette.length].clone());
     heartMesh.visible = false;
     return { heartMesh, from: v(), drift: v() };
