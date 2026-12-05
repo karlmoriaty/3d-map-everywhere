@@ -1,14 +1,14 @@
-# Atlantis Resort · 亚特兰蒂斯度假村
+# Atlantis Resort
 
-在玻璃穹顶下漫游亚特兰蒂斯度假村。这片海底度假地包含珊瑚、鲸鱼、鱼群、冰淇淋铺、贝壳邮局和气泡摩托。
+Wander the Atlantis Resort beneath glass domes. This undersea holiday town has coral, whales, schools of fish, an ice-cream parlour, a shell post office, and a bubble motorcycle.
 
-- `1` 到 `5` 切换五个视角。
-- 在第一或第三人称中使用 WASD 或方向键行走，Shift 奔跑，Space 跳跃。
-- 靠近店门和摩托时按 E 互动。
-- 用画质菜单调节清晰度。按 H 切换界面显示。
+- Press `1` to `5` to switch between five camera views.
+- Walk in first or third person with WASD or the arrow keys; hold Shift to run, Space to jump.
+- Press E near shop doors and the motorcycle to interact.
+- Adjust resolution in the graphics menu. Press H to toggle the UI.
 
-在作品集根目录运行 `npm ci` 安装依赖。用 `npm run dev --workspace atlantis-resort` 单独启动本地图。 [作品集说明](../../README.md) · [素材授权](../../ASSETS.md)
+Run `npm ci` from the portfolio root to install dependencies. Start this map alone with `npm run dev --workspace atlantis-resort`. [Portfolio README](../../README.md) · [Asset licensing](../../ASSETS.md)
 
 ---
 
-版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
+Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)

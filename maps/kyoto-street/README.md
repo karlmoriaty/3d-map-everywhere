@@ -1,302 +1,284 @@
-# 樱花街角 · 电车与便利店（微缩三维沙盘）
+# Kyoto Street · Tram and Convenience Store (Miniature Diorama)
 
+> Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
-> 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
-
-> 在线演示：<https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/>（Pages 托管 `dist/`，无需构建。
-> 公网成帧暖机中位 **7.2～7.5 s**（800×500），同窗口本地构建产物 **6.15 s**（1600×900）。
-> 冷启动首轮会读到 9.5～12 s —— 那是着色器/磁盘缓存预热，不是窗口或配置差异）
+> Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/> (Pages hosts `dist/`, no build needed.
+> Public-network warm-frame median **7.2–7.5 s** at 800×500; the same window against a local build **6.15 s** at 1600×900.
+> A cold first run reads 9.5–12 s — that is shader and disk-cache warm-up, not a window or configuration difference.)
 >
-> 2026-09-20 修平涂剥贴图后，内容贴图从 835 张涨到 1110 张（现 1129），一度比原先记录的 8.8～9.4 s 慢约 0.4 s；
-> 2026-09-21 提交层批处理（形状原型归一 + 静止件合并 + 摆动件合并）把唯一几何从 10432 压到 4225，
-> 公网回到 8.2～8.5 s，交互中位从 13.8 fps 提到 19.5～19.9 fps（该 fps 读数是当时那台机器的状态，
-> 同日同代码复测已到 23.5～24.2 —— 跨会话比 fps 不作数，只比 draw calls）；
-> 同日再把 LOD 的首次剔除提到安装当刻（此前装配完成后的第一帧在画未剔除的整场景 2.3 万次提交，
-> 而那张画面被加载层盖着），公网 8.5 → 7.2～7.5 s，本地 7.45 → 6.15 s。
+> After the 2026-09-20 flat-shading decal fix, content textures went from 835 to 1,110 (now 1,129) and briefly ran ~0.4 s slower than the previously recorded 8.8–9.4 s.
+> The 2026-09-21 submission-layer batching (shape canonicalisation + static merging + sway merging) cut unique geometry from 10,432 to 4,225,
+> bringing the public network back to 8.2–8.5 s and raising interactive median from 13.8 fps to 19.5–19.9 fps (that fps figure was that machine's state at the time;
+> the same code re-measured the same day reached 23.5–24.2 — cross-session fps comparisons are meaningless, only draw calls compare);
+> the same day, LOD's first cull was moved to install time (previously the first frame after assembly drew the **unculled** full scene at 23k submissions,
+> while that frame sat under the loading layer), taking the public network from 8.5 to 7.2–7.5 s and local from 7.45 to 6.15 s.
 
-白天晴暖的**日式乡村车站街角**微缩沙盘：单线电车与站台、临街 24 小时便利店（整面落地玻璃，店内
-货架 / 冷藏柜 / 收银台 / 商品全部可见）、自动贩卖机、自行车置场、电线杆与档间电线、三株樱花与持续落樱。
-第三人称自由观景。画面**不出现文字标注、水印、进度条或浮层**；常驻元素只有两条——底部一条低对比度的天气条（晴 / 曇 / 雨 / 夕 / 夜，指针离开时压到 0.42 透明度），以及右上角一行帧率读数（`20 fps · 49.5 ms · 4.1k draw`，不挡拖拽，`?fps=0` 关掉，实拍与像素基线默认关掉它）。
+A miniature diorama of a **sunny Japanese rural station corner**: a single-track tram and platform, a 24-hour convenience store facing the street (full glass frontage, with shelves / fridges / checkout / products all visible from outside), vending machines, a bicycle parking area, utility poles with span wires, and three cherry trees shedding petals continuously. Third-person free viewing. The frame **shows no text labels, watermarks, progress bars, or overlays**; only two permanent elements exist — a low-contrast weather bar at the bottom (clear / overcast / rain / dusk / night, dimmed to 0.42 opacity when the pointer leaves) and a one-line frame-rate readout at top right (`20 fps · 49.5 ms · 4.1k draw`, which never blocks dragging, is disabled by `?fps=0`, and is off by default for captures and pixel baselines).
 
-Three.js、字体与全部贴图都在仓库内：纹理由 Canvas2D 在运行时程序化生成，**没有任何一张外部图片，
-也没有任何 CDN 或远程模型依赖**。默认是**低多边形平涂**方向（明亮色块、无描边、无后期）；
-`?style=toon` 可切回原需求里的三渲二 + 反壳描边 + 景深/Bloom 后期，两种风格共用同一套几何与材质定义。
+Three.js, fonts, and every texture live in the repository: textures are generated procedurally with Canvas2D at runtime, **with no external images and no CDN or remote model dependency**. The default look is **low-poly flat colour** (bright blocks, no outlines, no post-processing); `?style=toon` switches back to the cel-shaded + inverted-hull outline + depth-of-field/bloom look from the original brief. Both styles share the same geometry and material definitions.
 
-![全貌](./first-view.png)
-![店前](./storefront.png)
-![落樱近景](./sakura-close.png)
-![夜（五档天气之一，按 5 或 ?weather=night 进入）](./weather-night.png)
-![雨（地面变湿、贴地水花、雨丝随注视点密集）](./weather-rain.png)
+![Overview](./first-view.png)
+![Storefront](./storefront.png)
+![Cherry blossom close-up](./sakura-close.png)
+![Night (one of five weather states, press 5 or ?weather=night)](./weather-night.png)
+![Rain (wet ground, ground-level splashes, denser rain streaks toward the gaze point)](./weather-rain.png)
 
-## 主生成提示（原文）
+## Original prompt (Chinese)
 
 > 用 Three.js 制作白天晴暖氛围的日式乡村车站街角便利店微缩三维景观。第三人称自由观景视角，无 UI、无弹窗、无标注、无控件、无水印、无多余文字干扰；鼠标/触摸拖拽平移、360° 旋转、无极（连续对数）缩放，阻尼平滑；整个场景放在一块规整正方形纯色底座上（diorama 微缩模型质感）；安静治愈、春日樱花街头感、空间层次分明；场景内不放置人物与动物。质量优先，不计时间、token、渲染开销；禁止批量粗制合成，每个物件独立建模、不合并网格、不简化细节；所有道具带现实经年磨损与轻微破损；每个资产必须是独立文件，便利店内部物品同样逐件独立建模并独立成文件；禁止把全部模型逻辑塞进单个 HTML，地图与每一个模型资产全部拆分为独立模块文件导入组装。
 
-### 同一条提示的拆解版（工程约束逐条）
+### The same brief, decomposed into engineering constraints
 
-> 用 Three.js 制作**白天晴暖氛围的日式乡村车站街角便利店微缩三维景观**。
-> 第三人称自由观景视角；无 UI、无弹窗、无标注、无控件、无水印、无多余文字干扰；
-> 鼠标/触摸拖拽平移、360° 旋转、无极（连续对数）缩放；阻尼平滑。
-> 整个场景放置在一块规整正方形纯色底座上（diorama 微缩模型质感）。
-> 安静治愈，春日樱花街头感，空间层次与景深分明；场景内不放置人物、不放动物，保持静谧。
+> Build a **sunny, warm Japanese rural station-corner convenience-store miniature 3D scene** with Three.js.
+> Third-person free viewing; no UI, no pop-ups, no labels, no controls, no watermarks, no extraneous text;
+> drag to pan, 360° rotate, continuous (logarithmic) zoom; smooth damping.
+> The whole scene sits on a regular square solid-colour base (diorama feel).
+> Quiet and soothing, spring cherry-blossom street mood, clear spatial depth; no people and no animals in the scene.
 >
-> **最高优先级原则**：质量优先，不计时间、token、渲染开销；禁止批量粗制合成；
-> 每个物件独立建模、独立渲染，不合并网格、不简化细节、不压缩精度；
-> 所有道具增加现实经年磨损、轻微破损细节（掉漆、锈斑、划痕、褪色贴纸、胶痕、凹陷、青苔、污渍流挂）；
-> 每个资产必须是独立文件，便利店内部物品同样逐件独立建模并独立成文件。
+> **Highest-priority principle**: quality first, ignore time, tokens, and render cost; no batch crude composition;
+> every object modelled and rendered independently, no merged meshes, no simplified detail, no reduced precision;
+> every prop carries years of real wear and slight damage (chipped paint, rust, scratches, faded stickers, glue marks, dents, moss, drip stains);
+> every asset must be its own file, including items inside the store.
 >
-> **工程硬性架构约束**：禁止把全部模型逻辑塞进单个 HTML；`index.html` 仅作为入口主框架；
-> 地图与**每一个模型资产**全部拆分为独立模块文件，模块化导入组装。
+> **Hard architectural constraint**: do not cram all model logic into a single HTML file; `index.html` is only the entry shell;
+> the map and **every single model asset** must be split into independent module files and assembled by import.
 >
-> 追加要求（逐轮验收时提出）：两根电线杆之间有电线相连（电线的两头必须落在电线杆上）；
-> 自动贩卖机要有真实玻璃门且每层都看得见饮料；有室外机、伞立、多个垃圾桶；
-> 透过大玻璃能看见完整店内；只保留红线框内那一片，框外的连同框外地面物件一并去掉；
-> 修掉一闪一闪的卡顿与乱动的广告；降体积降启动时间；落下来的换成粉色的樱花；
-> 加载过程给出加载状态；增加一个天气切换。
+> Follow-up requests (raised during round-by-round acceptance): two utility poles must be joined by a wire (both ends must land on the poles);
+> vending machines need real glass doors with drinks visible on every shelf; outdoor AC units, umbrella stands, multiple bins;
+> the full store interior must be visible through the glass; keep only the area inside the red-line crop, removing everything outside it including ground props;
+> fix the flickering stutter and the jittering ad; reduce size and startup time; falling petals must be pink cherry blossoms;
+> show a loading state; add a weather switch.
 
-完整需求与硬性约束见 [`AGENT.md`](./AGENT.md)，布局与坐标见 [`docs/LAYOUT.md`](./docs/LAYOUT.md)。
+Full requirements and hard constraints are in [`AGENT.md`](./AGENT.md); layout and coordinates in [`docs/LAYOUT.md`](./docs/LAYOUT.md).
 
-## 运行
+## Running
 
-在线演示直接点顶部链接（Pages 托管的是 `dist/`，无需构建）。
+The live demo is the link at the top (Pages hosts `dist/`, no build needed).
 
-在仓库根目录起静态服务器也能直接看已提交的产物：
+You can also serve the committed build from the repository root:
 
 ```bash
 python3 -m http.server 8123
-# 打开 http://localhost:8123/sakura-station-corner/dist/
+# open http://localhost:8123/sakura-station-corner/dist/
 ```
 
-开发需要 Node.js 24：
+Development needs Node.js 24:
 
 ```bash
 cd sakura-station-corner
 npm install
 npm run dev          # http://127.0.0.1:5173
-npm run preview      # http://127.0.0.1:4173（预览已构建产物）
-npm run build        # 产物 dist/（默认不压缩，约 4.9 MB）
+npm run preview      # http://127.0.0.1:4173 (preview the built output)
+npm run build        # output dist/ (unminified by default, about 4.9 MB)
 ```
 
-校验（都跑无头页面，应用内浏览器会命中旧代码）：
+Checks (all run headless — an in-app browser will hit stale code):
 
 ```bash
-npm run check        # 逐个 import + build() 全部模块，138/138
-npm run check:boot   # 无头启动：确认真正建完（built）、加载层已摘除、进度报满且无 pageerror
-node tools/shoot.mjs --views=hero,store,interior   # 固定机位实拍
+npm run check        # import and build() every module, 138/138
+npm run check:boot   # headless boot: confirm built, loading layer removed, progress complete, no pageerror
+node tools/shoot.mjs --views=hero,store,interior   # fixed-camera captures
 ```
 
-本合集 `dist/` 提交的是**压缩版**，改完源码后用 `npx vite build --minify` 重新生成（`npm run build` 默认不压缩）。
+The `dist/` committed to this collection is **minified**; after changing source, regenerate with `npx vite build --minify` (`npm run build` does not minify by default).
 
-## 交互
+## Interaction
 
-- **左键拖拽 / 单指滑动**：360° 环绕；**滚轮 / 中键拖拽 / 双指推拉**：连续缩放，且缩放对准光标位置；
-  **右键 / Shift + 左键 / 双指滑动**：平移。全部带阻尼（`dampingFactor 0.058`），松手后惯性收敛。
-- 相机被限制在**不能钻进台座下方**：俯仰角 0.045–1.535 rad，视距 1.15–96 m，
-  注视点限制在 x/z ±24 m、y −0.5～8.5 m 的盒子里，所以怎么拖都不会把沙盘翻到背面。
-- 天气条与右上角帧率读数以外**画面里没有别的控件**：机位预设、风格、耗时剖析、消融开关都只走键盘或 URL 参数。
-  `?style=toon` 切三渲二、`?weather=rain` 定起始天气、`?asm=full|slow|freeze` 调装配期渲染节流、
-  `?trace=1` 打开耗时记录。
-- 无音频、无自动巡游；场景内不放置人物与动物。昼夜与天气由人切换，不会自己流动。
-- **天气可切换**：底部控件点一下就行，也支持 `1`–`5` 直选（晴 / 曇 / 雨 / 夕 / 夜）、`W` 顺序循环、`Shift+W` 反向；
-  也可以走 URL 参数 `?weather=rain` 或 `__DIORAMA__.setWeather('night')`。
-  每个天气是一份完整状态（五盏灯、天空色阶、雾、曝光、后期分级、风、花瓣量、雨量），
-  切换时按指数收敛约 1.3 s 走完 95%，中途连按不会打架。默认 `clear` 与加天气系统之前的画面
-  平均通道差 0.65/255（排掉控件条那一行），即默认外观不变。
-  雨天另有两件事：**地面变湿**（铺面材质的反光变强变宽、颜色变暗变饱和，走 toon 已有的 uniform，不新增着色器分支），以及**雨滴水花**（贴地扩散的细环，跟着注视点走而不是在 40 m 台座上均摊）。
-- **加载状态**：装配期画面外有一层极简进度（标题 + 一条 1 px 细线 + 当前阶段与百分比），
-  首帧真的画上屏幕后淡出并**从 DOM 里整块摘除**，不留常驻元素。
-  进度是**真进度**而不是假动画：10 个地图层、123 个资产、8 个动效系统各自收尾时各报一次，
-  写在 `engine.progress` 上（见 `src/core/boot-screen.js`）。
+- **Left-drag / one-finger swipe**: 360° orbit; **scroll / middle-drag / two-finger pinch**: continuous zoom, anchored to the cursor position;
+  **right-drag / Shift + left-drag / two-finger swipe**: pan. Everything is damped (`dampingFactor 0.058`) and settles after release.
+- The camera **cannot go under the base**: pitch is limited to 0.045–1.535 rad, distance to 1.15–96 m,
+  and the target to a box of x/z ±24 m and y −0.5 to 8.5 m, so no drag can flip the diorama over.
+- Apart from the weather bar and the fps readout, **there are no other on-screen controls**: camera presets, style, timing traces, and ablation toggles are keyboard- or URL-only.
+  `?style=toon` switches to cel shading, `?weather=rain` sets the starting weather, `?asm=full|slow|freeze` throttles assembly-time rendering,
+  `?trace=1` enables timing records.
+- No audio, no auto-tour; no people or animals in the scene. Day/night and weather are switched by the viewer, never flowing on their own.
+- **Weather is switchable**: tap the bottom control, or press `1`–`5` (clear / overcast / rain / dusk / night), `W` to cycle forward, `Shift+W` to cycle back;
+  also via `?weather=rain` or `__DIORAMA__.setWeather('night')`.
+  Each weather is a complete state (five lights, sky ramp, fog, exposure, post grading, wind, petal count, rain amount);
+  switching converges exponentially, reaching 95% in about 1.3 s, and rapid presses do not fight each other. The default `clear` differs from the pre-weather-system image
+  by 0.65/255 mean channel (excluding the control-bar row) — the default look is unchanged.
+  Rain adds two things: **wet ground** (paving materials gain stronger, wider specular and darker, more saturated colour through the existing toon uniforms, with no new shader branch), and **raindrop splashes** (thin rings spreading on the ground, following the gaze point instead of being spread across the 40 m base).
+- **Loading state**: during assembly, a minimal progress layer sits outside the frame (title + a 1 px line + current phase and percentage).
+  Once the first frame is actually on screen it fades out and is **removed from the DOM entirely**, leaving no permanent element.
+  Progress is **real**, not a fake animation: 10 map layers, 123 assets, and 8 motion systems each report once on completion,
+  written to `engine.progress` (see `src/core/boot-screen.ts`).
 
-## 模型与边界
+## Model and boundaries
 
-**这是一件按观感调出来的微缩模型，不是一处真实路口的复原，也不是按实尺放样的施工图。**
+**This is a miniature tuned by eye, not a reconstruction of a real intersection, and not a dimensioned drawing.**
 
-- 店名「サクラ・マート」、招牌文案、海报、商品包装与瓶身标签**全部自创**，不指向、不复制任何真实品牌。
-- 物件尺寸是为构图与可读性调出来的：缘石高度、货架进深、花瓣大小都经过肉眼校准，
-  没有一处来自图纸或实测数据；站台长度、电线杆间距同理，比例关系成立，绝对尺寸不作依据。
-- 空间范围被一个红线矩形裁住（`docs/LAYOUT.md` 的 `CROP`）。框外的建筑、坡面、电塔连同其地面
-  一并**不落位**，连端杆被裁掉的那档电线也一起删掉，所以画面边缘读起来是「切掉了」而不是「断在那儿」。
-- 磨损、掉漆、青苔、泥沙、胶痕是逐件建模或逐件贴花，不是叠一层统一噪点；但它们是**视觉示意**，
-  不代表材料劣化模型，也没有物理或寿命含义。
-- 场景不模拟任何实时数据：没有交通流、没有客流。天气是**五套手调的完整状态**（晴 / 曇 / 雨 / 夕 / 夜），
-  不是从某个大气模型算出来的；电车与信号灯的节奏也不随天气改变。
+- The store name "サクラ・マート", signage copy, posters, product packaging, and bottle labels are **all invented**; they do not reference or copy any real brand.
+- Object sizes are tuned for composition and readability: kerb height, shelf depth, and petal size were all calibrated by eye,
+  with nothing taken from drawings or survey data; platform length and pole spacing likewise. Proportions hold, absolute dimensions do not.
+- The spatial extent is cropped by a red-line rectangle (`CROP` in `docs/LAYOUT.md`). Buildings, slopes, and pylons outside it, together with their ground,
+  are **not placed**, and a span whose end pole is cropped is deleted with it, so the frame edge reads as "cut away" rather than "broken off".
+- Wear, chipped paint, moss, silt, and glue marks are modelled or decalled per object, not overlaid as uniform noise; they are **visual indications**,
+  not a material-degradation model, and carry no physical or lifetime meaning.
+- The scene simulates no live data: no traffic flow, no footfall. Weather is **five hand-tuned complete states** (clear / overcast / rain / dusk / night),
+  not computed from an atmospheric model; tram and signal timing do not change with weather.
 
-## 功能亮点
+## Highlights
 
-- **102 个资产模块文件**，一物一文件（`flora / store / street / bike / station / interior / products / buildings`），
-  由 `import.meta.glob` 静态收集、按落位总表异步装配；单个文件损坏只让它自己缺席。
-- **便利店不是贴图**：16 个室内模块（货架、壁面陈设、冷藏柜、便当柜、冷冻柜、收银台、おでん、
-  照明、看板、段ボール…）+ 20 个商品模块（饮料、零食、饭团、报纸、杂志、牛奶纸盒…），
-  落地玻璃是 9 扇独立可透的玻璃幕墙，店内从门口视角逐件可读。
-- **电线只存在于两杆之间**：档距表 `SPANS` 的两端锚在碍子线留上，端杆被取景框裁掉时该档电线一并消失，
-  绝不会出现悬空线头。
-- **落樱是一朵朵樱花花瓣**：花瓣轮廓（基部收窄 → 中部最宽 → 先端樱花缺口 + 横向反卷）做进几何，
-  不依赖贴图 alpha，因此平涂剥掉贴图后仍然不是「粉白方块」。空中 1500 片飘落翻滚、地面 5200 片堆积随风微动，
-  落地高度查地图（広場 0.009 / 駐輪場 0.016 / 歩道 0.15 / ホーム 0.72），飘出台座立即回收。
-- **零 UI 的代价是必须能测**：画面几乎不许出现调试信息，所以可观测性基本都搬到无头工具里
-  （`tools/` 39 个脚本：包围盒核对、越框检测、真实拖拽帧率、逐资产消融、逐帧抖动分布、
-  分辨率对照、材质/几何状态计数、LOD 阈值扫描、按形状反查杂物、启动墙钟的阶段归因、
-  加载状态实拍、按键链路验天气切换、截图逐像素比对、人为加公网往返延迟复现串行 chunk 拉取）。
+- **102 asset module files**, one object per file (`flora / store / street / bike / station / interior / products / buildings`),
+  collected statically by `import.meta.glob` and assembled asynchronously from a master placement table; a single broken file only makes itself absent.
+- **The convenience store is not a texture**: 16 interior modules (shelves, wall fixtures, fridges, bento cases, freezers, checkout, oden,
+  lighting, signage, cardboard boxes…) + 20 product modules (drinks, snacks, onigiri, newspapers, magazines, milk cartons…),
+  and the frontage is nine independent transparent glass panels, so the interior is readable item by item from the doorway.
+- **Wires exist only between two poles**: both ends of each span in the `SPANS` table are anchored to the insulator mounts, and when an end pole is cropped by the frame the span disappears with it,
+  so a dangling wire end can never appear.
+- **Falling petals are individual petals**: the petal outline (narrow base → widest middle → notched tip with a lateral curl) is built into the geometry,
+  not dependent on texture alpha, so after flat shading strips the texture they are still not "pink-white squares". 1,500 tumble in the air, 5,200 pile on the ground and stir in the wind,
+  and landing height is looked up from the map (plaza 0.009 / bicycle parking 0.016 / pavement 0.15 / platform 0.72); petals drifting off the base are recycled immediately.
+- **Zero UI means it must be testable**: the frame may show almost no debug information, so observability lives in headless tools
+  (`tools/`, 39 scripts: bounding-box checks, out-of-crop detection, real-drag frame rate, per-asset ablation, frame-to-frame jitter distribution,
+  resolution comparison, material/geometry state counts, LOD threshold sweep, reverse lookup of clutter by shape, startup wall-clock phase attribution,
+  loading-state capture, weather switching through the real key path, pixel-by-pixel screenshot comparison, and reproducing serial chunk fetching with artificial network latency).
 
-## 技术栈
+## Stack
 
-| 项 | 说明 |
+| Item | Notes |
 | --- | --- |
-| 渲染 | Three.js r186（WebGL2） |
-| 构建 | Vite 7，`base: './'` 使产物可放在任意子路径 |
-| 纹理 | 全部 Canvas2D 程序化生成（`src/core/textures.js`），无一张外部图片 |
-| 着色 | 自建渐变台阶 toon 内核（`toon.js`）：色阶、阴影冷染、卡通高光、边缘光、风动、呼吸、流光 |
-| 性能 | 实例化 + 实例合并、按投影尺寸分级隐藏（带滞回）、阴影贴图按需刷新 |
-| 校验 | Playwright 1.63 + 无头 Chrome（本机 ANGLE/D3D11）实拍与指标采集，运行时零依赖 |
-| 语言 | 原生 ES Module JavaScript，无框架、无运行时第三方依赖 |
+| Rendering | Three.js r186 (WebGL2) |
+| Build | Vite 7, `base: './'` so the output works under any subpath |
+| Textures | All generated procedurally with Canvas2D (`src/core/textures.ts`), no external images |
+| Shading | A custom stepped-gradient toon core (`toon.ts`): colour ramps, cool shadow tinting, cartoon specular, rim light, wind sway, breathing, flowing highlights |
+| Performance | Instancing + instance merging, projection-size LOD with hysteresis, on-demand shadow-map refresh |
+| Verification | Playwright 1.63 + headless Chrome (local ANGLE/D3D11) for captures and metrics; zero runtime dependencies |
+| Language | Native ES modules in TypeScript, no framework, no third-party runtime dependencies |
 
-## 源码
+## Source layout
 
 ```
-index.html                 入口框架：canvas + 加载层 + 一个 module script，无模型逻辑
-src/main.js                引导：引擎 → 世界组装 → LOD → 动效（装配收在 async 函数里，见下）
-src/core/                  13 个引擎模块
-src/world/                 14 个地图层模块 + 落位总表
-src/assets/<分类>/<名>.js   102 个资产模块，一物一文件
-src/weather/                 5 个天气预设（clear/cloudy/rain/dusk/night）+ index.js 过渡 + sky.js 天空生成
-src/motion/                8 个动效模块
-tools/                     无头校验与实拍工具
-docs/                      LAYOUT.md（分区/坐标/机位）、CONTRACT.md（资产接口契约）、ASSET_CHECKLIST.md（分阶段记录）
-AGENT.md                   需求事实源与硬性约束
-dist/                      构建产物（Pages 直接托管，故意提交）
+index.html                 entry shell: canvas + loading layer + one module script, no model logic
+src/main.ts                bootstrap: engine → world assembly → LOD → motion (assembly wrapped in an async function, see below)
+src/core/                  13 engine modules
+src/world/                 14 map-layer modules + master placement table
+src/assets/<category>/<name>.ts   102 asset modules, one object per file
+src/weather/               5 weather presets (clear/cloudy/rain/dusk/night) + index.ts transitions + sky.ts sky generation
+src/motion/                8 motion modules
+tools/                     headless verification and capture tools
+docs/                      LAYOUT.md (zones/coordinates/cameras), CONTRACT.md (asset interface contract), ASSET_CHECKLIST.md (stage-by-stage log)
+AGENT.md                   source of truth for requirements and hard constraints
+dist/                      build output (hosted directly by Pages, committed on purpose)
 ```
 
-`src/core/` 逐个职责：
+`src/core/` by responsibility:
 
-- `engine.js` — 渲染器 / 场景 / 相机 / 主循环 / 装配进度分段权重（`BOOT_PHASES`）
-- `boot-screen.js` — 加载状态：包住 `markProgress` 写 DOM，首帧后淡出摘除
-- `kit.js` — 资产侧唯一工具箱：几何缓存、`grp/put/rotY`、`surface()` 铺面出口、实例折叠、取景裁剪
-- `textures.js` — 全部 Canvas2D 程序化贴图与贴图字节账
-- `materials.js` / `toon.js` / `palette.js` — 材质装配、自建 toon 着色内核、配色 token
-- `style.js` — 风格总开关（`?style=`）、装配期渲染节流（`?asm=`）、耗时剖析出口（`?trace=`）
-- `lighting.js` / `postfx.js` / `outline.js` — 日光与天空、后期链、描边壳
-- `lod.js` / `camera-rig.js` — 按投影尺寸分级隐藏（带滞回）、轨道相机与限位
-- `quality.js` — 设备分档（dpr / 阴影贴图 / LOD 阈值），`?q=lo|mid|hi` 可强制，
-  猜错由 `installAdapt()` 用真实帧率单向降档（永不升档，避免画质呼吸）
-- `canonical-shapes.js` / `merge-static.js` / `sway-gpu.js` — 提交层批处理三件套：
-  形状原型归一（内容校验通过才换）、静止同材质零件烘进少量 buffer、摆动件按世界矩阵增量
-  合并到实例批次。消融开关 `?shape=off` / `?merge=off` / `?sway=off`
+- `engine.ts` — renderer / scene / camera / main loop / assembly progress phase weights (`BOOT_PHASES`)
+- `boot-screen.ts` — loading state: wraps `markProgress` to write the DOM, fades out and is removed after the first frame
+- `kit.ts` — the single toolbox for assets: geometry cache, `grp/put/rotY`, the `surface()` paving entry point, instance folding, crop filtering
+- `textures.ts` — all Canvas2D procedural textures and the texture byte budget
+- `materials.ts` / `toon.ts` / `palette.ts` — material assembly, the custom toon shading core, colour tokens
+- `style.ts` — global style switch (`?style=`), assembly-time render throttling (`?asm=`), timing trace output (`?trace=`)
+- `lighting.ts` / `postfx.ts` / `outline.ts` — daylight and sky, post chain, outline shells
+- `lod.ts` / `camera-rig.ts` — projection-size LOD with hysteresis, orbit camera and limits
+- `quality.ts` — device tiers (dpr / shadow map / LOD threshold), forced via `?q=lo|mid|hi`,
+  with `installAdapt()` stepping down one-way on real frame rate (never up, avoiding quality breathing)
+- `canonical-shapes.ts` / `merge-static.ts` / `sway-gpu.ts` — the submission-layer batching trio:
+  shape canonicalisation (swap only after content verification), baking static same-material parts into a few buffers, and merging swaying parts into instance batches by world-matrix delta. Ablation toggles `?shape=off` / `?merge=off` / `?sway=off`
 
-`src/world/`：`plan.js` 是场景总规划常量（与 `docs/LAYOUT.md` 一致），`placement.js` 是资产落位总表
-兼取景框过滤，其余 12 个文件是底座·地表·路网·横断歩道·側溝·歩道·小巷·站台·轨道·踏切。
+`src/world/`: `plan.ts` holds the scene-planning constants (matching `docs/LAYOUT.md`), `placement.ts` is the master placement table with crop filtering, and the other 12 files cover baseplate · ground · road network · crosswalk · drainage · pavement · alley · platform · track · level crossing.
 
-## 实现取舍（几处容易看错的地方）
+## Implementation trade-offs (places that are easy to misread)
 
-- **「不合并网格」约束的是建模层，不是 GPU 提交方式**：`src/assets/**` 每件仍是独立文件、
-  独立几何、独立变换，近景三角形一个不少。装配末尾另做三层提交层批处理（2026-09-21 起）：
-  ① **形状原型归一** `core/canonical-shapes.js` —— `BoxGeometry(0.1,.2,.03)` 与
-  `BoxGeometry(2,1,.5)` 只差一个逐轴缩放，换成共享原型 + 对象缩放；替换前逐数组校验
-  「几何内容 == 原型 × 缩放」，所以 retile 过的铺面、动过顶点的零件自动落选，渲染等价而
-  唯一几何从 10432 塌到 4225；
-  ② **静止同材质零件烘进少量 buffer** `core/merge-static.js`（这里才真的用
-  `BufferGeometryUtils.mergeGeometries`，三角形原样搬运、不减面不降精度）；
-  ③ **摆动件合并** `core/sway-gpu.js` —— 枝条组仍由 CPU 逐帧转动，花瓣/叶片实例被抽出按
-  「树 × 几何 × 材质」合成世界空间批次，组的世界矩阵增量 `B = W_动·W_静⁻¹` 经一张 DataTexture
-  在顶点阶段应用（恒等式，与摆动链深度无关，每实例只需一个骨骼号）。
-  1914 批 → 328 批；数值误差 1.9e-15 m，钉住动画时间后逐像素差 0.22。
-  全场景 26553 Mesh 现在折叠成 3136 个实例批次 + 296 个合并体。
-  试过并**撤回**的两条：跨资产并批（合并体跨过视锥边界，interior 视口反而 +656 次提交）、
-  透明件合并（可靠的「与任何其它透明件都不重叠」守卫把收益压到 −75，却要多花 1.2 s 装配）。
-- **入口不能有顶层 `await`**：资产是分包的，带 TLA 的入口 chunk 会与共享代码形成异步循环，
-  开发服务器逐文件加载看不出来，构建产物里 `import()` 直接永久挂起（既不报错也不 resolve）。
-  所以装配收进 `boot()`，入口同步完成求值。
-- **平涂会剥贴图**：`flatShading()` 删掉非 `graphic` 材质的 `map`，于是所有「靠 alpha 抠形」的面片
-  都会退化成方块。花瓣、叶片、草むら的轮廓因此做进几何；内容贴图（海报、看板字、商品标签、屏幕）
-  带 `graphic` 标记，不受影响。
-- **地面标高是查出来的**：`surface()` 是所有铺面的唯一出口，它顺手登记矩形，`kit.groundYAt(x,z)`
-  返回该点最高天面。任何要「躺在地面上」的东西都必须问它，否则一定不是埋进沥青就是悬在半空。
-- **LOD 带滞回**：阈值在边界上会让小零件逐帧闪烁，因此进出用不同阈值（1.14 带宽），
-  静止时阴影贴图才重绘（相机停 0.2 s 后、静置 3 s 再降到 1/5 频率）。
-- **远景阈值 90 px，但一批资产单独钉在 26 px**：全局投影像素阈值从 26 抬到 90 换 +21~24% 帧率，
-  代价是「拆件消失」—— 屋顶招牌掉字、自行车只剩两轮、灯杆没了灯头。判据不是重不重要而是
-  **拆件可读性**：少一个零件就读不出来的物件（樱花、自行车、招牌、雨棚、路灯、道路标志、信号机、
-  列车、长椅、时刻表牌）在 `world/placement.js` 的 `IDENTITY` 名单里逐件保留原样；
-  整件消失无害的（远处井盖、排水格栅、空调外机风扇、垃圾桶、电线杆铁件）才吃 90 px。
-  拉近后所有零件逐件回归，模型没有被简化。
+- **"Do not merge meshes" constrains the modelling layer, not the GPU submission path**: every file under `src/assets/**` is still an independent file
+  with independent geometry and transform, and close-up triangle counts lose nothing. At the end of assembly, three layers of submission batching are applied (since 2026-09-21):
+  ① **shape canonicalisation** `core/canonical-shapes.ts` — `BoxGeometry(0.1,.2,.03)` and `BoxGeometry(2,1,.5)` differ only by a per-axis scale, so both become a shared prototype plus object scale;
+  before swapping, each array is verified so that "geometry content == prototype × scale", which automatically excludes retiled paving and vertex-modified parts; rendering is equivalent and
+  unique geometry collapses from 10,432 to 4,225;
+  ② **baking static same-material parts into a few buffers** `core/merge-static.ts` (this is where `BufferGeometryUtils.mergeGeometries` is actually used — triangles are moved as-is, no decimation, no precision loss);
+  ③ **sway merging** `core/sway-gpu.ts` — branch groups are still rotated on the CPU each frame, while petal/leaf instances are extracted and combined into world-space batches per
+  "tree × geometry × material"; the group's world-matrix delta `B = W_moving · W_static⁻¹` is applied in the vertex stage through a DataTexture (an identity, independent of sway-chain depth, needing only one bone index per instance).
+  1,914 batches → 328; numerical error 1.9e-15 m, and a pixel diff of 0.22 with animation time pinned.
+  The whole scene's 26,553 meshes now fold into 3,136 instance batches + 296 merged bodies.
+  Two approaches were tried and **reverted**: cross-asset batching (merged bodies cross frustum boundaries, and the interior viewport actually gained 656 submissions) and
+  merging transparent parts (a reliable "does not overlap any other transparent part" guard cut the gain to −75 while costing 1.2 s of assembly).
+- **The entry point must not use top-level `await`**: assets are code-split, and an entry chunk with TLA forms an async cycle with shared code. The dev server's per-file loading hides it,
+  but in the build the `import()` hangs forever (neither rejects nor resolves). So assembly is wrapped in `boot()` and the entry evaluates synchronously.
+- **Flat shading strips textures**: `flatShading()` removes `map` from non-`graphic` materials, so every "alpha-cut shape" card degenerates into a square.
+  Petal, leaf, and grass-tuft outlines are therefore built into geometry; content textures (posters, signage lettering, product labels, screens) carry the `graphic` flag and are unaffected.
+- **Ground height is looked up, not assumed**: `surface()` is the single entry point for all paving, and it registers rectangles as a side effect; `kit.groundYAt(x, z)` returns the highest top face at that point.
+  Anything that must "lie on the ground" has to ask it, or it will either sink into the asphalt or float.
+- **LOD has hysteresis**: a single threshold makes small parts flicker on the boundary, so entering and leaving use different thresholds (a 1.14 band), and the shadow map only redraws when static
+  (0.2 s after the camera stops, then dropping to one-fifth frequency after 3 s).
+- **The distance threshold is 90 px, but a set of assets is pinned at 26 px**: raising the global projected-pixel threshold from 26 to 90 buys +21–24% frame rate, at the cost of "parts disappearing" —
+  rooftop signs losing letters, bicycles reduced to two wheels, lamp posts without heads. The criterion is not importance but
+  **part readability**: objects that become unreadable when a part is missing (cherry trees, bicycles, signage, awnings, street lamps, road signs, signals,
+  trains, benches, timetable boards) are listed in `IDENTITY` in `world/placement.ts` and kept at their original threshold;
+  only things whose whole disappearance is harmless (distant manhole covers, drainage grates, AC fan blades, bins, pole hardware) take the 90 px cut.
+  Moving closer brings every part back individually — the models themselves are not simplified.
 
-## 实测（无头 ANGLE + RTX 4060；启动行按窗口标注在各自行内，交互与机位行 1600×900）
+## Measurements (headless ANGLE + RTX 4060; startup rows note their window size, interaction and camera rows are 1600×900)
 
-| 指标 | 数值 |
+| Metric | Value |
 | --- | --- |
-| 启动到 `built` | **5.9 s**（构建产物 1600×900，本机 preview，成对复测 5.87 / 5.90）。首轮能读到 12–14 s —— 那是着色器/磁盘缓存预热被排在前面的那档吃掉，不是配置差异；所以启动对比必须 A/B 交替跑到第二轮以后再看重合度 |
-| 启动到「看见成品」· 本地 | **6.15 s**（构建产物 1600×900；同一份产物把 LOD 首剔关掉是 7.45 s）。2026-09-21 的这 1.3 s 来自一处顺序问题：`installLod` 把剔除挂在 0.12 s 的计时器上，于是「装配完成后的第一帧」画的是**未剔除的整场景 2.3 万次提交**，而那张画面还被加载层盖着。安装时先剔一遍即可，首触帧 4866 → 2721 ms。差额本身仍是分批灌 GPU（built 时上传 1653 几何 / 333 贴图，未剔除时是 4127 / 1111）—— 节流装配期渲染只是把它挪位置，省不掉；把没人看的那次整场景绘制拿掉才是真省 |
-| 启动到「看见成品」· 公网 | **7.2～7.5 s**（GitHub Pages 800×500，A/B 交替四组：开 7.45 / 7.19，关 9.13 / 8.92 —— 关掉本轮那处顺序修复就是上一档的 8.5～8.7 s）。**尾风险不在装配而在 chunk 拉取**：同一份产物曾读到单次「加载」阶段 28.8 s（其余阶段全正常），历史更极端的读过 36 s —— `import.meta.glob` 把资产切成 ~100 个 lazy chunk，公网就是上百次往返，CDN 冷的时候全部摊在第一笔。启动即并发预热已经把世界阶段从 13.88 s 压到 5.44 s（`tools/net-lag.mjs` 给每个 chunk 加 120 ms 可在本地复现），但一次抖动仍能让整页翻倍 |
-| 场景规模 | 123 个资产实例 / 20044 Mesh（3136 实例批次 + 16908 散件，其中 2212 件已烘进 296 个合并体）/ 4225 唯一几何 / 3717 材质（65 个 GL program，17 个着色器变体）/ 461 个 LOD 分组 |
-| JS 堆 | ≈ 247 MB（贴图 1129 张 ≈ 237 MB 位图） |
-| 交互 | 持续拖拽 draw calls 3569–3961/帧（2026-09-21 阶段 39 抬阈值后；此前 3771–4175），4.8–5.0M 三角/帧，**fps 中位 17.1–22.4**（同一轮 A/B 内比较：26 px 对照组 13.8–15.1，90 px + 钉住名单 17.1–18.0，90 px 裸抬 22.0–22.4）。固定机位 `renderer.render` 中位：hero 4492 calls / 46 ms、store 5442、interior 5610、top 3282（这组是 26 px 时代的数）。瓶颈仍是 CPU 提交（**实测 10.3 µs/次**，见下），不是填充率。**fps 跨会话不可比**：同一份代码、同样的 draw calls 构成，不同时间能差 20% —— 跨会话只用 draw calls / 三角形数比较，fps 只在同一次 A-B-A-B 内部比 |
-| 产物 | `dist/` 5.0 MB / 104 个文件（主 chunk 2.67 MB，gzip 616 KB） |
+| Startup to `built` | **5.9 s** (build output at 1600×900, local preview; paired re-runs 5.87 / 5.90). A first run can read 12–14 s — that is shader/disk-cache warm-up absorbed by whichever tier runs first, not a configuration difference; so startup comparisons must A/B alternate and only compare from the second round on |
+| Startup to "seeing the result" · local | **6.15 s** (build output 1600×900; the same output with LOD's first cull disabled is 7.45 s). The 1.3 s on 2026-09-21 came from an ordering issue: `installLod` hung its cull on a 0.12 s timer, so "the first frame after assembly" drew the **unculled** full scene at 23k submissions, while that frame was still hidden under the loading layer. Culling once at install time fixes it, taking the first-touch frame from 4866 to 2721 ms. The remainder is still batch GPU upload (1,653 geometries / 333 textures at `built`, versus 4,127 / 1,111 unculled) — throttling assembly-time rendering only moves it, it does not save it; removing the full-scene draw nobody sees is the real saving |
+| Startup to "seeing the result" · public network | **7.2–7.5 s** (GitHub Pages at 800×500, four alternating A/B pairs: on 7.45 / 7.19, off 9.13 / 8.92 — turning off that ordering fix returns to the previous 8.5–8.7 s tier). **The tail risk is chunk fetching, not assembly**: the same output once read 28.8 s in a single "loading" phase (all other phases normal), and historically as much as 36 s — `import.meta.glob` splits assets into ~100 lazy chunks, which over the public network means hundreds of round trips, all landing on the first one when the CDN is cold. Concurrent pre-warming at startup already cut the world phase from 13.88 s to 5.44 s (`tools/net-lag.mjs` reproduces it locally by adding 120 ms per chunk), but one hiccup can still double the page |
+| Scene scale | 123 asset instances / 20,044 meshes (3,136 instance batches + 16,908 loose parts, of which 2,212 are baked into 296 merged bodies) / 4,225 unique geometries / 3,717 materials (65 GL programs, 17 shader variants) / 461 LOD groups |
+| JS heap | ≈ 247 MB (1,129 textures ≈ 237 MB of bitmaps) |
+| Interaction | Continuous drag 3,569–3,961 draw calls/frame (after the 2026-09-21 stage-39 threshold raise; previously 3,771–4,175), 4.8–5.0M triangles/frame, **median fps 17.1–22.4** (within one A/B round: 26 px control 13.8–15.1, 90 px + pinned list 17.1–18.0, 90 px raw 22.0–22.4). Fixed-camera `renderer.render` medians: hero 4,492 calls / 46 ms, store 5,442, interior 5,610, top 3,282 (these are from the 26 px era). The bottleneck is still CPU submission (**measured 10.3 µs each**, see below), not fill rate. **fps is not comparable across sessions**: the same code with the same draw-call composition can differ by 20% at different times — compare only draw calls / triangle counts across sessions, and fps only inside one A-B-A-B round |
+| Output | `dist/` 5.0 MB / 104 files (main chunk 2.67 MB, 616 KB gzipped) |
 
-## 验证范围与限制
+## Verification scope and limits
 
-已执行的检查：
+Checks performed:
 
-- `npm run check`：143 个模块逐个 `import()` 并调用 `build()`，检查导出契约、几何有限性、包围盒非空。
-- `npm run check:boot`：无头 Chrome 真启动，断言 `built`、加载层已从 DOM 摘除、零 `pageerror`、
-  越界丢弃为 0，并打印实例 / Mesh / 几何 / 材质 / 贴图计数。
-- `tools/shoot.mjs` 固定机位实拍 + `tools/peek.mjs` 自定义近摄：人工比对招牌与海报文字、玻璃后的店内层次。
-- `tools/flicker.mjs`：逐帧读回同一块画面，量化相邻帧亮度差与整体明暗极差（当前 max 0.09 /
-  全精度极差 0.016 级 → 判定**无频闪**）。这个工具本身被修过一次：旧版把均值 `toFixed(1)` 量化到
-  0.1 级，而真实波动只有 0.02 级，序列被压成一串零、`Math.sign(0)` 又与任何非零符号判为「翻转」，
-  于是读数由三五个噪声样本决定（详见 `docs/ASSET_CHECKLIST.md` 阶段 35）。
-- `tools/sway-equiv.mjs` / `tools/flicker-where.mjs`：提交层合并的等价性与频闪定位探针
-  （四条件对照：合并开关 × 动画冻结，另把采样框切 3×3 指认变化发生在画面哪里）。
-- `tools/perf.mjs`：派发连续 8 s 真实拖拽，测交互帧率与 draw calls（不是 `stats.fps` 那种静止态读数）。
-- `tools/boot-time.mjs` / `tools/net-lag.mjs`：启动墙钟与公网延迟复现，取丢弃首轮后的中位数。
-  `boot-time` 现在按阶段打印中位数（加载 / engine / world / lod / motion / weather / built 后成帧）。
-- 启动耗时的三件套（阶段 37，`engine.frameLog` 是它们共同的数据源：装配期逐帧记下毫秒、
-  提交数、是否 bake 阴影、已上传的几何与贴图数）：`tools/boot-feed.mjs` 按成分归因，
-  `tools/boot-compile.mjs` 在 built 后暂停循环、手动拆开那一帧，`tools/cpu-profile.mjs` 走 CDP
-  行级采样。后者顺带纠正过一个误判：CPU 榜首 `onFirstUse` 的 3.5 s 是**阻塞在驱动里等链接**
-  被记成了自耗时，关掉 `debug.checkShaderErrors` 实测一毫秒都不省。
-- `tools/zoom-hitch.mjs`：验证「启动省下的时间没有搬到交互上」——分别用瞬移与真实滚轮事件
-  推进到近景，量峰值帧与补传的几何/贴图数（真实滚轮路径：均值 60→63 ms、峰值 102→137 ms）。
-- `tools/weather-check.mjs`：往无头页面**按真键**逐档切天气，断言 `weather.current` 与
-  日光强度 / 雾浓 / 曝光 / 雨丝实例数 / 花瓣实例数都真的跟着变了（用 `setWeather()` 验等于没验输入）。
-- 画面回归用 `tools/img-diff.mjs` 对固定基线做逐像素比对，**且必须钉住动画时间**
-  （`tools/shoot.mjs --time=3.4`）：UV 流光与花枝摆动都是墙钟驱动的，不钉时间就是
-  在比两次运行各跑了多久 —— 阶段 34 因此把时序噪声误判成过一次「合并翻面」。
-  钉住后同构建重跑自差 0.08/255；跨阶段基线现随 `docs/ASSET_CHECKLIST.md` 的阶段推进重立并归档。
-  **`pctPixelsOver24` 在阶段 36 之前虚高 3 倍**（分子按 RGB 通道计、分母按像素计），
-  本文件与 checklist 里早于该阶段的百分比一律 ÷3 才是真实像素占比；`meanAbsDiff` 不受影响。
-- 装配表与场景对账（`npm run check:placed`）：列出「落位表里有、场景里没有」的资产。
-  必需的缘由：`placement.js` 吞掉构建异常，而 `npm run check` 跑在 Node（`HAS_DOM === false`）
-  根本不执行任何 canvas 代码 —— 浏览器里一句 `ReferenceError` 会让整台资产静默消失而检查全绿。
+- `npm run check`: all 143 modules `import()`ed and `build()` called, verifying the export contract, finite geometry, and non-empty bounding boxes.
+- `npm run check:boot`: a real headless Chrome boot, asserting `built`, the loading layer removed from the DOM, zero `pageerror`,
+  zero out-of-crop discards, and printing instance / mesh / geometry / material / texture counts.
+- `tools/shoot.mjs` fixed-camera captures + `tools/peek.mjs` custom close-ups: manual comparison of signage and poster text, and the interior depth behind the glass.
+- `tools/flicker.mjs`: reads back the same screen region frame by frame, quantifying adjacent-frame brightness difference and overall luminance range (currently max 0.09 /
+  full-precision range 0.016 → judged **no flicker**). The tool itself was fixed once: the old version quantised the mean with `toFixed(1)` to 0.1 steps while the real variation was 0.02,
+  compressing the series into zeros, and `Math.sign(0)` counted as a flip against any non-zero sign, so the reading was decided by three or five noise samples (see `docs/ASSET_CHECKLIST.md` stage 35).
+- `tools/sway-equiv.mjs` / `tools/flicker-where.mjs`: equivalence probes for submission-layer merging and flicker localisation
+  (four-condition comparison: merge toggle × animation freeze, plus splitting the sample box 3×3 to point at where the change happens).
+- `tools/perf.mjs`: dispatches 8 s of real continuous dragging, measuring interactive frame rate and draw calls (not the static `stats.fps` reading).
+- `tools/boot-time.mjs` / `tools/net-lag.mjs`: startup wall clock and public-network latency reproduction, taking the median after discarding the first round.
+  `boot-time` now prints per-phase medians (loading / engine / world / lod / motion / weather / post-built frames).
+- The startup trio (stage 37; `engine.frameLog` is their shared data source, recording milliseconds, submission count, shadow-bake flag, and uploaded geometry/texture counts per frame during assembly):
+  `tools/boot-feed.mjs` attributes by component, `tools/boot-compile.mjs` pauses the loop after `built` and manually dissects that frame, and `tools/cpu-profile.mjs` samples line-level via CDP.
+  The last one corrected a misjudgement: the 3.5 s at the top of the CPU profile, `onFirstUse`, was **blocked in the driver waiting for linking** but recorded as self time — disabling
+  `debug.checkShaderErrors` saved not a single millisecond.
+- `tools/zoom-hitch.mjs`: verifies that "startup savings were not moved onto interaction" — approaching close-up both by teleport and by real wheel events,
+  measuring peak frames and the geometries/textures uploaded late (real wheel path: mean 60→63 ms, peak 102→137 ms).
+- `tools/weather-check.mjs`: **presses real keys** in a headless page through every weather tier, asserting that `weather.current` and the sun intensity / fog density / exposure / rain instance count / petal instance count
+  actually change with it (verifying with `setWeather()` would be testing nothing about the input path).
+- Image regression uses `tools/img-diff.mjs` for pixel comparison against a fixed baseline, **and must pin the animation time**
+  (`tools/shoot.mjs --time=3.4`): UV flow and branch sway are wall-clock driven, so not pinning time means comparing how long each run happened to run —
+  which is how stage 34 once misread timing noise as a "merged face flip".
+  Pinned, a re-run of the same build self-diffs 0.08/255; cross-stage baselines are re-established and archived as `docs/ASSET_CHECKLIST.md` advances.
+  **`pctPixelsOver24` was inflated 3× before stage 36** (numerator counted per RGB channel, denominator per pixel); every percentage in this file and the checklist earlier than that stage must be divided by 3 to be a true pixel ratio. `meanAbsDiff` is unaffected.
+- Placement-table reconciliation (`npm run check:placed`): lists assets "in the placement table but not in the scene".
+  Necessary because `placement.ts` swallows build exceptions, and `npm run check` runs in Node (`HAS_DOM === false`) where no canvas code executes at all —
+  a single `ReferenceError` in the browser silently removes an entire asset while every check stays green.
 
-已知不足：
+Known gaps:
 
-- 绿篱、花坛、藤蔓一类仍用「卡片 + 贴图 alpha」做形，平涂下会读成方块；已把樱花系与店前铺面的
-  贴花换成实形，其余还没换。
-- 空中花瓣没有遮挡体概念，会从屋顶穿过去再落到地板上（密度低，肉眼不明显）。
-- 交互帧率 23.5–24.2 fps（1600×900，本机；跨会话不可比，见上表）。瓶颈仍是 CPU 提交次数：
-  剩下的 4492 次里
-  约 3282 次已经是「一个看得见的不同形状 = 一次提交」的下界，保留画质的空间基本见底。
-  再往下必须**少画东西** —— 装配期按档位做细节预算（少摆实例 / 跳过最小件），
-  这与「不简化细节」这条硬约束正面冲突，需要单独拍板，尚未做。
-  （原先记在这里的「逐实例顶点着色器风动」已经实现，见 `core/sway-gpu.js`。）
-- **60 fps 这个目标在当前画面内容量下达不到，且原因不是没优化**（阶段 38 的六个探针）：
-  帧时间模型 `ms ≈ 10.3 µs × 提交数 + 0.31 ms × 百万三角形 + 3.4 ms`（五点拟合，残差 ≤0.3 ms），
-  所以 16.6 ms 的预算只容得下约 1100 次提交，而任何机位都在 2600–4500 次之间。
-  排除了：贴图绑定（全摘 0 ms）、材质换绑（全场共用一个只省 3 ms）、各向异性（1 ms）、
-  alphaTest（0 ms）、属性布局切换（0 ms）、降分辨率（三角形本就只值 1.5 ms）。
-  合批也榨不出空间：视锥内 4408 次提交里只有 **382 件**是「还能再合批的散件」，
-  其余已经是实例批次、静止合并体、透明件与逐件动画件 —— 按规格「每个物件独立建模、独立材质」
-  本来就没有剩余冗余。
-  **已按这条做了第一次取舍（阶段 39）**：全局投影阈值 26 → 90 px，同时把「拆件就读不出来」的
-  资产钉回 26 px（见「实现取舍」），换来持续拖拽 +21~24% 帧率，代价是远处路面杂物变稀
-  （井盖、排水格栅、空调外机风扇、垃圾桶、电线杆铁件）。再往 60 走只剩继续扩大这份取舍，
-  即真正的装配期细节预算 —— 那一步需要单独拍板。
-- `?style=toon` 路径要生成平涂跳过的全部噪点贴图，启动约 2 分钟，只作风格对照，没有为它做过优化。
-- 天气还差几件事：湿地面只作用于**铺面材质**，自行车、贩卖机、车厢外壳这些道具是干的；
-  水花只落在地面，玻璃/車棚/垃圾桶盖这些垂直面没有顺痕与溅起；水洼没有真实倒影
-  （要做需要反射平面或 SSR，与平涂方向是否相容还没定）；
-  平涂模式没有 bloom，夜间的灯只亮不晕；电车与信号灯的节奏不随天气变。
-- 贴花的形状来自贴图的 alpha：把 `TEX.paper()` / `TEX.fabric()` 这类**不透明表面贴图**传给
-  `decal()` 会得到一块实心矩形（路边招牌上曾出现过奶油色横杆）。现在这两个家族在自己的贴图上打
-  `userData.opaqueSurface`，`kit.decal()` 见到就告警 —— 全场景零条，说明这类用法已经清零。
-- 以上指标全部来自本机单张 RTX 4060 + 无头 Chrome 的测量。低端移动设备、集显与高 DPI 屏未覆盖。
+- Hedges, flower beds, and vines still use "card + texture alpha" shapes and read as squares under flat shading; the cherry-blossom family and the storefront paving decals have been converted to real geometry, the rest have not.
+- Airborne petals have no occluder concept and will pass through roofs before landing on the floor (low density, not obvious to the eye).
+- Interactive frame rate is 23.5–24.2 fps (1600×900, local; not comparable across sessions, see the table). The bottleneck is still CPU submission count:
+  of the remaining 4,492 submissions, about 3,282 are already at the lower bound of "one visible distinct shape = one submission", and the room for keeping image quality is essentially exhausted.
+  Going further requires **drawing less** — an assembly-time detail budget per tier (fewer instances, skipping the smallest parts), which directly conflicts with the "do not simplify detail" hard constraint and needs a separate decision. Not done.
+  (The "per-instance vertex-shader wind sway" previously noted here has since been implemented, see `core/sway-gpu.ts`.)
+- **60 fps is unreachable at the current content volume, and the reason is not a lack of optimisation** (six probes in stage 38):
+  the frame-time model is `ms ≈ 10.3 µs × submissions + 0.31 ms × million triangles + 3.4 ms` (five-point fit, residual ≤0.3 ms),
+  so a 16.6 ms budget only fits about 1,100 submissions, while every camera position is between 2,600 and 4,500.
+  Ruled out: texture binding (removing all: 0 ms), material rebinding (one material for the whole scene saves 3 ms), anisotropy (1 ms),
+  alphaTest (0 ms), attribute-layout switches (0 ms), lowering resolution (triangles are only worth 1.5 ms).
+  Batching has no room left either: of the 4,408 submissions in frustum, only **382** are "loose parts that could still be batched",
+  the rest are already instance batches, static merged bodies, transparent parts, and per-object animated parts — by the "every object modelled independently with its own material" spec,
+  there is simply no remaining redundancy.
+  **The first trade-off along this line was made (stage 39)**: global projection threshold 26 → 90 px, with assets that "become unreadable when split" pinned back to 26 px (see "Implementation trade-offs"),
+  buying +21–24% frame rate during continuous dragging, at the cost of sparser road clutter at distance
+  (manhole covers, drainage grates, AC fan blades, bins, pole hardware). Going further toward 60 fps only means widening that trade-off,
+  i.e. a real assembly-time detail budget — which needs a separate decision.
+- The `?style=toon` path has to generate every noise texture that flat shading skips, taking about 2 minutes to start; it exists only for style comparison and has not been optimised.
+- Weather still has gaps: wet ground only affects **paving materials**, while bicycles, vending machines, and tram bodies stay dry;
+  splashes only land on the ground, with no run-off or splash on vertical surfaces such as glass, shelters, or bin lids; puddles have no true reflection
+  (that would need a reflection plane or SSR, and whether it is compatible with the flat-colour direction is undecided);
+  flat-colour mode has no bloom, so night lights glow without halos; tram and signal timing do not change with weather.
+- Decal shapes come from texture alpha: passing an **opaque surface texture** such as `TEX.paper()` / `TEX.fabric()` to
+  `decal()` yields a solid rectangle (a cream-coloured bar once appeared on a roadside sign). Both families now tag their textures with
+  `userData.opaqueSurface`, and `kit.decal()` warns when it sees one — currently zero in the whole scene, so that usage has been eliminated.
+- All figures above come from a single local RTX 4060 with headless Chrome. Low-end mobile devices, integrated GPUs, and high-DPI screens are not covered.

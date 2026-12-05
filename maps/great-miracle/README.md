@@ -1,51 +1,50 @@
-# Sagrada Família · 圣家堂建造时间线
+# Sagrada Família · Construction Timeline
 
+> Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
-> 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
+A procedural 3D architectural showcase based on the Sagrada Família in Barcelona. It opens in blue-hour night; you can follow the main elements growing along an 1882–2026 timeline, or inspect the full plan including all 18 towers.
 
-以巴塞罗那圣家堂为原型的程序化三维建筑展示。默认打开蓝调夜景，可以沿 1882—2026 年时间线查看主要建筑构件的生长过程，也可以查看包含 18 座塔楼的规划全貌。
+[Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) · [Single-file source](./index.html)
 
-[在线预览](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) · [单文件源码](./index.html)
+## Features and interaction
 
-## 功能与交互
+- 3D geometry for the Nativity, Passion, and planned Glory façades, the nave, apse, ambulatory, central tower group, and apostle towers.
+- Perforated stone ribs, angled louvers, tracery, stained glass, summarised sculpture groups, coloured tower crowns, and fruit finials.
+- A year-by-year slider from 1882 to 2026, key milestone nodes, construction-history playback, and unbuilt outlines.
+- Daylight and blue-hour night, with architectural uplighting, glowing stained glass, soft tower-crown light, and park lighting changing together.
+- Drag to orbit, scroll to zoom, right-drag to pan, click a building to focus, preset close-ups, and one-click reset to panorama.
+- Touch: one-finger rotate, two-finger zoom and pan; manual control stops the auto-orbit.
+- On-demand rendering while static, cached static shadows, and merged or instanced repeated parts.
 
-- 诞生立面、受难立面、荣耀立面规划、中殿、后殿、回廊、中央塔群与宗徒塔的三维几何建模。
-- 开孔石肋、斜置百叶、窗棂、彩窗、概括性雕塑群、彩色塔冠和果实尖顶。
-- 1882—2026 年逐年滑块、关键年份节点、建造历程播放和未建轮廓。
-- 日间与蓝调夜景切换，建筑投光、发光彩窗、塔冠柔光和公园照明同步变化。
-- 鼠标拖动环绕、滚轮缩放、右键平移、点击建筑聚焦、预设特写与一键恢复全景。
-- 触屏单指旋转、双指缩放和平移；手动控制时停止自动环绕。
-- 静止时按需渲染，静态阴影缓存，重复构件合并或实例化。
+Shortcuts: `D` daylight, `N` blue hour, `O` auto-orbit, `R` reset panorama, Space to play or pause the construction history. With the timeline focused, the arrow keys step year by year.
 
-快捷键：`D` 日间、`N` 蓝调、`O` 自动环绕、`R` 恢复全景、空格播放或暂停建造历程。选中时间线后，可用方向键逐年调整。
+## Running and stack
 
-## 运行方式与技术栈
+`index.html` contains the complete HTML, CSS, JavaScript, modelling, and interaction code. Nothing to build, and it does not load a ready-made Sagrada Família model. It uses Three.js 0.170.0, OrbitControls, and BufferGeometryUtils loaded from a CDN; fonts load from Google Fonts with a system-font fallback.
 
-`index.html` 内含完整 HTML、CSS、JavaScript、建模与交互代码，无需构建，也不加载现成的完整圣家堂模型。使用 Three.js 0.170.0、OrbitControls 和 BufferGeometryUtils，通过 CDN 加载；字体通过 Google Fonts 加载，并提供系统字体回退。
-
-联网后用支持 WebGL 2 的现代 Chrome 或 Edge 直接打开 `index.html`，或在仓库根目录运行：
+With a network connection, open `index.html` directly in a modern Chrome or Edge that supports WebGL 2, or run from the repository root:
 
 ```sh
 python -m http.server 8000
 ```
 
-然后访问 <http://localhost:8000/sagrada-familia/>。
+Then visit <http://localhost:8000/sagrada-familia/>.
 
-## 史实、验证与边界
+## History, verification, and limits
 
-2026 年指耶稣塔外部落成，整座圣家堂仍有工程继续进行。“规划全貌”展示包括荣耀立面及其塔楼在内的设计愿景，不表示 2026 年已经全部建成，也不承诺全堂最终竣工日期。
+"2026" refers to the external completion of the Jesus Tower; construction on the whole basilica continues. The "full plan" view shows the design vision, including the Glory façade and its towers — it does not mean everything was finished in 2026, nor does it promise a final completion date for the whole church.
 
-时间线按公开里程碑组织，阶段之间的构件生长采用示意性插值。建筑比例与主要结构参考公开资料；局部雕像、雕饰和部分屋面构件为程序化概括性重建，并非测绘模型。周边街区、公园和水池为艺术化环境设计。
+The timeline follows published milestones; growth between stages uses indicative interpolation. Proportions and main structure follow public sources; individual statues, ornament, and some roof elements are summarised procedural reconstructions, not survey models. The surrounding blocks, park, and pool are an artistic environment design.
 
-已在 Chromium 中检查本地直接打开、默认蓝调与加载页状态、昼夜切换、时间线与规划全貌、自动环绕与手动接管、预设特写、点击聚焦、缩放平移、窗口缩放及手机布局。预设中央塔特写已保留十字架顶部空间。静止状态验证未持续重绘；未将该结果等同于所有设备上的性能保证。
+Checked in Chromium: opening the file locally, default blue-hour and loading states, day/night switching, timeline and full plan, auto-orbit and manual takeover, preset close-ups, click focus, zoom and pan, window resizing, and mobile layout. The central-tower preset keeps headroom for the cross. Static states were verified not to redraw continuously; this is not a performance guarantee for all devices.
 
-资料来源：
+Sources:
 
-- [圣家堂官方建造历史](https://sagradafamilia.org/en/history-of-the-temple)
-- [官方福音书作者塔结构说明](https://sagradafamilia.org/en/-/la-sagrada-familia-culminara-a-finals-d-any-les-torres-dels-evangelistes-marc-i-lluc)
-- [官方耶稣塔与十字架施工日志](https://blog.sagradafamilia.org/en/phases-construction-jesus-tower/)
+- [Official construction history](https://sagradafamilia.org/en/history-of-the-temple)
+- [Official note on the Evangelist towers](https://sagradafamilia.org/en/-/la-sagrada-familia-culminara-a-finals-d-any-les-torres-dels-evangelistes-marc-i-lluc)
+- [Official Jesus Tower and cross construction log](https://blog.sagradafamilia.org/en/phases-construction-jesus-tower/)
 
-## 主生成提示（原文）
+## Original prompt (Chinese)
 
 ```text
 请使用 HTML、CSS、JavaScript 和 Three.js，制作一个可以在浏览器中直接运行的「巴塞罗那圣家堂」3D 建筑展示页面，并支持通过时间线选择建造年份、动态展示对应建设阶段的项目。
@@ -106,7 +105,7 @@ python -m http.server 8000
 请将主要精力投入真实建筑的高精度复刻、复杂三维细节、整体场景美感、具有丰富层次和真实光源关系的建筑夜景，以及时间线驱动的建造过程展示。直接交付完整可运行的 HTML 文件。
 ```
 
-## 后续调整请求（原文）
+## Follow-up request (Chinese)
 
 ```text
 默认为蓝调，整体再对一下

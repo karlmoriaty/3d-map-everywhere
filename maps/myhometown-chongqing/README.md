@@ -1,63 +1,62 @@
-# 重庆 8D 山城雨夜微缩沙盘 · CHONGQING 8D RAIN BOX
+# CHONGQING 8D RAIN BOX
 
+> Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
-> 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
+A museum-grade 1:150 cutaway diorama of Chongqing's 8D mountain city: below ground, a subway boring through the mountain and a 1969 air-raid-shelter hotpot cave; at street level, bluestone steps, Bayu stilt houses, and yellow taxis; overhead, the Liziba monorail running through a building and the Yangtze cableway. Three climates, a three-tier exploded view, and a procedural soundscape.
 
-1:150 博物馆级重庆 8D 山城立体剖面微缩沙盘：从地下穿山地铁与 1969 人防防空洞老火锅，到地面青石板梯坎、巴渝吊脚楼与黄色出租车，再到空中李子坝单轨穿楼与长江索道，支持三档气候、三层剖面拆解与程序化原声。
+[Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [Original prompt](#original-prompt) · [Back to the portfolio](../README.md)
 
-[在线预览](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [主生成提示（原文）](#主生成提示原文) · [返回项目合集](../README.md)
+![The diorama running](../assets/project-thumbnails/chongqing-8d-rain-box.webp)
 
-![重庆 8D 山城雨夜微缩沙盘实际运行画面](../assets/project-thumbnails/chongqing-8d-rain-box.webp)
+## Generation notes
 
-## 生成模型信息
+- **AI model**: Gemini 4 Neon (High)
+- **Environment**: Antigravity IDE (end-to-end procedural modelling, shader and texture generation, offline single-file packaging, and Chromium self-check)
 
-- **AI 模型**：Gemini 4 Neon (High)
-- **协作环境**：Antigravity IDE（全流程程序化建模、着色器与纹理生成、离线单文件打包与 Chromium 实景自检）
+## Highlights
 
-## 功能亮点
+- **Three-tier 8D vertical cutaway**:
+  - **TIER +1 (+14 m to +18 m)**: a seven-storey mosaic-tiled apartment block (protruding security cages, AC units, rooftop water tanks, solar heater, neon signs), a three-to-five-floor hollowed tunnel with the "Liziba Station · LIZIBA" gantry, a four-car straddle monorail on Line 2, and the red-and-white Yangtze cableway cabin with its steel truss pylons gliding over the rooftops.
+  - **TIER 0 (0 m to +7 m)**: moss-stained sandstone retaining walls, rain-slick bluestone steps, Bayu stilt houses (stilt columns, *meirenkao* balustrades, dougong brackets, 3D instanced small grey roof tiles, upturned eaves), three real recessed warm-lit shop interiors ("Chongqing Old Hotpot", "Mountain City Noodles · Bingfen", "Mountain City Teahouse"), 2,400+ GPU-instanced weeping banyan foliage clusters with fallen leaves, three yellow 渝A taxis, pedestrians with eight-rib umbrellas, utility poles with crisscrossing overhead wires, storm drains, manhole covers, and parked delivery e-scooters.
+  - **TIER -1 (-10 m)**: an open brass-framed underground section (front glass removed) — on the left, the "Hongya Yuxiang Station" shield-tunnel platform with tactile paving and a three-car red-and-silver metro train; on the right, the "★ Air-Raid Shelter · 1969 ★" red-brick vaulted hotpot cave with Edison string lights, red lanterns, and four tables of boiling nine-grid hotpots.
+- **Three climates and a convergence mode**: `巴山夜雨` (rainy neon night with GLSL wet puddles, neon reflections, and three-layer raindrop ripples), `江城晴午` (warm golden-hour sun, umbrellas automatically fold away), and `山城初雪` (matte snow on the tiles, fallen leaves hidden, zero bloom whiteout). Press `Space` to trigger a synchronised convergence of monorail, cableway, taxis, and subway.
+- **Three-tier exploded view with CAD callouts**: press `4` to split the three tiers vertically along a glowing ruler, projecting eight Chinese CAD callout cards with collision avoidance (zero overlap, zero out-of-bounds).
+- **Procedural mountain-city soundscape**: press `M` for WebAudio-synthesised rain on tiles, a pentatonic guqin/felt-piano melody, a bronze cableway bell, and a subway arrival chime.
 
-- **三层 8D 山城垂直剖面**：
-  - **TIER +1（+14m 至 +18m）**：7 层马赛克居民楼（凸出式防盗网、空调外机、楼顶水箱、太阳能热水器与霓虹招牌）、三至五层镂空涵洞与「李子坝站 · LIZIBA」牌坊、4 节编组 2 号线跨座式单轨列车，以及凌空掠过屋脊的红白长江索道轿厢与钢桁架塔。
-  - **TIER 0（0m 至 +7m）**：青苔砂岩堡坎、雨夜青石板梯坎、巴渝吊脚楼（吊脚立柱、美人靠、斗拱、3D 实例化小青瓦与飞檐翘角）、三间实景 3D 纵深暖光商铺（「重庆老火锅」「山城小面 · 冰粉」「山城茶馆」）、2,400+ GPU 实例化羽状枝叶黄桷树与落叶、3 辆渝A 黄色出租车、8 骨雨伞行人、电线杆与交错架空线、雨水篦子、井盖及外卖电瓶车。
-  - **TIER -1（-10m）**：开放式黄铜边框地下剖面（已移除前侧玻璃），左侧为「洪崖雨巷站」穿山盾构地铁站台、黄盲道与 3 节流线型红银地铁列车，右侧为「★ 人防防空洞 · 1969 ★」红砖拱顶地下老火锅洞穴、爱迪生灯串、红灯笼与四桌沸腾九宫格火锅。
-- **三种山城气候与交汇模式**：支持 `巴山夜雨`（GLSL 湿润水洼霓虹倒影与三层雨滴涟漪）、`江城晴午`（青瓷至杏色暖阳，自动收起雨伞）和 `山城初雪`（哑光小青瓦积雪、自动隐藏落叶、零过曝泛光）；按 `Space` 触发单轨、索道、出租车与地铁同步交汇。
-- **三层剖面拆解与 CAD 标注**：按 `4` 沿发光标尺垂直拆解三层结构，自动投影 8 张中文 CAD 标注卡片并进行碰撞避让（零重叠、零越界）。
-- **程序化山城原声**：按 `M` 开启 WebAudio 实时合成的瓦檐细雨、五声音阶古琴/毡音钢琴旋律、索道铜铃与地铁到站提示音。
+## Stack
 
-## 技术栈
+TypeScript, Three.js 0.172, Vite 6, `vite-plugin-singlefile`, WebGL 2, and the WebAudio API. Every geometry, Canvas2D texture, GLSL shader, offscreen PMREM environment map, and sound effect is generated locally — zero external network requests, zero CDN dependencies.
 
-TypeScript、Three.js 0.172、Vite 6、`vite-plugin-singlefile`、WebGL 2 与 WebAudio API。全部几何体、Canvas2D 纹理、GLSL 着色器、离屏 PMREM 环境贴图和音效均在本地程序化生成，零外部网络请求与 CDN 依赖。
+## Running and building
 
-## 运行与构建
-
-可直接使用浏览器打开离线构建产物 [dist/index.html](./dist/index.html) 或单文件版 [dist-wall/index.html](./dist-wall/index.html)。本地开发与重新构建需要 Node.js 22+：
+Open the offline build [dist/index.html](./dist/index.html) or the single-file build [dist-wall/index.html](./dist-wall/index.html) directly in a browser. Local development and rebuilding need Node.js 22+:
 
 ```bash
 npm install
-npm run dev          # 本地开发预览
-npm run build        # 标准静态构建 -> dist/
-npm run build:wall   # 离线单文件构建 -> dist-wall/index.html
+npm run dev          # local dev preview
+npm run build        # standard static build -> dist/
+npm run build:wall   # offline single-file build -> dist-wall/index.html
 ```
 
-## 目录结构
+## Layout
 
-| 文件 | 用途 |
+| File | Purpose |
 | --- | --- |
-| `dist/index.html`、`dist-wall/index.html` | 可直接运行的静态构建与离线单文件构建 |
-| `src/main.ts` | Three.js 场景、选择性泛光后处理、相机预设、交互与自动化钩子 |
-| `src/scene/plinth.ts` | 深胡桃木与拉丝黄铜展台、铭牌及三层拆解标尺 |
-| `src/scene/tierSky.ts` | TIER +1：李子坝单轨穿楼、2 号线跨座式单轨与长江索道 |
-| `src/scene/tierStreet.ts` | TIER 0：青石板梯坎、巴渝吊脚楼、实景商铺、黄桷树与雨夜街景 |
-| `src/scene/tierSubway.ts` | TIER -1：穿山地铁洪崖雨巷站与 1969 防空洞地下老火锅剖面 |
-| `src/textures.ts`、`src/shaders.ts` | 程序化 Canvas2D 纹理、湿润路面与雨滴涟漪 GLSL 着色器 |
-| `src/weather.ts`、`src/audio.ts`、`src/callouts.ts` | 三档气候与粒子、WebAudio 山城原声、8 张 CAD 拆解标注布局 |
+| `dist/index.html`, `dist-wall/index.html` | Runnable static build and offline single-file build |
+| `src/main.ts` | Three.js scene, selective bloom post-processing, camera presets, interaction, and automation hooks |
+| `src/scene/plinth.ts` | Dark-walnut and brushed-brass plinth, nameplate, and three-tier explode ruler |
+| `src/scene/tierSky.ts` | TIER +1: Liziba monorail through the building, Line 2 straddle monorail, Yangtze cableway |
+| `src/scene/tierStreet.ts` | TIER 0: bluestone steps, Bayu stilt houses, shop interiors, banyan trees, rainy street |
+| `src/scene/tierSubway.ts` | TIER -1: Hongya Yuxiang shield-tunnel station and the 1969 shelter hotpot cave |
+| `src/textures.ts`, `src/shaders.ts` | Procedural Canvas2D textures, wet-road and raindrop-ripple GLSL shaders |
+| `src/weather.ts`, `src/audio.ts`, `src/callouts.ts` | Three climates and particles, WebAudio soundscape, eight CAD callout layouts |
 
-## 验证与边界
+## Verification and limits
 
-- 已在 Headless Chrome（`1440×810`）实测加载离线构建产物，覆盖雨夜全景、梯坎街景、地下剖面、江城晴午、山城初雪与三层剖面拆解 6 组视图：外部网络请求为 `0`，控制台错误与警告均为 `0`，拆解模式 8 张标注卡重叠数与越界数均为 `0`。
-- 场景为 1:150 艺术微缩沙盘模型，融合李子坝、洪崖洞/十八梯、长江索道与重庆防空洞意象，不作为真实建筑工程测绘图纸。
+- The offline build was tested in headless Chrome (1440×810) across six views — rainy-night panorama, stepped street, underground section, golden-hour, first snow, and the three-tier exploded view: **0 external network requests**, **0 console errors or warnings**, and **0 overlapping or out-of-bounds callout cards** in exploded mode.
+- The scene is a 1:150 artistic diorama combining the imagery of Liziba, Hongyadong/Shibati, the Yangtze cableway, and Chongqing's air-raid shelters. It is not a survey-grade engineering drawing.
 
-## 主生成提示（原文）
+## Original prompt
 
 ```markdown
 # CHONGQING 8D RAIN BOX // 重庆 8D 山城雨夜微缩沙盘

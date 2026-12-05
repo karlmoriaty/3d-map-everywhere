@@ -1,49 +1,50 @@
-# 圣诞快乐（Merry Christmas）
+# Merry Christmas
 
-一个 **实时 3D 可交互圣诞主题房间**，基于 **Three.js + SparkJS（3D 高斯泼溅） + Web Audio API** 构建，浏览器内 60 FPS 实时渲染，支持 360° 第一人称漫游、点击拆礼盒高斯粒子爆炸等操作。
----
-
-## 核心交互亮点
-
-- **360° 暖琥珀电影级生活舱**：正面舷窗看到发光地球，房间内内包含暖调生活床铺、常春藤、圣诞袜、星芒圣诞树、三层阻尼抽屉书桌、后舱气闸门、黑胶唱片机与彩灯。
-- **6 个可点击圣诞礼盒（真实高斯泼溅 + 3D 潮玩）**：
-  - 1 号礼盒内置真实 3D Gaussian Splatting 模型（`woobles.spz`），其余 5 个礼盒内置优化后的 3D 潮玩模型（`.glb`）；
-  - 点击礼盒触发 **SparkJS 高斯粒子爆炸 + 3D 爱心绽放 + 满地弹跳糖果珠**，再次点击任意糖果珠还会炸出漂浮爱心。
-- **丰富物理与细节彩蛋**：
-  - 点击圣诞树摇落黄铜铃铛；
-  - 点击床铺触发局部软压褶皱或掀起被角，露出手写圣诞明信片；
-  - 点击书桌三层抽屉可逐层拉开（藏有拍立得、拐杖糖与迷你礼盒）；
-  - 点击后舱黑胶唱片机与气闸门转盘均有独立交互反馈。
-- **一键穿窗飞向深空与工程模式**：
-  - 按 `V` 平滑穿过舷窗玻璃飞至飞船外景，360° 绕飞巨型圣诞飞船与月球；
-  - 按 `G`（或点击树顶星）开启全舱 **零重力悬浮**；
-  - 按 `E` 切换高对比暖金 **工程线框 + 点云透视模式**。
+A **real-time, interactive 3D Christmas room** built with **Three.js + SparkJS (3D Gaussian splatting) + Web Audio API**. It renders at 60 FPS in the browser and supports 360° first-person roaming, click-to-open gift boxes with Gaussian particle bursts, and more.
 
 ---
 
-## 操作键位一览
+## Interaction highlights
 
-| 按键 / 操作 | 功能说明 |
+- **A 360° warm-amber, cinematic living cabin**: a glowing Earth through the forward porthole, and inside — a warm bunk, ivy, Christmas stockings, a star-topped tree, a desk with three damped drawers, an aft airlock door, a vinyl record player, and string lights.
+- **Six clickable gift boxes (real Gaussian splats + 3D designer toys)**:
+  - Box 1 contains a real 3D Gaussian Splatting model (`woobles.spz`); the other five contain optimised 3D designer-toy models (`.glb`);
+  - Clicking a box triggers a **SparkJS Gaussian particle burst + blooming 3D hearts + candy beads bouncing across the floor**. Clicking any candy bead bursts out a floating heart.
+- **Physics and detail easter eggs**:
+  - Click the tree to shake down brass bells;
+  - Click the bunk for a local soft dent or to lift the corner of the blanket, revealing a handwritten Christmas postcard;
+  - Click the three desk drawers to pull them out one by one (a Polaroid, a candy cane, and a mini gift box are hidden inside);
+  - The aft record player and the airlock wheel each have their own interaction feedback.
+- **One-key flight through the window and engineering mode**:
+  - Press `V` to glide through the porthole glass to the ship exterior and orbit the giant Christmas ship and the Moon in 360°;
+  - Press `G` (or click the star atop the tree) for whole-cabin **zero-gravity float**;
+  - Press `E` for the high-contrast warm-gold **engineering wireframe + point-cloud x-ray mode**.
+
+---
+
+## Controls
+
+| Key / action | Function |
 | :--- | :--- |
-| `W / A / S / D` | 第一人称舱内漫游 / 深空外景飞行（按住 `Shift` 加速） |
-| `C` | 蹲下 / 站起视角切换 |
-| **鼠标右键拖拽** | 阻尼平滑环视视角 |
-| **鼠标左键点击** | 与礼盒、糖果珠、圣诞树、床铺、抽屉、黑胶机、气闸门交互 |
-| `F` | 锁定准星 FPS 自由漫游模式（按 `Esc` 退出） |
-| `V` | 舱内 ⇄ 穿窗飞至深空飞船外景 |
-| `G` | 开启 / 关闭全舱零重力悬浮 |
-| `E` | 开启 / 关闭工程线框与点云模式 |
-| `H` | 隐藏 / 显示所有界面 HUD（录屏模式） |
+| `W / A / S / D` | First-person cabin roaming / deep-space exterior flight (hold `Shift` to accelerate) |
+| `C` | Crouch / stand camera height |
+| **Right-mouse drag** | Damped, smooth look-around |
+| **Left-mouse click** | Interact with gift boxes, candy beads, the tree, the bunk, drawers, the record player, and the airlock door |
+| `F` | Lock the crosshair and enter FPS free-roam (press `Esc` to exit) |
+| `V` | Cabin ⇄ fly through the window to the deep-space ship exterior |
+| `G` | Toggle whole-cabin zero-gravity float |
+| `E` | Toggle engineering wireframe and point-cloud mode |
+| `H` | Hide / show all HUD elements (recording mode) |
 
 ---
 
-## 本地一键运行
+## Running locally
 
-需要本机已安装 [Node.js](https://nodejs.org/)（推荐 18+ 版本）。
+You need [Node.js](https://nodejs.org/) installed (18+ recommended).
 
-启动后在终端中按提示打开 `http://127.0.0.1:5173` 即可在浏览器中实时游玩（建议使用 Chrome / Edge，开启硬件加速体验最佳）。
+After starting, open `http://127.0.0.1:5173` as the terminal prompts (Chrome or Edge with hardware acceleration is recommended).
 
-如需构建静态生产包：
+To build a static production bundle:
 
 ```bash
 npm run build
@@ -51,14 +52,14 @@ npm run build
 
 ---
 
-## 技术栈
+## Stack
 
-- **3D 渲染引擎**：`three@0.180.0`（WebGL2 + UnrealBloomPass 后处理）
-- **3D 高斯泼溅**：`@sparkjsdev/spark`
-- **3D 玩偶资产**：GPT-image 生成，经 `@gltf-transform` 网格简化与 WebP 纹理压缩
-- **交互音效**：原生 Web Audio API 实时程序化合成（零外部音频依赖）
-- **构建工具**：`Vite 7`
+- **3D engine**: `three@0.180.0` (WebGL2 + UnrealBloomPass post-processing)
+- **3D Gaussian splatting**: `@sparkjsdev/spark`
+- **3D toy assets**: generated with GPT-image, mesh-simplified and WebP-compressed with `@gltf-transform`
+- **Interaction audio**: procedural synthesis in real time with the native Web Audio API (zero external audio dependencies)
+- **Build tool**: `Vite 7`
 
 ---
 
-版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere) · [作品集说明](../../README.md) · [素材说明](../../ASSETS.md)
+Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere) · [Portfolio README](../../README.md) · [Asset notes](../../ASSETS.md)

@@ -1,106 +1,104 @@
-# 三坊七巷 · 坊巷漫游
+# Ordinary Alley · A Walk Through the Lanes
 
+> Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
-> 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
+An interactive 3D cultural guide to Fuzhou's Three Lanes and Seven Alleys, built on real OpenStreetMap street and building footprints with Three.js. White walls, tiled roofs, window tracery, gables, and trees are stylised models — not photographic panoramas and not survey-grade reconstructions.
 
-基于 Three.js 和真实 OpenStreetMap 街巷、建筑平面轮廓的交互式三维文化导览。白墙、瓦顶、窗棂、山墙和树木为风格化建模，并非摄影全景或测绘级实景模型。
+Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/>
 
-在线预览：<https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/>
-
-## 主生成提示（原文）
+## Original prompt (Chinese)
 
 > 根据网上的地图，实现一个3D的三坊七巷旅游全景图，要求可以交互、滚轮缩放，点击某个地点后，可以自动飞过去。
 
-## 功能亮点
+## Highlights
 
-- 真实 OpenStreetMap 街巷与建筑平面轮廓：901 个建筑、107 段道路、294 个庭院内孔、20 个导览地点。
-- 3D 白墙黛瓦古厝沙盘：道路、水体、公园、院落、马鞍墙、屋脊、窗棂、树木和街灯形成可读的街区层次。
-- 支持左键拖拽旋转、右键拖拽平移、滚轮缩放，点击景点标签或左侧目录后相机平滑飞行。
-- 支持景点搜索、名人故居/文化古迹/街巷筛选、3D/俯瞰视角、朝北、标签显隐和日夜切换。
-- 内置五站空中漫游，可暂停、继续、手动跳转下一站或结束漫游；移动端支持触控操作。
-- 所有近似坐标会显示“位置示意”，页面保留 © OpenStreetMap contributors 和 ODbL 许可入口。
+- Real OpenStreetMap street and building footprints: 901 buildings, 107 road segments, 294 courtyard holes, and 20 guide locations.
+- A 3D diorama of white-walled, dark-tiled courtyard houses: roads, water, parks, courtyards, saddle gables, roof ridges, window tracery, trees, and street lamps build a readable neighbourhood hierarchy.
+- Left-drag to rotate, right-drag to pan, scroll to zoom; clicking a place label or an entry in the left index flies the camera there smoothly.
+- Place search, filters for former residences / cultural sites / lanes, 3D and top-down views, face north, label visibility, and day/night switching.
+- A five-stop aerial tour you can pause, resume, skip to the next stop, or end; touch controls on mobile.
+- Approximate coordinates are labelled "indicative position", and the page keeps the © OpenStreetMap contributors notice and an ODbL licence entry.
 
-## 技术栈
+## Stack
 
-| 依赖 | 版本 | 用途 |
+| Dependency | Version | Purpose |
 | --- | --- | --- |
-| Three.js | 0.180.x | 3D 场景、建筑建模、轨道相机和标签投影 |
-| Vite | 6.x | 开发服务器和静态构建 |
-| JavaScript / CSS | ES modules | 导览交互、响应式界面和程序化材质 |
+| Three.js | 0.180.x | 3D scene, building modelling, orbit camera, label projection |
+| Vite | 6.x | Dev server and static build |
+| TypeScript / CSS | ES modules | Guide interaction, responsive UI, procedural materials |
 
-## 运行与部署
+## Running and deploying
 
-需要 Node.js 20.19+ 或 22.12+。
+Node.js 20.19+ or 22.12+ required.
 
 ```sh
 npm install
 npm run dev
 ```
 
-以终端输出的本地地址为准。端口被占用时，Vite 会自动使用下一个端口。
+Use the local address the terminal prints. If the port is taken, Vite picks the next one automatically.
 
 ```sh
 npm run build
 npm run preview
 ```
 
-`dist/` 可部署到静态网站服务的根目录。地图数据、程序生成的材质和图标随项目打包，运行时不依赖第三方地图 API、在线字体或密钥。首次安装依赖需要网络。
+`dist/` can be deployed to the root of any static host. Map data, procedurally generated materials, and icons ship with the project; at runtime there is no third-party map API, online font, or API key. The first dependency install needs a network connection.
 
-GitHub Pages 直接托管提交后的 `dist/`：
+GitHub Pages serves the committed `dist/` directly:
 
 ```sh
 npm ci
 npm run build
 ```
 
-在仓库根目录执行 `python3 -m http.server 8123` 后访问 `/sanfang-qixiang-atlas/dist/`，也可以使用 `npm run preview` 检查构建产物。
+Alternatively run `python3 -m http.server 8123` from the repository root and open `/sanfang-qixiang-atlas/dist/`, or use `npm run preview` to inspect the build output.
 
-## 交互
+## Interaction
 
-- 左键拖拽旋转，右键拖拽平移，滚轮或工具栏缩放；触屏支持单指旋转、双指缩放和平移。
-- 点击地图标签或景点目录，镜头平滑飞往对应地点并展示介绍。
-- 按名称、街巷、地址或介绍内容搜索，可筛选名人故居、文化古迹和街巷。
-- 支持三维/俯瞰视角、朝北、恢复全景、标签显隐及日夜切换。
-- 五站空中漫游支持暂停、继续、下一站及结束；直接拖动地图会暂停漫游。
-- 地图获得键盘焦点后，方向键平移，`+` / `-` 缩放，`Home` 恢复全景；`/` 搜索，`Esc` 关闭详情。
-- 适配桌面、手机竖屏和低高度横屏，尊重系统的减少动画偏好。
+- Left-drag to rotate, right-drag to pan, scroll or toolbar to zoom; touch supports one-finger rotate and two-finger zoom and pan.
+- Click a map label or a place in the index to fly the camera there and open its description.
+- Search by name, lane, address, or description text; filter by former residence, cultural site, or lane.
+- 3D / top-down view, face north, reset panorama, label visibility, and day/night switching.
+- The five-stop aerial tour supports pause, resume, next stop, and end; dragging the map pauses it.
+- With the map focused, arrow keys pan, `+` / `-` zoom, `Home` resets the panorama; `/` focuses search, `Esc` closes the detail panel.
+- Adapts to desktop, portrait phones, and short landscape screens, and respects the system's reduced-motion preference.
 
-## 数据及精度
+## Data and accuracy
 
-使用 WGS84 坐标。街区原点为 `[119.2916, 26.085]`，场景 x 向东、z 向南，单位为米。901 个建筑轮廓、107 段道路及 294 个庭院内孔来自保存的 OSM 快照；20 个导览地点含逐点来源和精度标识。
+WGS84 coordinates are used. The block origin is `[119.2916, 26.085]`; scene x runs east and z runs south, in metres. The 901 building footprints, 107 road segments, and 294 courtyard holes come from a saved OSM snapshot; the 20 guide locations each carry per-point sources and accuracy flags.
 
-小黄楼、二梅书屋及光禄吟台使用相应街段附近的近似位置，详情标注“位置示意”。虚线路线表示参观顺序，不提供实地步行导航。建筑高度、屋顶形式与装饰不是测绘数据。
+Xiaohuanglou, Ermai Shuwu, and Guangluyintai use approximate positions near their respective street segments and are marked "indicative position" in the detail panel. The dashed route shows visiting order, not on-the-ground walking directions. Building heights, roof forms, and ornament are not survey data.
 
-完整来源和许可见 [sources.md](sources.md)。地图数据 © OpenStreetMap contributors，遵循 ODbL。
+Full sources and licences are in [sources.md](sources.md). Map data © OpenStreetMap contributors, under ODbL.
 
-已验证：`npm run build`、生产静态资源加载、桌面/竖屏/低高度横屏布局、滚轮缩放、拖拽旋转、搜索筛选、点击飞行、俯瞰与日夜切换、空中漫游控制。
+Verified: `npm run build`, production static asset loading, desktop / portrait / short-landscape layouts, scroll zoom, drag rotate, search and filtering, click-to-fly, top-down and day/night switching, and aerial-tour controls.
 
-## 结构
+## Structure
 
-- `src/main.js`：导览界面、相机飞行、交互、路线与标签投影。
-- `src/district.js`：建筑轮廓建模、庭院、屋顶、实例化装饰与道路。
-- `src/style.css`：响应式布局与视觉样式。
-- `public/data/map.geojson`、`places.json`：随站点部署的地图数据。
-- `public/data/osm-source.xml`、`prepare_map.py`：原始数据与转换脚本。
-- `dist/`：GitHub Pages 使用的静态构建产物。
+- `src/main.ts`: guide UI, camera flights, interaction, route and label projection.
+- `src/district.ts`: building footprint modelling, courtyards, roofs, instanced ornament, and roads.
+- `src/style.css`: responsive layout and visual styling.
+- `public/data/map.geojson`, `places.json`: map data deployed with the site.
+- `public/data/osm-source.xml`, `prepare_map.py`: raw data and conversion script.
+- `dist/`: the static build used by GitHub Pages.
 
-重新生成 GeoJSON：`python public/data/prepare_map.py`。更换地图范围后需要同步来源文档和 README 中的数据数量。
+Regenerate the GeoJSON with `python public/data/prepare_map.py`. After changing the map extent, update the source document and the counts in this README.
 
-## 爱心树与实景照片
+## Heart tree and real photographs
 
-新增南后街爱心树独立模型：心形双叶树冠、分叉树干、板根与气根，点击可飞往近景。树位为街段示意定位。
+A dedicated model of the heart tree on Nanhou Street: a heart-shaped double-lobed canopy, forked trunk, buttress roots, and aerial roots; click it to fly in for a close-up. Its position is indicative for the street segment.
 
-20 个地点的详情均配有 Wikimedia Commons 实景照片，点击可放大查看；支持滚轮及按钮缩放（100%–400%）、放大后拖动、重置、Esc 或关闭按钮返回详情。图片随站点部署，手机端保留完整大图比例。
+All 20 locations have real photographs from Wikimedia Commons in their detail panel, click to enlarge; scroll or button zoom (100%–400%), drag when enlarged, reset, and `Esc` or the close button to return. Images ship with the site, and full image proportions are preserved on mobile.
 
-照片由各自作者按 CC BY-SA 授权，不属于代码的 MIT 许可范围。作者、来源、许可见 `public/data/photos.json` 与 [sources.md](sources.md)。发布版本仅做尺寸优化和 JPEG 压缩；景点预览为容器裁切。
+Photographs are licensed CC BY-SA by their respective authors and are not covered by the code's MIT licence. Authors, sources, and licences are in `public/data/photos.json` and [sources.md](sources.md). The published version only resizes and recompresses to JPEG; the place preview is a container crop.
 
-- `src/heart-tree.js`：爱心树细节建模。
-- `src/photos.js`：照片详情与可缩放查看器。
-- `public/photos/`：20 张本地实景照片。
+- `src/heart-tree.ts`: heart-tree detail modelling.
+- `src/photos.ts`: photo detail and zoomable viewer.
+- `public/photos/`: 20 local photographs.
 
+## TopoExport layout comparison
 
-## TopoExport 布局比对
+On 2026-09-23, Overture Buildings 2026 was exported and cross-checked against the common coverage: 899 existing footprints matched, 216 new non-overlapping footprints were added, 63 of them inside the core area. The project now holds 1,117 building polygons (901 from OSM + 216 supplementary) while keeping the original 294 courtyard holes.
 
-2026-09-23 已导出 Overture Buildings 2026 并按共同覆盖范围核对：原有 899 个轮廓匹配，新增 216 个不重叠轮廓，其中 63 个位于核心区。项目现有 1117 个建筑 Polygon（901 个 OSM + 216 个补充），保留原有 294 个庭院孔洞。
-
-[查看对比图](comparison/building-comparison.png) · [方法、范围与许可](comparison/README.md)。新增轮廓是地图数据补充，未经实地测绘核实。
+[View the comparison image](comparison/building-comparison.png) · [Method, scope, and licence](comparison/README.md). The added footprints supplement the map data and have not been verified by field survey.

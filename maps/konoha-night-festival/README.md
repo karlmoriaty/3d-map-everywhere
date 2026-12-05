@@ -1,20 +1,20 @@
-# 木叶村 · 深蓝夏夜祭典
+# Konoha Village · Deep Blue Summer Night Festival
 
-以《火影忍者》木叶村为主题的可试玩同人地图。
+A playable fan map themed on the Hidden Leaf Village from *Naruto*.
 
-[试玩木叶村](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) · [返回地图作品集](https://karlmoriaty.github.io/3d-map-everywhere/)
+[Play Konoha Village](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) · [Back to the portfolio](https://karlmoriaty.github.io/3d-map-everywhere/)
 
-打开网页后可观看开场运镜，或选择一乐、大门、夜樱和全景四个机位。按 M 切换赏景与第三人称漫步。漫步时用 WASD 移动、Shift 疾跑、空格跳跃、拖动鼠标调整视角。按 H 可隐藏界面，按 R 重播开场。
+The page opens with a cinematic camera move; you can also pick one of four positions: Ichiraku, the village gate, night cherry blossoms, and panorama. Press M to switch between sightseeing and third-person walking. While walking, use WASD to move, Shift to sprint, Space to jump, and drag the mouse to look around. Press H to hide the UI, R to replay the opening.
 
-从作品集根目录安装依赖并预览本地图。
+Install dependencies from the portfolio root and preview this map.
 
 ```sh
 npm ci
 npm run dev --workspace konoha-night-festival
 ```
 
-网页使用 Three.js、Draco 和 Blender 烘焙光照。主角运行模型内含待机、步行、疾跑与跳跃四段动画。 [素材说明](../../ASSETS.md#木叶村--深蓝夏夜祭典)
+The scene uses Three.js, Draco, and Blender-baked lighting. The hero model ships with four animations: idle, walk, run, and jump. [Asset notes](../../ASSETS.md#konoha-village--deep-blue-summer-night-festival)
 
 ---
 
-版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
+Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)

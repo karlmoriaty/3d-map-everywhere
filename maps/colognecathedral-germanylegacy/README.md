@@ -1,40 +1,39 @@
-# 科隆大教堂 · Kölner Dom 3D 建筑艺术展示
+# Cologne Cathedral · Kölner Dom — 3D Architectural Showcase
 
+> Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
-> 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
+A single-file, high-detail 3D showcase of Cologne Cathedral (Hohe Domkirche St. Petrus / Kölner Dom), built with HTML, CSS, JavaScript, and Three.js. It follows the real building at true scale (1 unit = 1 metre) with Gothic stone detail, and places it in a scene with the cathedral plaza terrace, the Rhine waterfront, the Hohenzollern Bridge, and day / blue-hour architectural lighting.
 
-基于 HTML、CSS、JavaScript 与 Three.js 的单文件高精度「科隆大教堂（Hohe Domkirche St. Petrus / Kölner Dom）」三维建筑展示页面，以真实建筑尺寸（1 单位 = 1 米）与哥特式石构细节为原型，融合大教堂广场台地、莱茵河水景、霍亨索伦桥及日间 / 蓝调时刻建筑夜景照明。
+## Generation notes
 
-## 生成模型信息
+- **Model**: Gemini 4 Neon
+- **Environment**: Antigravity IDE (single-file procedural modelling in Three.js `0.170.0`, verified by rendering in a real browser)
 
-- **生成模型**：Gemini 4 Neon
-- **协作环境**：Antigravity IDE（Three.js `0.170.0` 单文件程序化建模 + 浏览器实机渲染验收）
+## Features
 
-## 主要特性
+- **True-scale full-elevation reconstruction**:
+  - The Latin-cross, five-aisle basilica follows the official dimensions (overall length ≈ 143.8 m, transept width 86.2 m, west façade width 61.6 m, twin spires 157.3 m, main ridge 61.1 m, crossing spire 109.1 m).
+  - **West façade and the 157.3 m openwork twin spires**: a five-storey façade, three deeply recessed multi-order Gothic portals, a giant central six-light window with an openwork gable; four corner pinnacles (*Ecktürmchen*) transition into the truly perforated octagonal lantern stage at 97.25 m and the 51 m perforated diamond-lattice stone spire, with instanced 3D crockets (*Krabben*) along eight diagonal ribs and an 8.3 m double-tiered eight-petal finial cross (*Kreuzblume*) at the top.
+  - **Five-aisle nave, transept, and east choir**: a forest of two-tiered openwork flying buttresses with open pinnacle tabernacles, Gerhard Richter's modern stained-glass window in the south transept, the verdigris copper crossing spire (*Dachreiter*) with a gilded Star of Bethlehem, and the seven-sided east altar, the semi-circular ambulatory, and the seven radiating polygonal chapels (*Kapellenkranz*).
+  - **Procedural stone and metal materials**: procedurally generated weathered dark-grey Drachenfels trachyte, light warm Obernkirchen sandstone, carved limestone, and standing-seam lead roof textures, mapped with a world-space, uniformly scaled triplanar box UV projection.
+- **Daylight and blue-hour architectural lighting**:
+  - Daylight uses natural sun, soft shadows, and a high cirrus sky.
+  - The blue-hour scene follows the real *Licht Kunst Licht* lighting concept: deep indigo twilight sky, an early star, multi-layer 2700 K warm-gold wall-grazing wash shaders, warm glow inside the openwork spires, light transmitted through stained glass, vintage cast-iron plaza lamps, and golden reflections on the Rhine, with a smooth day–night transition.
+- **Surroundings and camera interaction**:
+  - Includes the raised granite cathedral plaza (*Domplatte*), a 1:1 replica of the finial-cross monument, human-scale walking silhouettes, a European linden avenue, the distant Rhine historic quarter skyline, the Rhine embankment, and the three-arch steel Hohenzollern Bridge crossing the river vertically.
+  - Supports left-drag orbit, scroll zoom, right-drag pan, smooth auto-orbit, one-click view reset, six curated camera presets (`Full panorama`, `West façade and twin spires`, `Openwork spire`, `Flying buttresses and south transept`, `East choir`, `Plaza looking up`), and click-any-part smooth focus.
 
-- **真实比例全立面三维复刻**：
-  - 严格依据官方建筑尺度构筑拉丁十字五廊巴西利卡结构（全长约 143.8m、耳堂总宽 86.2m、西立面宽 61.6m、双塔高 157.3m、主屋脊 61.1m、交叉点尖塔 109.1m）。
-  - **西立面与 157.3m 镂空双塔**：五层立面、三重深凹多阶退台哥特大门、中央巨型六格花窗与镂空山墙；四座角楼尖塔（*Ecktürmchen*）过渡至 97.25m 塔台的真穿孔八角镂空灯笼层与 51m 穿孔菱格石构尖顶，沿八条斜肋排布实例化 3D 卷叶饰（*Krabben*），顶冠 8.3m 双层八瓣十字花冠（*Kreuzblume*）。
-  - **五廊中殿、耳堂与东端唱诗班**：双层镂空飞扶壁森林与开敞尖塔亭龛、南耳堂格哈德·里希特现代彩绘玻璃花窗、氧化绿铜交叉点尖塔（*Dachreiter*）与镀金伯利恒之星，以及东端七边形祭坛、半圆回廊与七座放射状多边形礼拜堂（*Kapellenkranz*）。
-  - **程序化石材与金属材质**：程序化生成风化暗灰德拉亨费尔斯粗面岩、浅暖色奥伯恩基兴砂岩、雕饰石灰岩及直立锁边铅皮屋顶纹理，并应用世界空间统一尺度三向盒式 UV 映射。
-- **日间与蓝调时刻建筑夜景**：
-  - 日间采用自然日光、柔和阴影与高空卷云天穹。
-  - 蓝调夜景参考 *Licht Kunst Licht* 真实灯光理念，结合深靛蓝暮色天穹、早星、多层级 2700K 暖金擦墙洗光着色器、双塔内部镂空暖光晕、彩绘玻璃内透光、广场复古铁艺路灯与莱茵河面金色倒影，支持平滑昼夜过渡。
-- **周边环境与镜头交互**：
-  - 包含抬升式花岗岩大教堂广场（*Domplatte*）、1:1 十字花冠复制纪念碑、人眼尺度漫步剪影、欧洲椴树林荫道、远景莱茵历史街区轮廓、莱茵河护岸及垂直跨河的三拱钢架霍亨索伦桥。
-  - 支持鼠标左键环绕、滚轮缩放、右键平移、平滑自动环绕、一键恢复视角、6 组精选镜头预设（`全景全貌`、`西立面双塔`、`镂空塔尖`、`飞扶壁与南耳堂`、`东端唱诗班`、`广场仰视`）及点击教堂任意部位平滑聚焦特写。
+## Running locally
 
-## 本地运行
-
-单文件直接通过 CDN 加载 Three.js 依赖，在项目目录启动任意静态 HTTP 服务即可浏览：
+The single file loads Three.js from a CDN. Serve the directory with any static HTTP server:
 
 ```bash
 python -m http.server 8000
 ```
 
-随后打开 `http://localhost:8000/index.html` 即可体验。
+Then open `http://localhost:8000/index.html`.
 
-## 主生成提示（原文）
+## Original prompt (Chinese)
 
 ```text
 请使用 HTML、CSS、JavaScript 和 Three.js，制作一个可以在浏览器中直接运行的「科隆大教堂」3D 建筑展示页面。

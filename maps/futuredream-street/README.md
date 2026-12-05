@@ -1,31 +1,30 @@
-# 雨港 · 霓虹夜 / Neon After Hours
+# Neon After Hours
 
+> Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
-> 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
+A 3D cyberpunk rain-night street mood piece. Raw WebGL 2 draws the neon signs, slanting rain, thin fog, wet asphalt, and glass reflections; the block geometry, textures, and visible glyphs are all generated procedurally inside a single HTML file.
 
-三维赛博雨夜街区氛围图。原生 WebGL 2 绘制霓虹招牌、斜雨、薄雾、湿路面与玻璃倒影；街区几何、贴图和可见字形均在单个 HTML 中程序化生成。
+## Running
 
-## 运行
+Double-click `index.html` to open it offline, in any modern browser that supports WebGL 2 with hardware acceleration. No dependencies to install, no server to start, no assets to download.
 
-双击 `index.html` 即可离线打开，使用支持 WebGL 2 且启用硬件加速的现代浏览器。无需安装依赖、启动服务器或下载素材。
+- Mouse move: slight camera parallax.
+- Space / pause button: pause or resume the animation.
+- F / fullscreen button: toggle fullscreen.
+- H: show or hide the UI.
+- Save button: export the current frame as a PNG without UI text or control buttons.
 
-- 鼠标移动：轻微镜头视差。
-- 空格 / 暂停按钮：暂停或继续动画。
-- F / 全屏按钮：切换全屏。
-- H：显示或隐藏界面。
-- 保存按钮：导出当前场景的 PNG，不包含界面文字与控制按钮。
+## Implementation and verification
 
-## 实现与验证
+- Raw WebGL 2, single file; no Three.js, CDN, external models, images, fonts, or audio.
+- Planar reflections, puddle and rough-wet surface zones, raindrop ripples, the opposite shopfront reflected in glass, distance fog, bloom, and edge smoothing.
+- Umbrella-carrying pedestrians, slanted awnings, fire escapes, pipes, shops, vending machines, and distant towers are all generated in code.
+- Animation runs at up to 60 fps; pausing and background states stop continuous animation scheduling, the render pixel budget is capped, and a failed allocation retries at a lower resolution.
+- Verified in an isolated offline Chrome process across widescreen, high-DPI narrow screens, pause, reduced-motion mode, zoom while paused, and PNG export; no script or WebGL errors, and the standalone page made no external resource requests. Performance on other devices still depends on GPU and browser.
 
-- 原生 WebGL 2，单文件；没有 Three.js、CDN、外部模型、图片、字体或音频。
-- 平面反射、积水与粗糙湿地分区、雨滴涟漪、对街招牌在玻璃中的反射、距离雾、泛光与边缘平滑。
-- 撑伞行人、斜面雨棚、消防梯、管线、店铺、售货机与远景楼群均由代码生成。
-- 动画最高 60 帧；暂停与后台状态停止连续动画调度，限制渲染像素预算，并支持分配失败时降低分辨率重试。
-- 已在隔离 Chrome 离线进程检查宽屏、高像素密度窄屏、暂停、减少动态效果模式、暂停时缩放和 PNG 导出；未发现脚本或 WebGL 报错，独立页面没有外部资源请求。不同设备的性能仍取决于 GPU 与浏览器。
+This directory contains only `index.html` and this document; the source HTML is byte-identical to the delivered standalone file. The portfolio's publish script adds a unified source entry, sharing, and visit-statistics layer to the `_site` copy — see [repository maintenance notes](../docs/maintaining.md#预览页统一-github-入口与自动发布).
 
-本目录只有 `index.html` 和说明文档；源码 HTML 与本次交付的独立文件保持字节一致。合集的发布脚本会在 `_site` 副本添加统一源码入口、分享和访问统计层，详见[仓库维护文档](../docs/maintaining.md#预览页统一-github-入口与自动发布)。
-
-## 主生成提示（原文）
+## Original prompt (Chinese)
 
 ```text
 做一个三维赛博雨夜街区：霓虹招牌在雨幕里发光，湿滑路面映出斑驳倒影，雨丝斜落、远处雾气弥漫，招牌灯光在水洼与玻璃上流动。画风、街区布局与镜头由你自由决定，唯一重点是把它做成一张赛博雨夜的氛围图，把光影与反射做到耐看。
@@ -33,15 +32,15 @@
 最终只交一个可直接双击打开、无外部依赖的 HTML 文件；若用到 Three.js 等库请内嵌或改用原生 WebGL／Canvas 自实现，几何、材质、贴图、字体、音效均程序化生成或内嵌，禁止外部链接、CDN、网络请求与外部模型、图片、音频。
 ```
 
-后续优化要求原文：
+Follow-up request (original):
 
 ```text
 整体再优化一下
 ```
 
-## 文件
+## Files
 
-- `index.html`：完整的独立场景与渲染器。
-- `README.md`：运行说明、验证边界与原始生成提示。
+- `index.html`: the complete standalone scene and renderer.
+- `README.md`: run instructions, verification boundaries, and the original generation prompt.
 
-代码遵循仓库 MIT 许可；未包含外部素材。
+Code is under the repository's MIT licence; no external assets are included.
