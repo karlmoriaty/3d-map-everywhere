@@ -5,7 +5,7 @@ import { loadPhotos, photoMarkup } from "./photos";
 import { icon, courtyardArt } from "./icons";
 import "./style.css";
 
-const $ = (selector) => document.querySelector(selector);
+const $ = (selector: string): any => document.querySelector(selector);
 const esc = (text = "") =>
   String(text).replace(
     /[&<>"']/g,

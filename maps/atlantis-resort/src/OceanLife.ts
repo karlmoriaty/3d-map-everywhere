@@ -244,6 +244,7 @@ function bendUnriggedFish(frame, time, phase, width) {
 const tailAxes = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) };
 
 export class OceanLife {
+  [key: string]: any;
   constructor(stage, scene, time, bloom) {
     this.time = time;
     this.jellies = makeJellies(scene, time, bloom);

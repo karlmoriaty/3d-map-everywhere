@@ -100,6 +100,7 @@ function lightShafts(scene, time) {
 }
 
 class WaterPoints {
+  [key: string]: any;
   constructor(count, scene, tint, kind, order = 7) {
     this.count = count;
     this.position = new Float32BufferAttribute(new Float32Array(count * 3), 3).setUsage(DynamicDrawUsage);

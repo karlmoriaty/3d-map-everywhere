@@ -222,6 +222,7 @@ function outsideBubbles(position) {
 }
 
 export class OceanWonders {
+  [key: string]: any;
   constructor(scene, time, sunlight, gates) {
     this.time = time;
     this.root = new Group();

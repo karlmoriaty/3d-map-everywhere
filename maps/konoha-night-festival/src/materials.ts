@@ -14,6 +14,7 @@ function nativeOptions() {
 }
 
 export class MaterialLibrary {
+  [key: string]: any;
   constructor(renderer, samples) {
     this.textures = new Map();
     this.materials = new Map();

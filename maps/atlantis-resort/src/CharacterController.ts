@@ -99,6 +99,7 @@ function soleProbes(frame, anchor, height) {
 }
 
 export class CharacterController {
+  [key: string]: any;
   constructor(stage, scene, world) {
     this.world = world;
     this.root = stage.getObjectByName('SPAWN_PLAYER');

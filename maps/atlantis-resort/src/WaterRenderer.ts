@@ -113,6 +113,7 @@ const outputFragment = `
 `;
 
 export class WaterRenderer {
+  [key: string]: any;
   constructor(renderer) {
     this.renderer = renderer;
     this.base = new WebGLRenderTarget(1, 1, {

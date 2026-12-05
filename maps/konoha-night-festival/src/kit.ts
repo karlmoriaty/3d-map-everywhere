@@ -61,6 +61,7 @@ function rodUnit(sides) {
 }
 
 export class Kit {
+  [key: string]: any;
   constructor(scene, materialLibrary, { collectBake = false } = {}) {
     this.scene = scene;
     this.materialLibrary = materialLibrary;
@@ -282,6 +283,7 @@ export class Kit {
 }
 
 export class Facade {
+  [key: string]: any;
   constructor(kit, x, y, z, yaw) {
     this.kit = kit;
     this.origin = [x, y, z];

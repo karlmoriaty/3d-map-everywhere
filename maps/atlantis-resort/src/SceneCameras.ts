@@ -8,6 +8,7 @@ const roamViews = new Set(['follow', 'first']);
 const shoulderAngles = [-1.0, 1.0, -1.78, 1.78];
 
 export class SceneCameras {
+  [key: string]: any;
   constructor(canvas, views, world, player, onView) {
     this.canvas = canvas;
     this.views = views;

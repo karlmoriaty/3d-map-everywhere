@@ -23,6 +23,7 @@ const up = new Vector3(0, 1, 0);
 const cameraOffsets = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export class WalkableWorld {
+  [key: string]: any;
   constructor(root) {
     root.updateMatrixWorld(true);
     const floors = [];

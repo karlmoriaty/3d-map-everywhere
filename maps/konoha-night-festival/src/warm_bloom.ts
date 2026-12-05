@@ -3,6 +3,7 @@ import { Pass } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 export class WarmBloom extends Pass {
+  [key: string]: any;
   constructor(camera) {
     super();
     this.camera = camera;

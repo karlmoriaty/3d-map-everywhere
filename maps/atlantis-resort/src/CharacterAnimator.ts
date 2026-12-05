@@ -73,6 +73,7 @@ function stepTime(gait, duration) {
 }
 
 export class CharacterAnimator {
+  [key: string]: any;
   constructor() {
     this.gaits = new Map();
   }

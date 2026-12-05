@@ -22,6 +22,7 @@ export function findFeature(root, name, fallback) {
 }
 
 export class TownFixtures {
+  [key: string]: any;
   constructor(stage, world, lights) {
     this.world = world;
     this.rotation = new Quaternion();

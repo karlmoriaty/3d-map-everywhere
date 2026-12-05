@@ -107,6 +107,7 @@ function validSpec(spec) {
 }
 
 export class ExternalAssetLoader {
+  [key: string]: any;
   constructor(loader, rootUrl, mounts, onChange) {
     this.loader = loader;
     this.directory = new URL('assets/external/', rootUrl);

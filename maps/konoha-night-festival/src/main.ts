@@ -12,7 +12,7 @@ import { landmarkInfo } from './landmarks';
 import { makeFestivalVideo } from './festival_video';
 import { CAMERAS, CLIFF, DISTRICT, DOOR_HEIGHT, HERO, RAMEN, getLandY, getStreetY } from './blueprint';
 
-const $ = id => document.getElementById(id);
+const $ = (id: string): any => document.getElementById(id);
 
 async function main() {
   const qa = new URLSearchParams(location.search).has('qa');
