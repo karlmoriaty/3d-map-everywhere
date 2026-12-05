@@ -221,7 +221,7 @@ A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenSt
 | Naruto Uzumaki House | Three.js r160 (embedded) | Voxel modelling; models, textures, and particles all generated in code |
 | Ordinary Alley | Three.js | OpenStreetMap-driven, with real photographs and attribution |
 
-All ten maps are pure static sites: no backend, no database. Drop the build output on any static host and it runs.
+All ten maps are pure static sites: no backend, no database, no external CDN. Drop the build output on any static host and it runs — the two single-file cathedrals carry their own copy of Three.js.
 
 ## Running locally
 

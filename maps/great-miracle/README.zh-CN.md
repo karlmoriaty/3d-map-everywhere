@@ -21,7 +21,7 @@
 
 ## 运行方式与技术栈
 
-`index.html` 内含完整 HTML、CSS、JavaScript、建模与交互代码，无需构建，也不加载现成的完整圣家堂模型。使用 Three.js 0.170.0、OrbitControls 和 BufferGeometryUtils，通过 CDN 加载；字体通过 Google Fonts 加载，并提供系统字体回退。
+`index.html` 内含完整 HTML、CSS、JavaScript、建模与交互代码，无需构建，也不加载现成的完整圣家堂模型。Three.js 及 OrbitControls、BufferGeometryUtils 已内嵌，字体使用系统字体栈，页面完全离线运行。
 
 联网后用支持 WebGL 2 的现代 Chrome 或 Edge 直接打开 `index.html`，或在仓库根目录运行：
 

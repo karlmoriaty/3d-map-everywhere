@@ -25,7 +25,7 @@ A single-file, high-detail 3D showcase of Cologne Cathedral (Hohe Domkirche St. 
 
 ## Running locally
 
-The single file loads Three.js from a CDN. Serve the directory with any static HTTP server:
+Three.js and its addons are inlined into the single file, so it runs fully offline. Serve the directory with any static HTTP server:
 
 ```bash
 python -m http.server 8000

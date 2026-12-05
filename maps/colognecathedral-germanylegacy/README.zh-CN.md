@@ -26,7 +26,7 @@
 
 ## 本地运行
 
-单文件直接通过 CDN 加载 Three.js 依赖，在项目目录启动任意静态 HTTP 服务即可浏览：
+Three.js 及其扩展已内嵌进单文件，完全离线运行。在项目目录启动任意静态 HTTP 服务即可浏览：
 
 ```bash
 python -m http.server 8000

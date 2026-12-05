@@ -20,7 +20,7 @@ Shortcuts: `D` daylight, `N` blue hour, `O` auto-orbit, `R` reset panorama, Spac
 
 ## Running and stack
 
-`index.html` contains the complete HTML, CSS, JavaScript, modelling, and interaction code. Nothing to build, and it does not load a ready-made Sagrada Família model. It uses Three.js 0.170.0, OrbitControls, and BufferGeometryUtils loaded from a CDN; fonts load from Google Fonts with a system-font fallback.
+`index.html` contains the complete HTML, CSS, JavaScript, modelling, and interaction code. Nothing to build, and it does not load a ready-made Sagrada Família model. Three.js and its addons (OrbitControls, BufferGeometryUtils) are inlined, and fonts use a system stack, so the page runs fully offline.
 
 With a network connection, open `index.html` directly in a modern Chrome or Edge that supports WebGL 2, or run from the repository root:
 
