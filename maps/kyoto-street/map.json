@@ -9,6 +9,16 @@
       "label": "樱花街角",
       "alt": "樱花街角微缩沙盘全景，可见樱花树、电车轨道与便利店",
       "file": "cover.jpg"
+    },
+    {
+      "label": "樱花特写",
+      "alt": "樱花街角的樱花树特写，花瓣与街道",
+      "file": "detail-sakura.jpg"
+    },
+    {
+      "label": "夜间街角",
+      "alt": "樱花街角在夜间天色下的街景，便利店暖光",
+      "file": "detail-night.jpg"
     }
   ]
 }

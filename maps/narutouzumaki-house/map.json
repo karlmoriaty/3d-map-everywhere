@@ -9,6 +9,16 @@
       "label": "深夜拉面摊",
       "alt": "体素风格的深夜拉面摊夜景，可见灯笼、摊车与食客",
       "file": "cover.jpg"
+    },
+    {
+      "label": "摊位特写",
+      "alt": "体素拉面摊的摊位特写，灯笼与摊车",
+      "file": "detail-closeup.jpg"
+    },
+    {
+      "label": "模拟夜雨",
+      "alt": "深夜拉面摊在模拟夜雨中的场景",
+      "file": "detail-rain.jpg"
     }
   ]
 }
