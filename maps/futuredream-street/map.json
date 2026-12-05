@@ -1,6 +1,6 @@
 {
   "title": "Future Dream Street",
-  "name": "雨港 · 霓虹夜",
+  "name": "赛博朋克",
   "summary": "原生 WebGL 2 绘制的赛博雨夜街区：霓虹招牌、斜雨、薄雾、湿路面与玻璃倒影。街区几何、贴图与可见字形全部在单个 HTML 里程序化生成，双击即可离线打开。",
   "added": "2026-12-05",
   "cover": "cover.jpg",

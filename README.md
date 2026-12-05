@@ -2,11 +2,11 @@
 
 十张能直接在浏览器里走进去的场景。点开链接就能逛，不用下载、不用安装。
 
-**[🎄 圣诞快乐](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)　·　[🏙 重庆 8D 山城雨夜](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/)　·　[🍥 深夜拉面摊 · 体素沙盘](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/)**
+**[🎄 圣诞快乐](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)　·　[🏙 山城重庆](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/)　·　[🍥 一乐面馆](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/)**
 
-**[🌸 樱花街角 · 电车与便利店](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/)　·　[🕍 科隆大教堂 · 哥特石构](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/)　·　[⛪ 圣家堂 · 建造时间线](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/)**
+**[🌸 樱花街角](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/)　·　[🕍 科隆教堂](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/)　·　[⛪ 奇迹再现](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/)**
 
-**[🍜 木叶村 · 深蓝夏夜祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🌃 雨港 · 霓虹夜](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[🫧 亚特兰蒂斯度假村](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🏮 三坊七巷 · 坊巷漫游](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
+**[🍜 木叶祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🌃 赛博朋克](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[🫧 海底世界](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🏮 三坊七巷 · 坊巷漫游](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
 
 ---
 
@@ -34,13 +34,13 @@
 
 ---
 
-## 🏙 重庆 8D 山城雨夜
+## 🏙 山城重庆
 
 **Chongqing 8D Rain Box** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [源码](maps/myhometown-chongqing/)
 
 1:150 的重庆山城立体剖面。地下是穿山地铁和 1969 年的防空洞老火锅，地面是青石梯坎、吊脚楼与黄色出租车，空中是李子坝单轨穿楼和长江索道。
 
-![重庆 8D 山城雨夜](maps/myhometown-chongqing/images/cover.jpg)
+![山城重庆](maps/myhometown-chongqing/images/cover.jpg)
 
 **可以在里面做什么**
 
@@ -51,13 +51,13 @@
 
 ---
 
-## 🍥 深夜拉面摊 · 体素沙盘
+## 🍥 一乐面馆
 
 **Naruto Uzumaki House** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/) ｜ [源码](maps/narutouzumaki-house/)
 
 摆在旧木推车台面上的体素微缩拉面摊：外卖摩托循环取餐、煮面篓起落、师傅抻面、灯笼挂在竹竿吊臂上，食客与流浪猫往来。模型、纹理、粒子全部由代码生成。
 
-![深夜拉面摊](maps/narutouzumaki-house/images/cover.jpg)
+![一乐面馆](maps/narutouzumaki-house/images/cover.jpg)
 
 | 摊位特写 | 模拟夜雨 |
 | :---: | :---: |
@@ -72,7 +72,7 @@
 
 ---
 
-## 🌸 樱花街角 · 电车与便利店
+## 🌸 樱花街角
 
 **Kyoto Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [源码](maps/kyoto-street/)
 
@@ -93,13 +93,13 @@
 
 ---
 
-## 🕍 科隆大教堂 · 哥特石构
+## 🕍 科隆教堂
 
 **Cologne Cathedral** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [源码](maps/colognecathedral-germanylegacy/)
 
 按真实尺寸（1 单位 = 1 米）建模的科隆大教堂，157.3 米双塔、飞扶壁与石构细节都在。周围是大教堂广场台地、莱茵河水景和霍亨索伦桥。
 
-![科隆大教堂全景](maps/colognecathedral-germanylegacy/images/cover.jpg)
+![科隆教堂全景](maps/colognecathedral-germanylegacy/images/cover.jpg)
 
 **可以在里面做什么**
 
@@ -110,7 +110,7 @@
 
 ---
 
-## ⛪ 圣家堂 · 建造时间线
+## ⛪ 奇迹再现
 
 **Great Miracle** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [源码](maps/great-miracle/)
 
@@ -127,7 +127,7 @@
 
 ---
 
-## 🍜 木叶村 · 深蓝夏夜祭典
+## 🍜 木叶祭典
 
 **Konoha Night Festival** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) ｜ [源码](maps/konoha-night-festival/)
 
@@ -148,7 +148,7 @@
 
 ---
 
-## 🌃 雨港 · 霓虹夜
+## 🌃 赛博朋克
 
 **Future Dream Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [源码](maps/futuredream-street/)
 
@@ -165,13 +165,13 @@
 
 ---
 
-## 🫧 亚特兰蒂斯度假村
+## 🫧 海底世界
 
 **Atlantis Resort** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [源码](maps/atlantis-resort/)
 
 三座玻璃穹顶浮在海底的彩色小镇，穹顶之间由金色拱廊连通。钟楼、暖黄吊灯、窗台上的花盆，水母从头顶缓缓漂过，鲸鱼在远处掠过礁石。
 
-![亚特兰蒂斯度假村全景](maps/atlantis-resort/images/panorama.png)
+![海底世界全景](maps/atlantis-resort/images/panorama.png)
 
 | 玻璃隧道 | 海面鲸影 |
 | :---: | :---: |
@@ -210,15 +210,15 @@
 
 | | 渲染 | 特色 |
 | --- | --- | --- |
-| 亚特兰蒂斯度假村 | Three.js | 水面着色器、烘焙光照、可漫游第三人称角色 |
-| 木叶村 · 深蓝夏夜祭典 | Three.js | Draco 压缩模型、烘焙贴图、自定义角色控制 |
+| 海底世界 | Three.js | 水面着色器、烘焙光照、可漫游第三人称角色 |
+| 木叶祭典 | Three.js | Draco 压缩模型、烘焙贴图、自定义角色控制 |
 | 圣诞快乐 | Three.js + SparkJS | 3D 高斯泼溅、UnrealBloom 后处理、Web Audio 实时合成音效 |
-| 科隆大教堂 | Three.js | 真实尺寸建模、昼夜与夜景照明 |
-| 雨港 · 霓虹夜 | 原生 WebGL 2 | 程序化几何、贴图与字形，单文件离线 |
-| 圣家堂 | Three.js | 1882—2026 时间线生长动画 |
+| 科隆教堂 | Three.js | 真实尺寸建模、昼夜与夜景照明 |
+| 赛博朋克 | 原生 WebGL 2 | 程序化几何、贴图与字形，单文件离线 |
+| 奇迹再现 | Three.js | 1882—2026 时间线生长动画 |
 | 樱花街角 | Three.js | 模块化资产按需加载、五种天色 |
-| 重庆 8D 山城雨夜 | Three.js | 1:150 立体剖面、三档气候、程序化原声 |
-| 深夜拉面摊 | Three.js r160（内嵌） | 体素建模，模型/纹理/粒子全部代码生成 |
+| 山城重庆 | Three.js | 1:150 立体剖面、三档气候、程序化原声 |
+| 一乐面馆 | Three.js r160（内嵌） | 体素建模，模型/纹理/粒子全部代码生成 |
 | 三坊七巷 | Three.js | OpenStreetMap 数据驱动、实景照片与出处 |
 
 十张地图都是纯静态站点：零后端、零数据库，构建产物丢到任何静态托管上就能跑。
