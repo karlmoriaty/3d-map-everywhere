@@ -35,7 +35,7 @@ export function attach(engine, world) {
     let g = 0;
     for (const k of gusts) g += Math.sin(t * k.f * 6.2831 + k.a * 1.7) * k.a;
     g = 0.58 + g * 0.3;
-    for (const s of targets) {
+    for (const s of (targets as any[])) {
       const a = Math.sin(t * s.freq + s.phase) * s.amp * g + Math.sin(t * s.freq * 2.3 + s.phase * 1.7) * s.amp * 0.32 * g;
       if (s.axis === 'z') s.o.rotation.z = s.base.z + a;
       else if (s.axis === 'x') s.o.rotation.x = s.base.x + a * s.lean;

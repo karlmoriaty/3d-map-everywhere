@@ -48,11 +48,11 @@ function geoSig(g) {
  *   min   ：少于这么件就不值得并（并一次要克隆+拼接，3 件起才有净收益）
  *   bands ：每个资产内按零件尺寸分几档；1 = 一档到底（提交最少），越大远景省得越多
  */
-export function mergeStatic(world, o = {}) {
+export function mergeStatic(world, o: any = {}) {
   const t0 = performance.now();
   const min = o.min ?? 3;
   const bands = Math.max(1, o.bands ?? 4);
-  const stats = {
+  const stats: any = {
     bands,
     units: 0,
     mergedBuffers: 0,
@@ -142,8 +142,8 @@ export function mergeStatic(world, o = {}) {
     const ratio = hi > lo ? Math.pow(hi / lo, 1 / bands) : 1.0001;
     const bandOf = (s) => (bands === 1 ? 0 : Math.min(bands - 1, Math.floor(Math.log(s / lo) / Math.log(ratio))));
 
-    const buckets = new Map();
-    for (const c of cands) {
+    const buckets = new Map<any, any>();
+    for (const c of (cands as any[])) {
       const key = c.m.uuid + '|' + c.sig + '|' + c.n.renderOrder + '|' + (c.n.castShadow ? 1 : 0) + (c.n.receiveShadow ? 1 : 0)
         + '|' + (c.n.frustumCulled ? 1 : 0) + '|' + c.n.layers.mask + '|' + bandOf(c.s);
       let b = buckets.get(key);
@@ -157,7 +157,7 @@ export function mergeStatic(world, o = {}) {
     /** 把一组同材质零件烘进一个 buffer。返回 false = mergeGeometries 拒收（属性布局不一致）。 */
     const emit = (items, mat, lodSize) => {
       const src = [];
-      for (const it of items) {
+      for (const it of (items as any[])) {
         bake.multiplyMatrices(inv, it.n.matrixWorld);
         src.push(it.g.clone().applyMatrix4(bake));
       }
@@ -185,7 +185,7 @@ export function mergeStatic(world, o = {}) {
       mesh.layers.mask = items[0].n.layers.mask;
       mesh.userData = { mergedParts: items.length, lodSize };
       unit.add(mesh);
-      for (const it of items) {
+      for (const it of (items as any[])) {
         if (it.n.parent) it.n.parent.remove(it.n);
         it.n.geometry = null;                                     // 防止误用，真实几何仍被缓存持有
       }
@@ -233,7 +233,7 @@ export function submissionPassesEnabled() {
 }
 
 /** 装配末尾的统一入口：把静止同材质的散件烘成少量 buffer */
-export function mergeStaticIfFlat(world, o = {}) {
+export function mergeStaticIfFlat(world, o: any = {}) {
   if (!submissionPassesEnabled()) return null;
   const p = (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('merge') : '') || 'on';
   const t = performance.now();

@@ -20,7 +20,7 @@ export const VARIANTS = meta.variants;
 /* ------------------------------------------------------------------ 仕様表 */
 const lerp = (a, b, t) => a + (b - a) * t;
 
-const SPEC = {
+const SPEC: any = {
   tea: {
     name: '緑茶', sub: 'SENCHA', ml: '500ml', a: '#2e7d4f', b: '#e9f2df',
     cap: '#1d6b41', capStyle: 'std', liquid: '#c9dc6e', op: 0.86, fill: 0.795,
@@ -259,7 +259,7 @@ function liquidMesh(sp, prof, matShell) {
   const maxY = 0.0140 + 0.1320 * fill;
   const inset = 0.0019;
   const pts = [];
-  for (const [r, y] of prof) {
+  for (const [r, y] of (prof as any[])) {
     if (y > maxY) break;
     pts.push([Math.max(0, r - inset), y + (y < 0.0125 ? 0.0016 : 0)]);
   }
@@ -273,7 +273,7 @@ function liquidMesh(sp, prof, matShell) {
 }
 
 /* ---------------------------------------------------------------- build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'tea');
@@ -309,7 +309,7 @@ export function build(options = {}) {
     if (v.y > 0.018 && v.y < 0.070) dr += -0.00042 * sp.rib * (0.5 + 0.5 * Math.sin(v.y * 205));
     // 縦の微細な収縮あと
     dr += 0.00016 * Math.sin(9 * Math.atan2(v.x, v.z));
-    const out = { s };
+    const out: any = { s };
     if (dr) out.r = dr;
     return out;
   });

@@ -23,13 +23,13 @@ export const meta = {
   origin: 'ground-center',
 };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 401;
   const kind = options.kind ?? 'post';
   const rnd = rand(seed);
   const g = grp('bike-lock-post-' + kind);
 
-  const M = {
+  const M: any = {
     post: MAT.metalPaint('#4d6b78', { worn: 0.72, repeat: 2.4 }),
     postDark: MAT.metal('#405058', { worn: 0.85 }),
     steel: MAT.metal('#9aa0a6', { worn: 0.6, repeat: 2 }),
@@ -84,7 +84,7 @@ export function build(options = {}) {
     }
     P.add(arm);
     // 穿ち穴（ロックを通す 2 穴）＋内側の金具
-    for (const [hy, hz] of [[0.470, 0.0], [0.330, 0.0]]) {
+    for (const [hy, hz] of ([[0.470, 0.0], [0.330, 0.0]] as any[])) {
       P.add(mesh(cyl(0.0210, 0.0210, 0.130, 14), M.postDark, { name: 'hole-sleeve', pos: [0, hy, hz], rot: [Math.PI / 2, 0, 0] }));
       P.add(mesh(cyl(0.0180, 0.0180, 0.150, 14), M.rubber, { name: 'hole-liner', pos: [0, hy, hz], rot: [Math.PI / 2, 0, 0] }));
     }

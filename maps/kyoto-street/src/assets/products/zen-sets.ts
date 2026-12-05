@@ -160,7 +160,7 @@ function brothPond(parent, M, r, seed) {
 /** つゆ玉（具の表面に張り付いた煮汁の輝き） */
 function glossyDrops(parent, M, pts, seed) {
   const rnd = rand(seed);
-  for (const [x, y, z, s] of pts) {
+  for (const [x, y, z, s] of (pts as any[])) {
     parent.add(noHull(mesh(sph(s ?? (0.0014 + rnd() * 0.0012), 8, 6), M.drop, {
       pos: [x, y, z], scale: [1, 0.78, 1], cast: false, receive: false,
     })));
@@ -409,7 +409,7 @@ function vChikuwa(inner, M, rnd, o) {
     ], 0.0006, 10, 4), M.chikuwaIn, { cast: false })));
   }
   // 両端の焼き色
-  for (const [y, r] of [[0.0016, RO * 0.99], [H - 0.0008, RO * 0.995]]) {
+  for (const [y, r] of ([[0.0016, RO * 0.99], [H - 0.0008, RO * 0.995]] as any[])) {
     c.add(noHull(mesh(tor(r, 0.0013, 6, 24), M.satsumaEdge, { pos: [0, y, 0], rot: [-90 * D2R, 0, 0], cast: false })));
   }
   // 缺陷：斜めに欠けた縁・表皮のしわ
@@ -420,7 +420,7 @@ function vChikuwa(inner, M, rnd, o) {
   if (o.skewer) skewer(inner, M, { x: 0, z: 0, through: true });
 }
 
-const VARIANTS = {
+const VARIANTS: any = {
   daikon: vDaikon, egg: vEgg, konnyaku: vKonnyaku, satsuma: vSatsuma, norimaki: vNorimaki, chikuwa: vChikuwa,
 };
 export const VARIANT_LIST = Object.keys(VARIANTS);
@@ -437,7 +437,7 @@ function seat(g, inner, scale) {
   return g;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = options.variant && VARIANTS[options.variant] ? options.variant : 'daikon';
   const seed = options.seed ?? 1;
   const rnd = rand(seed + variant.length * 131);

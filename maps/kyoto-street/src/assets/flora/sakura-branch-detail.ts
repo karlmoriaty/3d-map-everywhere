@@ -39,7 +39,7 @@ function faceOut(o, nx, ny, nz) {
  * だから輪郭は几何側で持つ（toon 模式は従来どおりカード＋貼图）。
  */
 const CARD_STEP = 0.01, CURL_STEP = 0.2;
-const cardCache = new Map();
+const cardCache = new Map<any, any>();
 const qCard = (v) => Math.max(CARD_STEP, Math.round(v / CARD_STEP) * CARD_STEP);
 const qCurl = (v) => Math.round(v / CURL_STEP) * CURL_STEP;
 function cardGeo(kind, w, h, curl) {
@@ -68,7 +68,7 @@ function cardRaw(isPetal, w, h, curl) {
 const petalCard = (w, h, curl) => cardGeo('p', w, h, curl);
 const leafCard = (w, h, curl) => cardGeo('l', w, h, curl);
 /** 錐形曲线枝（端盖付き） */
-function limbGeo(pts, r0, r1, o = {}) {
+function limbGeo(pts, r0, r1, o: any = {}) {
   const seg = o.seg ?? Math.max(10, (pts.length - 1) * 5);
   const radial = o.radial ?? 8;
   const wob = o.wob ?? 0.08;
@@ -131,7 +131,7 @@ function limbGeo(pts, r0, r1, o = {}) {
   return g;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 71;
   const length = options.length ?? 1.2;
   /** pose: 'fallen' 完全に伏せ ／ 'raised' 段差に掛かって梢が持ち上がる */
@@ -246,7 +246,7 @@ export function build(options = {}) {
   const targetFlowers = Math.round(range(rnd, 12, 19));
 
   /** 一簇：小花（5~8 瓣の二重気味）＋萼＋花梗 */
-  function umbel(host, at, r, tone, opts = {}) {
+  function umbel(host, at, r, tone, opts: any = {}) {
     if (flowerCount >= targetFlowers + 4) return;
     flowerCount++;
     const g = grp('flower', { pos: at });
@@ -381,7 +381,7 @@ export function build(options = {}) {
       const p = main[i];
       if (i % 3 === 0 || rnd() > 0.72) slots.push({ host: S, at: [p[0], p[1] + rBase * 0.9, p[2]], small: true });
     }
-    for (const f of forks) {
+    for (const f of (forks as any[])) {
       for (let i = 2; i < f.pts.length; i++) {
         if (rnd() > 0.55) continue;
         const p = f.pts[i];

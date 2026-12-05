@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { IS_FLAT, TEXCAP, traceMark } from './style';
 
 export const HAS_DOM = typeof document !== 'undefined' && !!document.createElement;
-const cache = new Map();
+const cache = new Map<any, any>();
 
 export function mulberry32(seed = 1) {
   let a = seed >>> 0;
@@ -48,14 +48,14 @@ export function memo(key, factory) {
  * 按缓存条目累加会把这块虚报好几倍（曾经据此误判 sign/paper 是头号大户）。
  */
 export function texCacheInfo() {
-  const by = new Map();
-  const seen = new Set();
+  const by = new Map<any, any>();
+  const seen = new Set<any>();
   let bytes = 0;
   let dupes = 0;
-  for (const [key, v] of cache) {
+  for (const [key, v] of (cache as any)) {
     const list = v && v.isTexture ? [v] : [v && v.map, v && v.normalMap, v && v.alphaMap, v && v.roughnessMap];
     let b = 0;
-    for (const t of list) {
+    for (const t of (list as any[])) {
       if (!t || !t.image || !t.image.width) continue;
       const id = t.source ? t.source.uuid : t.uuid;
       if (seen.has(id)) { dupes++; continue; }
@@ -125,7 +125,7 @@ export function makeCanvas(w = 512, h = w) {
   return { c, g, w, h, rnd: mulberry32(1) };
 }
 
-export function toTexture(canvasObj, { repeat = 1, repeatY = null, srgb = true, aniso = 8 } = {}) {
+export function toTexture(canvasObj, { repeat = 1, repeatY = null, srgb = true, aniso = 8 }: any = {}) {
   if (!canvasObj) return blank();
   const t = new THREE.CanvasTexture(canvasObj.c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -140,7 +140,7 @@ export function toTexture(canvasObj, { repeat = 1, repeatY = null, srgb = true, 
 }
 
 /** 由高度函数（或灰度 canvas）求法线图 —— 让平面贴图拥有真实起伏 */
-export function heightToNormal(src, { size = 512, strength = 1.6, heightFn = null } = {}) {
+export function heightToNormal(src, { size = 512, strength = 1.6, heightFn = null }: any = {}) {
   if (!HAS_DOM) return blank();
   if (TEXCAP > 0) size = Math.max(4, Math.min(size, TEXCAP));
   const h = new Float32Array(size * size);
@@ -274,7 +274,7 @@ export function cracks(g, w, h, { count = 6, color = '#000', alpha = 0.22, rnd, 
   g.globalAlpha = 1;
 }
 
-export function woodGrain(g, w, h, { rnd, light = '#c9a878', dark = '#8b6a45', rings = 26, warp = 0.06 } = {}) {
+export function woodGrain(g, w, h, { rnd, light = '#c9a878', dark = '#8b6a45', rings = 26, warp = 0.06 }: any = {}) {
   fillGrad(g, w, h, [[0, light], [0.5, dark], [1, light]], true);
   for (let i = 0; i < rings; i++) {
     const base = (i / rings) * h;
@@ -298,7 +298,7 @@ export function woodGrain(g, w, h, { rnd, light = '#c9a878', dark = '#8b6a45', r
 
 export const JP_FAMILY = "'Hiragino Sans','Yu Gothic UI','Meiryo','Noto Sans JP',sans-serif";
 
-export function jpText(g, text, { x, y, size = 40, color = '#222', weight = 700, family = JP_FAMILY, align = 'center', baseline = 'middle', spacing = 0, rotate = 0 }) {
+export function jpText(g, text, { x, y, size = 40, color = '#222', weight = 700, family = JP_FAMILY, align = 'center', baseline = 'middle', spacing = 0, rotate = 0 }: any = {}) {
   g.save();
   g.translate(x, y);
   if (rotate) g.rotate(rotate);
@@ -311,7 +311,7 @@ export function jpText(g, text, { x, y, size = 40, color = '#222', weight = 700,
   } else {
     let off = 0;
     g.fillStyle = color;
-    for (const ch of text) {
+    for (const ch of (text as any[])) {
       g.fillText(ch, off, 0);
       off += g.measureText(ch).width + spacing;
     }
@@ -322,7 +322,7 @@ export function jpText(g, text, { x, y, size = 40, color = '#222', weight = 700,
 /* --------------------------------------------------------------------------
  *  纹理库
  * ------------------------------------------------------------------------ */
-function pack(key, draw, opts = {}) {
+function pack(key, draw, opts: any = {}) {
   return memo(key, () => {
     if (!HAS_DOM) return { map: blank(), normalMap: blank() };
     if (IS_FLAT && SURFACE_NOISE.has(key.split('|')[0])) return noiselessPair();
@@ -345,7 +345,7 @@ function pack(key, draw, opts = {}) {
 
 export const TEX = {
   /** 沥青路面：骨料颗粒 + 裂纹 + 补丁 + 轻微泛油 */
-  asphalt(o = {}) {
+  asphalt(o: any = {}) {
     return pack(`asphalt|${o.tone || 0}|${o.repeat || 4}`, (cv) => {
       const { g, w, h, rnd } = cv;
       // 基準色は「晴日のアスファルト」の実測付近（薄紫に寄せると画面全体が濁って見える）
@@ -374,7 +374,7 @@ export const TEX = {
   },
 
   /** 混凝土 / 铺装 */
-  concrete(o = {}) {
+  concrete(o: any = {}) {
     return pack(`concrete|${o.base || '#cfc9be'}|${o.repeat || 2}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = o.base || '#cfc9be';
@@ -396,7 +396,7 @@ export const TEX = {
   },
 
   /** 铺装砖（歩道 / 店舗前） */
-  paving(o = {}) {
+  paving(o: any = {}) {
     return pack(`paving|${o.color || '#c9c3b6'}|${o.mode || 'block'}|${o.repeat || 2}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = o.grout || '#b6b0a3';
@@ -423,7 +423,7 @@ export const TEX = {
   },
 
   /** 瓷砖（室内壁 / 关东煮柜台） */
-  tile(o = {}) {
+  tile(o: any = {}) {
     return pack(`tile|${o.color || '#eef2f0'}|${o.n || 8}|${o.repeat || 1}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = o.grout || '#b9bcbb';
@@ -443,7 +443,7 @@ export const TEX = {
   },
 
   /** 木纹（长椅 / 上屋 / 看板） */
-  wood(o = {}) {
+  wood(o: any = {}) {
     return pack(`wood|${o.light || '#c9a878'}|${o.dark || '#8b6a45'}|${o.repeat || 1}`, (cv) => {
       woodGrain(cv.g, cv.w, cv.h, { rnd: cv.rnd, light: o.light || '#c9a878', dark: o.dark || '#8b6a45', rings: o.rings || 26 });
       if (o.knots) for (let i = 0; i < 3; i++) {
@@ -456,7 +456,7 @@ export const TEX = {
   },
 
   /** 树皮（樱树主干：深沟裂皮） */
-  bark(o = {}) {
+  bark(o: any = {}) {
     return pack(`bark|${o.base || '#6f5a4c'}|${o.seed || 1}|${o.repeat || 1}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = o.base || '#6f5a4c';
@@ -482,7 +482,7 @@ export const TEX = {
   },
 
   /** 拉丝 / 磨损金属 */
-  metal(o = {}) {
+  metal(o: any = {}) {
     return pack(`metal|${o.base || '#b9bcc0'}|${o.dir || 'v'}|${o.repeat || 1}|${o.worn || 0}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = o.base || '#b9bcc0';
@@ -505,7 +505,7 @@ export const TEX = {
   },
 
   /** 掉漆 / 锈蚀遮罩（贴花用，带 alpha） */
-  wear(o = {}) {
+  wear(o: any = {}) {
     // 种子分桶：同 kind+color 只生成有限几个变体，避免整场景重复绘制上千张做旧贴图（启动瓶颈）
     const bucket = Math.abs(Math.round((o.seed || 1) / 3)) % 9;
     const dens = Math.round((o.density || 1) * 2) / 2;
@@ -580,7 +580,7 @@ export const TEX = {
    *  底稿一律画成白：纸纹本身与底色无关，颜色交给材质 `color` 去乘。
    *  以前按 base 分 key，140 个 MAT.paper 调用各要画一张 512² 再做一次 heightToNormal
    *  （≈ 39 ms/张、合计 6.3 s），而平涂模式还会把这些非 graphic 材质的 map 剥掉，等于全白做。 */
-  paper(o = {}) {
+  paper(o: any = {}) {
     const p = pack(`paper|${o.repeat || 1}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = '#ffffff';
@@ -605,7 +605,7 @@ export const TEX = {
   /** 织物 / 地垫（与底色无关，颜色交给材质 color）。
    *  画布只画一次：不同 repeat 用 clone() 复用同一个 source —— three 按 source 上传 GPU，
    *  以前 16 种 repeat 就是把同一张 512² 画 16 遍、传 16 遍。 */
-  fabric(o = {}) {
+  fabric(o: any = {}) {
     const rep = o.repeat || 4;
     const base = pack('fabric|base', (cv) => {
       const { g, w, h, rnd } = cv;
@@ -631,7 +631,7 @@ export const TEX = {
   },
 
   /** 道床砕石 */
-  ballast(o = {}) {
+  ballast(o: any = {}) {
     return pack(`ballast|${o.repeat || 6}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = '#a8a08c';
@@ -652,7 +652,7 @@ export const TEX = {
   },
 
   /** 視覚障害者誘導ブロック（黄色盲道：点 / 線） */
-  tactile(o = {}) {
+  tactile(o: any = {}) {
     return memo(`tactile|${o.kind || 'dot'}|${o.base || '#e8c14b'}`, () => {
       if (!HAS_DOM) return { map: blank(), normalMap: blank() };
       const size = 256, cv = makeCanvas(size);
@@ -677,7 +677,7 @@ export const TEX = {
   },
 
   /** 产品标签（饮料瓶/罐） */
-  drinkLabel(o = {}) {
+  drinkLabel(o: any = {}) {
     return memo(`label|${o.name || ''}|${o.a || ''}|${o.b || ''}|${o.kind || 'bottle'}`, () => {
       if (!HAS_DOM) return blank();
       const cv = makeCanvas(256, 128);
@@ -706,7 +706,7 @@ export const TEX = {
   },
 
   /** 店招 / 看板文字条 */
-  signboard(o = {}) {
+  signboard(o: any = {}) {
     const ar = o.ar ?? 4;                              // 目標アスペクト比（w/h）。看板盤の実寸に合わせる
     return memo(`sign|${o.text || ''}|${o.bg}|${o.fg}|${o.sub || ''}|${ar}|${o.size || 0}`, () => {
       if (!HAS_DOM) return blank();
@@ -746,7 +746,7 @@ export const TEX = {
   },
 
   /** 竖排看板（立ち看板 / 広告柱） */
-  poster(o = {}) {
+  poster(o: any = {}) {
     return memo(`poster|${o.title || ''}|${o.bg}|${o.accent}|${Math.round((o.seed || 1) / 7) % 6}`, () => {
       if (!HAS_DOM) return blank();
       const cv = makeCanvas(256, 384);
@@ -773,7 +773,7 @@ export const TEX = {
   },
 
   /** 车侧广告带 / 时刻表 / 报纸 */
-  adStrip(o = {}) {
+  adStrip(o: any = {}) {
     // fg 要进 key：否则「同一句文案、不同底色」会命中同一张贴图，深色底配深色字。
     return memo(`ad|${o.text || ''}|${o.bg}|${o.fg || ''}|${o.sub || ''}|${o.seed || 1}`, () => {
       if (!HAS_DOM) return blank();
@@ -813,7 +813,7 @@ export const TEX = {
   },
 
   /** 樱花花瓣贴片（单瓣 + 小簇，用于花球卡片） */
-  petal(o = {}) {
+  petal(o: any = {}) {
     return memo(`petal|${o.tone || 0}|${o.mode || 'single'}`, () => {
       if (!HAS_DOM) return blank();
       const cv = makeCanvas(256);
@@ -851,7 +851,7 @@ export const TEX = {
   },
 
   /** 叶簇（新绿/常绿树卡片） */
-  leafCluster(o = {}) {
+  leafCluster(o: any = {}) {
     return memo(`leaf|${o.base || '#7fa35c'}|${o.seed || 1}`, () => {
       if (!HAS_DOM) return blank();
       const cv = makeCanvas(256);
@@ -874,7 +874,7 @@ export const TEX = {
   },
 
   /** 玻璃磨砂 / 磨砂膜 */
-  frost(o = {}) {
+  frost(o: any = {}) {
     return pack(`frost|${o.repeat || 1}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = '#f2f6f7';
@@ -884,7 +884,7 @@ export const TEX = {
   },
 
   /** 室内地坪（塩ビタイル：市松 + 导视） */
-  storeFloor(o = {}) {
+  storeFloor(o: any = {}) {
     return pack(`storeFloor|${o.repeat || 3}`, (cv) => {
       const { g, w, h, rnd } = cv;
       const n = 8, s = w / n;
@@ -902,7 +902,7 @@ export const TEX = {
   },
 
   /** 草地 / 苔 */
-  grass(o = {}) {
+  grass(o: any = {}) {
     return pack(`grass|${o.base || '#8fae6a'}|${o.repeat || 4}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = shade(o.base || '#8fae6a', 0.72);
@@ -918,7 +918,7 @@ export const TEX = {
   },
 
   /** 民家瓦屋根 */
-  roofTile(o = {}) {
+  roofTile(o: any = {}) {
     return pack(`roofTile|${o.base || '#6b6a72'}|${o.repeat || 1}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = shade(o.base || '#6b6a72', 0.8);
@@ -944,7 +944,7 @@ export const TEX = {
   },
 
   /** 瓦楞板 / トタン（上屋） */
-  corrugated(o = {}) {
+  corrugated(o: any = {}) {
     return pack(`corru|${o.base || '#9fa7a4'}|${o.repeat || 1}`, (cv) => {
       const { g, w, h, rnd } = cv;
       g.fillStyle = o.base || '#9fa7a4';
@@ -964,7 +964,7 @@ export const TEX = {
   },
 
   /** 发光面板（灯箱 / 显示屏 / LED 诱导） */
-  lightPanel(o = {}) {
+  lightPanel(o: any = {}) {
     return memo(`panel|${o.text || ''}|${o.bg || '#f5d78e'}|${o.mode || 'sign'}`, () => {
       if (!HAS_DOM) return blank();
       const cv = makeCanvas(256, 128);
@@ -993,7 +993,7 @@ export const TEX = {
   },
 
   /** 通用渐变色板（用于发光体 / 天空 / 水面） */
-  gradient(o = {}) {
+  gradient(o: any = {}) {
     return memo(`grad|${o.stops.join()}|${o.h || 256}`, () => {
       if (!HAS_DOM) return blank();
       const cv = makeCanvas(256, o.h || 256);
@@ -1003,7 +1003,7 @@ export const TEX = {
   },
 
   /** 渐变阶梯贴图（三渲二 banding），steps 段 */
-  ramp(steps = 4, { shadow = 0.42, soft = true, hi = 1.06 } = {}) {
+  ramp(steps = 4, { shadow = 0.42, soft = true, hi = 1.06 }: any = {}) {
     return memo(`ramp|${steps}|${shadow}|${soft}|${hi}`, () => {
       const size = Math.max(4, steps * 2);
       const data = new Uint8Array(size * 4);

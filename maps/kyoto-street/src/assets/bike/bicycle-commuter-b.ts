@@ -150,7 +150,7 @@ function wheel(o) {
 }
 
 /* ================================ build ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 21;
   const frame = options.frame ?? PAL.bikeFrameB;
   const basket = options.basket !== false;
@@ -164,7 +164,7 @@ export function build(options = {}) {
   g.add(tilt);
 
   const accent = '#8fc4d8';                           // 水色差し色
-  const M = {
+  const M: any = {
     tire: MAT.rubber('#34373d', { steps: 3, shadowAmt: 0.95 }),
     tireSide: MAT.rubber('#4a4e55', { spec: 0.14 }),
     rubberCap: MAT.rubber('#25282d'),
@@ -535,16 +535,16 @@ export function build(options = {}) {
   const skArc = fender({ r: 0.368, w: 0.086, center: 2.30, span: 1.30, mat: M.skirt });
   skArc.position.set(-0.062, RW, ZR);
   sk.add(skArc);
-  for (const [yy, zz] of [[0.560, -0.400], [0.606, -0.545], [0.520, -0.690]]) {
+  for (const [yy, zz] of ([[0.560, -0.400], [0.606, -0.545], [0.520, -0.690]] as any[])) {
     sk.add(mesh(box(0.010, 0.014, 0.050), M.steel, { name: 'skirt-bracket', pos: [-0.052, yy, zz], rot: [d2r(10), 0, d2r(-14)] }));
   }
   sk.add(bolt([-0.057, RW + 0.022, ZR - 0.044], 0.0060, M.darkMetal, 'x', 'skirt-bolt'));
   decal(sk, { map: TEX.poster({ title: '春の花', sub: 'SKIRT GUARD', bg: '#f6f1e8', accent: '#e6a8bb', seed: seed + 9 }), w: 0.086, h: 0.086, pos: [-0.071, 0.556, -0.556], rot: [0, -Math.PI / 2, 0], opacity: 0.55 });
   for (const sx of [1, -1]) {
-    for (const [phi, wdt, ht, k, col, op, so] of [[2.58, 0.19, 0.046, 'dirt', '#6f6350', 0.55, 51], [2.94, 0.10, 0.038, 'dirt', '#5f5545', 0.5, 71], [1.50, 0.12, 0.028, 'scratch', '#a8aeb2', 0.4, 73]]) {
+    for (const [phi, wdt, ht, k, col, op, so] of ([[2.58, 0.19, 0.046, 'dirt', '#6f6350', 0.55, 51], [2.94, 0.10, 0.038, 'dirt', '#5f5545', 0.5, 71], [1.50, 0.12, 0.028, 'scratch', '#a8aeb2', 0.4, 73]] as any[])) {
       tubeDecal(FD, { at: [sx * 0.014, RW + 0.341 * Math.sin(phi), ZR + 0.341 * Math.cos(phi)], axis: [1, 0, 0], side: [0, Math.sin(phi), Math.cos(phi)], w: wdt, h: ht, kind: k, color: col, opacity: op, seed: seed + so });
     }
-    for (const [phi, wdt, ht, k, col, op, so] of [[0.50, 0.13, 0.032, 'chip', '#c6ccd0', 0.45, 47], [1.36, 0.10, 0.026, 'scratch', '#9aa0a6', 0.4, 49]]) {
+    for (const [phi, wdt, ht, k, col, op, so] of ([[0.50, 0.13, 0.032, 'chip', '#c6ccd0', 0.45, 47], [1.36, 0.10, 0.026, 'scratch', '#9aa0a6', 0.4, 49]] as any[])) {
       tubeDecal(FD, { at: [sx * 0.013, RW + 0.338 * Math.sin(phi), ZF + 0.338 * Math.cos(phi)], axis: [1, 0, 0], side: [0, Math.sin(phi), Math.cos(phi)], w: wdt, h: ht, kind: k, color: col, opacity: op, seed: seed + so });
     }
   }

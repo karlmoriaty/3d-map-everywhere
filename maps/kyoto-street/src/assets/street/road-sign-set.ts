@@ -111,7 +111,7 @@ function drawKidsGlyph(g, cx, cy, s, color = '#3a3630') {
   kid(s * 0.28, s * 0.66, -1);
 }
 /* ------------------------------- 標識定義 ------------------------------- */
-const SIGNS = {
+const SIGNS: any = {
   stop: {
     label: '一時停止', plate: PAL.storeBand3, aspect: 1, size: 0.46, postH: 1.62,
     geo: () => ({ sh: polyShape(8, 0.23, Math.PI / 8), w: 0.46, h: 0.46 }),
@@ -292,7 +292,7 @@ function fadeWear(g, w, h, rnd) {
 const postMat = () => MAT.metalPaint('#8f9793', { worn: 0.9, repeat: 3, base: '#adb5b1' });
 const bandMat = () => MAT.metal('#9aa0a3', { worn: 0.85 });
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = SIGNS[options.kind] ? options.kind : 'stop';
   const seed = options.seed ?? 21;
   const rnd = rand(seed);

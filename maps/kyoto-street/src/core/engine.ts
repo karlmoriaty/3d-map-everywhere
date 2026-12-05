@@ -29,7 +29,7 @@ export const VIEWS = {
   tight: { pos: [-4.4, 1.35, 6.9], target: [-6.6, 1.15, 3.4] },
 };
 
-export function createEngine({ canvas, quality = {} } = {}) {
+export function createEngine({ canvas, quality = {} }: any = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: false,
@@ -217,7 +217,7 @@ export function createEngine({ canvas, quality = {} } = {}) {
   }
   loop();
 
-  const api = {
+  const api: any = {
     THREE,
     renderer,
     scene,
@@ -278,7 +278,7 @@ export function createEngine({ canvas, quality = {} } = {}) {
         frameLog.push({ f: framesTotal, t: Math.round(performance.now() - _t0), ms: 0, c: 0, sh: 0, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, prog: renderer.info.programs ? renderer.info.programs.length : 0, mark: 'built' });
       }
     },
-    setView(name, { instant = true } = {}) {
+    setView(name, { instant = true }: any = {}) {
       const v = VIEWS[name] || VIEWS.hero;
       rig.place(v.pos, v.target);
       return v;

@@ -12,7 +12,7 @@ export const meta = {
   variants: ['pet-bottle', 'can', 'wrapper', 'bento-tray', 'cup', 'straw'],
 };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 1, variant = 'pet-bottle', scale = 1 } = options;
   const rnd = rand(seed);
   const g = grp('trash-' + variant);

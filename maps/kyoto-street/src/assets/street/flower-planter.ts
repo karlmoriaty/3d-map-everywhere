@@ -43,7 +43,7 @@ function radialPlace(o, a, r, y) {
 }
 const noShadow = (o) => { o.castShadow = false; return o; };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
 
@@ -75,7 +75,7 @@ export function build(options = {}) {
     { y0: 0.116, y1: 0.224, inset: 0.0038 },      // 型枠の目地（3.8mm 立ち下がり）
     { y0: 0.228, y1: H, inset: 0 },
   ];
-  for (const bd of bands) {
+  for (const bd of (bands as any[])) {
     const h = bd.y1 - bd.y0, y = (bd.y0 + bd.y1) / 2;
     body.add(mesh(box(W - bd.inset * 2, h, wall), cFace, { pos: [0, y, D / 2 - bd.inset - wall / 2] }));
     body.add(mesh(box(W - bd.inset * 2, h, wall), cFace, { pos: [0, y, -(D / 2 - bd.inset - wall / 2)] }));
@@ -91,7 +91,7 @@ export function build(options = {}) {
     body.add(mesh(cyl(0.020, 0.020, 0.046, 10), MAT.paint('#2f2c28', { steps: 2, shadowAmt: 1 }), { pos: [x, 0.024, 0] }));
   }
   // 型枠引き穴（黒いクレーター）
-  for (const [x, y] of [[-0.26, 0.168], [0, 0.168], [0.26, 0.168], [-0.13, 0.286], [0.13, 0.286]]) {
+  for (const [x, y] of ([[-0.26, 0.168], [0, 0.168], [0.26, 0.168], [-0.13, 0.286], [0.13, 0.286]] as any[])) {
     body.add(mesh(cyl(0.0085, 0.0085, 0.012, 8), MAT.paint('#6d665c', { steps: 2, shadowAmt: 1 }), { pos: [x, y, D / 2 - 0.0015], rot: [Math.PI / 2, 0, 0] }));
   }
   // 内側面（土に埋まる部分もきちんと作る）
@@ -146,7 +146,7 @@ export function build(options = {}) {
   g.add(plants);
 
   /** 葉ボタン（羽衣ギャラン）：外段 8・中段 6・芯 4 の_rosette_ */
-  function kale({ x, z, scale = 1, tone = 0 } = {}) {
+  function kale({ x, z, scale = 1, tone = 0 }: any = {}) {
     const p = grp('kale');
     p.position.set(x, 0.290, z);
     p.scale.setScalar(scale);
@@ -182,7 +182,7 @@ export function build(options = {}) {
   }
 
   /** パンジー：5 弁×2 輪＋ギザ葉 */
-  function pansy({ x, z, hue = 0, scale = 1 } = {}) {
+  function pansy({ x, z, hue = 0, scale = 1 }: any = {}) {
     const p = grp('pansy');
     p.position.set(x, 0.288, z);
     p.scale.setScalar(scale);
@@ -221,7 +221,7 @@ export function build(options = {}) {
   }
 
   /** 春の苗（対葉＋小さな房咲き） */
-  function seedling({ x, z, flower = '#f6b8cd', leaf = PAL.leafYoung } = {}) {
+  function seedling({ x, z, flower = '#f6b8cd', leaf = PAL.leafYoung }: any = {}) {
     const p = grp('seedling');
     p.position.set(x, 0.287, z);
     p.userData.sway = { amp: 0.014, freq: 0.95, phase: x * 13 + z * 9, axis: 'z' };

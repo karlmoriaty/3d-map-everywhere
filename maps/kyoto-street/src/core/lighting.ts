@@ -85,7 +85,7 @@ export function backgroundTexture() {
 
 export const SUN_DIR = new THREE.Vector3(-0.52, 0.74, 0.58).normalize();
 
-export function setupLighting(scene, { quality = {} } = {}) {
+export function setupLighting(scene, { quality = {} }: any = {}) {
   const rig = new THREE.Group();
   rig.name = 'lightRig';
   scene.add(rig);

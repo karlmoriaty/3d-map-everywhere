@@ -135,7 +135,7 @@ const glueTex = (seed) => memo(`fg:glue|${seed}`, () => {
 });
 
 /* ================================ 本体 ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 753;
   const rnd = rand(seed);
   const g = grp('floor-guidance');
@@ -168,7 +168,7 @@ export function build(options = {}) {
   branch.add(noHull(mesh(rbox(0.24, 0.0022, 0.05, 0.001, 2), tapeBlue, { cast: false, receive: true })));
   const runD = tape(route, { x: -0.95, z: 0.52, len: 1.7, dir: 'x', mat: tapeBlue });        // 西（雑誌・文庫）への枝
   // ラインの継ぎ目（溶着バンド・ tape の上に重ねるので面が被らない）
-  for (const [jx, jz, jw, jd] of [[0, 0.03, 0.075, 'z'], [1.06, 0.03, 0.075, 'x'], [-0.06, 0.52, 0.07, 'x']]) {
+  for (const [jx, jz, jw, jd] of ([[0, 0.03, 0.075, 'z'], [1.06, 0.03, 0.075, 'x'], [-0.06, 0.52, 0.07, 'x']] as any[])) {
     route.add(noHull(mesh(box(jd === 'x' ? 0.03 : jw, 0.0024, jd === 'x' ? jw : 0.03), MAT.marking('#4a7f9e', { spec: 0.2, steps: 2 }), { pos: [jx, 0.005, jz], cast: false })));
   }
   // テープのめくれ（実体 3 处・端から立ち上がる＝床下に潜り込まない）
@@ -232,7 +232,7 @@ export function build(options = {}) {
   g.add(ext);
   decal(ext, { map: extTex(), w: 0.44, h: 0.44, pos: [0, 0.0042, 0], rot: [-Math.PI / 2, 0, 0.02], opacity: 0.96 });
   // 表示枠の四隅（摩耗が早い）
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+  for (const [sx, sz] of ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as any[])) {
     ext.add(noHull(mesh(box(0.06, TAPE_T, 0.06), MAT.marking('#c5312c', { spec: 0.2, steps: 2 }), { pos: [sx * 0.25, 0.0004 + TAPE_T / 2, sz * 0.25], rot: [0, 0, 0.05 * sx], cast: false })));
   }
   weather(ext, { w: 0.4, h: 0.4, pos: [0, 0.0046, 0], rot: [-Math.PI / 2, 0, 0], kind: 'chip', color: '#e6e0d0', opacity: 0.4, seed: seed + 15, spread: 0.004 });

@@ -50,7 +50,7 @@ export function traceMark(kind, label, t0) {
  * 这里是**覆盖**语义：全局观感必须统一，否则 100 多个资产各自传的 shadowAmt
  * 会让画面重新变回分层+重阴影的样子。
  */
-export function flatShading(o = {}) {
+export function flatShading(o: any = {}) {
   if (!IS_FLAT) return o;
   // 只剥「表面噪点」贴图（沥青/混凝土/木/布/瓷砖…）。
   // 带 graphic 标记的是**内容**贴图（海报、看板字、商品标签、屏幕），剥了会把所有招牌刷白。

@@ -13,7 +13,7 @@ export const meta = {
 
 const SLAT = 6;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 17, len = 1.62, backrest = true, canopyPost = true } = options;
   const rnd = rand(seed);
   const g = grp('bench-wait');

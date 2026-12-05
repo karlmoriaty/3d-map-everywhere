@@ -4,7 +4,7 @@ import { uniqueOf } from '../core/toon';
 
 export const NAME = 'traffic-signal';
 
-const KINDS = {
+const KINDS: any = {
   red: { on: '#ff4a3c', off: '#4a2b2b', base: 1.0 },
   yellow: { on: '#ffcf52', off: '#4a412c', base: 1.0 },
   green: { on: '#5fe28a', off: '#2c4536', base: 1.0 },
@@ -61,7 +61,7 @@ export function attach(engine, world) {
   engine.onUpdate((dt, t) => {
     const pv = phase('v', t);
     const pp = phase('p', t);
-    for (const L of lamps) {
+    for (const L of (lamps as any[])) {
       let level = 0;
       if (L.group === 'v') level = (L.kind === 'green' && pv.state === 0) || (L.kind === 'yellow' && pv.state === 1) || (L.kind === 'red' && pv.state === 2) ? pv.state === 0 ? pv.k : 1 : 0;
       else if (L.group === 'p') {

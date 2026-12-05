@@ -17,7 +17,7 @@ export const meta = {
 
 const D2R = Math.PI / 180;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const wallMount = options.wallMount !== false;
@@ -194,7 +194,7 @@ export function build(options = {}) {
   g.add(panel);
   const px = CW / 2 + 0.004;
   panel.add(mesh(rbox(0.010, 0.150, 0.120, 0.004, 2), casePaint, { pos: [px, yTop - 0.115, 0.030] }));
-  for (const [sy, sz] of [[0.062, 0.046], [-0.062, 0.046], [0, -0.046]]) {
+  for (const [sy, sz] of ([[0.062, 0.046], [-0.062, 0.046], [0, -0.046]] as any[])) {
     panel.add(mesh(cyl(0.0055, 0.0055, 0.008, 6), MAT.stainless({ repeat: 8 }), { pos: [px + 0.008, yTop - 0.115 + sy, 0.030 + sz], rot: [0, Math.PI / 2, 0] }));
   }
   panel.add(mesh(rbox(0.006, 0.030, 0.072, 0.002, 2), MAT.paint(PAL.marking, { steps: 2, sat: 0.86, tint: '#f6efdd' }), { pos: [px + 0.006, yBot + 0.100, 0.020] }));
@@ -248,7 +248,7 @@ export function build(options = {}) {
     tie.add(mesh(box(0.010, 0.006, 0.008), MAT.rubber('#e8e6df', { steps: 2 }), { pos: [0.028, 0, 0] }));
   }
   // フレアナット（2 ヶ所）とサービスポートキャップ
-  for (const [i, r] of [[0, 0.0115], [0, 0.0165]]) {
+  for (const [i, r] of ([[0, 0.0115], [0, 0.0165]] as any[])) {
     const p = route[i];
     pipes.add(mesh(cyl(r + 0.006, r + 0.006, 0.014, 6), MAT.metal('#b9a06a', { worn: 0.7, repeat: 5 }), { pos: [p[0] + 0.012, p[1] + 0.006, p[2] - 0.004], rot: [0, 0, Math.PI / 2] }));
   }

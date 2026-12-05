@@ -23,7 +23,7 @@ const W = 0.190, H = 0.050, D = 0.100;
 const HW = W / 2, HH = H / 2, HD = D / 2;
 const PI = Math.PI;
 
-const SPEC = {
+const SPEC: any = {
   tissue: {
     title: 'やわらか紙', sub: 'FACE TISSUE 150組', side: '3箱分お徳用',
     bg: '#eef3f7', accent: '#3f7fb0', band: '#6fa8cf', kind: 'film', n: 3.35, hhF: 0.960, lid: 'sticker',
@@ -46,7 +46,7 @@ const SPEC = {
   },
 };
 
-const rbx = (w, h, d, r) => rbox(w, h, d, r, 2);
+const rbx = (w, h, d, r, _u = undefined) => rbox(w, h, d, r, 2);
 const noHull = (o) => { o.userData.noOutline = true; return o; };
 
 /* ---------------- ローカル tex：フィルムのシワ高光 ---------------- */
@@ -184,7 +184,7 @@ function tissueTips(parent, M, x, y, z, n, spread, rnd, tilt) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'tissue');
@@ -194,7 +194,7 @@ export function build(options = {}) {
   const seedN = (seed % 29) * 0.33;
 
   const crk = crinkleTex();
-  const M = {
+  const M: any = {
     bag: MAT.paint(sp.bg, {
       spec: 0.50, specPower: 96, specCut: 0.18, sheen: 0.14, steps: 3, shadowAmt: 0.74,
       map: crk || TEX.paper({ base: sp.bg, repeat: 3 }).map, tint: options.tint || '#ffffff', sat: 1.02,

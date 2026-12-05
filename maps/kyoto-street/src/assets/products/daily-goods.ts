@@ -19,7 +19,7 @@ export const meta = {
 const D2R = Math.PI / 180;
 const noHull = (o) => { o.userData.noOutline = true; return o; };
 /** パック実寸（mm 相当）→ envelope 60×160×30 に収める */
-const SPEC = {
+const SPEC: any = {
   battery: { w: 0.058, h: 0.157, t: 0.026 },
   umbrella: { w: 0.056, h: 0.156, t: 0.028 },
   towel: { w: 0.058, h: 0.150, t: 0.027 },
@@ -36,7 +36,7 @@ const cardTex = (v) => memo(`dg:card:${v}`, () => {
   const cv = makeCanvas(256, Math.round(256 * (S.h / S.w)));
   if (!cv) return null;
   const { g, w, h, rnd } = cv;
-  const skin = {
+  const skin: any = {
     battery: { bg: '#f3e6c8', ink: '#2b2b30', a: '#e0812c', b: '#2f3b52' },
     umbrella: { bg: '#e4edf3', ink: '#2b3a4a', a: '#3d76b4', b: '#4b5a68' },
     towel: { bg: '#f3e7ee', ink: '#4a3340', a: '#db6f8e', b: '#7c5b68' },
@@ -449,10 +449,10 @@ function vWiper(P, M, rnd, o) {
   weather(P, { w: 0.02, h: 0.016, pos: [w * 0.2, -h * 0.3 + Y0, 0.013], kind: 'dirt', color: '#6d7a62', opacity: 0.26, seed: (o.seed ?? 1) + 23, spread: 0.0012 });
 }
 
-const VARIANTS = { battery: vBattery, umbrella: vUmbrella, towel: vTowel, pen: vPen, notebook: vNotebook, razor: vRazor, wiper: vWiper };
+const VARIANTS: any = { battery: vBattery, umbrella: vUmbrella, towel: vTowel, pen: vPen, notebook: vNotebook, razor: vRazor, wiper: vWiper };
 export const VARIANT_LIST = Object.keys(VARIANTS);
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = VARIANTS[options.variant] ? options.variant : 'battery';
   const seed = options.seed ?? 1;
   const rnd = rand(seed + variant.length * 37);

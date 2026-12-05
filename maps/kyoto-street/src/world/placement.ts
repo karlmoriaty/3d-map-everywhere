@@ -7,14 +7,14 @@ import { SEG, STORE, POLES, SPANS, PLOT, RAIL, CROSSWALK, CROP } from './plan';
 
 // Vite 构建期把 import.meta.glob 替换为「路径 → 动态 import」表；
 // 单个资产文件出错只会让它自己加载失败，不会拖垮整个场景。Node 下无该 API，降级为空表。
-let FILES = {};
+let FILES: any = {};
 try {
-  FILES = import.meta.glob('../assets/**/*.js');
+  FILES = import.meta.glob('../assets/**/*.ts');
 } catch {
   FILES = {};
 }
 
-const resolved = new Map();
+const resolved = new Map<any, any>();
 
 /**
  * 「定义画面身份」的资产：远景阈值抬到 90 px 后仍然逐件钉在 26 px（= 抬阈值之前的画面）。
@@ -42,7 +42,7 @@ try {
 
 export async function resolveModule(file) {
   if (resolved.has(file)) return resolved.get(file);
-  const fn = FILES[`../assets/${file}.js`];
+  const fn = FILES[`../assets/${file}.ts`];
   if (typeof fn !== 'function') {
     resolved.set(file, null);
     return null;
@@ -218,8 +218,8 @@ export const PLACEMENT = [
   ['interior/bento-display', [-5.0, STORE.floorY, -0.25], 0, 1, { seed: 711, len: 2.4, density: 0.32 }, 'in-bento'],
   // x=-9.3 时 gondola-1 的实测占位 x[-10.66,-7.94] 与西壁壁面棚 x[-10.96,-10.19] 咬掉
   // 47 cm。东移 0.5 m 让出壁面棚，两条 gondola 之间仍留 0.88 m 通道（现实值 0.9～1.2 m）。
-  ['interior/shelf-gondola', [-8.8, STORE.floorY, 1.4], 0, 1, { seed: 713, len: 3.2, tiers: 4, len: 2.7, density: 0.2 }, 'in-gondola-1'],
-  ['interior/shelf-gondola', [-5.2, STORE.floorY, 1.4], 0, 1, { seed: 717, len: 3.2, tiers: 4, len: 2.7, density: 0.2 }, 'in-gondola-2'],
+  ['interior/shelf-gondola', [-8.8, STORE.floorY, 1.4], 0, 1, { seed: 713, tiers: 4, len: 2.7, density: 0.2 }, 'in-gondola-1'],
+  ['interior/shelf-gondola', [-5.2, STORE.floorY, 1.4], 0, 1, { seed: 717, tiers: 4, len: 2.7, density: 0.2 }, 'in-gondola-2'],
   // 西壁の壁面棚。z=1.3 だと北西隅（in-freezer の新座）と z[-0.01,0.12] で重なるので
   // 南へ 0.25 m。これ以上振ると in-magazine（z≥2.90）とぶつかる。
   ['interior/shelf-wall', [-10.85, STORE.floorY, 1.55], 90, 1, { seed: 721, len: 2.6, density: 0.2 }, 'in-shelf-wall'],
@@ -280,10 +280,10 @@ function spanOptions(entry) {
 }
 
 
-export async function placeAll(assets, engine, { budgetMs = 12, overflowTol = 0.06, onProgress } = {}) {
+export async function placeAll(assets, engine, { budgetMs = 12, overflowTol = 0.06, onProgress }: any = {}) {
   const missing = [];
   const overflow = [];
-  const poleOk = {};   // 电线档距只有在两端电线杆真的落了地时才成立
+  const poleOk: any = {};   // 电线档距只有在两端电线杆真的落了地时才成立
   const bb = new THREE.Box3();
   let i = 0;
   // 只保留红线矩形内的资产。x 向放 1.0 m 余量（西侧电柱列 P0/邮筒的原点刚好压在
@@ -295,7 +295,7 @@ export async function placeAll(assets, engine, { budgetMs = 12, overflowTol = 0.
   // （drink-fridge 上万 Mesh、樱花数千花瓣卡），固定步长仍会把主线程连续锁死几十秒，
   // 期间画面不动、OrbitControls 收不到指针事件 —— 表现就是「很卡，无法移动」。
   let last = performance.now();
-  for (const entry of PLACEMENT) {
+  for (const entry of (PLACEMENT as any[])) {
     i++;
     // 进度按清单序号报，而不是按「已落地件数」：被裁剪框剔除的件不占时间，
     // 用落地数计数会让进度条在南侧花树那一段突然停滞。

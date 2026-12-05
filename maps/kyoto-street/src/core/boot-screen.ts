@@ -15,7 +15,7 @@ export function attachBootScreen(engine) {
 
   const paint = () => {
     const p = engine.progress;
-    fill.style.transform = 'scaleX(' + p.v.toFixed(4) + ')';
+    (fill as HTMLElement).style.transform = 'scaleX(' + p.v.toFixed(4) + ')';
     cap.textContent = p.label;
     pct.textContent = Math.round(p.v * 100) + '%';
   };

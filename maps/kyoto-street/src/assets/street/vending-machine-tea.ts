@@ -28,14 +28,14 @@ const PI = Math.PI;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const noOut = (o) => { o.userData.noOutline = true; return o; };
 
-const _lathe = new Map();
+const _lathe = new Map<any, any>();
 function latheOf(pts, seg = 16) {
   const k = seg + '|' + pts.map((p) => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(';');
   let g = _lathe.get(k);
   if (!g) { g = lathe(pts.map(([x, y]) => [Math.max(0, x), y]), seg); _lathe.set(k, g); }
   return g;
 }
-const _lab = new Map();
+const _lab = new Map<any, any>();
 function labelOf(e) {
   if (!_lab.has(e.key)) {
     _lab.set(e.key, MAT.paint('#ffffff', {
@@ -67,7 +67,7 @@ const TEA_HOT = [
 ];
 
 /* ------------------------------------------------------------------ 商品テンプレ（独立 Mesh） */
-const _tpl = new Map();
+const _tpl = new Map<any, any>();
 function productTemplate(e) {
   if (_tpl.has(e.key)) return _tpl.get(e.key);
   const p = grp('item:' + e.key);
@@ -119,11 +119,11 @@ function placeProduct(parent, e, x, y, z, yaw) {
 const W = 1.13, H = 1.85, D = 0.75;
 const HW = W / 2, HD = D / 2;
 const Y_B = 0.075, Y_T = 1.440;
-const WIN = { x0: -0.490, x1: 0.190, y0: 0.420, y1: 1.400 };
-const CON = { x0: 0.214, x1: 0.556 };
-const HTW = { x0: -0.556, x1: -0.492 };                    // ヒーター表示タワー
-const PKU = { x0: -0.470, x1: 0.170, y0: 0.140, y1: 0.400 };
-const CAB = { x0: -0.508, x1: 0.208, z0: -0.330, z1: 0.300, y0: 0.412, y1: 1.412 };
+const WIN: any = { x0: -0.490, x1: 0.190, y0: 0.420, y1: 1.400 };
+const CON: any = { x0: 0.214, x1: 0.556 };
+const HTW: any = { x0: -0.556, x1: -0.492 };                    // ヒーター表示タワー
+const PKU: any = { x0: -0.470, x1: 0.170, y0: 0.140, y1: 0.400 };
+const CAB: any = { x0: -0.508, x1: 0.208, z0: -0.330, z1: 0.300, y0: 0.412, y1: 1.412 };
 const ROWS = 5, COLS = 3;
 const SHELF_Y = [0.432, 0.624, 0.816, 1.008, 1.200];
 const COL_X = [-0.387, -0.149, 0.089];
@@ -133,7 +133,7 @@ const TILT = 18 * D2R;                                       // 上部斜面の�
 const PIV_X = 0.190, PIV_Z = 0.368;                          // 右ヒンジ軸
 
 /* ================================================================== BUILD */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const o = options || {};
   const seed = o.seed ?? 4024;
   const rnd = rand(seed);
@@ -324,17 +324,17 @@ export function build(options = {}) {
     for (let i = 0; i < plan.length && n < 2; i++) if (!plan[i].soldOut) { plan[i].soldOut = true; n++; }
     let f = 0;
     for (const p of plan) if (!p.soldOut && rnd() < 0.24) { p.fallen = true; f++; if (f >= 2) break; }
-    if (f < 2) for (const p of plan) { if (f >= 2) break; if (!p.soldOut && !p.fallen) { p.fallen = true; f++; } }
+    if (f < 2) for (const p of (plan as any[])) { if (f >= 2) break; if (!p.soldOut && !p.fallen) { p.fallen = true; f++; } }
   }
   const goodsG = grp('goods');
   cabG.add(goodsG);
-  const ledCache = new Map();
+  const ledCache = new Map<any, any>();
   const ledMat = (t, fg) => {
     const kk = t + fg;
     if (!ledCache.has(kk)) ledCache.set(kk, MAT.screen({ map: TEX.lightPanel({ text: t, bg: '#100d0a', fg, mode: 'led', spacing: 0 }) }));
     return ledCache.get(kk);
   };
-  for (const p of plan) {
+  for (const p of (plan as any[])) {
     const y = SHELF_Y[p.s], cx = COL_X[p.c], e = p.e;
     const half = e.kind === 'pack' ? 0.0345 : (e.r || 0.028) * 1.06;
     const ox = half + 0.009;

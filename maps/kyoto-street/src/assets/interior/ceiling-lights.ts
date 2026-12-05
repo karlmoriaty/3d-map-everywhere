@@ -15,7 +15,7 @@ export const meta = {
 const X0 = -4.7, X1 = 4.7, Z0 = -2.8, Z1 = 2.8;
 const CEIL = 2.97; // 天井下地（内壁の仕上げ高さと揃える）
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 911, strips = 4 } = options;
   const rnd = rand(seed);
   const g = grp('ceiling-lights');

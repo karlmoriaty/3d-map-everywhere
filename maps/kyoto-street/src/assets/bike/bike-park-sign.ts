@@ -17,12 +17,12 @@ export const meta = {
   origin: 'ground-center',
 };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 211;
   const rnd = rand(seed);
   const g = grp('bike-park-sign');
 
-  const M = {
+  const M: any = {
     post: MAT.metalPaint('#6f7a72', { worn: 0.72, repeat: 2.4 }),
     postDark: MAT.metal('#5a625f', { worn: 0.85 }),
     bolt: MAT.darkIron({ worn: 0.85 }),

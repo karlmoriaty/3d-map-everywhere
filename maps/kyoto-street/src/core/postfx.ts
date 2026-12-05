@@ -243,7 +243,7 @@ export const GradeShader = {
 };
 
 /* ------------------------------ 组装 ------------------------------ */
-export function buildComposer(renderer, scene, camera, { size, dpr, quality = {} } = {}) {
+export function buildComposer(renderer, scene, camera, { size, dpr, quality = {} }: any = {}) {
   const w = Math.max(2, Math.floor(size.width * dpr));
   const h = Math.max(2, Math.floor(size.height * dpr));
 

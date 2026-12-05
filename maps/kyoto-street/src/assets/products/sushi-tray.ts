@@ -28,7 +28,7 @@ const CREST = 0.0408;                    // フィルム頂
 const TILT = 0.0225;                     // 陳列の傾き（奥上がり）
 const PI = Math.PI;
 
-const SPEC = {
+const SPEC: any = {
   nigiri6: {
     title: '握り六貫', sub: '鮪・鮭・鰹・玉子・海老', price: '¥580', label: '#f4efe2', accent: '#b8443a',
     layout: 'nigiri', garnish: 'ginger', defect: 'grain',
@@ -48,7 +48,7 @@ const SPEC = {
 };
 
 /* ネタの地金・筋・照り */
-const NETA = {
+const NETA: any = {
   maguro: { body: '#a9333b', line: '#f2ddd7', spec: 0.54, power: 38 },
   sake: { body: '#ec8a58', line: '#fce6d7', spec: 0.50, power: 34 },
   katsu: { body: '#b46a5c', line: '#4a3634', spec: 0.46, power: 30, char: true },
@@ -59,7 +59,7 @@ const NETA = {
 };
 
 const noHull = (o) => { o.userData.noOutline = true; return o; };
-const rbx = (w, h, d, r) => rbox(w, h, d, r, 2);
+const rbx = (w, h, d, r, _u = undefined) => rbox(w, h, d, r, 2);
 
 /* ---------------- フィルムのシワ（ローカル tex） ---------------- */
 const filmTex = () => memo('st:film', () => {
@@ -163,7 +163,7 @@ function buildTray(stage, M, rnd, seed) {
     ['wall-right', TW / 2 - WT / 2, FL * 0.4, 0, [0, 0, -draft], WT, TD - WT * 2],
     ['wall-left', -(TW / 2 - WT / 2), FL * 0.4, 0, [0, 0, draft], WT, TD - WT * 2],
   ];
-  for (const [nm, hx, hy, hz, rot, ww, wd] of walls) {
+  for (const [nm, hx, hy, hz, rot, ww, wd] of (walls as any[])) {
     const hinge = grp(nm, { pos: [hx, hy, hz], rot });
     stage.add(hinge);
     hinge.add(mesh(box(ww, RIM - FL * 0.4, wd), M.tray, { name: nm + '-body', pos: [0, (RIM - FL * 0.4) / 2, 0] }));
@@ -215,7 +215,7 @@ function shariLump(parent, M, rnd, len, wid, hgt, x, z, ry) {
   grains(p, M.grain, rnd, len, wid, hgt, FL + 0.0016, 11);
   return p;
 }
-function netaPiece(parent, M, rnd, kind, len, wid, top, opts = {}) {
+function netaPiece(parent, M, rnd, kind, len, wid, top, opts: any = {}) {
   const nt = NETA[kind];
   const body = MAT.food({ color: nt.body, spec: nt.spec, specPower: nt.power, shadowAmt: 0.64, tint: opts.tint });
   const line = MAT.food({ color: nt.line, spec: nt.spec * 0.85, specPower: nt.power + 8, shadowAmt: 0.7 });
@@ -323,7 +323,7 @@ function maki(parent, M, rnd, x, z, fill, h) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'nigiri6');
@@ -340,7 +340,7 @@ export function build(options = {}) {
 
   /* ---- 素材 ---- */
   const fm = filmTex();
-  const M = {
+  const M: any = {
     tray: MAT.hardPlastic('#232529', { repeat: 6, spec: 0.42, specPower: 52, shadowAmt: 0.86 }),
     trayRim: MAT.hardPlastic('#2c2f34', { repeat: 8, spec: 0.5, specPower: 66 }),
     traySheen: MAT.plastic('#3a3e44', { spec: 0.62, specPower: 110, shadowAmt: 0.7 }),
@@ -396,7 +396,7 @@ export function build(options = {}) {
       [{ k: 'cuke', mat: MAT.food({ color: '#5f8f45', spec: 0.36 }) }, { k: 'ginger2', mat: MAT.food({ color: '#d9743f', spec: 0.4 }) }],
     ];
     let n = 0;
-    for (const [x, z] of [[-0.040, 0.0300], [0.0000, 0.0325], [-0.0205, -0.0115], [0.0205, -0.0130]]) {
+    for (const [x, z] of ([[-0.040, 0.0300], [0.0000, 0.0325], [-0.0205, -0.0115], [0.0205, -0.0130]] as any[])) {
       maki(stage, M, rnd, x + range(rnd, -0.002, 0.002), z + range(rnd, -0.002, 0.002), fills[n], 0.0228 + range(rnd, -0.0012, 0.0016));
       n++;
     }
@@ -418,7 +418,7 @@ export function build(options = {}) {
       ['#e9874f', 0.0135, -0.050, 0.026], ['#a9333b', 0.0125, 0.010, 0.030], ['#e9874f', 0.0130, 0.048, -0.008],
       ['#a9333b', 0.0122, -0.018, -0.030], ['#efc65e', 0.0140, 0.030, 0.034], ['#5f8f45', 0.0110, -0.060, -0.012],
     ];
-    cubes.forEach((c, i) => {
+    cubes.forEach((c: any[], i) => {
       stage.add(mesh(rbx(c[1], c[1] * 0.62, c[1] * 0.78, 0.0026, 2), MAT.food({ color: tint ?? c[0], spec: 0.5, specPower: 34, shadowAmt: 0.62 }), {
         name: 'topping' + i, pos: [c[2], FL + 0.0165 + c[1] * 0.3, c[3]], rot: [range(rnd, -0.18, 0.18), range(rnd, -1.2, 1.2), range(rnd, -0.14, 0.14)],
       }));

@@ -53,7 +53,7 @@ function labelTex(jp, en, bg, mark) {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 8411;
   const rnd = rand(seed);
   const g = grp('platform-bin');
@@ -128,7 +128,7 @@ export function build(options = {}) {
       [-W / 4 - 0.01, labelTex('かん', 'CAN', '#2f6f9d', '#2f6f9d')],
       [W / 4 + 0.01, labelTex('ペット', 'PET', '#3f8053', '#3f8053')],
     ];
-    for (const [x, tex] of labels) {
+    for (const [x, tex] of (labels as any[])) {
       const lb = grp('label', { pos: [x, 0.44, D / 2 + 0.008] });
       lb.add(mesh(rbox(0.28, 0.19, 0.006, 0.008, 2), MAT.paper({ color: '#f2efe2' }), { name: 'label-plate' }));
       decal(lb, { map: tex, w: 0.26, h: 0.17, pos: [0, 0, 0.006], order: 1 });
@@ -142,7 +142,7 @@ export function build(options = {}) {
     // 底部の点検蓋
     const hatch = grp('hatch', { pos: [0, 0.2, -D / 2 - 0.006] });
     hatch.add(mesh(box(0.34, 0.2, 0.012), mBodyDark, { name: 'hatch-plate' }));
-    for (const [hx, hy] of [[-0.14, 0.07], [0.14, 0.07], [-0.14, -0.07], [0.14, -0.07]]) {
+    for (const [hx, hy] of ([[-0.14, 0.07], [0.14, 0.07], [-0.14, -0.07], [0.14, -0.07]] as any[])) {
       hatch.add(mesh(cyl(0.008, 0.008, 0.01, 6), mIron, { pos: [hx, hy, -0.008], rot: [90 * D2R, 0, 0], cast: false }));
     }
     body.add(hatch);

@@ -21,7 +21,7 @@ export async function registerMotion(engine, world) {
   const active = [];
   const [p0, p1] = BOOT_PHASES.motion;
   let n = 0;
-  for (const s of SYSTEMS) {
+  for (const s of (SYSTEMS as any[])) {
     await yieldToBrowser();
     const t0 = performance.now();
     try {

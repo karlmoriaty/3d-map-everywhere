@@ -68,7 +68,7 @@ function shojiPanel({ w, h, mat, paper, seedOff = 0 }) {
   g.add(mesh(box(w, h, 0.006), paper, { pos: [0, 0, -0.012], name: 'shoji-paper' }));
   grill(g, { w: w - 0.02, h: h - 0.02, nx: Math.max(2, Math.round(w / 0.15) + 1), ny: Math.max(2, Math.round(h / 0.17) + 1), bar: 0.009, mat, pos: [0, 0, 0.0] });
   // 框（障子枠 4 辺）
-  for (const [dx, dy, bw, bh] of [[0, h / 2, w, 0.02], [0, -h / 2, w, 0.02], [-w / 2, 0, 0.02, h], [w / 2, 0, 0.02, h]]) {
+  for (const [dx, dy, bw, bh] of ([[0, h / 2, w, 0.02], [0, -h / 2, w, 0.02], [-w / 2, 0, 0.02, h], [w / 2, 0, 0.02, h]] as any[])) {
     g.add(mesh(box(rq(bw), rq(bh), 0.018), mat, { pos: [dx, dy, 0.004], name: 'shoji-frame' }));
   }
   g.position.z = -0.055 - seedOff * 0.001;
@@ -280,7 +280,7 @@ function shrub(M, { pos, h = 0.7, r = 0.36, seed = 3, tone = 0 }) {
 /* =============================================================================
   *  本構築
   * ===========================================================================*/
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = (options.seed ?? 4801) | 0;
   const rnd = rand(seed);
   const w = options.w ?? 3.4;
@@ -300,7 +300,7 @@ export function build(options = {}) {
   const plaster = MAT.concrete({ base: PAL.wallPlaster, repeat: 1, cracked: true });
   const plasterFaded = MAT.concrete({ base: '#ded6c2', repeat: 1, cracked: true, tint: '#f6efdf', sat: 0.9 });
   const clapboard = MAT.wood({ light: '#a3917142'.slice(0, 7), dark: '#6c5c46', repeat: 1, uv: { repeat: [1.2, 1.2] } });
-  const M = {
+  const M: any = {
     plaster, baseMat,
     concDark: MAT.concrete({ base: '#a8a296', repeat: 1, joints: 3 }),
     alu: MAT.metal('#c3c8cc', { worn: 0.42, repeat: 1 }),
@@ -355,7 +355,7 @@ export function build(options = {}) {
   fnd.add(mesh(box(w + 0.07, FND_TOP + 0.1, d + 0.07), M.baseMat, { pos: [0, (FND_TOP - 0.1) / 2, 0], name: 'fnd-body' }));
   // 打継ぎ目（縦リブ）＋ 水切りライン
   row(fnd, 9, (w + 0.07) / 9, (i, x) => mesh(box(0.012, FND_TOP, 0.012), M.concDark, { pos: [x, FND_TOP / 2, hz + 0.036], name: 'fnd-joint' }), { x0: -hx, start: 0 });
-  for (const [bw, bd, x, z] of [[w + 0.09, 0.02, 0, hz], [w + 0.09, 0.02, 0, -hz], [0.02, d + 0.09, hx, 0], [0.02, d + 0.09, -hx, 0]]) {
+  for (const [bw, bd, x, z] of ([[w + 0.09, 0.02, 0, hz], [w + 0.09, 0.02, 0, -hz], [0.02, d + 0.09, hx, 0], [0.02, d + 0.09, -hx, 0]] as any[])) {
     fnd.add(mesh(box(rq(bw), 0.022, rq(bd)), M.concDark, { pos: [x, MIZUKE - 0.62, z], name: 'fnd-pourline' }));
   }
   // 布基礎の根巻（土戻し＋モルタルwash）
@@ -370,7 +370,7 @@ export function build(options = {}) {
 
   /* ============================ 2. 外壁（4 面・開口穿孔） ============================ */
   const wallM = slate ? M.plaster : M.plaster;
-  const walls = {};
+  const walls: any = {};
   // 南（+Z）：玄関＋居間窓
   walls.s = piercedWall(g, {
     len: w, thick: WT, y0: FND_TOP, y1: WALL_TOP, mat: wallM,
@@ -413,7 +413,7 @@ export function build(options = {}) {
     wall.add(u);
     return u;
   };
-  const OP = {
+  const OP: any = {
     s: walls.s.userData.opens || [
       { c: -0.44, w: 1.46, y0: FND_TOP, y1: 2.1 },
       { c: 1.0, w: 0.9, y0: 1.05, y1: 1.85 },
@@ -442,8 +442,8 @@ export function build(options = {}) {
   // 西：小窓（雨戸閉じ）
   fit(walls.w, OP.w[0], windowUnit(M, { w: OP.w[0].w - 0.05, h: OP.w[0].y1 - OP.w[0].y0 - 0.05, kind: 'wood', inner: true, screen: false, shutter: 'closed', rnd, seedOff: 7 }));
   // 建具まわりの経年（サビ・枠の塗りムラ・テープ残り）
-  for (const [wall, list] of [[walls.s, OP.s], [walls.n, OP.n], [walls.e, OP.e], [walls.w, OP.w]]) {
-    for (const o of list) {
+  for (const [wall, list] of ([[walls.s, OP.s], [walls.n, OP.n], [walls.e, OP.e], [walls.w, OP.w]] as any[])) {
+    for (const o of (list as any[])) {
       weather(wall, { w: o.w * 1.05, h: (o.y1 - o.y0) * 0.5, pos: [o.c, (o.y0 + o.y1) / 2, WT / 2 + 0.012], kind: 'dirt', color: '#6b6152', opacity: 0.3, seed: seed + Math.round(o.c * 97 + o.w * 31), density: 1.2 });
     }
   }

@@ -7,7 +7,7 @@ import { PAL } from '../core/palette';
 import { surface, slab, Y, clipRun, insideClip, roadWord } from './common';
 import { SEG, RAIL, PLOT } from './plan';
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const g = grp('level-crossing');
   const rnd = rand(options.seed ?? 3311);
   const C = { ...SEG.crossing };
@@ -42,7 +42,7 @@ export function build(options = {}) {
     [railsZ[1] + 0.09, C.z1],
   ];
   let pn = 0;
-  for (const [z0, z1] of zones) {
+  for (const [z0, z1] of (zones as any[])) {
     if (z1 - z0 < 0.05) continue;
     const n = Math.max(1, Math.round((z1 - z0) / 0.62));
     for (let i = 0; i < n; i++) {
@@ -73,7 +73,7 @@ export function build(options = {}) {
   // 还转了 90°，结果是在 x=-14.7 的线路中间横插了一根 5 m 的钢轨 stub）。
   const rx0 = (C.x0 + C.x1) / 2;
   const rlen = C.x1 - C.x0;
-  for (const z of railsZ) {
+  for (const z of (railsZ as any[])) {
     g.add(mesh(box(rlen, 0.04, 0.072), railMat, { pos: [rx0, Y.road - 0.02 + 0.04, z], cast: true, receive: true }));
     g.add(mesh(box(rlen, 0.03, 0.14), MAT.darkIron({ spec: 0.2 }), { pos: [rx0, Y.road - 0.03, z], cast: false, receive: true }));
     // フランガ（レールとパネルの隙間）を黒く埋める
@@ -90,7 +90,7 @@ export function build(options = {}) {
     [C.x0 - 0.34, C.z0 + 0.1],
     [C.x1 + 0.34, C.z0 + 0.1],
   ];
-  for (const [x, z] of spots) {
+  for (const [x, z] of (spots as any[])) {
     if (!insideClip(x, z)) continue;
     const b = grp('barrier-base', { pos: [x, 0, z] });
     b.add(mesh(rbox(0.42, 0.1, 0.42, 0.02, 2), baseMat, { pos: [0, Y.road + 0.05, 0], cast: true, receive: true }));

@@ -109,7 +109,7 @@ const pictoTex = (kind, seed) => memo(`br:picto|${kind}|${seed}`, () => {
 });
 
 /* ================================ 本体 ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 751;
   const rnd = rand(seed);
   const L = Math.max(1.0, options.len ?? 2.2);      // ラック幅（X）
@@ -132,7 +132,7 @@ export function build(options = {}) {
   const bays = 2, ux = [];
   for (let i = 0; i <= bays; i++) ux.push(-L / 2 + (i * L) / bays);
   const deckY = [0.16, 0.62, 1.12, 1.62];
-  for (const x of ux) {
+  for (const x of (ux as any[])) {
     for (const z of [-1, 1]) {
       const col = grp('upright', { pos: [x, 0, z * (D / 2 - 0.028)] });
       col.add(mesh(box(0.05, H, 0.046), orange, { pos: [0, H / 2, 0] }));
@@ -140,7 +140,7 @@ export function build(options = {}) {
       for (let i = 0; i < 12; i++) col.add(noHull(mesh(box(0.052, 0.012, 0.012), MAT.paint('#5e4a34', { spec: 0.08 }), { pos: [0, 0.14 + i * 0.16, 0], cast: false })));
       // 脚部ベースプレート・アンカーボルト・サビ
       col.add(mesh(rbox(0.1, 0.012, 0.08, 0.004, 2), orangeDk, { pos: [0, 0.006, 0] }));
-      for (const [bx, bz] of [[-0.036, -0.026], [0.036, -0.026], [-0.036, 0.026], [0.036, 0.026]]) {
+      for (const [bx, bz] of ([[-0.036, -0.026], [0.036, -0.026], [-0.036, 0.026], [0.036, 0.026]] as any[])) {
         col.add(noHull(mesh(cyl(0.007, 0.007, 0.016, 8), steelDk, { pos: [bx, 0.02, bz], cast: false })));
         col.add(noHull(mesh(cyl(0.011, 0.011, 0.005, 6), MAT.metal('#6f7477', { worn: 0.6 }), { pos: [bx, 0.029, bz], cast: false })));
       }
@@ -234,7 +234,7 @@ export function build(options = {}) {
     const cw = 0.46, ch = 0.21, cd = 0.31;
     const cr = grp('crate', { pos: [c.x, c.y + ch / 2, 0], rot: [0, range(rnd, -0.08, 0.08), 0] });
     cr.add(mesh(box(cw, 0.012, cd), c.m, { pos: [0, -ch / 2 + 0.006, 0] }));                          // 底
-    for (const [w2, d2, x2, z2] of [[cw, 0.012, 0, cd / 2], [cw, 0.012, 0, -cd / 2], [0.012, cd, -cw / 2, 0], [0.012, cd, cw / 2, 0]]) {
+    for (const [w2, d2, x2, z2] of ([[cw, 0.012, 0, cd / 2], [cw, 0.012, 0, -cd / 2], [0.012, cd, -cw / 2, 0], [0.012, cd, cw / 2, 0]] as any[])) {
       cr.add(mesh(box(w2, ch, d2), c.m, { pos: [x2, 0, z2] }));                                       // 4 壁
       cr.add(noHull(mesh(box(w2 * 0.9 + 0.004, ch - 0.05, d2 * 0.9 + 0.004), MAT.paint('#3a4b58', { spec: 0.16, shadowAmt: 0.95 }), { pos: [x2 * 0.94, 0, z2 * 0.94], cast: false, receive: false })));
     }
@@ -285,7 +285,7 @@ export function build(options = {}) {
   trolley.add(noHull(mesh(cyl(0.016, 0.016, 0.28, 10), MAT.rubber('#4a4f46', { spec: 0.06 }), { pos: [0, 0.93, -0.28], rot: [0, 0, Math.PI / 2] })));
   trolley.add(noHull(mesh(box(0.36, 0.02, 0.02), MAT.metal('#a9aeaf', { worn: 0.8 }), { pos: [0, 0.44, -0.3] })));   // 補剛
   // キャスター 4 個（金具・車輪・ホイルキャップ）
-  for (const [wx, wz] of [[-0.17, 0.24], [0.17, 0.24], [-0.17, -0.24], [0.17, -0.24]]) {
+  for (const [wx, wz] of ([[-0.17, 0.24], [0.17, 0.24], [-0.17, -0.24], [0.17, -0.24]] as any[])) {
     const caster = grp('caster', { pos: [wx, 0.075, wz] });
     caster.add(mesh(box(0.05, 0.02, 0.05), MAT.metal('#8f9598', { worn: 0.8 }), { pos: [0, 0.03, 0] }));
     caster.add(noHull(mesh(tubeOf([[0, 0.03, 0], [0, 0.005, wz > 0 ? 0.012 : -0.012]], 0.008, 8, 6), MAT.metal('#9aa0a2', { worn: 0.75 }), {})));

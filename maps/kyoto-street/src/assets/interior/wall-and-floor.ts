@@ -16,7 +16,7 @@ const X0 = -4.7, X1 = 4.7, Z0 = -2.8, Z1 = 2.8;
 const FY = 0.12;
 const CH = 2.85;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 901 } = options;
   const rnd = rand(seed);
   const g = grp('wall-and-floor');
@@ -96,7 +96,7 @@ export function build(options = {}) {
     { name: 'wall-south-pier-l', x0: X0, x1: X0 + 1.5, z: Z1, face: '-z' },
     { name: 'wall-south-pier-r', x0: X1 - 1.9, x1: X1, z: Z1, face: '-z' },
   ];
-  for (const w of walls) {
+  for (const w of (walls as any[])) {
     const up = mesh(box(w.x1 - w.x0, wallH - skirtH, 0.03), wallMat, {
       name: w.name,
       pos: [(w.x0 + w.x1) / 2, FY + skirtH + (wallH - skirtH) / 2, w.z],
@@ -155,7 +155,7 @@ export function build(options = {}) {
 
   /* ---------- 壁面の取り合い・配管・表示 ---------- */
   // 北壁上部のダクトと電灯配管
-  for (const [dz, r] of [[-0.26, 0.055], [-0.4, 0.032]]) {
+  for (const [dz, r] of ([[-0.26, 0.055], [-0.4, 0.032]] as any[])) {
     g.add(mesh(cyl(0.09, 0.09, X1 - X0 - 1.2, 12), MAT.galvanized({ spec: 0.3 }), { pos: [0, FY + wallH - 0.22, Z0 - dz], rot: [0, 0, Math.PI / 2], cast: true, receive: true }));
     for (let i = 0; i < 5; i++) {
       g.add(mesh(box(0.05, 0.05, 0.2), steelMat, { pos: [-3.4 + i * 1.7, FY + wallH - 0.22, Z0 - dz + 0.11], cast: false }));
@@ -168,7 +168,7 @@ export function build(options = {}) {
     { t: '春の味覚', x: 0.9, y: 1.9, z: Z0 + 0.03, ry: 0, w: 0.5, h: 0.36 },
     { t: '防犯カメラ作動中', x: X1 - 0.03, y: 1.86, z: 1.2, ry: -90, w: 0.4, h: 0.22 },
   ];
-  for (const p of posters) {
+  for (const p of (posters as any[])) {
     decal(g, {
       map: TEX.poster({ title: p.t, bg: '#f7f1e2', accent: '#d9534f', seed: seed + Math.round(p.y * 100) }),
       w: p.w,

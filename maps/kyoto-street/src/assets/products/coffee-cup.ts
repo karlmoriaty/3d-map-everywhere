@@ -20,7 +20,7 @@ export const meta = {
 const D2R = Math.PI / 180;
 const noHull = (o) => { o.userData.noOutline = true; return o; };
 /** 紙コップの寸法表（実物の 6.5oz / 8oz / 10oz 相当） */
-const SPEC = {
+const SPEC: any = {
   s: { rt: 0.0340, rb: 0.0268, hb: 0.0755, wall: 0.0008, lid: 0.0118 },
   m: { rt: 0.0388, rb: 0.0306, hb: 0.0865, wall: 0.0009, lid: 0.0135 },
   l: { rt: 0.0432, rb: 0.0342, hb: 0.1000, wall: 0.0010, lid: 0.0145 },
@@ -106,7 +106,7 @@ const sleeveTex = (key, ink) => memo(`cc:sleeve:${key}`, () => {
 });
 
 /* ------------------------------ マテリアル ------------------------------ */
-const LIDCOLOR = { black: '#2c2f33', red: '#b8443a', blue: '#3d6f9e', white: '#eceadf', green: '#4a7f5a' };
+const LIDCOLOR: any = { black: '#2c2f33', red: '#b8443a', blue: '#3d6f9e', white: '#eceadf', green: '#4a7f5a' };
 
 function mats(tint, lidKey) {
   const t = { tint };
@@ -276,7 +276,7 @@ function cupLife(C, M, sp, seed) {
 
 const VARIANTS = ['s', 'm', 'l'];
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = SPEC[options.variant] ? options.variant : 'm';
   const sp = SPEC[variant];
   const seed = options.seed ?? 1;

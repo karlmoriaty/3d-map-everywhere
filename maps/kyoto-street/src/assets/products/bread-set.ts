@@ -241,7 +241,7 @@ function vToast(P, M, rnd, o) {
 }
 
 /** メロンパン：クッキー割れ（格子）・砂糖粒・餡の入った底 */
-const PACKPOS = {
+const PACKPOS: any = {
   1: { xy: [[0, 0]], r: 0.0425 },
   2: { xy: [[-0.0265, 0], [0.0265, 0]], r: 0.0245 },
   3: { xy: [[-0.031, 0], [0, 0.016], [0.031, -0.004]], r: 0.0185 },
@@ -335,10 +335,10 @@ function vSandwich(P, M, rnd, o) {
   S.add(noHull(mesh(leaf, M.lettuce, { pos: [0.002, 0.0212, -0.002], rot: [-90 * D2R, 0, -0.05], cast: false })));
   S.add(noHull(mesh(box(bw * 0.8, 0.0034, bd * 0.7), M.eggFill, { pos: [-0.004, 0.0185, 0.004], rot: [0, 0.05, 0], cast: false })));
   S.add(noHull(mesh(box(bw * 0.72, 0.0028, bd * 0.62), M.ham, { pos: [0.002, 0.0162, -0.004], rot: [0, -0.06, 0], cast: false })));
-  for (const [fx, fz, fr] of [[-0.014, 0.012, 0.0115], [0.014, -0.01, 0.0105], [0.004, 0.024, 0.009]]) {
+  for (const [fx, fz, fr] of ([[-0.014, 0.012, 0.0115], [0.014, -0.01, 0.0105], [0.004, 0.024, 0.009]] as any[])) {
     S.add(noHull(mesh(cyl(fr, fr, 0.0042, 16), M.tomato, { pos: [fx, 0.0198, fz], rot: [0, 0, range(rnd, -0.2, 0.2)], cast: false })));
   }
-  for (const [fx, fz] of [[-0.026, -0.014], [0.02, 0.02]]) {
+  for (const [fx, fz] of ([[-0.026, -0.014], [0.02, 0.02]] as any[])) {
     S.add(noHull(mesh(cyl(0.0086, 0.0086, 0.0024, 14), M.cucumber, { pos: [fx, 0.0158, fz], cast: false })));
     S.add(noHull(mesh(tor(0.0082, 0.001, 4, 14), M.lettuce, { pos: [fx, 0.0158, fz], rot: [-90 * D2R, 0, 0], cast: false })));
   }
@@ -417,10 +417,10 @@ function vRoll(P, M, rnd, o) {
   weather(B, { w: 0.02, h: 0.014, pos: [rx * 0.4, ry * 0.4, -rz * 0.8], kind: 'dirt', color: '#9a8258', opacity: 0.28, seed: (o.seed ?? 1) + 31, spread: 0.0012 });
 }
 
-const VARIANTS = { toast: vToast, melonpan: vMelonpan, anpan: vAnpan, sandwich: vSandwich, cream: vCream, roll: vRoll };
+const VARIANTS: any = { toast: vToast, melonpan: vMelonpan, anpan: vAnpan, sandwich: vSandwich, cream: vCream, roll: vRoll };
 export const VARIANT_LIST = Object.keys(VARIANTS);
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = VARIANTS[options.variant] ? options.variant : 'toast';
   const seed = options.seed ?? 1;
   const rnd = rand(seed + variant.length * 101);

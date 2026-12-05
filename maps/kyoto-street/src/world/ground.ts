@@ -12,7 +12,7 @@ import { PLOT, SEG, STORE, PLATE_TOP } from './plan';
 const SOIL_TOP = -0.004;
 const SOIL_BOT = PLATE_TOP; // 土台底 = 底座顶
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const rnd = rand(options.seed ?? 7001);
   const g = grp('ground');
 
@@ -41,7 +41,7 @@ export function build(options = {}) {
     { y0: -0.3, y1: -0.12, mat: MAT.ballast({ repeat: 2 }) },
     { y0: -0.12, y1: -0.006, mat: MAT.paint('#5f6b45', { map: TEX.grass({ base: '#5f6b45', repeat: 3 }).map, spec: 0.03, shadowAmt: 0.98, steps: 2 }) },
   ];
-  for (const b of bands) {
+  for (const b of (bands as any[])) {
     const h = b.y1 - b.y0;
     const t = 0.012;
     g.add(
@@ -66,7 +66,7 @@ export function build(options = {}) {
     [-18, 18, 15.4, 18, grass, 2.0],
     [-11.3, 1.6, -1.2, -0.6, grassDark, 1.2],
   ];
-  for (const [x0, x1, z0, z1, m, tile] of patches) {
+  for (const [x0, x1, z0, z1, m, tile] of (patches as any[])) {
     if (Math.abs(x1 - x0) < 0.05 || Math.abs(z1 - z0) < 0.05) continue;
     g.add(surface(x0, x1, z0, z1, Y.ground + 0.005, m, { tile, name: 'grass', segs: 2 }));
   }
@@ -148,7 +148,7 @@ export function build(options = {}) {
     [1.4, 3.6, -9.4, -7.6, 1.2],
     [-2.8, 1.6, -2.6, -0.8, 1.3],
   ];
-  for (const [x0, x1, z0, z1, tile] of dirtPatches) {
+  for (const [x0, x1, z0, z1, tile] of (dirtPatches as any[])) {
     g.add(surface(x0, x1, z0, z1, Y.ground + 0.002, dirt, { tile, name: 'dirt', segs: 2 }));
   }
 

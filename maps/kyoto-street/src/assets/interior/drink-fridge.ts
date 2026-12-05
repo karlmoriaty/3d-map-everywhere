@@ -25,8 +25,8 @@ export const meta = {
 };
 
 const PI = Math.PI;
-const PRODUCTS = { bottle: P_BOTTLE, can: P_CAN, milk: P_MILK, snack: P_SNACK };
-const DIM = {};
+const PRODUCTS: any = { bottle: P_BOTTLE, can: P_CAN, milk: P_MILK, snack: P_SNACK };
+const DIM: any = {};
 for (const k in PRODUCTS) DIM[k] = (PRODUCTS[k].meta && PRODUCTS[k].meta.real) || [0.07, 0.15, 0.07];
 
 /* ---------- 寸法 ---------- */
@@ -101,7 +101,7 @@ function fillCell(parent, spec, { cx, cellW, y, seed, rnd, back }) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { doors = 4, len = 2.86, h = 2.05, seed = 6801, density = 1 } = options;
   const back = Math.max(0.3, Math.min(1, 0.6 * density));
   const rnd = rand(seed);
@@ -185,7 +185,7 @@ export function build(options = {}) {
   base.add(mesh(box(len + 0.006, 0.012, 0.026), aluDim, { pos: [0, 0.166, D / 2 - 0.020], name: 'plinth-trim' }));
   base.add(mesh(box(len - 0.04, 0.030, D - 0.10), MAT.paint('#5f6360', { shadowAmt: 0.96, spec: 0.08 }), { pos: [0, 0.088, -0.01], name: 'drain-pan' }));
   base.add(mesh(box(len - 0.10, 0.006, D - 0.18), MAT.paint('#6d7168', { shadowAmt: 0.95, spec: 0.08 }), { pos: [0, 0.106, -0.01], name: 'drain-grating', cast: false }));
-  for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+  for (const [sx, sz] of ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as any[])) {
     base.add(mesh(cyl(0.026, 0.032, 0.072, 12), steel, { pos: [sx * (HW - 0.12), 0.036, sz * (D / 2 - 0.11)], name: 'leg' }));
     base.add(mesh(cyl(0.012, 0.012, 0.090, 8), chrome, { pos: [sx * (HW - 0.12), 0.048, sz * (D / 2 - 0.11)], name: 'leg-bolt', cast: false }));
   }

@@ -39,9 +39,9 @@ export const OUTLINE_DEFAULTS = {
   faceBias: 0.75,
 };
 
-const variantCache = new Map();
+const variantCache = new Map<any, any>();
 /** 按物件取用描边材质变体（可微调浓淡，仍共享 program） */
-export function outlineMaterial(o = {}) {
+export function outlineMaterial(o: any = {}) {
   const key = `${o.color || OUTLINE_DEFAULTS.color}|${o.opacity ?? OUTLINE_DEFAULTS.opacity}|${o.weight ?? 1}`;
   if (variantCache.has(key)) return variantCache.get(key);
   const d = o.defaults || OUTLINE_DEFAULTS;
@@ -73,7 +73,7 @@ const DEFAULT_HULL = outlineMaterial();
  * @param o {thickness: 'thin'|'normal'|'bold'|number, exclude(name), minSize, color, opacity}
  * @returns {THREE.Group} 插入了描边壳的同一 root
  */
-export function addOutline(root, o = {}) {
+export function addOutline(root, o: any = {}) {
   if (!outlines) return root;   // 平涂风格：不画反壳描边
   const weight = o.thickness === 'thin' ? 0.62 : o.thickness === 'bold' ? 1.5 : typeof o.thickness === 'number' ? o.thickness : 1;
   const hull = outlineMaterial({ color: o.color, opacity: o.opacity, weight });
@@ -90,7 +90,7 @@ export function addOutline(root, o = {}) {
   });
 
   const tmp = new THREE.Box3();
-  for (const n of targets) {
+  for (const n of (targets as any[])) {
     const g = n.geometry;
     if (!g.boundingBox) g.computeBoundingBox();
     tmp.copy(g.boundingBox);

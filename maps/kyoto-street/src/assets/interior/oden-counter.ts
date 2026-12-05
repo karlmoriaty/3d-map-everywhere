@@ -106,7 +106,7 @@ const scorchedTex = (seed) => memo(`od:scorch|${seed}`, () => {
 });
 
 /* ================================ 本体 ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 731;
   const rnd = rand(seed);
   const g = grp('oden-counter');
@@ -190,7 +190,7 @@ export function build(options = {}) {
   tank.add(mesh(box(0.012, 0.28, BZ * 2), ss, { pos: [BX0, FLOOR + 0.14, 0] }));
   tank.add(mesh(box(0.012, 0.28, BZ * 2), ss, { pos: [BX1, FLOOR + 0.14, 0] }));
   // 縁の折り返し（溶接ビード）
-  for (const [w2, d2, x2, z2] of [[TL + 0.05, 0.03, TCX, BZ + 0.008], [TL + 0.05, 0.03, TCX, -BZ - 0.008], [0.03, BZ * 2 + 0.05, BX0 - 0.008, 0], [0.03, BZ * 2 + 0.05, BX1 + 0.008, 0]]) {
+  for (const [w2, d2, x2, z2] of ([[TL + 0.05, 0.03, TCX, BZ + 0.008], [TL + 0.05, 0.03, TCX, -BZ - 0.008], [0.03, BZ * 2 + 0.05, BX0 - 0.008, 0], [0.03, BZ * 2 + 0.05, BX1 + 0.008, 0]] as any[])) {
     tank.add(mesh(box(w2, 0.018, d2), ssDk, { pos: [x2, RIM, z2] }));
   }
   // 仕切り 5 枚 → 6 区画

@@ -18,7 +18,7 @@ export const VARIANTS = meta.variants;
 const W = 0.110, H = 0.210, D = 0.055;
 const FIN = 0.016;                                    // シーラーフィンの高さ
 
-const SPEC = {
+const SPEC: any = {
   salt:   { title: 'うま塩', sub: 'POTATO CHIPS 塩', bg: '#f5e3ac', accent: '#c8962c', band: '#d9a832', body: 1.00, hang: true, clip: false, defect: 'torn', n: 3.0 },
   udon:   { title: '揚げうどん', sub: 'UDON CRISPS', bg: '#e6eef4', accent: '#2f6fa8', band: '#4a86b8', body: 0.94, hang: false, clip: false, defect: 'crease', n: 3.4 },
   shio:   { title: '塩ぽてと', sub: 'SHIO POTATO', bg: '#eef3e0', accent: '#5f8f3f', band: '#7fa63f', body: 1.02, hang: true, clip: false, defect: 'faded', n: 2.8 },
@@ -29,7 +29,7 @@ const SPEC = {
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const sgn = (x) => (x < 0 ? -1 : 1);
-const rbx = (w, h, d, r) => rbox(w, h, d, r, 2);
+const rbx = (w, h, d, r, _u = undefined) => rbox(w, h, d, r, 2);
 
 /** 断面積（superellipse）：u = 角度, hw/hd = 半径 */
 function sectionPoint(u, hw, hd, n) {
@@ -37,7 +37,7 @@ function sectionPoint(u, hw, hd, n) {
   return [sgn(c) * Math.pow(Math.abs(c), 2 / n) * hw, sgn(s) * Math.pow(Math.abs(s), 2 / n) * hd];
 }
 /** 高さ v(0..1) → 半幅・半膨らみ */
-function profileAt(v, sp, rnd0) {
+function profileAt(v, sp, rnd0 = undefined) {
   const shoulder = 0.135, top = 1 - 0.135 - (sp.clip ? 0.055 : 0);
   let b;
   if (v < shoulder) b = Math.pow(v / shoulder, 1.35);
@@ -128,7 +128,7 @@ function finGeo(w, h, teeth, depth, up) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'salt');

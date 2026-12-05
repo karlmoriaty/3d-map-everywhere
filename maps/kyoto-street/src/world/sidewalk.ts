@@ -7,7 +7,7 @@ import { PAL } from '../core/palette';
 import { surface, slab, Y } from './common';
 import { SEG, PLOT } from './plan';
 
-const TILE = {
+const TILE: any = {
   paving: () => MAT.paving({ color: '#cbc5b8', mode: 'run', cells: 8, repeat: 1 }),
   pavingAlt: () => MAT.paving({ color: '#c2bcae', mode: 'block', cells: 6, repeat: 1 }),
   tactileDot: () => MAT.tactile({ kind: 'dot', repeat: 1 }),
@@ -41,7 +41,7 @@ function tactileRun(g, { axis, from, to, at, y, kind = 'dot', seed = 1, offset =
 }
 
 /** 街路樹枡（金网 or 砂利） */
-function treePit(g, { x, z, y, r = 0.46, kind = 'gravel', seed = 5 }) {
+function treePit(g, { x, z, y, r = 0.46, kind = 'gravel', seed = 5 }: any = {}) {
   if (!insideClip(x, z)) return null;
   const rnd = rand(seed);
   const p = grp('tree-pit', { pos: [x, 0, z] });
@@ -70,7 +70,7 @@ function treePit(g, { x, z, y, r = 0.46, kind = 'gravel', seed = 5 }) {
   return p;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const g = grp('sidewalk');
   const rnd = rand(options.seed ?? 808);
   const y = Y.walk;
@@ -81,7 +81,7 @@ export function build(options = {}) {
     ['east', SEG.walkEast, TILE.pavingAlt(), 1.5],
     ['west', SEG.walkWest, TILE.paving(), 1.5],
   ];
-  for (const [name, s, mat, tile] of zones) {
+  for (const [name, s, mat, tile] of (zones as any[])) {
     g.add(surface(s.x0, s.x1, s.z0, s.z1, y, mat, { tile, name: 'paving-' + name, segs: 3 }));
     // 路盤（側面断面）
     g.add(slab(s.x0, s.x1, s.z0, s.z1, y - 0.006, 0.16, MAT.concrete({ base: '#a9a49a', repeat: 1 }), { name: 'walk-base-' + name, cast: false }));
@@ -102,7 +102,7 @@ export function build(options = {}) {
   tactileRun(g, { axis: 'x', from: -1.9, to: 1.4, at: -8.9, y: Y.ground + 0.01, kind: 'line', seed: 54 });
 
   /* ---------- 段差（車椅子スロープ）：横断歩道両端 ---------- */
-  for (const [x, z, ry] of [[1.0, 6.9, 0], [1.0, 13.5, 0], [3.5, -6.9, 90], [9.5, -6.9, 90]]) {
+  for (const [x, z, ry] of ([[1.0, 6.9, 0], [1.0, 13.5, 0], [3.5, -6.9, 90], [9.5, -6.9, 90]] as any[])) {
     if (!insideClip(x, z)) continue;
     const ramp = grp('ramp', { pos: [x, 0, z], rotY: ry });
     const geo = new THREE.BoxGeometry(1.5, 0.05, 0.9);

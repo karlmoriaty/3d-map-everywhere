@@ -55,7 +55,7 @@ function petalCardRaw(w, h, curl) {
  * instance 側の scale が担うので見た目は変わらない。
  */
 const CARD_STEP = 0.01, CURL_STEP = 0.2;
-const cardCache = new Map();
+const cardCache = new Map<any, any>();
 const qCard = (v) => Math.max(CARD_STEP, Math.round(v / CARD_STEP) * CARD_STEP);
 const qCurl = (v) => Math.round(v / CURL_STEP) * CURL_STEP;
 /**
@@ -84,7 +84,7 @@ function leafCard(w, h, curl) {
   return g;
 }
 /** 花梗の単位形状：長さ 1 cm・太さ 0.5 mm 単位で共有、方位はインスタンスの回転で出す */
-const stalkCache = new Map();
+const stalkCache = new Map<any, any>();
 function cachedStalk(L, r) {
   const qL = Math.max(0.01, Math.round(L / 0.01) * 0.01);
   const qR = Math.max(0.0005, Math.round(r / 0.0005) * 0.0005);
@@ -99,7 +99,7 @@ function cachedStalk(L, r) {
 }
 
 /** 锥形曲线枝干：沿 CatmullRom 扫掠，起止半径渐变 + 棱线起伏 + 端盖 */
-function limbGeo(pts, r0, r1, o = {}) {
+function limbGeo(pts, r0, r1, o: any = {}) {
   const seg = o.seg ?? Math.max(10, (pts.length - 1) * 5);
   const radial = o.radial ?? 9;
   const flat = o.flat ?? 1;
@@ -251,7 +251,7 @@ function lenticelTexture(seed) {
 }
 
 /* ============================== 建模 ============================== */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 11;
   const height = options.height ?? 5.4;
   const spread = options.spread ?? 5.2;
@@ -549,7 +549,7 @@ export function build(options = {}) {
   let budget = clamp(Math.round((118 + 46 * age) * ST.dens * clamp(W / 5.2, 0.66, 1.3)), 86, 186);
   const spent = { n: 0 };
 
-  function blossom(parent, p, r, tier, opts = {}) {
+  function blossom(parent, p, r, tier, opts: any = {}) {
     if (spent.n >= budget) return null;
     spent.n++;
     const bg = grp('blossom', { pos: [p[0], p[1], p[2]] });
@@ -812,7 +812,7 @@ export function build(options = {}) {
   }
 
   /* ---- 花団：まず下垂枝の先に長梗の房、残りは穹頂殻上→最近枝組へ挂靠 ---- */
-  for (const hb of hangList) {
+  for (const hb of (hangList as any[])) {
     const p = hb.pts[hb.pts.length - 1];
     const wpt = [hb.anchor.ow[0] + hb.g.position.x + p[0], hb.anchor.ow[1] + hb.g.position.y + p[1], hb.anchor.ow[2] + hb.g.position.z + p[2]];
     const u = clamp((wpt[1] - cyBase) / Math.max(0.001, cyTop - cyBase), 0, 1);
@@ -831,7 +831,7 @@ export function build(options = {}) {
     const P = domeAt(az, u, dep);
     const [px, y, pz] = P;
     let best = null, bd = 1e9;
-    for (const an of anchors) {
+    for (const an of (anchors as any[])) {
       const dx = an.ow[0] - px, dy = an.ow[1] - y, dz = an.ow[2] - pz;
       const d2 = (dx * dx + dy * dy + dz * dz) / (an.w * an.w);
       if (d2 < bd) { bd = d2; best = an; }
@@ -850,9 +850,9 @@ export function build(options = {}) {
       .filter((o) => o.a.tip)
       .sort((p, r) => (r.a.ow[1] - p.a.ow[1]) || (p.i - r.i))
       .slice(0, 8);
-    const usedGrps = new Set();
+    const usedGrps = new Set<any>();
     let n = 0;
-    for (const { a } of high) {
+    for (const { a } of (high as any[])) {
       if (n >= 4 || spent.n >= budget) break;
       if (usedGrps.has(a.grp)) continue;
       usedGrps.add(a.grp);

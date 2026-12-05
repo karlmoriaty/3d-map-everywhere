@@ -44,7 +44,7 @@ function base(g, mat, rnd, seed, r = 0.155) {
   weather(g, { w: 0.3, h: 0.06, pos: [0, 0.226, r - 0.03], kind: 'dirt', color: '#6d6759', opacity: 0.4, seed: seed + 3, count: 2, spread: 0.12 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = options.kind ?? 'barrier';
   const side = options.side ?? 'left';
   const seed = options.seed ?? 623;
@@ -54,7 +54,7 @@ export function build(options = {}) {
 
   /* ───────── 材質（塗装鉄・亜鉛・反射シート・磁器・ゴム） ───────── */
   const body = MAT.metalPaint(PAL.storeBand3 === '#e2685e' ? '#c9564c' : '#c2564a', { worn: 0.85, repeat: 3, base: '#e08d80' });
-  const mat = {
+  const mat: any = {
     body,
     steel: MAT.metalPaint('#5c6360', { worn: 0.9, repeat: 3, base: '#7d8481' }),
     zinc: MAT.galvanized({ spec: 0.3, worn: 0.85 }),
@@ -80,7 +80,7 @@ export function build(options = {}) {
       const hatch = grp('hatch', { pos: [0, 0.52, 0.062], rot: [0, 0, 0] });
       hatch.add(mesh(rbox(0.13, 0.22, 0.016, 0.008, 2), mat.body, { name: 'hatch-door' }));
       hatch.add(mesh(rbox(0.1, 0.19, 0.006, 0.006, 2), mat.steel, { pos: [0, 0, 0.011] }));
-      for (const [hx, hy] of [[-0.045, 0.088], [0.045, -0.088]]) hatch.add(mesh(cyl(0.007, 0.007, 0.01, 6), mat.bolt, { pos: [hx, hy, 0.014], rot: [90 * D2R, 0, 0] }));
+      for (const [hx, hy] of ([[-0.045, 0.088], [0.045, -0.088]] as any[])) hatch.add(mesh(cyl(0.007, 0.007, 0.01, 6), mat.bolt, { pos: [hx, hy, 0.014], rot: [90 * D2R, 0, 0] }));
       for (const hy of [-0.06, 0.06]) hatch.add(mesh(box(0.02, 0.024, 0.014), mat.zinc, { pos: [-0.068, hy, 0.004] }));
       hatch.add(mesh(box(0.09, 0.16, 0.02), MAT.paint('#2c3134', { steps: 2, spec: 0.1, shadowAmt: 1 }), { pos: [0, 0, -0.01] }));  // 内部
       hatch.add(mesh(cyl(0.004, 0.004, 0.09, 6), MAT.rubber('#c8a24a'), { pos: [0.02, 0.03, -0.012], rot: [0, 0, 0.3] }));
@@ -112,7 +112,7 @@ export function build(options = {}) {
       hb.add(mesh(rbox(0.28, 0.24, 0.24, 0.014, 2), mat.steel, { name: 'bearing-box' }));
       hb.add(mesh(cyl(0.062, 0.062, 0.27, 14), mat.steel, { pos: [-dir * 0.02, 0, 0], rot: [90 * D2R, 0, 0] }));      // 軸受リング
       hb.add(hoop(0.068, 0.008, mat.zinc, { pos: [-dir * 0.02, 0, 0.1], rot: [90 * D2R, 0, 0] }));
-      for (const [bx, by] of [[-0.1, 0.09], [0.1, 0.09], [-0.1, -0.09], [0.1, -0.09]]) {
+      for (const [bx, by] of ([[-0.1, 0.09], [0.1, 0.09], [-0.1, -0.09], [0.1, -0.09]] as any[])) {
         hb.add(mesh(cyl(0.009, 0.009, 0.016, 6), mat.bolt, { pos: [bx, by, 0.121], rot: [90 * D2R, 0, 0] }));
       }
       hb.add(mesh(rbox(0.16, 0.1, 0.2, 0.008, 2), mat.body, { pos: [-dir * 0.1, 0.14, 0] }));                          // 上蓋

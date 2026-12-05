@@ -5,7 +5,7 @@ import { PAL } from '../core/palette';
 import { slab, surface, curbRun, Y, insideClip, clipRun, roadWord } from './common';
 import { SEG, CROSSWALK } from './plan';
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const rnd = rand(options.seed ?? 4242);
   const g = grp('road-network');
 
@@ -23,7 +23,7 @@ export function build(options = {}) {
     ['junction', SEG.junction, asphalt, 0.004],
     ['crossing-appr', { x0: SEG.crossing.x0, x1: SEG.crossing.x1, z0: SEG.crossing.z1, z1: SEG.crossing.z1 + 2.2 }, asphalt, 0.004],
   ];
-  for (const [name, s, m, dy] of roads) {
+  for (const [name, s, m, dy] of (roads as any[])) {
     g.add(surface(s.x0, s.x1, s.z0, s.z1, Y.road + dy, m, { tile: 2.2, name: 'asphalt-' + name, segs: 3 }));
     if (dy > 0) continue;   // 重ねる区間の路盤は下層が既に持っている
     // 車道の路盤厚（側面断面用）

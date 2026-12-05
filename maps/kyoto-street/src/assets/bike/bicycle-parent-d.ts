@@ -147,7 +147,7 @@ function wheel(o) {
 }
 
 /* ================================ build ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 67;
   const frame = options.frame ?? PAL.bikeFrameD;
   const basket = options.basket !== false;
@@ -161,7 +161,7 @@ export function build(options = {}) {
   g.add(tilt);
 
   const cream = '#e8e2d4';
-  const M = {
+  const M: any = {
     tire: MAT.rubber('#32353a', { steps: 3, shadowAmt: 0.96 }),
     tireSide: MAT.rubber('#474b52', { spec: 0.13 }),
     rubberCap: MAT.rubber('#24272c'),
@@ -221,7 +221,7 @@ export function build(options = {}) {
     // ガセットプレート（応力集中部）
     F.add(mesh(rbox(0.005, 0.062, 0.070, 0.003, 2), M.frameDark, { name: 'gset-seat', pos: [s * 0.024, SC[1] - 0.030, SC[2] + 0.020], rot: [d2r(-16), 0, 0] }));
     F.add(mesh(rbox(0.005, 0.056, 0.062, 0.003, 2), M.frameDark, { name: 'gset-bb', pos: [s * 0.030, BB[1] + 0.026, BB[2] - 0.020], rot: [d2r(14), 0, 0] }));
-    for (const [gy, gz] of [[0.026, -0.030], [-0.014, 0.010]]) {
+    for (const [gy, gz] of ([[0.026, -0.030], [-0.014, 0.010]] as any[])) {
       F.add(bolt([s * 0.030, BB[1] + gy, BB[2] + gz], 0.0048, M.darkMetal, 'x', 'gset-bolt'));
     }
   }
@@ -560,10 +560,10 @@ export function build(options = {}) {
     FD.add(bolt([s * 0.054, 0.438, 0.740], 0.0058, M.darkMetal, 'x', 'strut-bolt-f'));
     FD.add(seg([s * 0.030, 0.496, ZR - 0.168], [s * 0.062, RW + 0.024, ZR - 0.046], 0.0046, M.chrome, 'fender-strut-r'));
     FD.add(bolt([s * 0.062, RW + 0.024, ZR - 0.046], 0.0058, M.darkMetal, 'x', 'strut-bolt-r'));
-    for (const [phi, wdt, ht, k, col, op, so] of [[2.56, 0.20, 0.050, 'dirt', '#6f6350', 0.6, 23], [2.92, 0.11, 0.040, 'dirt', '#5f5545', 0.55, 25], [1.60, 0.13, 0.030, 'scratch', '#9a9f96', 0.4, 27]]) {
+    for (const [phi, wdt, ht, k, col, op, so] of ([[2.56, 0.20, 0.050, 'dirt', '#6f6350', 0.6, 23], [2.92, 0.11, 0.040, 'dirt', '#5f5545', 0.55, 25], [1.60, 0.13, 0.030, 'scratch', '#9a9f96', 0.4, 27]] as any[])) {
       tubeDecal(FD, { at: [s * 0.015, RW + 0.350 * Math.sin(phi), ZR + 0.350 * Math.cos(phi)], axis: [1, 0, 0], side: [0, Math.sin(phi), Math.cos(phi)], w: wdt, h: ht, kind: k, color: col, opacity: op, seed: seed + so });
     }
-    for (const [phi, wdt, ht, k, col, op, so] of [[0.52, 0.14, 0.032, 'chip', '#c6c2b8', 0.45, 29], [1.34, 0.11, 0.028, 'scratch', '#8e8b84', 0.4, 31]]) {
+    for (const [phi, wdt, ht, k, col, op, so] of ([[0.52, 0.14, 0.032, 'chip', '#c6c2b8', 0.45, 29], [1.34, 0.11, 0.028, 'scratch', '#8e8b84', 0.4, 31]] as any[])) {
       tubeDecal(FD, { at: [s * 0.014, RW + 0.346 * Math.sin(phi), ZF + 0.346 * Math.cos(phi)], axis: [1, 0, 0], side: [0, Math.sin(phi), Math.cos(phi)], w: wdt, h: ht, kind: k, color: col, opacity: op, seed: seed + so });
     }
   }

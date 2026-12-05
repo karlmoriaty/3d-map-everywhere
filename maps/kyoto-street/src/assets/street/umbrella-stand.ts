@@ -59,7 +59,7 @@ function ribGeo(len, r, ang, bow) {
   return tubeOf(pts, 0.0016, 12, 5);
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const slots = Math.max(3, Math.min(8, options.slots ?? 6));
@@ -278,7 +278,7 @@ export function build(options = {}) {
   }
 
   /** 折り畳み傘：収納ケース（布）＋布束 */
-  function folding({ caseColor = '#3f4a63', clothColor = '#4a5364', strapColor = '#8d8f8c' } = {}) {
+  function folding({ caseColor = '#3f4a63', clothColor = '#4a5364', strapColor = '#8d8f8c' }: any = {}) {
     const u = grp('umbrella-folding');
     const yBase = 0.070, h = 0.44;
     // 収納ケース（布製・底と口を閉じた車輪断面）

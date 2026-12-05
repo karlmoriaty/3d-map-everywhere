@@ -18,7 +18,7 @@ export const meta = {
 const D2R = Math.PI / 180;
 
 /** 円筒に添う曲面シェル（+Z 中心に angle だけ展開、a0 で開始角をずらせる） */
-function shell(r, h, angle, mat, { seg = 18, a0 = null, inner = false } = {}) {
+function shell(r, h, angle, mat, { seg = 18, a0 = null, inner = false }: any = {}) {
   const start = a0 == null ? -angle / 2 : a0;
   const geo = new THREE.CylinderGeometry(r, r, h, seg, 1, true, start, angle);
   const m = mesh(geo, inner ? MAT.paint('#1b1d20', { steps: 2, shadowAmt: 1, side: THREE.DoubleSide }) : mat, { cast: !inner, receive: true });
@@ -26,7 +26,7 @@ function shell(r, h, angle, mat, { seg = 18, a0 = null, inner = false } = {}) {
   return m;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
 
@@ -63,7 +63,7 @@ export function build(options = {}) {
   g.add(body);
   body.add(mesh(cyl(R - 0.004, R, yBody1 - yBody0, 26), redPaint, { pos: [0, (yBody0 + yBody1) / 2, 0] }));
   // 上下のビード（絞りリング）
-  for (const [y, rr, hh] of [[yBody0 + 0.006, R + 0.005, 0.014], [yBody1 - 0.010, R + 0.002, 0.012]]) {
+  for (const [y, rr, hh] of ([[yBody0 + 0.006, R + 0.005, 0.014], [yBody1 - 0.010, R + 0.002, 0.012]] as any[])) {
     body.add(mesh(cyl(rr, rr, hh, 26), redDeep, { pos: [0, y, 0] }));
   }
   body.add(mesh(tor(R + 0.004, 0.0065, 6, 26), aluTrim, { pos: [0, yBody1 - 0.001, 0], rot: [Math.PI / 2, 0, 0] }));

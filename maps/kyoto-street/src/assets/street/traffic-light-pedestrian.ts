@@ -78,7 +78,7 @@ function countTex() {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 17;
   const faces = Math.max(1, Math.min(2, options.faces ?? 1));
   const countdown = options.countdown !== false;
@@ -139,7 +139,7 @@ export function build(options = {}) {
     const sections = countdown
       ? [{ kind: 'walk', map: walkTex, y: secH }, { kind: 'stop', map: stopTex, y: 0 }, { kind: 'count', map: cntTex, y: -secH }]
       : [{ kind: 'walk', map: walkTex, y: secH / 2 }, { kind: 'stop', map: stopTex, y: -secH / 2 }];
-    for (const s of sections) {
+    for (const s of (sections as any[])) {
       const sec = grp('ped-section-' + s.kind, { pos: [0, s.y, D / 2 + 0.006] });
       // 枠（アパーチャ）＋奥の暗板＋画面
       sec.add(mesh(rbox(W - 0.036, secH - 0.032, 0.014, 0.005, 2), caseMat, {}));
@@ -158,7 +158,7 @@ export function build(options = {}) {
       sec.add(mesh(box(vw, 0.01, vd + 0.02), caseMat, { pos: [0, secH * 0.42, vd * 0.36] }));
       for (const sx of [-1, 1]) sec.add(mesh(box(0.012, secH * 0.3, vd * 0.8), caseMat, { pos: [sx * (vw / 2 - 0.005), secH * 0.26, vd * 0.34] }));
       // 固定ネジ
-      for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      for (const [sx, sy] of ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as any[])) {
         sec.add(mesh(cyl(0.005, 0.005, 0.007, 6), boltMat, { pos: [sx * (W / 2 - 0.028), sy * (secH / 2 - 0.026), 0.012], rot: [90 * D2R, 0, 0] }));
       }
       head.add(sec);

@@ -8,7 +8,7 @@
 // 平涂模式已经把 edge/dof/bloom/grade 全关了（core/style.js 的 postChain），
 // 所以后期不是瓶颈，瓶颈是「视锥内可绘制对象数 × 每次提交成本」。
 // 这一档只动三件事：渲染分辨率、LOD 剔除阈值、阴影贴图尺寸。
-const TIERS = {
+const TIERS: any = {
   // 投影像素阈值：2026-09-21 阶段 39 按用户拍板从 26 抬到 90（1600×900 实测 +30% 帧率，
   // 代价是远景小件提前消失；拉近仍逐件回归，模型本身没有被简化）。
   // mid / lo 是「更弱的机器」，所以阈值只会更狠，不会比 hi 更细。
@@ -43,7 +43,7 @@ export function pickTier() {
   // 这里直接返回对象会让 qualityOf() 查不到而下文静默回落到 hi。
   if (forced && TIERS[forced]) return forced;
 
-  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  const nav: any = typeof navigator !== 'undefined' ? navigator : {};
   const mem = typeof nav.deviceMemory === 'number' ? nav.deviceMemory : 8;
   const cpu = typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : 8;
   const dpr = nav.devicePixelRatio || 1;
@@ -74,7 +74,7 @@ export function applyQuality(engine, q) {
  * 误读成机器不行。降档单向：一次实测不达标就降一档，再观察，直到达标或落到 lo。
  * 不升档 —— 升档会让画面在用户眼前来回呼吸，比一直低一档更糟。
  */
-export function installAdapt(engine, { targetFps = 24, window = 2.5, grace = 3 } = {}) {
+export function installAdapt(engine, { targetFps = 24, window = 2.5, grace = 3 }: any = {}) {
   let t = 0, acc = 0, frames = 0, cool = 0;
   engine.onUpdate((dt) => {
     if (!engine.ready) return;

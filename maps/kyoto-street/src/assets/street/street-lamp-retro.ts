@@ -31,7 +31,7 @@ const milkGlass = (soot = 1) =>
     steps: 2,
   });
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 31, kind = 'cobra' } = options;
   const height = options.height ?? 4.6;
   const rnd = rand(seed);
@@ -74,7 +74,7 @@ export function build(options = {}) {
   g.add(post);
 
   // 飾りリング（3 段：根元・中段・上段）
-  for (const [t, w] of [[0.055, 0.026], [0.3, 0.018], [0.62, 0.014], [0.88, 0.012]]) {
+  for (const [t, w] of ([[0.055, 0.026], [0.3, 0.018], [0.62, 0.014], [0.88, 0.012]] as any[])) {
     const y = height * t;
     const rr = 0.068 + (1 - t) * 0.055 + w * 0.5;
     g.add(hoop(rr, w * 0.55, bodyMat, { pos: [0, y, 0], rot: [90 * D2R, 0, 0] }));
@@ -95,7 +95,7 @@ export function build(options = {}) {
     const hatch = grp('hatch', { pos: [0, hy, hr + 0.006] });
     hatch.add(mesh(rbox(0.13, 0.16, 0.018, 0.008, 2), bodyMat, { name: 'hatch-door' }));
     hatch.add(mesh(rbox(0.108, 0.138, 0.008, 0.006, 2), MAT.metalPaint('#3d4a42', { worn: 0.7, base: '#5d6a62' }), { pos: [0, 0, 0.014] }));
-    for (const [sx, sy] of [[-0.05, 0.062], [0.05, 0.062], [-0.05, -0.062]]) {
+    for (const [sx, sy] of ([[-0.05, 0.062], [0.05, 0.062], [-0.05, -0.062]] as any[])) {
       hatch.add(mesh(cyl(0.006, 0.006, 0.008, 6), MAT.metal('#b0a89a', { worn: 0.8 }), { pos: [sx, sy, 0.023], rot: [90 * D2R, 0, 0] }));
     }
     // 丁番 2 箇所

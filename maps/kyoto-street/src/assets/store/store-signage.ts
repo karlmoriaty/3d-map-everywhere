@@ -88,12 +88,12 @@ function buildFascia(g, K, seed, rnd) {
   // ---- 支持鉄骨（水平レール 2 本＋柱 4 本＋据付ボルト） ----
   const steel = grp('steel-frame');
   g.add(steel);
-  for (const [ry, rz] of [[baseY + 0.62, -0.14], [baseY - 0.10, -0.14], [baseY + 0.26, -0.22]]) {
+  for (const [ry, rz] of ([[baseY + 0.62, -0.14], [baseY - 0.10, -0.14], [baseY + 0.26, -0.22]] as any[])) {
     steel.add(mesh(rbox(BW - 0.12, 0.052, 0.052, 0.006, 2), K.iron, { pos: [0, ry, rz] }));
     steel.add(mesh(box(BW - 0.12, 0.012, 0.058), K.aluDk, { pos: [0, ry + 0.028, rz] }));
   }
   const postXs = [-BW / 2 + 0.30, -BW / 6, BW / 6, BW / 2 - 0.30];
-  for (const px of postXs) {
+  for (const px of (postXs as any[])) {
     steel.add(mesh(box(0.072, baseY + 0.70 + 0.46, 0.060), K.iron, { pos: [px, (baseY + 0.70 - 0.46) / 2, -0.18] }));
     steel.add(mesh(rbox(0.13, 0.014, 0.12, 0.004, 2), K.galv, { pos: [px, -0.452, -0.18] }));       // 天端のベースプレート
     for (const bx of [-0.045, 0.045]) {
@@ -190,7 +190,7 @@ function buildPylon(g, K, seed, rnd) {
   g.add(fnd);
   fnd.add(mesh(rbox(0.84, 0.17, 0.54, 0.020, 2), K.concrete, { pos: [0, 0.085, 0] }));
   fnd.add(mesh(box(0.90, 0.026, 0.60), MAT.concrete({ base: PAL.concreteDark, repeat: 2 }), { pos: [0, 0.012, 0.0] }));
-  for (const [bx, bz] of [[-0.24, -0.14], [0.24, -0.14], [-0.24, 0.14], [0.24, 0.14]]) {
+  for (const [bx, bz] of ([[-0.24, -0.14], [0.24, -0.14], [-0.24, 0.14], [0.24, 0.14]] as any[])) {
     fnd.add(noOut(mesh(cyl(0.0085, 0.0085, 0.10, 6), K.iron, { pos: [bx, 0.21, bz] })));
     fnd.add(noOut(mesh(cyl(0.014, 0.014, 0.010, 6), K.stainless, { pos: [bx, 0.176, bz] })));
     fnd.add(noOut(mesh(cyl(0.020, 0.020, 0.005, 10), K.galv, { pos: [bx, 0.170, bz], cast: false })));
@@ -235,7 +235,7 @@ function buildPylon(g, K, seed, rnd) {
   decal(head, { map: TEX.gradient({ stops: [[0, 'rgba(255,228,170,1)'], [0.6, 'rgba(255,242,214,0.4)'], [1, 'rgba(255,255,255,0)']] }), w: FW - 0.06, h: FH - 0.06, pos: [0, headY + 0.04, FD / 2 + 0.005], opacity: 0.30 });
   for (let i = 0; i < 5; i++) weather(head, { w: 0.05, h: 0.42, pos: [-FW / 2 + 0.12 + i * 0.2, headY - 0.12, FD / 2 + 0.0052], kind: 'dirt', color: '#8b8571', opacity: 0.42, seed: seed + 65 + i, density: 0.8, spread: 0.02 });
   weather(head, { w: 0.30, h: 0.18, pos: [-FW / 2 + 0.24, headY - FH / 2 + 0.12, FD / 2 + 0.0054], kind: 'chip', color: '#ded6c2', opacity: 0.55, seed: seed + 72, density: 1.4, spread: 0.02 });
-  for (const [bx, by] of [[-FW / 2 + 0.055, headY + FH / 2 - 0.06], [FW / 2 - 0.055, headY + FH / 2 - 0.06], [-FW / 2 + 0.055, headY - FH / 2 + 0.06], [FW / 2 - 0.055, headY - FH / 2 + 0.06]]) {
+  for (const [bx, by] of ([[-FW / 2 + 0.055, headY + FH / 2 - 0.06], [FW / 2 - 0.055, headY + FH / 2 - 0.06], [-FW / 2 + 0.055, headY - FH / 2 + 0.06], [FW / 2 - 0.055, headY - FH / 2 + 0.06]] as any[])) {
     bolt(head, K, bx, by, FD / 2 + 0.006, [Math.PI / 2, 0, 0], 0.0075);
     weather(head, { w: 0.05, h: 0.10, pos: [bx, by - 0.07, FD / 2 + 0.0056], kind: 'rust', color: '#96602f', opacity: 0.45, seed: seed + Math.round(75 + bx * 10), density: 1.0, spread: 0.006 });
   }
@@ -281,7 +281,7 @@ function buildPillar(g, K, seed, rnd) {
   decal(plate, { map: TEX.signboard({ text: '営業時間', sub: '24 時間 / 年中無休', bg: PAL.storeBand2, fg: '#3b3a34', ar: 1.36 }), w: 0.30, h: 0.22, pos: [CW / 2 + 0.023, 1.16, 0], rot: [0, Math.PI / 2, 0] });
   plate.add(mesh(rbox(0.34, 0.34, 0.012, 0.004, 2), K.faceWhite, { pos: [0.02, 1.90, -(CW / 2 + 0.016)], rot: [0, Math.PI, 0] }));
   decal(plate, { map: TEX.signboard({ text: '公共料金払込', sub: '収納代行・ATM 併設', bg: '#f2ede0', fg: '#4a5560', stripe: PAL.storeBand3 }), w: 0.28, h: 0.28, pos: [0.02, 1.90, -(CW / 2 + 0.025)], rot: [0, Math.PI, 0] });
-  for (const [bx, by] of [[-0.15, 2.06], [0.15, 2.06], [-0.15, 1.66], [0.15, 1.66]]) bolt(plate, K, bx, by, CW / 2 + 0.024, [Math.PI / 2, 0, 0], 0.0070);
+  for (const [bx, by] of ([[-0.15, 2.06], [0.15, 2.06], [-0.15, 1.66], [0.15, 1.66]] as any[])) bolt(plate, K, bx, by, CW / 2 + 0.024, [Math.PI / 2, 0, 0], 0.0070);
   weather(plate, { w: 0.20, h: 0.14, pos: [0.06, 1.70, CW / 2 + 0.0252], kind: 'dirt', color: '#8b8571', opacity: 0.45, seed: seed + 86, density: 1.4, spread: 0.02 });
   for (let i = 0; i < 3; i++) {
     const a = range(rnd, 0, 6.283), px = Math.cos(a) * (CW / 2 + 0.024), pz = Math.sin(a) * (CW / 2 + 0.024);
@@ -332,7 +332,7 @@ function buildPillar(g, K, seed, rnd) {
 }
 
 /* ------------------------------------------------------------------ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = options.kind ?? 'fascia';
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);

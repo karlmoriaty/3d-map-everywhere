@@ -71,7 +71,7 @@ function stateOf(p) {
 }
 
 function cloneState(s) {
-  const out = {};
+  const out: any = {};
   for (const k in s) {
     const v = s[k];
     out[k] = Array.isArray(v) ? v.map((x) => x.clone()) : v.clone ? v.clone() : v;
@@ -116,8 +116,8 @@ export function installWeather(engine) {
   if (scene.background && scene.background.isTexture) scene.background.dispose();
   scene.background = backdrop;
   const envCaches = new Map(NAMES.map((n) => [n, {}]));
-  let target = stateOf(CLEAR);
-  let cur = cloneState(target);
+  let target: any = stateOf(CLEAR);
+  let cur: any = cloneState(target);
   let name = CLEAR.NAME;
   let settled = true;
   let shadowCool = 0;
@@ -219,7 +219,7 @@ export function installWeather(engine) {
   const ui = attachWeatherUI(engine, {
     set,
     get current() { return name; },
-    get dark() { return !!(WEATHERS.find((w) => w.NAME === name) || CLEAR).DARK; },
+    get dark() { return !!((WEATHERS.find((w) => w.NAME === name) || CLEAR) as any).DARK; },
   }, WEATHERS);
   if (WEATHER_PARAM && WEATHER_PARAM !== name) set(WEATHER_PARAM);
 

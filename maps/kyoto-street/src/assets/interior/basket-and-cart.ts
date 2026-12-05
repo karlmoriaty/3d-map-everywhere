@@ -102,7 +102,7 @@ function basket(seed, tone = 0) {
   b.add(wall(BD, -inx - T / 2, 0, Math.PI / 2, -0.1));
   // 縁（4 本の丸バー）＋角のリベット
   const rimMat = MAT.plastic('#ffffff', { graphic: true, map: basketTex(seed + 3, col), spec: 0.4, worn: 0.45 });
-  for (const [len, x, z, along] of [[BW + 0.03, 0, inz + T, 'x'], [BW + 0.03, 0, -inz - T, 'x'], [BD + 0.03, inx + T, 0, 'z'], [BD + 0.03, -inx - T, 0, 'z']]) {
+  for (const [len, x, z, along] of ([[BW + 0.03, 0, inz + T, 'x'], [BW + 0.03, 0, -inz - T, 'x'], [BD + 0.03, inx + T, 0, 'z'], [BD + 0.03, -inx - T, 0, 'z']] as any[])) {
     b.add(noHull(mesh(cyl(0.006, 0.006, len, 8), rimMat, { pos: [x, BH + 0.002, z], rot: along === 'x' ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0], cast: false })));
   }
   // 折りたたみハンドル（針金 2 本・擦れた皮膜）
@@ -137,7 +137,7 @@ function panelCart(seed) {
   c.add(noHull(mesh(tubeOf([[-0.16, 0.11, -0.22], [-0.16, 0.72, -0.3], [0, 0.78, -0.31], [0.16, 0.72, -0.3], [0.16, 0.11, -0.22]], 0.011, 20, 7), pipeMat, {})));
   c.add(noHull(mesh(cyl(0.016, 0.016, 0.2, 10), MAT.rubber('#3f4449', { spec: 0.08 }), { pos: [0, 0.78, -0.31], rot: [0, 0, Math.PI / 2] })));
   // 車輪 4（ゴムのタイヤ・金具・軸）
-  for (const [wx, wz] of [[-0.14, 0.17], [0.14, 0.17], [-0.14, -0.17], [0.14, -0.17]]) {
+  for (const [wx, wz] of ([[-0.14, 0.17], [0.14, 0.17], [-0.14, -0.17], [0.14, -0.17]] as any[])) {
     const wh = grp('cart-wheel', { pos: [wx, 0.04, wz] });
     wh.add(mesh(box(0.03, 0.05, 0.03), pipeMat, { pos: [0, 0.03, 0] }));
     wh.add(mesh(cyl(0.04, 0.04, 0.02, 14), MAT.rubber('#2f3236', { spec: 0.08 }), { pos: [0, 0, 0], rot: [0, 0, Math.PI / 2] }));
@@ -192,7 +192,7 @@ function umbrella(i, seed) {
 }
 
 /* ================================ 本体 ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 757;
   const rnd = rand(seed);
   const g = grp('basket-and-cart');

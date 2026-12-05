@@ -11,7 +11,7 @@ export const meta = {
   origin: 'ground-center',
 };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 921, cols = 4, rows = 3, h = 1.78 } = options;
   const rnd = rand(seed);
   const g = grp('lockers');

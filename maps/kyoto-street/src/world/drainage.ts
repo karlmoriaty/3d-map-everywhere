@@ -116,7 +116,7 @@ function basin(g, { x, z, y = Y.walk, seed = 3 }) {
   return b;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const g = grp('drainage');
 
   // 側溝は縁石の「歩道側」に寄せる。以前は車道側に 0.26 m 入った位置に、

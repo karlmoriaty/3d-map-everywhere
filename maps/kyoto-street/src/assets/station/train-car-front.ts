@@ -46,7 +46,7 @@ function plateGeo(w, h, holes = [], th = 0.1) {
   const s = shape((k) => {
     k.moveTo(-w / 2, -h / 2); k.lineTo(w / 2, -h / 2); k.lineTo(w / 2, h / 2); k.lineTo(-w / 2, h / 2); k.closePath();
   });
-  for (const [hx, hy, hw, hh, r = 0.02] of holes) {
+  for (const [hx, hy, hw, hh, r = 0.02] of (holes as any[])) {
     const p = new THREE.Path();
     roundPath(p, hx - hw / 2, hy - hh / 2, hw, hh, r);
     s.holes.push(p);
@@ -61,7 +61,7 @@ function trapGeo(w, h, taper, th, holes = []) {
     k.moveTo(-w / 2, -h / 2); k.lineTo(w / 2, -h / 2);
     k.lineTo(w / 2 - taper, h / 2); k.lineTo(-w / 2 + taper, h / 2); k.closePath();
   });
-  for (const [hx, hy, hw, hh, r = 0.015] of holes) {
+  for (const [hx, hy, hw, hh, r = 0.015] of (holes as any[])) {
     const p = new THREE.Path();
     roundPath(p, hx - hw / 2, hy - hh / 2, hw, hh, r);
     s.holes.push(p);
@@ -102,7 +102,7 @@ function wheelchairTex() {
   return toTexture(cv, { repeat: 1 });
 }
 /** LED 表示（行先・種別）：文字をドット格子に分解して点灯ムラを作る */
-function ledTex(text, { cell = 52, tone = [255, 216, 152] } = {}) {
+function ledTex(text, { cell = 52, tone = [255, 216, 152] }: any = {}) {
   const cv = makeCanvas(1024, 256);
   if (!cv) return null;
   const { g, w, h, rnd } = cv;
@@ -123,7 +123,7 @@ function ledTex(text, { cell = 52, tone = [255, 216, 152] } = {}) {
 }
 
 /* ─────────────────────────────────────────────────────────────────── build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 4101;
   const rnd = rand(seed);
   const S = Object.assign({}, SPEC, options.spec || {});
@@ -150,7 +150,7 @@ export function build(options = {}) {
   const bays = [];
   {
     let cur = xS0;
-    for (const d of doors) { bays.push([cur, d.c - d.w / 2]); cur = d.c + d.w / 2; }
+    for (const d of (doors as any[])) { bays.push([cur, d.c - d.w / 2]); cur = d.c + d.w / 2; }
     bays.push([cur, xS1]);
   }
   const winCols = bays.map(([a, b]) => {
@@ -202,7 +202,7 @@ export function build(options = {}) {
   g.add(side);
   for (const sz of [-1, 1]) {
     const z = sz * (SO - 0.025);
-    for (const [a, b] of bays) {
+    for (const [a, b] of (bays as any[])) {
       const w = b - a;
       if (w < 0.15) continue;
       side.add(mesh(box(w, WLO - 1.06, 0.05), mBody, { pos: [(a + b) / 2, (1.06 + WLO) / 2, z], name: 'plate-below-window' }));
@@ -264,7 +264,7 @@ export function build(options = {}) {
 
   /* ══════════════════════════════════════════ 扉（片側 2 箇所・2 枚引戸） */
   for (const sz of [-1, 1]) {
-    for (const d of doors) {
+    for (const d of (doors as any[])) {
       const z = sz * (SO + 0.03);
       const dr = grp('door', { pos: [d.c, 0, z] });
       g.add(dr);
@@ -423,7 +423,7 @@ export function build(options = {}) {
     const w = grp('windscreen', { pos: [XF - 0.02, NP.cy + 0.73, s * 0.57], rot: [0, 90 * D2R, 0] });
     nose.add(w);
     w.add(mesh(trapGeo(0.94, 0.9, 0.055, 0.016), mGreen, { name: 'glass-front', cast: false }));
-    for (const [bw, bh, bx, by] of [[0.94, 0.045, 0, 0.43], [0.94, 0.04, 0, -0.43], [0.042, 0.9, -0.45, 0], [0.042, 0.9, 0.45, 0]]) {
+    for (const [bw, bh, bx, by] of ([[0.94, 0.045, 0, 0.43], [0.94, 0.04, 0, -0.43], [0.042, 0.9, -0.45, 0], [0.042, 0.9, 0.45, 0]] as any[])) {
       w.add(mesh(box(bw, bh, 0.006), MAT.paint('#2f3d3a', { steps: 2, spec: 0.08, shadowAmt: 0.95 }), { pos: [bx, by, 0.011], cast: false }));
     }
     weather(w, { w: 0.4, h: 0.5, pos: [0.1, -0.08, 0.012], kind: 'dirt', color: '#cfd9d3', opacity: 0.22, seed: seed + 71 + s, density: 0.9, spread: 0.02 });
@@ -623,7 +623,7 @@ export function build(options = {}) {
     res.add(mesh(box(1.05, yT - yB, 0.48), mSkirt, {}));
     for (let i = 0; i < 11; i++) res.add(mesh(box(0.028, yT - yB - 0.06, 0.5), mDark, { pos: [-0.5 + i * 0.1, 0, 0], cast: false }));
     uf.add(res);
-    for (const [sz, yy] of [[-1, 0.74], [1, 0.7]]) {
+    for (const [sz, yy] of ([[-1, 0.74], [1, 0.7]] as any[])) {
       uf.add(mesh(tubeOf([[xS0 + 0.2, yy, sz * 0.92], [-3.6 * K16, yy + 0.02, sz * 1.0], [0.4 * K16, yy - 0.01, sz * 1.02], [4.8 * K16, yy + 0.02, sz * 0.94]], 0.024, 24, 7), mSteel));
     }
     for (const x of [-1.4, 2.7, 4.4].map((v) => v * K16)) {
@@ -638,7 +638,7 @@ export function build(options = {}) {
   function bogie(bx, motor) {
     const b = grp(bx > 0 ? 'bogie-east' : 'bogie-west', { pos: [bx, 0, 0] });
     const hg = S.gauge / 2, axY = S.treadY + S.wheelR, axles = [-0.55, 0.55];
-    for (const ax of axles) {
+    for (const ax of (axles as any[])) {
       for (const sz of [-1, 1]) {
         b.add(mesh(cyl(S.wheelR, S.wheelR, 0.05, 22), mTread, { pos: [ax, axY, sz * hg], name: 'wheel-tread' }));
         b.add(mesh(cyl(S.wheelR - 0.014, S.wheelR - 0.014, 0.075, 20), mWheel, { pos: [ax, axY, sz * (hg - 0.055)] }));
@@ -709,7 +709,7 @@ export function build(options = {}) {
     });
   }
   // 落書きを洗い流した跡（薄く残る文字の輪郭）
-  for (const [x0, sz] of [[-6.5, 1], [0.3, -1], [5.2, 1]]) {
+  for (const [x0, sz] of ([[-6.5, 1], [0.3, -1], [5.2, 1]] as any[])) {
     const x = x0 * K16;
     decal(g, {
       map: TEX.wear({ kind: 'scratch', color: '#f2eee2', seed: seed + Math.round(x * 13), density: 0.7 }),

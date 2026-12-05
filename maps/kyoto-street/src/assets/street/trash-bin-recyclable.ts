@@ -17,7 +17,7 @@ export const meta = {
 
 const D2R = Math.PI / 180;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
 
@@ -85,7 +85,7 @@ export function build(options = {}) {
     [[-(W / 2 - wall - 0.004), 0.26, 0.03], [0, Math.PI / 2, 0], 0.28],
     [[W / 2 - wall - 0.004, 0.30, -0.03], [0, -Math.PI / 2, 0], 0.28],
   ];
-  innerFaces.forEach(([pos, rot, fw], k) => {
+  innerFaces.forEach(([pos, rot, fw]: any[], k) => {
     weather(inner, { w: fw, h: 0.26, pos, rot, kind: 'dirt', color: '#20242a', opacity: 0.5, seed: seed + 11 + k, density: 1.7, spread: 0.006 });
     // 洗剤の残り跡（白い筋）
     weather(inner, { w: fw * 0.5, h: 0.26, pos: [pos[0], 0.24, pos[2]], rot, kind: 'rust', color: '#dfe7e4', opacity: 0.5, seed: seed + 21 + k, density: 0.8, spread: 0.005 });
@@ -102,18 +102,18 @@ export function build(options = {}) {
   deck.add(mesh(box(0.030, 0.024, D - 0.19), deckMat, { pos: [-0.11, yD0 + 0.012, 0] }));      // 仕切上
   deck.add(mesh(box(0.030, 0.024, D - 0.19), deckMat, { pos: [0.11, yD0 + 0.012, 0] }));
   // 開口の立上り（コollar：厚みあり・内面あり）
-  for (const [a, b] of openX) {
+  for (const [a, b] of (openX as any[])) {
     for (const sz of [-1, 1]) {
       deck.add(mesh(box(b - a, 0.030, 0.012), deckMat, { pos: [(a + b) / 2, yD1 + 0.003, sz * (openZ[1] + 0.006)] }));
     }
-    for (const [x0, x1] of [[a, a + 0.012], [b - 0.012, b]]) {
+    for (const [x0, x1] of ([[a, a + 0.012], [b - 0.012, b]] as any[])) {
       deck.add(mesh(box(x1 - x0, 0.030, openZ[1] - openZ[0] + 0.024), deckMat, { pos: [(x0 + x1) / 2, yD1 + 0.003, 0] }));
     }
   }
   deck.add(mesh(box(W + 0.012, 0.014, D + 0.012), deckMat, { pos: [0, yD0 - 0.004, 0] }));     // 縁の受け
 
   /* ================= 区分帯（青 / 緑 / 黄）とラベル ================= */
-  for (const c of cells) {
+  for (const c of (cells as any[])) {
     const band = grp(`band-${c.name}`);
     body.add(band);
     const bw = 0.185;
@@ -178,7 +178,7 @@ export function build(options = {}) {
   const stuff = grp('contents');
   g.add(stuff);
   // かん：3 本立ち＋1 本倒れ（cell: x -0.315..-0.125）
-  for (const [x, z, tilt, col] of [[-0.268, 0.035, 0, '#c94f45'], [-0.228, 0.062, 0, '#cfd4d8'], [-0.192, 0.028, 5, '#3d76b4'], [-0.240, 0.085, -84, '#d8b04a']]) {
+  for (const [x, z, tilt, col] of ([[-0.268, 0.035, 0, '#c94f45'], [-0.228, 0.062, 0, '#cfd4d8'], [-0.192, 0.028, 5, '#3d76b4'], [-0.240, 0.085, -84, '#d8b04a']] as any[])) {
     const can = grp('can');
     can.position.set(x + range(rnd, -0.006, 0.006), tilt === 0 || Math.abs(tilt) < 10 ? 0.470 : 0.118, z + range(rnd, -0.006, 0.006));
     can.rotation.set(tilt * D2R, range(rnd, -30, 30) * D2R, range(rnd, -5, 5) * D2R);
@@ -190,7 +190,7 @@ export function build(options = {}) {
     can.add(mesh(rbox(0.007, 0.0030, 0.009, 0.0012, 2), MAT.metal('#c8b6a4', { worn: 0.6, repeat: 8 }), { pos: [-0.008, 0.0358, 0.006], rot: [0, 0.9, 0] }));   // 僅かに錆びたツメ
   }
   // びん：3 本（首とキャップが顔を出す）
-  for (const [x, z, tilt] of [[0.032, 0.048, 4], [-0.038, 0.022, -3], [0.004, 0.075, 7]]) {
+  for (const [x, z, tilt] of ([[0.032, 0.048, 4], [-0.038, 0.022, -3], [0.004, 0.075, 7]] as any[])) {
     const bt = grp('bottle');
     bt.position.set(x, 0.438, z);
     bt.rotation.set(tilt * D2R, range(rnd, -20, 20) * D2R, range(rnd, -4, 4) * D2R);
@@ -203,7 +203,7 @@ export function build(options = {}) {
     decal(bt, { map: TEX.wear({ kind: 'dirt', color: '#e7eeea', seed: seed + 61 + Math.round(x * 100), density: 1.2 }), w: 0.046, h: 0.058, pos: [0.0125, -0.02, 0.0312], rot: [0, 22 * D2R, 0], opacity: 0.55 });
   }
   // ペット：2 本倒れ＋1 本立ち（キャップ青）
-  for (const [x, z, tilt, spin, cap] of [[0.186, 0.048, 86, 0.40, '#7fb0dd'], [0.256, 0.028, 90, 1.30, '#eeeade'], [0.214, 0.078, 11, 0.10, '#7fb0dd']]) {
+  for (const [x, z, tilt, spin, cap] of ([[0.186, 0.048, 86, 0.40, '#7fb0dd'], [0.256, 0.028, 90, 1.30, '#eeeade'], [0.214, 0.078, 11, 0.10, '#7fb0dd']] as any[])) {
     const pt = grp('pet');
     pt.position.set(x, Math.abs(tilt) > 45 ? 0.128 : 0.404, z);
     pt.rotation.set(tilt * D2R, spin, range(rnd, -6, 6) * D2R);

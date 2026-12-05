@@ -23,7 +23,7 @@ export const meta = {
 
 export const DEFAULT_OPTIONS = { kind: 'block', len: 3.6, h: null, seed: 811 };
 
-const KIND_H = { block: 1.20, plaster: 1.52, mesh: 1.40, gate: 1.55 };
+const KIND_H: any = { block: 1.20, plaster: 1.52, mesh: 1.40, gate: 1.55 };
 const rq = (v) => Math.max(0.002, Math.round(v * 1000) / 1000);
 const noOut = (o) => { o.userData.noOutline = true; return o; };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -153,7 +153,7 @@ function buildBlock(g, M, { L, H, seed }) {
       if (isHole) {
         // 型板透かし（上下左右の框 + 中空）
         const fw = BW, fh = BH;
-        for (const [dx, dy, bw, bh] of [[0, fh / 2 - 0.022, fw, 0.044], [0, -fh / 2 + 0.022, fw, 0.044], [-fw / 2 + 0.022, 0, 0.044, fh], [fw / 2 - 0.022, 0, 0.044, fh]]) {
+        for (const [dx, dy, bw, bh] of ([[0, fh / 2 - 0.022, fw, 0.044], [0, -fh / 2 + 0.022, fw, 0.044], [-fw / 2 + 0.022, 0, 0.044, fh], [fw / 2 - 0.022, 0, 0.044, fh]] as any[])) {
           bg.add(mesh(box(rq(bw), rq(bh), T), M.blockFace, { pos: [dx, dy, 0], name: 'louver-frame' }));
         }
         bg.add(mesh(box(0.10, 0.026, 0.010), M.galv, { pos: [0, 0.03, 0], name: 'louver-bar' }));
@@ -357,7 +357,7 @@ function buildMesh(g, M, { L, H, seed }) {
     body.add(panel);
     const ph = PANEL_TOP - PANEL_BOT;
     // 框（上下一番 + 縦框）
-    for (const [dx, dy, bw, bh] of [[0, ph / 2 - 0.014, pw, 0.028], [0, -ph / 2 + 0.014, pw, 0.028], [-pw / 2 + 0.014, 0, 0.028, ph], [pw / 2 - 0.014, 0, 0.028, ph]]) {
+    for (const [dx, dy, bw, bh] of ([[0, ph / 2 - 0.014, pw, 0.028], [0, -ph / 2 + 0.014, pw, 0.028], [-pw / 2 + 0.014, 0, 0.028, ph], [pw / 2 - 0.014, 0, 0.028, ph]] as any[])) {
       panel.add(mesh(box(rq(bw), rq(bh), 0.030), M.alu, { pos: [dx, dy, 0], name: 'panel-frame' }));
     }
     // 縦リブ（中途半端な位置に残る後付けリブ）
@@ -485,7 +485,7 @@ function buildGate(g, M, { L, H, seed }) {
   const DW = gap - 0.03, DH = 1.18;
   const leaf = grp('gate-leaf', { pos: [-gap / 2 + 0.02, 0.16, 0], rotY: 3.2 });
   body.add(leaf);
-  for (const [dx, dy, bw, bh] of [[DW / 2, DH - 0.016, DW, 0.032], [DW / 2, 0.016, DW, 0.032]]) {
+  for (const [dx, dy, bw, bh] of ([[DW / 2, DH - 0.016, DW, 0.032], [DW / 2, 0.016, DW, 0.032]] as any[])) {
     leaf.add(mesh(box(rq(bw), rq(bh), 0.036), M.alu, { pos: [dx, dy, 0], name: 'leaf-rail' }));
   }
   leaf.add(mesh(box(0.032, DH, 0.036), M.alu, { pos: [0.016, DH / 2, 0], name: 'leaf-stile-hinge' }));
@@ -566,7 +566,7 @@ function makeNameplateTexture(seed) {
 }
 
 /* ================================================================== build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = options.kind || 'block';
   const seed = (options.seed ?? 811) | 0;
   const L = Math.max(0.9, options.len ?? 3.6);

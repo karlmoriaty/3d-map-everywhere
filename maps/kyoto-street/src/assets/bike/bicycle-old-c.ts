@@ -154,7 +154,7 @@ function wheel(o) {
 }
 
 /* ================================ build ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 44;
   const frame = options.frame ?? PAL.bikeFrameC;
   const lean = options.lean ?? 0;
@@ -167,7 +167,7 @@ export function build(options = {}) {
   g.add(tilt);
 
   const faded = shade(frame, 0.92);
-  const M = {
+  const M: any = {
     tire: MAT.rubber('#3b3834', { steps: 3, shadowAmt: 0.97, worn: 0.8 }),
     tireSide: MAT.rubber('#57514a', { spec: 0.1 }),
     rubberCap: MAT.rubber('#2c2926'),
@@ -271,7 +271,7 @@ export function build(options = {}) {
   HB.add(bend(right, 0.0110, M.chrome, 'handlebar-R', 22));
   HB.add(bend(left, 0.0110, M.chrome, 'handlebar-L', 22));
   const gripPos = [[right[right.length - 1], 1], [left[left.length - 1], -1]];
-  for (const [tip, s] of gripPos) {
+  for (const [tip, s] of (gripPos as any[])) {
     HB.add(mesh(cyl(0.0160, 0.0142, 0.098, 12), M.grip, { name: 'grip', pos: [tip[0] + s * 0.048, tip[1] - 0.002, tip[2] - 0.030], rot: [d2r(-10), 0, d2r(84)] }));
     for (let k = 0; k < 4; k++) HB.add(mesh(tor(0.0158, 0.0018, 4, 12), M.grip, { name: 'grip-ring', pos: [tip[0] + s * (0.020 + k * 0.019), tip[1] - 0.002 - k * 0.0006, tip[2] - 0.012 - k * 0.019], rot: [0, 0, Math.PI / 2] }));
     HB.add(bolt([tip[0] + s * 0.100, tip[1] - 0.004, tip[2] - 0.048], 0.0140, M.rustyMetal, 'x', 'bar-end'));
@@ -450,7 +450,7 @@ export function build(options = {}) {
   }
   // 後輪側の泥跳ね（フェンダー内側・ハブ・スポーク）
   for (const sx of [1, -1]) {
-    for (const [phi, wdt, ht, k, col, op, so] of [[2.34, 0.24, 0.050, 'dirt', '#574b3c', 0.75, 51], [2.72, 0.16, 0.044, 'dirt', '#4f453a', 0.7, 71], [1.86, 0.12, 0.032, 'rust', PAL.rust, 0.6, 73]]) {
+    for (const [phi, wdt, ht, k, col, op, so] of ([[2.34, 0.24, 0.050, 'dirt', '#574b3c', 0.75, 51], [2.72, 0.16, 0.044, 'dirt', '#4f453a', 0.7, 71], [1.86, 0.12, 0.032, 'rust', PAL.rust, 0.6, 73]] as any[])) {
       tubeDecal(FD, { at: [sx * 0.014, RW + 0.348 * Math.sin(phi), ZR + 0.348 * Math.cos(phi)], axis: [1, 0, 0], side: [0, Math.sin(phi), Math.cos(phi)], w: wdt, h: ht, kind: k, color: col, opacity: op, seed: seed + so });
     }
     tubeDecal(FD, { at: [sx * 0.013, RW + 0.344 * Math.sin(0.62), ZF + 0.344 * Math.cos(0.62)], axis: [1, 0, 0], side: [0, Math.sin(0.62), Math.cos(0.62)], w: 0.12, h: 0.030, kind: 'dirt', color: '#574b3c', opacity: 0.6, seed: seed + 75 });

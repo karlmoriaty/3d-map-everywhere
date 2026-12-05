@@ -28,8 +28,8 @@ export const meta = {
 };
 
 const PI = Math.PI;
-const PRODUCTS = { daily: P_DAILY, tissue: P_TISSUE, candy: P_CANDY, snack: P_SNACK, mag: P_MAG, cup: P_CUP };
-const DIM = {};
+const PRODUCTS: any = { daily: P_DAILY, tissue: P_TISSUE, candy: P_CANDY, snack: P_SNACK, mag: P_MAG, cup: P_CUP };
+const DIM: any = {};
 for (const k in PRODUCTS) DIM[k] = (PRODUCTS[k].meta && PRODUCTS[k].meta.real) || [0.08, 0.14, 0.06];
 
 /* ---------- 寸法 ---------- */
@@ -49,7 +49,7 @@ function dust(parent, o) {
 }
 
 /* ---------------------------------------------------- パンチング（挂穴）板 */
-const _texMemo = new Map();
+const _texMemo = new Map<any, any>();
 function punchMaps(base = '#ded7c6', step = 26, r = 5.0) {
   const key = `pw|${base}|${step}|${r}`;
   if (_texMemo.has(key)) return _texMemo.get(key);
@@ -200,7 +200,7 @@ function shelfTag(g, { len, y, text, sub, mats, rnd, seed, side = 1 }) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { len = 4.2, tiers = 4, seed = 8123, density = 1 } = options;
   const back = Math.max(0.25, Math.min(0.9, 0.45 * density));
   const rnd = rand(seed);
@@ -209,7 +209,7 @@ export function build(options = {}) {
   const topY = TIER0 + (tiers - 1) * PITCH + 0.34;
 
   const pm = punchMaps();
-  const mats = {
+  const mats: any = {
     body: MAT.metalPaint(PAL.shelfBody, { worn: 0.55, repeat: 3 }),
     steel: MAT.metal('#b3b0a9', { worn: 0.7, repeat: 2 }),
     alu: MAT.metal('#ced1d0', { worn: 0.28, dir: 'h', spec: 0.66, repeat: 3 }),

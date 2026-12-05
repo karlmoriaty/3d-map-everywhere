@@ -66,7 +66,7 @@ function reflectorTex() {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const len = options.len ?? 4;
   const seed = options.seed ?? 44;
   const endType = options.endType || 'middle';
@@ -90,7 +90,7 @@ export function build(options = {}) {
     g.add(rp);
     for (const sx of [-0.25, 0.25]) {
       g.add(mesh(rbox(0.1, 0.058, 0.013, 0.004, 2), zincPost, { pos: [sx, BEAM_Y + BEAM_H * 0.5, -0.028] }));
-      for (const [bx, by] of [[-0.03, 0.015], [0.03, 0.015], [-0.03, -0.015], [0.03, -0.015]]) {
+      for (const [bx, by] of ([[-0.03, 0.015], [0.03, 0.015], [-0.03, -0.015], [0.03, -0.015]] as any[])) {
         g.add(mesh(cyl(0.006, 0.006, 0.011, 6), boltMat, { pos: [sx + bx, BEAM_Y + BEAM_H * 0.5 + by, -0.036], rot: [90 * D2R, 0, 0] }));
       }
     }
@@ -99,7 +99,7 @@ export function build(options = {}) {
   if (endType === 'join') {
     for (const sx of [-len / 2 + 0.06, len / 2 - 0.06]) {
       g.add(mesh(rbox(0.12, BEAM_H * 0.9, 0.014, 0.004, 2), zincPost, { pos: [sx, BEAM_Y + BEAM_H / 2, crestZ + 0.006] }));
-      for (const [bx, by] of [[-0.038, 0.026], [0.038, 0.026], [-0.038, -0.026], [0.038, -0.026]]) {
+      for (const [bx, by] of ([[-0.038, 0.026], [0.038, 0.026], [-0.038, -0.026], [0.038, -0.026]] as any[])) {
         g.add(mesh(cyl(0.0062, 0.0062, 0.012, 6), boltMat, { pos: [sx + bx, BEAM_Y + BEAM_H / 2 + by, crestZ + 0.014], rot: [90 * D2R, 0, 0] }));
       }
     }

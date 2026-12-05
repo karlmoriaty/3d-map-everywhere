@@ -173,7 +173,7 @@ function vShelf(P, M, rnd, o) {
   for (const sx of [-1, 1]) G.add(mesh(box(wall, S.h, S.d), M.clear, { pos: [sx * (S.w / 2 - wall / 2), S.h / 2, 0], name: 'tag-side' }));
   G.add(mesh(box(S.w, wall, S.d), M.clear, { pos: [0, wall / 2, 0], name: 'tag-bottom' }));
   // 上面の差し込みリップ（紙札を落とすフチ）
-  for (const [y, z, sx, sz] of [[S.h - 0.0004, S.d / 2 - 0.0006, S.w, 0.0012], [S.h - 0.0004, -S.d / 2 + 0.0006, S.w, 0.0012]]) {
+  for (const [y, z, sx, sz] of ([[S.h - 0.0004, S.d / 2 - 0.0006, S.w, 0.0012], [S.h - 0.0004, -S.d / 2 + 0.0006, S.w, 0.0012]] as any[])) {
     G.add(noHull(mesh(box(sx, 0.0008, sz), M.holder, { pos: [0, y, z], cast: false })));
   }
   // 紙札（商品名・バーコード・数字欄）
@@ -294,7 +294,7 @@ function vFloor(P, M, rnd, o) {
   back.position.set(0, h / 2 + 0.006, 0.034 - 0.062);
   back.rotation.x = -12 * D2R;
   // 折り山（2 パネルをつなぐ曲面＝小さい円筒）
-  G.add(noHull(mesh(cyl(0.012, 0.012, w, 12, 1, false, 0, Math.PI), face, { pos: [0, h + 0.006, 0.003], rot: [0, 90 * D2R, 0], cast: false })));
+  G.add(noHull(mesh(cyl(0.012, 0.012, w, 12, true, false, 0, Math.PI), face, { pos: [0, h + 0.006, 0.003], rot: [0, 90 * D2R, 0], cast: false })));
   // 底の足（前に折り返した台＝自立させる錘）
   const foot = grp('foot'); G.add(foot);
   foot.add(mesh(box(w * 0.96, t, 0.086), M.board, { pos: [0, 0, 0] }));
@@ -314,10 +314,10 @@ function vFloor(P, M, rnd, o) {
   P.add(noHull(mesh(plane(0.03, 0.022), M.paperWhite, { pos: [-w * 0.44, 0.05, -0.05], rot: [-Math.PI / 2 + 0.1, 0, 0.3], cast: false, receive: false })));
 }
 
-const VARIANTS = { shelf: vShelf, hook: vHook, floor: vFloor, pop: vPop, new100: vNew100, sale: vSale };
+const VARIANTS: any = { shelf: vShelf, hook: vHook, floor: vFloor, pop: vPop, new100: vNew100, sale: vSale };
 export const VARIANT_LIST = Object.keys(VARIANTS);
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = VARIANTS[options.variant] ? options.variant : 'shelf';
   const seed = options.seed ?? 1;
   const rnd = rand(seed + variant.length * 23);

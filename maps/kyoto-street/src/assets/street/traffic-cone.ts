@@ -57,7 +57,7 @@ function bandTex() {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = ['cone', 'stand', 'mirror'].includes(options.kind) ? options.kind : 'cone';
   const seed = options.seed ?? 101;
   const rnd = rand(seed);
@@ -86,7 +86,7 @@ export function build(options = {}) {
     ].map(([x, y]) => [x, y * (H / 0.7)]);
     cg.add(mesh(lathe(prof, 24), coneMat, { name: 'cone-body', pos: [0, 0.05, 0] }));
     // 反射帯（白：やや膨らんだ筒で被せる／上段と下段）
-    for (const [t, hh] of [[0.44, 0.1], [0.66, 0.062]]) {
+    for (const [t, hh] of ([[0.44, 0.1], [0.66, 0.062]] as any[])) {
       const y = 0.05 + H * t;
       const rr = 0.135 - 0.105 * t + 0.006;
       cg.add(mesh(cyl(rr, rr * 1.06, hh, 24, true), MAT.paint('#f2eee2', {
@@ -115,7 +115,7 @@ export function build(options = {}) {
     const frameMat = MAT.metal('#a8adb0', { worn: 0.7, repeat: 2 });
     const sg = grp('stand', { pos: [0, 0, 0], rotY: 8 });
     // 脚（前後 2 組：片側を僅かに曲げる）
-    for (const [sz, tilt] of [[-0.16, -6], [0.16, 4]]) {
+    for (const [sz, tilt] of ([[-0.16, -6], [0.16, 4]] as any[])) {
       const leg = grp('leg', { pos: [0, 0, sz] });
       for (const sx of [-W / 2 + 0.03, W / 2 - 0.03]) {
         const pts = [[sx, 0.02, 0], [sx, H * 0.45, tilt * 0.004], [sx, H * 0.9, sz > 0 ? -0.03 : 0.02]];
@@ -139,7 +139,7 @@ export function build(options = {}) {
     acry.userData.noOutline = true;
     panel.add(acry);
     weather(panel, { w: W * 0.5, h: H * 0.3, pos: [-W * 0.18, H * 0.16, 0.021], kind: 'scratch', color: '#cfc7ae', opacity: 0.4, seed: seed + 11, count: 2 });
-    for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    for (const [sx, sy] of ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as any[])) {
       panel.add(mesh(cyl(0.009, 0.009, 0.03, 6), MAT.metal('#9aa0a3', { worn: 0.8 }), { pos: [sx * (W / 2 - 0.03), sy * (H * 0.41 - 0.03), 0.014], rot: [90 * D2R, 0, 0] }));
     }
     // 下側の日除け帯（黄色反射）

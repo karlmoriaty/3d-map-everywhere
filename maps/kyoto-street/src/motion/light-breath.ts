@@ -17,7 +17,7 @@ export function attach(engine, world) {
     if (o.userData?.breathe) tagged.push(o);
   });
 
-  for (const root of tagged) {
+  for (const root of (tagged as any[])) {
     const cfg = typeof root.userData.breathe === 'object' ? root.userData.breathe : {};
     const mats = [];
     // 安全弁：breathe を「大きな群の根」に付けると全 Mesh が個別マテリアル化され、
@@ -62,7 +62,7 @@ export function attach(engine, world) {
     // 天气决定的整体亮度乘数：夜里灯具要自己把画面点亮，雨天白天也开灯。
     // 乘在这里而不是去改每个材质的 baseEmissive，是为了让呼吸与天气两个系统互不知情。
     const gain = WX.lampGain;
-    for (const s of list) {
+    for (const s of (list as any[])) {
       const w = Math.sin(t * s.speed + s.phase) * 0.5 + 0.5;
       let k = 1 - s.amount + w * s.amount * 2 * 0.5;
       if (s.flicker) {

@@ -19,7 +19,7 @@ export const meta = {
 const D2R = Math.PI / 180;
 const noOut = (o) => { o.userData.noOutline = true; return o; };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 227;
   const rnd = rand(seed);
   const g = grp('backroom-door');
@@ -122,7 +122,7 @@ export function build(options = {}) {
   const plate = (w, h, y) => mesh(rbox(w, h, 0.046, 0.004, 2), steel, { pos: [w / 2, y, lz] });
   hinge.add(plate(Wl, wY - wH - 0.055, (wY - wH - 0.055) / 2));
   hinge.add(plate(Wl, Hl - (wY + wH) - 0.030, wY + wH + 0.030 + (Hl - wY - wH - 0.030) / 2));
-  for (const [x0, x1] of [[0.026, wX - wW], [wX + wW, Wl - 0.004]]) {
+  for (const [x0, x1] of ([[0.026, wX - wW], [wX + wW, Wl - 0.004]] as any[])) {
     if (x1 - x0 > 0.01) hinge.add(mesh(box(x1 - x0, wH * 2, 0.046), steel, { pos: [(x0 + x1) / 2, wY, lz] }));
   }
   hinge.add(noOut(mesh(box(0.20, 0.010, 0.050), steel, { pos: [wX, wY - wH - 0.028, lz], cast: false })));   // 窓下敷き
@@ -131,7 +131,7 @@ export function build(options = {}) {
   const win = grp('vision-panel');
   win.position.set(wX, wY, lz);
   hinge.add(win);
-  for (const [dy, dx, fw, fh] of [[wH + 0.013, 0, wW * 2 + 0.030, 0.026], [-wH - 0.013, 0, wW * 2 + 0.030, 0.026], [0, wW + 0.013, 0.026, wH * 2], [0, -wW - 0.013, 0.026, wH * 2]]) {
+  for (const [dy, dx, fw, fh] of ([[wH + 0.013, 0, wW * 2 + 0.030, 0.026], [-wH - 0.013, 0, wW * 2 + 0.030, 0.026], [0, wW + 0.013, 0.026, wH * 2], [0, -wW - 0.013, 0.026, wH * 2]] as any[])) {
     win.add(mesh(box(fw, fh, 0.050), alu, { pos: [dx, dy, 0.001] }));
   }
   win.add(noOut(mesh(box(wW * 2, wH * 2, 0.006), glass, { pos: [0, 0, 0.027], cast: false })));
@@ -185,7 +185,7 @@ export function build(options = {}) {
   closer.add(mesh(cyl(0.017, 0.017, 0.024, 12), iron, { pos: [0.175, 0.030, 0.036], rot: [90 * D2R, 0, 0] }));
   closer.add(mesh(box(0.016, 0.010, 0.116), alu, { pos: [0.24, 0.048, 0.086], rot: [0, -0.42, 0.16] }));
   closer.add(mesh(box(0.014, 0.010, 0.128), alu, { pos: [0.40, 0.028, 0.140], rot: [0, 0.70, -0.20] }));
-  for (const [x, y, z] of [[0.175, 0.030, 0.098], [0.315, 0.058, 0.128], [0.455, 0.020, 0.196]]) {
+  for (const [x, y, z] of ([[0.175, 0.030, 0.098], [0.315, 0.058, 0.128], [0.455, 0.020, 0.196]] as any[])) {
     closer.add(mesh(cyl(0.0062, 0.0062, 0.020, 8), MAT.stainless({ repeat: 8 }), { pos: [x, y, z], rot: [90 * D2R, 0, 0] }));
   }
   closer.add(mesh(cyl(0.0055, 0.0055, 0.014, 6), MAT.plastic('#e6dcc0', { steps: 2 }), { pos: [0.20, 0.058, 0.042] }));   // 調整弁
@@ -224,7 +224,7 @@ export function build(options = {}) {
   const gW = W + fl * 1.2, gH = 0.30;
   const gY = yO1 + fl + 0.115;
   g.add(vent);
-  for (const [dy, dx, w, h] of [[gH / 2, 0, gW, 0.020], [-gH / 2, 0, gW, 0.020], [0, gW / 2, 0.020, gH], [0, -gW / 2, 0.020, gH]]) {
+  for (const [dy, dx, w, h] of ([[gH / 2, 0, gW, 0.020], [-gH / 2, 0, gW, 0.020], [0, gW / 2, 0.020, gH], [0, -gW / 2, 0.020, gH]] as any[])) {
     vent.add(mesh(box(w, h, 0.048), alu, { pos: [dx, gY + dy, 0.026] }));
   }
   vent.add(mesh(box(gW - 0.05, gH - 0.04, 0.020), deep, { pos: [0, gY, 0.006], cast: false }));
@@ -278,7 +278,7 @@ export function build(options = {}) {
   for (const sx of [-1, 1]) fore.add(noOut(mesh(box(0.052, 0.010, 0.52), markYellow, { pos: [0.02 + sx * 0.645, 0.019, 0.885], cast: false })));
   weather(fore, { w: 1.3, h: 0.5, pos: [0.02, 0.020, 0.92], rot: [-Math.PI / 2, 0, 0], kind: 'dirt', color: '#5f594e', opacity: 0.3, seed: seed + 96, density: 1.6, spread: 0.02 });
   // 袋置きの擦り跡
-  for (const [ox, oz, r] of [[-0.34, 0.98, 0.19], [0.26, 1.02, 0.16], [0.44, 0.78, 0.13]]) {
+  for (const [ox, oz, r] of ([[-0.34, 0.98, 0.19], [0.26, 1.02, 0.16], [0.44, 0.78, 0.13]] as any[])) {
     fore.add(noOut(mesh(cyl(r, r, 0.004, 18), MAT.paint('#a39a89', { steps: 2, sat: 0.8, tint: '#e6e0cf' }), { pos: [ox, 0.020, oz], cast: false })));
   }
   // 水たまり（濡れ跡＋浅い水面＋浮いた紙屑）
@@ -314,7 +314,7 @@ export function build(options = {}) {
   /* ================= ７. 突き当たり表示（通用口・立入禁止・防犯） ================= */
   const sign = grp('signage');
   g.add(sign);
-  const addPlate = ({ text, sub, w, h, x, y, bg, fg, stripe, tilt = 0 }) => {
+  const addPlate = ({ text, sub, w, h, x, y, bg, fg, stripe, tilt = 0 }: any = {}) => {
     const p = put(grp('plate'), x, y, 0);
     p.rotation.z = tilt;
     sign.add(p);

@@ -28,7 +28,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const noOut = (o) => { o.userData.noOutline = true; return o; };
 
 /* 車削断面キャッシュ（同一寸法は BufferGeometry を共有 → クローンで量産） */
-const _latheCache = new Map();
+const _latheCache = new Map<any, any>();
 function latheOf(pts, seg = 16) {
   const key = seg + '|' + pts.map((p) => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(';');
   let g = _latheCache.get(key);
@@ -42,7 +42,7 @@ function latheOf(pts, seg = 16) {
 function labelMat(map) {
   return MAT.paint('#ffffff', { map, steps: 3, spec: 0.30, specPower: 74, specCut: 0.18, sheen: 0.10, rim: 0.10, shadowAmt: 0.70 });
 }
-const labelCache = new Map();
+const labelCache = new Map<any, any>();
 function labelOf(e) {
   if (!labelCache.has(e.key)) {
     labelCache.set(e.key, labelMat(TEX.drinkLabel({ name: e.jp, sub: e.sub, ml: e.ml, a: e.a, b: e.b })));
@@ -85,7 +85,7 @@ const TEA_CATALOG = [
 ];
 
 /* ------------------------------------------------------------------ 商品テンプレート */
-const _tpl = new Map();
+const _tpl = new Map<any, any>();
 function productTemplate(e) {
   if (_tpl.has(e.key)) return _tpl.get(e.key);
   const p = grp('item:' + e.key);
@@ -176,9 +176,9 @@ const W = 1.13, H = 1.85, D = 0.75;
 const HW = W / 2, HD = D / 2;                    // 0.565 / 0.375
 const Y_BODY_B = 0.088, Y_BODY_T = 1.470;        // 鋼板本体
 const Y_TOP_T = 1.850;
-const WIN = { x0: -0.530, x1: 0.100, y0: 0.302, y1: 1.450 };
-const CAB = { x0: -0.548, x1: 0.118, z0: -0.330, z1: 0.300, y0: 0.306, y1: 1.462 };
-const PKU = { x0: -0.508, x1: -0.098, y0: 0.112, y1: 0.282 };
+const WIN: any = { x0: -0.530, x1: 0.100, y0: 0.302, y1: 1.450 };
+const CAB: any = { x0: -0.548, x1: 0.118, z0: -0.330, z1: 0.300, y0: 0.306, y1: 1.462 };
+const PKU: any = { x0: -0.508, x1: -0.098, y0: 0.112, y1: 0.282 };
 const ROWS = 5, COLS = 3;
 const SHELF_Y = [0.350, 0.566, 0.782, 0.998, 1.214];
 const COL_X = [-0.437, -0.215, 0.007];
@@ -186,7 +186,7 @@ const Z_FRONT = 0.232, Z_BACK = 0.142;
 const PIVOT_X = -0.524, PIVOT_Z = 0.371;         // 扉ヒンジ軸
 
 /* ================================================================== BUILD */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const o = options || {};
   const seed = o.seed ?? 2024;
   const rnd = rand(seed);
@@ -397,17 +397,17 @@ export function build(options = {}) {
     for (let i = 0; i < plan.length && n < 2; i++) if (!plan[i].soldOut) { plan[i].soldOut = true; n++; }
     let f = 0;
     for (const p of plan) if (!p.soldOut && rnd() < 0.22) { p.fallen = true; f++; if (f >= 2) break; }
-    if (f < 2) for (const p of plan) { if (f >= 2) break; if (!p.soldOut && !p.fallen) { p.fallen = true; f++; } }
+    if (f < 2) for (const p of (plan as any[])) { if (f >= 2) break; if (!p.soldOut && !p.fallen) { p.fallen = true; f++; } }
   }
   const goodsG = grp('goods');
   cabG.add(goodsG);
-  const ledCache = new Map();
+  const ledCache = new Map<any, any>();
   const ledMat = (txt, fg) => {
     const kk = txt + fg;
     if (!ledCache.has(kk)) ledCache.set(kk, MAT.screen({ map: TEX.lightPanel({ text: txt, bg: '#0e1013', fg, mode: 'led', spacing: 0 }), color: '#ffffff' }));
     return ledCache.get(kk);
   };
-  for (const p of plan) {
+  for (const p of (plan as any[])) {
     const y = SHELF_Y[p.s], cx = COL_X[p.c];
     const e = p.e;
     // 最大横方向ハーフサイズ（回転後の AABB も考慮）→ 隣接商品と決して重ならない間隔に

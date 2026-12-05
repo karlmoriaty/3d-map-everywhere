@@ -11,7 +11,7 @@ export const U = {
   breeze: { value: 1 },
 };
 
-const cache = new Map();
+const cache = new Map<any, any>();
 
 /**
  * 材质缓存键：不能用 JSON.stringify —— three 的 Texture.toJSON 会把画布重新编码成
@@ -233,7 +233,7 @@ function scrollMain(o) {
 }
 
 function inject(mat, o) {
-  const uniforms = {
+  const uniforms: any = {
     // 影の色：乗算なので、彩度の高い青を渡すと画面全体が青く濁る。
     // 「少しだけ寒色・ただし彩度を落とす」が春の陽差しの治愈系に必要な値。
     uShadowTint: { value: new THREE.Color(o.shadowTint ?? '#aeb8d4') },
@@ -304,7 +304,7 @@ function inject(mat, o) {
  * 平涂模式下的「玻璃」：参考图里的玻璃就是一块半透明浅色，没有折射、没有环境反射、
  * 也没有高光斑。用 transmission 的physical 玻璃既贵又会把画面搅浑，这里直接降级。
  */
-function physicalFlat(o = {}) {
+function physicalFlat(o: any = {}) {
   return {
     ...o,
     transmission: 0,
@@ -324,7 +324,7 @@ function physicalFlat(o = {}) {
 }
 
 /** 主入口：三渲二材质（同参数共享实例） */
-export function toon(raw = {}) {
+export function toon(raw: any = {}) {
   // 平涂风格在此统一接管：丢程序化贴图、压掉阴影/高光/边缘光。
   // 放在缓存键之前，两种风格不会共用同一个材质实例。
   const o = flatShading(raw);
@@ -362,7 +362,7 @@ export function toon(raw = {}) {
 }
 
 /** 独立副本：需要单独控制 uniform（如某一盏灯单独呼吸）时使用 */
-export function toonUnique(o = {}) {
+export function toonUnique(o: any = {}) {
   const m = toon(o).clone();
   m.isToonUnique = true;
   inject(m, o);
@@ -398,7 +398,7 @@ export function uniqueOf(mat) {
 }
 
 /** 纯自发光（屏幕 / 指示灯 / 灯箱芯 / 灯罩） */
-export function glow(o = {}) {
+export function glow(o: any = {}) {
   const key = 'G|' + keyOf(o);
   if (cache.has(key)) return cache.get(key);
   const mat = new THREE.MeshBasicMaterial({
@@ -417,7 +417,7 @@ export function glow(o = {}) {
 }
 
 /** 物理玻璃 / 透明壳体（真实折射反射，与三渲二并存） */
-export function physical(raw = {}) {
+export function physical(raw: any = {}) {
   const o = IS_FLAT ? physicalFlat(raw) : raw;
   const key = 'P|' + keyOf(o);
   if (cache.has(key)) return cache.get(key);

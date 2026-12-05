@@ -7,7 +7,7 @@ import { PAL } from '../core/palette';
 import { surface, slab, wallX, wallZ, Y } from './common';
 import { SEG } from './plan';
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const g = grp('alley');
   const rnd = rand(options.seed ?? 616);
   const A = SEG.alley;

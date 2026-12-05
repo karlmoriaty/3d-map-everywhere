@@ -55,10 +55,10 @@ const D2R = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* --------------------------- 質感（磁器 / 亜鉛 / 塗鉄 / 樹脂） --------------------------- */
-const porcelain = (c, o = {}) =>
+const porcelain = (c, o: any = {}) =>
   MAT.hardPlastic(c, { spec: 0.68, specPower: 132, specCut: 0.11, sheen: 0.16, shadowAmt: 0.72, steps: 3, ...o });
-const galv = (o = {}) => MAT.galvanized({ worn: 0.75, ...o });
-const paintIron = (c, o = {}) => MAT.metalPaint(c, { worn: 0.9, repeat: 3, ...o });
+const galv = (o: any = {}) => MAT.galvanized({ worn: 0.75, ...o });
+const paintIron = (c, o: any = {}) => MAT.metalPaint(c, { worn: 0.9, repeat: 3, ...o });
 
 /** 手作りの標識／番号札テクチャ（Node 環境では makeCanvas() が null → null を返す） */
 function plateTex(w, h, draw) {
@@ -68,7 +68,7 @@ function plateTex(w, h, draw) {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 7, transformer = true, lampArm = false } = options;
   const height = options.height ?? 8.0;
   const rnd = rand(seed);
@@ -135,7 +135,7 @@ export function build(options = {}) {
     return b;
   }
   /** 柱に巻くタイ（バンド）＋ U 金 */
-  function band(y, { w = 0.035, t = 0.008, x = 0 } = {}) {
+  function band(y, { w = 0.035, t = 0.008, x = 0 }: any = {}) {
     const r = rAt(y) + t * 0.7;
     const h = hoop(r, t, armMat, { pos: [x, y, 0], rot: [90 * D2R, 0, 0] });
     g.add(h);
@@ -143,7 +143,7 @@ export function build(options = {}) {
     return h;
   }
   /** 腕金：L 金＋タイ＋斜め支柱＋ボルト。armHalf=片長 */
-  function crossArm(y, armHalf, { braceSide = -1, label = '' } = {}) {
+  function crossArm(y, armHalf, { braceSide = -1, label = '' }: any = {}) {
     const a = grp('arm' + label, { pos: [0, y, 0] });
     const L = armHalf * 2 + 0.12;
     // 主材（角鋼：縦置き平板）
@@ -178,7 +178,7 @@ export function build(options = {}) {
     return a;
   }
   /** 柱直付けのボルトがいし（中性線・サービス） */
-  function poleClamp(y, x, { r = 0.03, kind = 'bolt' } = {}) {
+  function poleClamp(y, x, { r = 0.03, kind = 'bolt' }: any = {}) {
     const a = grp('clamp', { pos: [x, y, 0] });
     const rr2 = rAt(y);
     a.add(mesh(cyl(0.011, 0.011, 0.1, 8), boltMat, { pos: [-x / 2, 0, 0], rot: [0, 0, 90 * D2R] }));
@@ -189,7 +189,7 @@ export function build(options = {}) {
     return a;
   }
   /** がい子：磁器ドーナツ型（引き留碍子）＋ピン＋真鍮キャップ。割れは opts.crack */
-  function insulator(x, y, { crack = false, scale = 1, kind = 'donut' } = {}) {
+  function insulator(x, y, { crack = false, scale = 1, kind = 'donut' }: any = {}) {
     const a = grp('ins', { pos: [x, y, 0] });
     if (kind === 'pin') {
       a.add(mesh(cyl(0.009 * scale, 0.011 * scale, 0.13 * scale, 9), MAT.metal('#a89a72', { worn: 0.5 }), { pos: [0, 0.065 * scale, 0] }));
@@ -355,7 +355,7 @@ export function build(options = {}) {
     boxG.add(mesh(rbox(0.16, 0.24, 0.13, 0.008, 2), paintIron('#5d6a74', { worn: 0.85, base: '#8d979e' }), { name: 'lv-body' }));
     boxG.add(mesh(rbox(0.15, 0.23, 0.014, 0.006, 2), paintIron('#6d7a84', { worn: 0.6, base: '#97a1a7' }), { pos: [0, 0, 0.069] }));
     // 蓋のネジ 4 箇所
-    for (const [sx, sy] of [[-0.062, 0.095], [0.062, 0.095], [-0.062, -0.095], [0.062, -0.095]]) {
+    for (const [sx, sy] of ([[-0.062, 0.095], [0.062, 0.095], [-0.062, -0.095], [0.062, -0.095]] as any[])) {
       boxG.add(mesh(cyl(0.008, 0.008, 0.008, 6), MAT.metal('#b7bcc0'), { pos: [sx, sy, 0.08], rot: [90 * D2R, 0, 0] }));
     }
     // メーター（丸玻璃・内側すゝ）
@@ -394,7 +394,7 @@ export function build(options = {}) {
       gg.globalAlpha = 1;
     });
     decal(plate, { map: tex, w: 0.225, h: 0.155, pos: [0, 0, 0.008], order: 1 });
-    for (const [sx, sy2] of [[-0.1, 0.062], [0.1, 0.062], [-0.1, -0.062], [0.1, -0.062]]) {
+    for (const [sx, sy2] of ([[-0.1, 0.062], [0.1, 0.062], [-0.1, -0.062], [0.1, -0.062]] as any[])) {
       plate.add(mesh(cyl(0.007, 0.007, 0.008, 6), MAT.metal('#9b9186'), { pos: [sx, sy2, 0.011], rot: [90 * D2R, 0, 0] }));
     }
     g.add(plate);

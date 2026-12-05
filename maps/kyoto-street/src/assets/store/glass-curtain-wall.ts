@@ -13,7 +13,7 @@ export const meta = {
   origin: 'center-ground',
 };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const {
     seed = 203,
     width = 9.4,
@@ -28,7 +28,7 @@ export function build(options = {}) {
   const g = grp('glass-curtain-wall');
   const HX = width / 2;
 
-  const M = {
+  const M: any = {
     alu: MAT.metal('#b9bec1', { worn: 0.4, dir: 'v', repeat: 2, spec: 0.55, specPower: 120 }),
     aluDark: MAT.metal('#7f8588', { worn: 0.65, spec: 0.4 }),
     rubber: MAT.rubber('#3a3f42'),
@@ -99,7 +99,7 @@ export function build(options = {}) {
     pane.userData.glassShine = { w: gw * 0.9, h: gh * 0.3, y: gh * 0.3, z: 0.012, speed: 0.032 + i * 0.004, phase: i * 0.37, opacity: 0.07 };
     g.add(pane);
     // ガラスの緑辺り（エッジ）
-    for (const [dx, dy, bw, bh] of [[0, gh / 2, gw, 0.008], [0, -gh / 2, gw, 0.008], [-gw / 2, 0, 0.008, gh], [gw / 2, 0, 0.008, gh]]) {
+    for (const [dx, dy, bw, bh] of ([[0, gh / 2, gw, 0.008], [0, -gh / 2, gw, 0.008], [-gw / 2, 0, 0.008, gh], [gw / 2, 0, 0.008, gh]] as any[])) {
       g.add(mesh(box(bw, bh, 0.016), M.glassEdge, { pos: [cx + dx, gy + dy, 0], cast: false }));
     }
     // パッキン：枠（4 本）であって「全面を覆う板」ではない。

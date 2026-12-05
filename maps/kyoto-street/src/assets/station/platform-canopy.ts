@@ -33,16 +33,16 @@ const POSTS = [-5.1, 1.1, 4.2];    // 柱芯（世界 x -13.5 / -7.3 / -4.2）
 const POST_Z = -0.40;              // 柱列（世界 z -11.2 の基礎石上）
 const POST_W = 0.14;
 const POST_TOP = 2.28;
-const BEAM = { y0: 2.31, y1: 2.575, w: 0.12 };
+const BEAM: any = { y0: 2.31, y1: 2.575, w: 0.12 };
 const NUKE_Y = 1.36;               // 貫
 const SLOPE = 0.16514;             // 勾配（rad, 約 9.5 分）
-const RMID = { y: 2.845, z: -0.04 };  // 屋根 y'=0 面の中点
+const RMID: any = { y: 2.845, z: -0.04 };  // 屋根 y'=0 面の中点
 const SH = 1.5816;                 // 勾配方向半長
 /** 屋根裏面の高さ（野地板〜垂木〜母屋の下） */
 const yUnder = (z) => RMID.y + ((z - RMID.z) / Math.cos(SLOPE)) * Math.sin(SLOPE) - 0.21;
 
 /** 2 点間に部材を掛ける（断面積 geoFn(L)、L は長さ） */
-function member(a, b, geoFn, mat, o = {}) {
+function member(a, b, geoFn, mat, o: any = {}) {
   const va = new THREE.Vector3(a[0], a[1], a[2]);
   const vb = new THREE.Vector3(b[0], b[1], b[2]);
   const d = vb.clone().sub(va);
@@ -53,7 +53,7 @@ function member(a, b, geoFn, mat, o = {}) {
   return m;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const len = options.len ?? 12;
   const seed = options.seed ?? 601;
   const rnd = rand(seed);
@@ -83,7 +83,7 @@ export function build(options = {}) {
     const h = POST_TOP + range(rnd, -0.005, 0.005);
     const wm = i % 2 ? post2 : post1;
     col.add(mesh(box(POST_W, h, POST_W), wm, { pos: [0, h / 2, 0], name: 'column' }));
-    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    for (const [sx, sz] of ([[1, 1], [1, -1], [-1, 1], [-1, -1]] as any[])) {
       col.add(mesh(box(0.024, h, 0.024), wm, { pos: [sx * (POST_W / 2 - 0.006), h / 2, sz * (POST_W / 2 - 0.006)] }));
     }
     col.add(mesh(box(POST_W * 0.78, 0.014, 0.013), rotW, { pos: [0, h + 0.001, 0], rot: [0, range(rnd, 0, 1.4), 0], cast: false }));  // 木口の割れ
@@ -151,7 +151,7 @@ export function build(options = {}) {
   // 貫（柱を貫く横胴）
   g.add(mesh(box(BL - 0.36, 0.092, 0.088), beamMat, { pos: [CX, NUKE_Y, POST_Z], name: 'nuki' }));
   // 柱頭金物（キャップ＋羽根＋ボルト）
-  for (const px of POSTS) {
+  for (const px of (POSTS as any[])) {
     const hd = grp('head', { pos: [px, 0, POST_Z] });
     hd.add(mesh(box(POST_W + 0.06, 0.018, POST_W + 0.06), steel, { pos: [0, POST_TOP + 0.009, 0] }));
     [-1, 1].forEach((sx) => {
@@ -174,7 +174,7 @@ export function build(options = {}) {
 
   /* ═══════════ 3. 屋根（母屋・垂木・野地板・トタン） ═══════════ */
   const roof = grp('roof-plane', { pos: [CX, RMID.y, RMID.z], rot: [-SLOPE, 0, 0] });
-  for (const [pz, pw, ph] of [[-1.44, 0.09, 0.11], [-0.365, 0.12, 0.13], [1.42, 0.1, 0.12]]) {
+  for (const [pz, pw, ph] of ([[-1.44, 0.09, 0.11], [-0.365, 0.12, 0.13], [1.42, 0.1, 0.12]] as any[])) {
     roof.add(mesh(box(BL - 0.1, ph, pw), beamMat, { pos: [0, -0.21 + ph / 2, pz], name: 'purlin' }));
   }
   const nRaf = Math.round(len / 0.42);
@@ -262,7 +262,7 @@ export function build(options = {}) {
   }
 
   /* ═══════════ 5. 天井照明（2~3 灯・breathe） ═══════════ */
-  const nLamp = len > 10 ? 3 : 2;
+  const nLamp: number = len > 10 ? 3 : 2;
   for (let i = 0; i < nLamp; i++) {
     const lx = CX + (nLamp === 1 ? 0 : (i / (nLamp - 1) - 0.5) * (BL - 2.6));
     const zc = -0.98 + range(rnd, -0.06, 0.06);

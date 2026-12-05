@@ -23,13 +23,13 @@ const TOP = CH + SLAB + PARA; // 3.42
 const WT = 0.24;          // 外壁厚
 const DOOR_W = 1.9, DOOR_H = 2.32;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 201, name = 'サクラ・マート' } = options;
   const rnd = rand(seed);
   const g = grp('convenience-store');
 
   /* ---------------- 材质 ---------------- */
-  const M = {
+  const M: any = {
     foundation: MAT.concrete({ base: '#a49e93', repeat: 1, cracked: true }),
     skirt: MAT.tile({ color: '#cfc8b8', n: 6, repeat: 1 }),
     wall: MAT.paint(PAL.storeWall, {
@@ -147,14 +147,14 @@ export function build(options = {}) {
     g.add(mesh(box(0.012, PARA - 0.06, 0.014), M.aluDark, { pos: [x, CH + SLAB + PARA / 2, -HZ + 0.08], cast: false }));
   }
   // ドレン（防水層からの排水）
-  for (const [x, z] of [[-HX + 0.3, -HZ + 0.28], [HX - 0.3, HZ - 0.28]]) {
+  for (const [x, z] of ([[-HX + 0.3, -HZ + 0.28], [HX - 0.3, HZ - 0.28]] as any[])) {
     g.add(mesh(cyl(0.045, 0.045, 0.1, 10), M.steel, { pos: [x, CH + SLAB - 0.02, z], cast: false }));
     g.add(mesh(tor(0.055, 0.012, 6, 12), M.steel, { pos: [x, CH + SLAB + 0.02, z], rot: [Math.PI / 2, 0, 0], cast: false }));
   }
 
   /* ---------------- 5. 雨樋・竪管 ---------------- */
   const gutterY = CH + SLAB + 0.06;
-  for (const [name, z, dir] of [['gutter-south', HZ + 0.04, 1], ['gutter-north', -HZ - 0.04, -1]]) {
+  for (const [name, z, dir] of ([['gutter-south', HZ + 0.04, 1], ['gutter-north', -HZ - 0.04, -1]] as any[])) {
     const gg = grp(name);
     gg.add(mesh(cyl(0.062, 0.062, W + 0.1, 12, false), M.gutter, { pos: [0, gutterY, z], rot: [0, 0, Math.PI / 2], cast: true, receive: true }));
     gg.add(mesh(box(W + 0.1, 0.012, 0.02), M.gutter, { pos: [0, gutterY + 0.055, z], cast: false }));
@@ -179,7 +179,7 @@ export function build(options = {}) {
   for (const x of [-2.6, 1.4]) {
     const st = grp('roof-mount', { pos: [x, roofY, -1.1] });
     st.add(mesh(box(0.9, 0.16, 0.62), M.alu, { pos: [0, 0.08, 0], cast: true, receive: true }));
-    for (const [dx, dz] of [[-0.38, -0.24], [0.38, -0.24], [-0.38, 0.24], [0.38, 0.24]]) {
+    for (const [dx, dz] of ([[-0.38, -0.24], [0.38, -0.24], [-0.38, 0.24], [0.38, 0.24]] as any[])) {
       st.add(mesh(box(0.08, 0.1, 0.08), MAT.rubber('#3a3d40'), { pos: [dx, 0.21, dz], cast: false }));
     }
     st.add(mesh(box(0.86, 0.5, 0.58), M.unit, { pos: [0, 0.5, 0], cast: true, receive: true }));
@@ -192,7 +192,7 @@ export function build(options = {}) {
   }
   // 換気フード・点検口・アンテナ・避雷
   const vents = grp('roof-vents');
-  for (const [x, z, r] of [[-0.6, 1.5, 0.16], [2.9, -0.4, 0.13], [-3.4, 0.6, 0.13]]) {
+  for (const [x, z, r] of ([[-0.6, 1.5, 0.16], [2.9, -0.4, 0.13], [-3.4, 0.6, 0.13]] as any[])) {
     vents.add(mesh(cyl(r, r * 1.15, 0.34, 14), M.unit, { pos: [x, roofY + 0.17, z], cast: true, receive: true }));
     vents.add(mesh(cyl(r * 1.5, r * 1.5, 0.05, 14), M.steel, { pos: [x, roofY + 0.36, z], cast: true, receive: true }));
     vents.add(mesh(tor(r * 1.2, 0.012, 6, 14), M.aluDark, { pos: [x, roofY + 0.3, z], rot: [Math.PI / 2, 0, 0], cast: false }));
@@ -226,7 +226,7 @@ export function build(options = {}) {
   /* ---------------- 7. 外部配管・メーター・換気 ---------------- */
   // 北壁の給排水・ダクト
   const pipes = grp('ext-pipes');
-  for (const [x, r, col] of [[-3.1, 0.05, '#d9d5cb'], [-2.75, 0.036, '#cfcabf'], [3.4, 0.045, '#d9d5cb']]) {
+  for (const [x, r, col] of ([[-3.1, 0.05, '#d9d5cb'], [-2.75, 0.036, '#cfcabf'], [3.4, 0.045, '#d9d5cb']] as any[])) {
     const p = mesh(cyl(r, r, wallH + 0.3, 12), MAT.plastic(col, { spec: 0.24, sheen: 0.03 }), { pos: [x, 0.5 + (wallH + 0.3) / 2, -HZ - 0.06], cast: true, receive: true });
     pipes.add(p);
     for (let i = 0; i < 3; i++) pipes.add(mesh(box(r * 2.6, 0.03, r * 2.2), M.steel, { pos: [x, 0.9 + i * 0.72, -HZ - 0.06], cast: false }));

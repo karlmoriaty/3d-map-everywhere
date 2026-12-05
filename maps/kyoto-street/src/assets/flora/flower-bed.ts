@@ -18,7 +18,7 @@ const rq = (v) => Math.max(0.002, Math.round(v * 1000) / 1000);
 const cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** 花弁図元：細分区画の平面をハート／扇形に成型し、わずかに湾曲させる */
-function petalGeo(w, h, { notch = 0.0, dome = 0.22, curl = 0.5 } = {}) {
+function petalGeo(w, h, { notch = 0.0, dome = 0.22, curl = 0.5 }: any = {}) {
   const g = new THREE.PlaneGeometry(w, h, 4, 4);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -36,7 +36,7 @@ function petalGeo(w, h, { notch = 0.0, dome = 0.22, curl = 0.5 } = {}) {
   return g;
 }
 /** 葉身図元（チューリップの剣状葉・葉ボタンの平葉など） */
-function bladeGeo(w, h, { bend = 0.35, taper = 0.28, twist = 0.25 } = {}) {
+function bladeGeo(w, h, { bend = 0.35, taper = 0.28, twist = 0.25 }: any = {}) {
   const g = new THREE.PlaneGeometry(w, h, 2, 6);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -51,7 +51,7 @@ function bladeGeo(w, h, { bend = 0.35, taper = 0.28, twist = 0.25 } = {}) {
   return g;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const w = options.w ?? 2.2;
   const d = options.d ?? 0.9;
   const seed = (options.seed ?? 31) | 0;
@@ -60,7 +60,7 @@ export function build(options = {}) {
   const g = grp('flower-bed');
 
   /* ---------------- 色（PAL 基準の春の花壇色に微調） ---------------- */
-  const C = {
+  const C: any = {
     brick: '#a8705c', brickOld: '#96604e', brickNew: '#c08a6e',
     pansy: ['#efe7f2', '#6a5486', '#e6cf8f', '#b3765f', '#f2eee2'],
     tulip: ['#c4564f', '#e0b64a', '#e5bcc8', '#efe4cf'],
@@ -163,7 +163,7 @@ export function build(options = {}) {
   const gLidPansy = petalGeo(0.02, 0.016, { notch: 0.2, dome: 0.6 });
 
   /** パンジー：5 弁（上 2・横 2・下 1）＋中心の黒班＋黄色しべ */
-  function mkPansy(mat, o = {}) {
+  function mkPansy(mat, o: any = {}) {
     const f = grp('pansy');
     const lift = o.h ?? range(rnd, 0.06, 0.13);
     const stem = mesh(cyl(0.0035, 0.005, lift, 6), matStem, { pos: [0, lift / 2, 0], name: 'pansy-stem' });
@@ -195,7 +195,7 @@ export function build(options = {}) {
     return f;
   }
   /** チューリップ：茎＋2 葉＋盃形の花（3 弁＋内 3 弁）／一部は咲き進み・垂れ */
-  function mkTulip(mat, o = {}) {
+  function mkTulip(mat, o: any = {}) {
     const f = grp('tulip');
     const H = o.h ?? range(rnd, 0.17, 0.27);
     const bend = range(rnd, -0.1, 0.1);
@@ -270,7 +270,7 @@ export function build(options = {}) {
     { z: 0, n: 5, kind: 'pansy' },
     { z: bedD * 0.27, n: 7, kind: 'mix' },
   ];
-  for (const R of rows) {
+  for (const R of (rows as any[])) {
     row(plants, R.n, bedW / (R.n + 1), (i, x, t) => {
       const px = x + range(rnd, -0.035, 0.035), pz = R.z + range(rnd, -0.05, 0.05);
       if (px > bedW / 2 - 0.06 || px < -bedW / 2 + 0.06) return null;

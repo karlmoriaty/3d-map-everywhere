@@ -19,7 +19,7 @@ export const meta = {
 export const DEFAULT_OPTIONS = { name: '桜ヶ丘', prev: '富士見', next: '河合原', seed: 2024 };
 
 const D2R = Math.PI / 180;
-const ROMAJI = { 桜ヶ丘: 'Sakuragaoka', 富士見: 'Fujimi', 河合原: 'Kawahara' };
+const ROMAJI: any = { 桜ヶ丘: 'Sakuragaoka', 富士見: 'Fujimi', 河合原: 'Kawahara' };
 
 /** 版面を一枚の canvas に描く（前面／背面は隣站の左右が入れ替わる） */
 function faceTex(name, prev, next, back) {
@@ -97,7 +97,7 @@ function faceTex(name, prev, next, back) {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const name = options.name ?? DEFAULT_OPTIONS.name;
   const prev = options.prev ?? DEFAULT_OPTIONS.prev;
   const next = options.next ?? DEFAULT_OPTIONS.next;

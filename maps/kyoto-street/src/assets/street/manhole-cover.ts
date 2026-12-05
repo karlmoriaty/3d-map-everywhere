@@ -19,7 +19,7 @@ export const DEFAULT_OPTIONS = { kind: 'manhole', size: 0.6, seed: 71 };
 
 const D2R = Math.PI / 180;
 
-const iron = (o = {}) => MAT.metalPaint('#7d8384', { worn: 0.95, repeat: 3, base: '#8d9392', ...o });
+const iron = (o: any = {}) => MAT.metalPaint('#7d8384', { worn: 0.95, repeat: 3, base: '#8d9392', ...o });
 const ironNew = MAT.metalPaint('#7f8580', { worn: 0.3, repeat: 2, base: '#a5aca6' });
 
 /** 蓋表面の文様（同心円＋滑り止め筋＋浮き文字） */
@@ -82,7 +82,7 @@ function leaves(parent, rnd, n, spread, y, x0 = 0, z0 = 0) {
   return im;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = ['manhole', 'grate', 'vdrain'].includes(options.kind) ? options.kind : 'manhole';
   const size = options.size ?? 0.6;
   const seed = options.seed ?? 71;
@@ -157,7 +157,7 @@ export function build(options = {}) {
     }
     for (const cz of [-D * 0.28, 0, D * 0.28]) g.add(mesh(box(W * 0.84, 0.016, 0.02), iron({ repeat: 1 }), { pos: [0, 0.022, cz] }));
     // 枠の立ち上がり（アスファルトに埋まる縁）
-    for (const [sx, sz, ww, dd] of [[0, -D / 2, W, 0.02], [0, D / 2, W, 0.02], [-W / 2, 0, 0.02, D], [W / 2, 0, 0.02, D]]) {
+    for (const [sx, sz, ww, dd] of ([[0, -D / 2, W, 0.02], [0, D / 2, W, 0.02], [-W / 2, 0, 0.02, D], [W / 2, 0, 0.02, D]] as any[])) {
       g.add(mesh(box(ww, 0.03, dd), iron({ repeat: 1 }), { pos: [sx, 0.008, sz] }));
     }
     weather(g, { w: W * 0.6, h: D * 0.5, pos: [W * 0.1, 0.026, -D * 0.1], rot: [-90 * D2R, 0, 0], kind: 'rust', color: PAL.rust, opacity: 0.55, seed: seed + 21, density: 2, count: 2 });

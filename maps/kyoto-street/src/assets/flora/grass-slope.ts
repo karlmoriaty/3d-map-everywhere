@@ -91,7 +91,7 @@ function bladeGeo(w, h, bend = 0.34, seg = 3) {
   return g;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const len = options.len ?? 36;
   const H = options.height ?? 1.6;
   const seed = (options.seed ?? 61) | 0;
@@ -160,7 +160,7 @@ export function build(options = {}) {
 
   /** 事前生成した配置配列 → inst（seed 依存の散らばり／描画は 1 draw） */
   const scatter = (n, gen) => { const a = []; for (let i = 0; i < n; i++) a.push(gen(i)); return a; };
-  const place = (parent, arr, geo, mat, name, opts = {}) => {
+  const place = (parent, arr, geo, mat, name, opts: any = {}) => {
     if (!arr.length) return null;
     parent.add(inst(geo, mat, arr.length, (i, d, r, col) => {
       const s = arr[i];
@@ -253,7 +253,7 @@ export function build(options = {}) {
   body.add(blocks);
   const bw = 0.94;
   const rows = [[Z_TOE - 0.10, Z_TOE - 1.02], [Z_TOE - 0.99, Z_TOE - 1.92], [Z_TOE - 1.89, Z_TOE - 2.68]];
-  for (const [z0, z1] of rows) {
+  for (const [z0, z1] of (rows as any[])) {
     const n = Math.floor(len / bw);
     const ang = Math.atan2(faceY(z0) - faceY(z1), z0 - z1);
     for (let i = 0; i < n; i++) {

@@ -42,7 +42,7 @@ function roundPath(p, x, y, w, h, r) {
 function plateGeo(w, h, holes = [], th = 0.1) {
   const s = new THREE.Shape();
   s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath();
-  for (const [hx, hy, hw, hh, r = 0.02] of holes) {
+  for (const [hx, hy, hw, hh, r = 0.02] of (holes as any[])) {
     const p = new THREE.Path();
     roundPath(p, hx - hw / 2, hy - hh / 2, hw, hh, r);
     s.holes.push(p);
@@ -86,7 +86,7 @@ function tailMarkTex() {
 }
 
 /* ─────────────────────────────────────────────────────────────────── build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 5202;
   const rnd = rand(seed);
   const S = Object.assign({}, SPEC, options.spec || {});
@@ -155,7 +155,7 @@ export function build(options = {}) {
   g.add(side);
   for (const sz of [-1, 1]) {
     const z = sz * (SO - 0.025);
-    for (const [a, b] of bays) {
+    for (const [a, b] of (bays as any[])) {
       const w = b - a;
       if (w < 0.15) continue;
       side.add(mesh(box(w, WLO - 1.06, 0.05), mBody, { pos: [(a + b) / 2, (1.06 + WLO) / 2, z], name: 'plate-below-window' }));
@@ -197,7 +197,7 @@ export function build(options = {}) {
   }
   // 車体広告帯（2 箇所・色褪せ）
   {
-    for (const [ax, aw, txt] of [[-2.6, 3.4, '桜ヶ丘 温泉 徒歩5分  送迎あり'], [4.6, 2.6, '春の交通安全運動']]) {
+    for (const [ax, aw, txt] of ([[-2.6, 3.4, '桜ヶ丘 温泉 徒歩5分  送迎あり'], [4.6, 2.6, '春の交通安全運動']] as any[])) {
       for (const sz of [-1, 1]) {
         const p = grp('ad-panel', { pos: [ax, 1.86, sz * (SO + 0.006)] });
         p.add(mesh(box(aw, 0.24, 0.012), mBody, { name: 'ad-base' }));
@@ -210,7 +210,7 @@ export function build(options = {}) {
 
   /* ══════════════════════════════════════════ 扉（2 箇所） */
   for (const sz of [-1, 1]) {
-    for (const d of doors) {
+    for (const d of (doors as any[])) {
       const z = sz * (SO + 0.03);
       const dr = grp('door', { pos: [d.c, 0, z] });
       g.add(dr);
@@ -482,7 +482,7 @@ export function build(options = {}) {
     for (const s of [-1, 1]) uf.add(mesh(cyl(0.19, 0.19, 0.04, 14), mDark, { pos: [-4.6 + s * 0.82, 0.78, -0.3], rot: [0, 0, 90 * D2R] }));
     uf.add(mesh(rbox(0.86, 0.26, 0.58, 0.03, 2), mDark, { pos: [3.9, 0.71, 0.24], name: 'compressor' }));
     uf.add(mesh(cyl(0.11, 0.11, 0.58, 12), mSteel, { pos: [3.9, 0.87, 0.24], rot: [0, 0, 90 * D2R] }));
-    for (const [sz, yy] of [[-1, 0.74], [1, 0.7]]) {
+    for (const [sz, yy] of ([[-1, 0.74], [1, 0.7]] as any[])) {
       uf.add(mesh(tubeOf([[xS0 + 0.2, yy, sz * 0.92], [-3.6, yy + 0.02, sz * 1.0], [0.4, yy - 0.01, sz * 1.02], [4.9, yy + 0.02, sz * 0.94]], 0.024, 24, 7), mSteel));
     }
     for (const x of [-2.2, 1.4, 4.1]) {
@@ -554,7 +554,7 @@ export function build(options = {}) {
     });
   }
   // 落書きと、その洗い落とし残り（後述車は目立つ）
-  for (const [x, sz, w] of [[-5.2, 1, 1.1], [-1.4, -1, 0.9], [3.2, 1, 1.4], [6.4, -1, 0.7]]) {
+  for (const [x, sz, w] of ([[-5.2, 1, 1.1], [-1.4, -1, 0.9], [3.2, 1, 1.4], [6.4, -1, 0.7]] as any[])) {
     decal(g, { map: TEX.wear({ kind: 'scratch', color: '#6b6355', seed: seed + Math.round(x * 13), density: 0.8 }), w, h: 0.4, pos: [x, 1.72, sz * (SO + 0.014)], rot: [0, sz > 0 ? 0 : Math.PI, 0], opacity: 0.32, order: 1 });
     decal(g, { map: TEX.wear({ kind: 'scratch', color: '#f2eee2', seed: seed + Math.round(x * 29), density: 0.7 }), w: w * 1.15, h: 0.5, pos: [x, 1.9, sz * (SO + 0.016)], rot: [0, sz > 0 ? 0 : Math.PI, 0], opacity: 0.5, order: 2 });
   }

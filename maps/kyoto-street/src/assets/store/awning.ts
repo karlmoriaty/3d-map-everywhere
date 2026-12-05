@@ -68,7 +68,7 @@ function edgeStripGeo(x0, x1, z, topFn, drop, nx, back = false) {
 /** 落ち葉 1 枚 */
 const leafGeo = (s) => lathe([[0, 0], [s * 0.40, s * 0.09], [s * 0.82, s * 0.05], [s, 0], [s * 0.68, -s * 0.05]], 7);
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const W = options.width ?? 9.0;
   const D = options.depth ?? 1.15;
   const MB = options.y ?? 2.92;                 // 看板帯の上端＝壁面の安装基準高（局所 y）
@@ -233,7 +233,7 @@ export function build(options = {}) {
     g.add(arm);
     // 壁取付 Plate＋アンカーボルト 4 本
     arm.add(mesh(rbox(0.112, 0.172, 0.012, 0.005, 2), iron, { pos: [0, -0.024, 0.006] }));
-    for (const [bx, by] of [[-0.034, 0.040], [0.034, 0.040], [-0.034, -0.080], [0.034, -0.080]]) {
+    for (const [bx, by] of ([[-0.034, 0.040], [0.034, 0.040], [-0.034, -0.080], [0.034, -0.080]] as any[])) {
       arm.add(noOut(mesh(cyl(0.0125, 0.0125, 0.005, 10), screwSt, { pos: [bx, by, 0.015], rot: [Math.PI / 2, 0, 0], cast: false })));
       arm.add(noOut(mesh(cyl(0.0068, 0.0068, 0.026, 6), iron, { pos: [bx, by, 0.024], rot: [Math.PI / 2, 0, 0], cast: false })));
     }
@@ -258,7 +258,7 @@ export function build(options = {}) {
     g.add(br);
     br.add(mesh(rbox(0.092, 0.150, 0.010, 0.005, 2), iron, { pos: [0, 0.026, 0.014] }));
     br.add(mesh(box(0.072, 0.010, 0.092), iron, { pos: [0, -0.046, 0.056] }));
-    for (const [bx, by] of [[-0.028, 0.066], [0.028, 0.066], [0, -0.010]]) {
+    for (const [bx, by] of ([[-0.028, 0.066], [0.028, 0.066], [0, -0.010]] as any[])) {
       br.add(noOut(mesh(cyl(0.0075, 0.0075, 0.020, 6), screwSt, { pos: [bx, by, 0.024], rot: [Math.PI / 2, 0, 0], cast: false })));
       br.add(noOut(mesh(cyl(0.0115, 0.0115, 0.0045, 8), aluDk, { pos: [bx, by, 0.017], rot: [Math.PI / 2, 0, 0], cast: false })));
     }
@@ -377,7 +377,7 @@ export function build(options = {}) {
 
   /* ================ 8. 屋根上面の経年（日焼け黄変・堆積） ================ */
   // 日焼け黄変（前端ほど色あせ：パネルに追従する小判で 3 帯）
-  for (const [kf, op] of [[0.18, 0.30], [0.52, 0.24], [0.86, 0.20]]) {
+  for (const [kf, op] of ([[0.18, 0.30], [0.52, 0.24], [0.86, 0.20]] as any[])) {
     const z = zBack + span * kf;
     decal(roof, {
       map: TEX.gradient({ stops: [[0, 'rgba(255,220,146,1)'], [0.5, 'rgba(255,238,196,0.5)'], [1, 'rgba(255,250,235,0)']] }),

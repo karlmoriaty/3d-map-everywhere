@@ -22,7 +22,7 @@ const W = 0.045, H = 0.155, D = 0.012;
 const FIN = 0.0132;                        // シーラーフィンの高さ
 const PI = Math.PI;
 
-const SPEC = {
+const SPEC: any = {
   choco: {
     title: '板チョコ', sub: 'CACAO 72%', weight: '65g', bg: '#3c2620', accent: '#dfb257', band: '#c8963a',
     body: 1.00, hang: true, paper: false, defect: 'crease', inner: 'choco',
@@ -49,7 +49,7 @@ const SPEC = {
   },
 };
 
-const rbx = (w, h, d, r) => rbox(w, h, d, r, 2);
+const rbx = (w, h, d, r, _u = undefined) => rbox(w, h, d, r, 2);
 const sgn = (x) => (x < 0 ? -1 : 1);
 const noHull = (o) => { o.userData.noOutline = true; return o; };
 const noFit = (o) => { o.userData.noFit = true; return o; };
@@ -245,7 +245,7 @@ function barCore(bar, M, sp, rnd, topY) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'choco');
@@ -263,7 +263,7 @@ export function build(options = {}) {
       spec: 0.56, specPower: 108, specCut: 0.16, sheen: 0.16, steps: 3, shadowAmt: 0.72,
       map: sh || undefined, sat: base.defect === 'faded' ? 0.78 : 1.02, tint: base.defect === 'faded' ? '#fff2e0' : (options.tint || '#ffffff'),
     });
-  const M = {
+  const M: any = {
     film: filmMat,
     foil: MAT.metal('#cbc4ae', { repeat: 10, spec: 0.78, specPower: 150, sheen: 0.24, shadowAmt: 0.66 }),
     foilDark: MAT.metal('#8f8875', { repeat: 8, spec: 0.6 }),

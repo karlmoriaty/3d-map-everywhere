@@ -121,7 +121,7 @@ const ceilingYellowTex = (seed) => memo(`cf:ceil|${seed}`, () => {
 });
 
 /* ================================ 本体 ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 727;
   const rnd = rand(seed);
   const g = grp('coffee-machine');
@@ -361,7 +361,7 @@ export function build(options = {}) {
   ceilPatch.add(mesh(box(0.62, 0.012, 0.62), MAT.paint('#ffffff', { map: ceilingYellowTex(seed), spec: 0.08, shadowAmt: 0.82, steps: 3 }), { name: 'ceiling-yellowed' }));
   ceilPatch.add(noHull(mesh(box(0.66, 0.006, 0.02), MAT.metal('#c8c2b2', { worn: 0.5 }), { pos: [0, -0.006, 0.32], cast: false })));
   ceilPatch.add(noHull(mesh(box(0.66, 0.006, 0.02), MAT.metal('#c8c2b2', { worn: 0.5 }), { pos: [0, -0.006, -0.32], cast: false })));
-  for (const [sx, sz] of [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]]) {
+  for (const [sx, sz] of ([[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]] as any[])) {
     ceilPatch.add(noHull(mesh(cyl(0.007, 0.007, 0.104, 8), steelDk, { pos: [sx, 0.058, sz], cast: false })));
     ceilPatch.add(noHull(mesh(cyl(0.013, 0.013, 0.008, 8), MAT.metal('#b7b1a4', { worn: 0.6 }), { pos: [sx, 0.012, sz], cast: false })));
   }

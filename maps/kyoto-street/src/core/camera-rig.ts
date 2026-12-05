@@ -10,7 +10,7 @@ export const VIEW_LIMITS = {
   box: { x: [-24, 24], y: [-0.5, 8.5], z: [-24, 24] },
 };
 
-export function createCameraRig(camera, dom, opts = {}) {
+export function createCameraRig(camera, dom, opts: any = {}) {
   const L = { ...VIEW_LIMITS, ...(opts.limits || {}) };
   const c = new OrbitControls(camera, dom);
   c.enableDamping = true;

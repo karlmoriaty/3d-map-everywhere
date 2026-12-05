@@ -12,7 +12,7 @@ let last = -1;
 export function applyWet(w) {
   if (w === last) return;
   last = w;
-  for (const mat of WETTABLE) {
+  for (const mat of ([...WETTABLE] as any[])) {
     const u = mat.userData && mat.userData.u;
     if (!u || !u.uSpecStrength) continue;
     let b = base.get(mat);

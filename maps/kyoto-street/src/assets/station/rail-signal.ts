@@ -21,7 +21,7 @@ export const meta = {
 export const DEFAULT_OPTIONS = { seed: 4404, kind: 'absolute' };
 
 const D2R = Math.PI / 180;
-const LAMP = {
+const LAMP: any = {
   red: { glass: '#a8564f', emissive: '#ff4a3c' },
   yellow: { glass: '#ab9760', emissive: '#ffcf52' },
   green: { glass: '#5f8f78', emissive: '#5fe28a' },
@@ -49,7 +49,7 @@ const lensMat = (kind, on) => MAT.paint(LAMP[kind].glass, {
   map: TEX.metal({ base: LAMP[kind].glass, worn: 0.2, repeat: 1 }).map,
 });
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 4404;
   const rnd = rand(seed);
   const g = grp('rail-signal');
@@ -66,7 +66,7 @@ export function build(options = {}) {
   f.add(mesh(rbox(0.46, 0.2, 0.4, 0.02, 2), mConc, { pos: [0, 0.03, 0], name: 'footing' }));
   f.add(mesh(box(0.52, 0.03, 0.46), mConc, { pos: [0, -0.055, 0], cast: false, name: 'footing-spread' }));
   f.add(mesh(box(0.34, 0.03, 0.3), mSteel, { pos: [0, 0.145, 0], name: 'base-plate' }));
-  for (const [bx, bz] of [[-0.13, 0.1], [0.13, 0.1], [-0.13, -0.1], [0.13, -0.1]]) {
+  for (const [bx, bz] of ([[-0.13, 0.1], [0.13, 0.1], [-0.13, -0.1], [0.13, -0.1]] as any[])) {
     f.add(mesh(cyl(0.014, 0.016, 0.05, 6), mDark, { pos: [bx, 0.175, bz], cast: false }));
     f.add(mesh(cyl(0.02, 0.02, 0.018, 6), mSteel, { pos: [bx, 0.205, bz], cast: false }));
   }

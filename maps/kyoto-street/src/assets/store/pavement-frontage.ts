@@ -22,7 +22,7 @@ const D2R = Math.PI / 180;
 const noOut = (o) => { o.userData.noOutline = true; return o; };
 const deepMat = () => MAT.paint('#141615', { steps: 2, shadowAmt: 1, spec: 0.02 });
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 233;
   const rnd = rand(seed);
   const g = grp('pavement-frontage');
@@ -41,7 +41,7 @@ export function build(options = {}) {
   const pX = 1.46;                         // 抬の西端
 
   /* ---------------- タイル・舗装マテリアル（world 尺度 UV） ---------------- */
-  const tileMat = (color, cycle, w, d, n = 2, extra = {}) => MAT.paint('#ffffff', {
+  const tileMat = (color, cycle, w, d, n = 2, extra: any = {}) => MAT.paint('#ffffff', {
     map: TEX.tile({ color, n, repeat: 1 }).map,
     normalMap: TEX.tile({ color, n, repeat: 1 }).normalMap,
     normalScaleX: 0.9, normalScaleY: 0.9,
@@ -89,7 +89,7 @@ export function build(options = {}) {
   plat.add(mesh(box(pW, yP - 0.02, pD), tilePlat, { pos: [pX + pW / 2, (yP - 0.02) / 2 + 0.02, yMid], name: 'platform' }));      // 抬（2 段目）
   plat.add(mesh(box(0.30, yS1 - 0.02, pD), tileStep, { pos: [pX - 0.15, (yS1 - 0.02) / 2 + 0.02, yMid], name: 'step-1' }));      // 段 1
   // 段鼻（アルミ角材・滑り止め）
-  for (const [nx, ny] of [[pX - 0.30, yS1], [pX, yP]]) {
+  for (const [nx, ny] of ([[pX - 0.30, yS1], [pX, yP]] as any[])) {
     plat.add(mesh(box(0.026, 0.016, pD - 0.02), alu, { pos: [nx + 0.009, ny + 0.002, yMid] }));
     for (let i = 0; i < 6; i++) plat.add(noOut(mesh(box(0.030, 0.004, 0.030), MAT.paint('#8d918d', { steps: 2 }), { pos: [nx + 0.011, ny + 0.011, zN + 0.10 + i * ((pD - 0.20) / 5)], cast: false })));
   }
@@ -121,7 +121,7 @@ export function build(options = {}) {
   g.add(surf);
   surf.add(mesh(box(1.28, 0.028, 0.94), tilePatch, { pos: [-2.24, yB + 0.002, -0.24], cast: false }));                 // 色違いの張替（1 箇所だけ）
   weather(surf, { w: 1.30, h: 0.96, pos: [-2.24, yB + 0.016, -0.24], rot: [-Math.PI / 2, 0, 0], kind: 'chip', color: '#b9b1a1', opacity: 0.35, seed: seed + 305, density: 1.4, spread: 0.02 });
-  for (const [x, z, w, h] of [[-3.30, -0.40, 1.2, 0.7], [0.70, -0.18, 1.5, 0.9], [3.90, 0.46, 1.1, 0.6]]) {              // 目地の白華
+  for (const [x, z, w, h] of ([[-3.30, -0.40, 1.2, 0.7], [0.70, -0.18, 1.5, 0.9], [3.90, 0.46, 1.1, 0.6]] as any[])) {              // 目地の白華
     decal(surf, { map: TEX.wear({ kind: 'chip', color: '#f6f4ec', seed: seed + Math.round(x * 100 + z * 10), density: 1.1 }), w, h, pos: [x, yB + 0.006, z], rot: [-Math.PI / 2, 0, 0], opacity: 0.5 });
   }
   // 車輪痕（台車のタイヤ跡が抬へ続く）
@@ -141,7 +141,7 @@ export function build(options = {}) {
       });
     }
   }
-  for (const [x, z, s] of [[pX + 0.70, -0.64, 0.46], [-4.06, -0.50, 0.40], [2.30, 0.44, 0.32]]) {                        // 油染み
+  for (const [x, z, s] of ([[pX + 0.70, -0.64, 0.46], [-4.06, -0.50, 0.40], [2.30, 0.44, 0.32]] as any[])) {                        // 油染み
     decal(surf, { map: TEX.wear({ kind: 'dirt', color: '#3f3b34', seed: seed + Math.round(x * 30 + z * 7), density: 1.3 }), w: s * 1.5, h: s * 1.2, pos: [x, (z > zM ? yC : (z > 0 && x > pX ? yP : yB)) + 0.007, z], rot: [-Math.PI / 2, 0, range(rnd, -0.45, 0.45)], opacity: 0.42 });
   }
   for (let i = 0; i < 26; i++) {                                                                                        // ガムの黒点
@@ -239,7 +239,7 @@ export function build(options = {}) {
     g.add(base);
     base.add(mesh(rbox(0.19, 0.016, 0.19, 0.004, 2), galv, { pos: [0, yB + 0.010, 0] }));                 // 土台鉄板
     base.add(noOut(mesh(box(0.164, 0.006, 0.164), rubber, { pos: [0, yB + 0.020, 0], cast: false })));      // 下パッキンゴム
-    for (const [ax, az] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    for (const [ax, az] of ([[1, 1], [-1, 1], [1, -1], [-1, -1]] as any[])) {
       base.add(mesh(cyl(0.0105, 0.0105, 0.050, 10), MAT.stainless({ repeat: 8 }), { pos: [ax * 0.062, yB + 0.044, az * 0.062] }));
       base.add(mesh(cyl(0.0165, 0.0165, 0.014, 6), steel, { pos: [ax * 0.062, yB + 0.072, az * 0.062] }));
       base.add(noOut(mesh(cyl(0.022, 0.022, 0.004, 12), galv, { pos: [ax * 0.062, yB + 0.080, az * 0.062], cast: false })));
@@ -285,7 +285,7 @@ export function build(options = {}) {
       pos: [pX + 0.014, 0.198 + range(rnd, -0.02, 0.02), range(rnd, zN + 0.2, 0.2)], rot: [0, 1.57, range(rnd, -0.4, 0.4)], cast: false,
     })));
   }
-  for (const [rx, rz, r] of [[-1.70, -0.23, 0.20], [2.20, -0.23, 0.17], [-3.86, 0.14, 0.14]]) {   // 植木鉢の置き跡の輪
+  for (const [rx, rz, r] of ([[-1.70, -0.23, 0.20], [2.20, -0.23, 0.17], [-3.86, 0.14, 0.14]] as any[])) {   // 植木鉢の置き跡の輪
     const ry = rz > zM ? yC : (rx > pX ? yP : yB);
     for (const rr2 of [r, r * 0.72]) {
       g.add(noOut(mesh(tor(rr2, 0.0035, 4, 22), MAT.paint('#8f887a', { steps: 2, sat: 0.8, opacity: 0.72, transparent: true }), {

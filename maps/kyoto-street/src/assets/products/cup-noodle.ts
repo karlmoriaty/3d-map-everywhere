@@ -18,7 +18,7 @@ export const VARIANTS = meta.variants;
 
 const SZ = 0.095, R_MAX = 0.0470, RIM_REF = 0.0858;
 
-const SPEC = {
+const SPEC: any = {
   shrimp: {
     name: 'エビそば', sub: 'PRAWN SOUP NOODLE', a: '#c8564d', b: '#fbeee0',
     paper: '#f7efdf', soup: '#e8cdaa', noodle: '#e8cf94', lid: 'peeled', hook: false,
@@ -124,7 +124,7 @@ function torusSeg(r, t, ang, squash = 0.7) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'shrimp');
@@ -174,7 +174,7 @@ export function build(options = {}) {
   });
   g.add(mesh(lathe(pts, 30), sleeveMat, { name: 'print-sleeve', renderOrder: 2 }));
   // 湯線
-  for (const [yy, th, op] of [[0.0640 * fy, 0.0005, 0.85], [0.0690 * fy, 0.00035, 0.70]]) {
+  for (const [yy, th, op] of ([[0.0640 * fy, 0.0005, 0.85], [0.0690 * fy, 0.00035, 0.70]] as any[])) {
     g.add(mesh(tor(rAt(prof, yy) + 0.0008, th, 5, 28), MAT.paint('#b9b2a0', { transparent: true, opacity: op, depthWrite: false, steps: 2 }), {
       name: 'fill-line', pos: [0, yy, 0], rot: [-Math.PI / 2, 0, 0], cast: false,
     }));
@@ -196,7 +196,7 @@ export function build(options = {}) {
       pos: [Math.cos(a) * rr, SOUP_Y + 0.0016, Math.sin(a) * rr], scale: [1.3, 0.6, 1.1], cast: false,
     }));
   }
-  const T = {
+  const T: any = {
     shrimp: (i) => {
       const s = grp('shrimp', { pos: [-0.011 + i * 0.022, SOUP_Y + 0.0052, 0.005 - i * 0.011], rot: [0.4, i * 1.2, 0.2] });
       const mat = MAT.food({ color: '#e8856a', spec: 0.52, specPower: 60, shadowAmt: 0.6, steps: 3 });
@@ -296,7 +296,7 @@ export function build(options = {}) {
   spoon.add(bowl);
   spoon.add(mesh(box(0.0066, 0.0018, 0.0090), plastic, { pos: [0.0140, -0.0002, 0], cast: false }));
   const tapeMat = MAT.paper({ color: '#f6e9c8', repeat: 5, side: THREE.DoubleSide, transparent: true, opacity: 0.94, depthWrite: false });
-  for (const [dx, dz, rot] of [[-0.018, 0.014, 0.30], [0.020, -0.006, -0.55]]) {
+  for (const [dx, dz, rot] of ([[-0.018, 0.014, 0.30], [0.020, -0.006, -0.55]] as any[])) {
     const t = mesh(box(0.0160, 0.0006, 0.0072), tapeMat, { name: 'spoon-tape', pos: [dx, LID_Y + 0.0026, dz], rot: [0, rot, 0], cast: false, receive: false });
     g.add(t);
   }

@@ -23,7 +23,7 @@ import { unifyShapesMaybe, shapeStats } from '../core/canonical-shapes';
 import { BOOT_PHASES } from '../core/engine';
 
 /** 落位工具 */
-export function place(parent, mod, { pos = [0, 0, 0], rotY: ry = 0, scale = 1, options = {}, name } = {}) {
+export function place(parent, mod, { pos = [0, 0, 0], rotY: ry = 0, scale = 1, options = {}, name }: any = {}) {
   const o = mod.build(options);
   o.position.set(pos[0], pos[1], pos[2]);
   o.rotation.y = (ry * Math.PI) / 180;

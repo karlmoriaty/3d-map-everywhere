@@ -28,7 +28,7 @@ function screw(parent, K, x, y, z, r = 0.0058) {
   parent.add(noOut(mesh(cyl(r * 1.7, r * 1.7, 0.0022, 10), K.aluDk, { pos: [x, y, z - 0.0025], rot: [Math.PI / 2, 0, 0], cast: false })));
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = options.kind ?? 'case';
   const W0 = options.w ?? 0.7;
   const seed = options.seed ?? 2024;
@@ -47,7 +47,7 @@ export function build(options = {}) {
   const zBase = 0.0148;                              // 最奥のポスター面
 
   /* ---------------- 材質 ---------------- */
-  const K = {
+  const K: any = {
     alu: MAT.metal('#c5c9c5', { worn: 0.5, repeat: 6 }),
     aluDk: MAT.metal('#a3a8aa', { worn: 0.85, repeat: 8 }),
     galv: MAT.galvanized({ repeat: 5 }),
@@ -225,7 +225,7 @@ export function build(options = {}) {
   hood.add(mesh(box(W + 0.02, 0.018, 0.014), K.galv, { pos: [0, H + 0.014, 0.014] }));                            // 壁際押え
   hood.add(noOut(mesh(cyl(0.0055, 0.0055, 0.020, 6), K.iron, { pos: [W * 0.30, H + 0.014, 0.020], rot: [Math.PI / 2, 0, 0] })));
   // コケの定着（カバー上・壁側）
-  for (const [hx, hz] of [[-W * 0.28, 0.036], [W * 0.10, 0.042], [W * 0.34, 0.030]]) {
+  for (const [hx, hz] of ([[-W * 0.28, 0.036], [W * 0.10, 0.042], [W * 0.34, 0.030]] as any[])) {
     hood.add(noOut(mesh(quad(0.10, 0.052), MAT.grass({ base: PAL.moss, repeat: 6 }), { pos: [hx, H + 0.0405, hz + 0.024], rot: [-Math.PI / 2 + 6 * D2R, 0, 0], cast: false })));
   }
   weather(hood, { w: W * 0.55, h: 0.06, pos: [0, H + 0.040, hwd * 0.42], rot: [-Math.PI / 2, 0, 0], kind: 'moss', color: '#5f7f4a', opacity: 0.5, seed: seed + 63, density: 1.8, spread: 0.005 });

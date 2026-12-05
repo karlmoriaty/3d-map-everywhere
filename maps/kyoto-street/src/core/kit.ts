@@ -6,7 +6,7 @@ import { TEX, mulberry32 } from './textures';
 import { uniqueOf } from './toon';
 import { MAT } from './materials';
 
-const geoCache = new Map();
+const geoCache = new Map<any, any>();
 function cachedGeo(key, factory) {
   if (geoCache.has(key)) return geoCache.get(key);
   const g = factory();
@@ -25,7 +25,7 @@ const kq = (v) => Math.round(v * 2000) / 2000;
 export const box = (w, h, d) => cachedGeo(`box:${kq(w)},${kq(h)},${kq(d)}`, () => new THREE.BoxGeometry(w, h, d));
 export const rbox = (w, h, d, r = 0.02, s = 2) =>
   cachedGeo(`rbox:${kq(w)},${kq(h)},${kq(d)},${kq(r)},${s}`, () => new RoundedBoxGeometry(w, h, d, s, Math.min(r, Math.min(w, h, d) / 2.001)));
-export const cyl = (rt, rb, h, seg = 16, open = false) =>
+export const cyl = (rt, rb, h, seg = 16, open = false, ..._rest: any[]) =>
   cachedGeo(`cyl:${kq(rt)},${kq(rb)},${kq(h)},${seg},${open}`, () => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open));
 export const cone = (r, h, seg = 14) => cachedGeo(`cone:${kq(r)},${kq(h)},${seg}`, () => new THREE.ConeGeometry(r, h, seg));
 export const sph = (r, ws = 16, hs = 12, phiS = 0, phiL = Math.PI * 2, thetaS = 0, thetaL = Math.PI) =>
@@ -201,7 +201,7 @@ export const coil = (r, h, turns = 8, seg = 14, wire = 0.01) => {
 export const bar = (len, w, t, r = 0.006) => rbox(w, t, len, r, 2);
 
 /* ------------------------------ 网格工厂 ------------------------------ */
-export function mesh(geo, mat, o = {}) {
+export function mesh(geo, mat, o: any = {}) {
   if (!geo) throw new Error('kit.mesh: 缺少几何体（' + (o.name || 'unnamed') + '）');
   if (!mat) console.warn('[kit.mesh] 材质为 undefined，将退化为白色基础材质：', o.name || geo.type || 'mesh');
   const m = new THREE.Mesh(geo, mat);
@@ -223,7 +223,7 @@ export const mrx = (geo, mat, x, y, z, deg = 90) => mesh(geo, mat, { pos: [x, y,
 export const mrz = (geo, mat, x, y, z, deg = 90) => mesh(geo, mat, { pos: [x, y, z], rot: [0, 0, (deg * Math.PI) / 180] });
 
 /* ------------------------------ 组工厂 ------------------------------ */
-export function grp(name = '', o = {}) {
+export function grp(name = '', o: any = {}) {
   const g = new THREE.Group();
   g.name = name;
   if (o.pos) g.position.set(o.pos[0], o.pos[1], o.pos[2]);
@@ -232,8 +232,9 @@ export function grp(name = '', o = {}) {
   if (o.scale != null) (Array.isArray(o.scale) ? g.scale.set(...o.scale) : g.scale.setScalar(o.scale));
   return g;
 }
-export function put(obj, x, y, z) {
-  obj.position.set(x, y, z);
+export function put(obj, x = undefined, y = undefined, z = undefined) {
+  // 只传对象时不覆盖已有坐标（原实现会把位置写成 undefined）
+  if (x !== undefined) obj.position.set(x, y, z);
   return obj;
 }
 export function rotY(obj, deg) {
@@ -247,7 +248,7 @@ export function add(parent, ...children) {
 
 /* ------------------------------ 布局循环（每个物件仍是独立 Mesh） ------------------------------ */
 /** 线性阵列：cb(i, x, t) —— 逐个创建真实对象，不做几何合并 */
-export function row(parent, count, dx, cb, { x0 = null, z = 0, y = 0, start = 0 } = {}) {
+export function row(parent, count, dx, cb, { x0 = null, z = 0, y = 0, start = 0 }: any = {}) {
   const first = x0 != null ? x0 : (-(count - 1) / 2) * dx;
   for (let i = 0; i < count; i++) {
     const x = first + i * dx;
@@ -262,7 +263,7 @@ export function row(parent, count, dx, cb, { x0 = null, z = 0, y = 0, start = 0 
   return parent;
 }
 /** 矩形阵列：cb(i, j, x, z) */
-export function grid(parent, nx, nz, dx, dz, cb, { ox = null, oz = null, y = 0 } = {}) {
+export function grid(parent, nx, nz, dx, dz, cb, { ox = null, oz = null, y = 0 }: any = {}) {
   const x0 = ox != null ? ox : (-(nx - 1) / 2) * dx;
   const z0 = oz != null ? oz : (-(nz - 1) / 2) * dz;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -275,7 +276,7 @@ export function grid(parent, nx, nz, dx, dz, cb, { ox = null, oz = null, y = 0 }
   return parent;
 }
 /** 极坐标阵列：cb(i, angle, x, z) */
-export function radial(parent, count, r, cb, { a0 = 0, sweep = Math.PI * 2, y = 0 } = {}) {
+export function radial(parent, count, r, cb, { a0 = 0, sweep = Math.PI * 2, y = 0 }: any = {}) {
   for (let i = 0; i < count; i++) {
     const a = a0 + (i / count) * sweep;
     const o = cb(i, a, Math.cos(a) * r, Math.sin(a) * r);
@@ -287,7 +288,7 @@ export function radial(parent, count, r, cb, { a0 = 0, sweep = Math.PI * 2, y = 
   return parent;
 }
 /** 沿折线/曲线排布 */
-export function along(parent, curve, count, cb, { offset = 0 } = {}) {
+export function along(parent, curve, count, cb, { offset = 0 }: any = {}) {
   for (let i = 0; i < count; i++) {
     const t = count === 1 ? 0.5 : i / (count - 1);
     const p = curve.getPointAt(t);
@@ -403,7 +404,7 @@ function memoBlob() {
 }
 
 /* ------------------------------ 实例化（仅用于花瓣 / 草 / 砕石等海量同质件） ------------------------------ */
-export function inst(geo, mat, count, cb, { name = '', cast = true, receive = false } = {}) {
+export function inst(geo, mat, count, cb, { name = '', cast = true, receive = false }: any = {}) {
   const im = new THREE.InstancedMesh(geo, mat, count);
   im.name = name;
   im.castShadow = cast;
@@ -449,11 +450,11 @@ export function bounds(group) {
   return { bb, size: s, center: bb.getCenter(new THREE.Vector3()) };
 }
 /** 曲线管（藤蔓、电线、水管） */
-export function pipe(points, r, mat, o = {}) {
+export function pipe(points, r, mat, o: any = {}) {
   return mesh(tubeOf(points, r, o.seg ?? Math.max(12, points.length * 6), o.radial ?? 7, o.closed), mat, o);
 }
 /** 带刻度的圆环箍 */
-export function hoop(r, t, mat, o = {}) {
+export function hoop(r, t, mat, o: any = {}) {
   return mesh(tor(r, t, o.rs ?? 8, o.ts ?? 16), mat, o);
 }
 /** 网格栅（栅栏 / 井盖筋 / 通风格栅） */
@@ -471,7 +472,7 @@ export function grill(parent, { w, h, nx, ny, bar: bw = 0.012, mat, pos = [0, 0,
   return g;
 }
 /** 车削瓶体（饮料瓶 / 杯 / 罐）：给出纵断面点集 */
-export function bottle(points, seg = 22, mat, o = {}) {
+export function bottle(points, seg = 22, mat, o: any = {}) {
   return mesh(lathe(points, seg), mat, o);
 }
 export const DEG = Math.PI / 180;
@@ -523,7 +524,7 @@ const GROUND_RECTS = [];
  * 所有从 surface() 走过的铺面材质（去重后就是「地面」的全部材质对象）。
  * 天气模块按 wet 值改它们的 toon uniform，见 src/weather/wet.js。
  */
-export const WETTABLE = new Set();
+export const WETTABLE = new Set<any>();
 /** その座標にある铺面の最上天面。未覆盖なら 0（街道標高） */
 export function groundYAt(x, z) {
   let y = -Infinity;
@@ -559,7 +560,7 @@ function clipWallZ(z0, z1, x) {
 }
 
 /** 水平铺面（顶面朝上），带世界尺度 UV */
-export function surface(x0, x1, z0, z1, y, mat, { tile = 1.5, name = 'surface', segs = 1, cast = false, receive = true } = {}) {
+export function surface(x0, x1, z0, z1, y, mat, { tile = 1.5, name = 'surface', segs = 1, cast = false, receive = true }: any = {}) {
   const c = clipRect(x0, x1, z0, z1);
   if (!c) return emptyGroup(name);
   [x0, x1, z0, z1] = c;
@@ -580,7 +581,7 @@ export function surface(x0, x1, z0, z1, y, mat, { tile = 1.5, name = 'surface', 
   return m;
 }
 /** 垂直铺面：沿 X 延伸 */
-export function wallX(x0, x1, y0, y1, z, mat, { tile = 1.5, face = '+z', name = 'wall' } = {}) {
+export function wallX(x0, x1, y0, y1, z, mat, { tile = 1.5, face = '+z', name = 'wall' }: any = {}) {
   const cx = clipWallX(x0, x1, z);
   if (!cx) return emptyGroup(name);
   [x0, x1] = cx;
@@ -595,7 +596,7 @@ export function wallX(x0, x1, y0, y1, z, mat, { tile = 1.5, face = '+z', name = 
   return m;
 }
 /** 垂直铺面：沿 Z 延伸 */
-export function wallZ(z0, z1, y0, y1, x, mat, { tile = 1.5, face = '+x', name = 'wall' } = {}) {
+export function wallZ(z0, z1, y0, y1, x, mat, { tile = 1.5, face = '+x', name = 'wall' }: any = {}) {
   const cz = clipWallZ(z0, z1, x);
   if (!cz) return emptyGroup(name);
   [z0, z1] = cz;
@@ -610,7 +611,7 @@ export function wallZ(z0, z1, y0, y1, x, mat, { tile = 1.5, face = '+x', name = 
   return m;
 }
 /** 有厚度的地块（顶面在 yTop） */
-export function slab(x0, x1, z0, z1, yTop, th, mat, o = {}) {
+export function slab(x0, x1, z0, z1, yTop, th, mat, o: any = {}) {
   const c = clipRect(x0, x1, z0, z1);
   if (!c) return emptyGroup(o.name || 'slab');
   [x0, x1, z0, z1] = c;
@@ -662,7 +663,7 @@ function materialSignature(m) {
   if (s !== undefined) return s;
   let out = '';
   for (const k of SIG_PROP) out += k + '=' + sigNum(m[k]) + ';';
-  for (const k of SIG_TEX) {
+  for (const k of (SIG_TEX as any[])) {
     const t = m[k];
     out += k + '=' + (t ? t.uuid + '@' + sigNum(t.repeat) + '/' + t.wrapS + t.wrapT + '/' + t.colorSpace + '/' + t.anisotropy : '-') + ';';
   }
@@ -676,12 +677,12 @@ function materialSignature(m) {
  * 绝不使用 BufferGeometryUtils.merge，几何数据不被改写。
  * 跳过：已有子节点/已是 InstancedMesh/半透明贴花/带特殊 userData 标记（灯、信号、摇摆、描边豁免）等。
  */
-export function autoInstance(root, { min = 5, skipNames = /#shine|decal|screen|lens|bulb/i } = {}) {
+export function autoInstance(root, { min = 5, skipNames = /#shine|decal|screen|lens|bulb/i }: any = {}) {
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4();
   const tmp = new THREE.Matrix4();
   const col = new THREE.Color();
-  const buckets = new Map();
+  const buckets = new Map<any, any>();
   const animated = (o) => {
     let p = o;
     while (p && p !== root.parent) {
@@ -705,7 +706,7 @@ export function autoInstance(root, { min = 5, skipNames = /#shine|decal|screen|l
     if (animated(c)) return;
     const key = `${g.uuid}|${materialSignature(m)}|${c.renderOrder | 0}|${c.castShadow ? 1 : 0}${c.receiveShadow ? 1 : 0}`;
     let b = buckets.get(key);
-    if (!b) buckets.set(key, (b = { geo: g, mat: m, proto: c, mats: new Set(), items: [] }));
+    if (!b) buckets.set(key, (b = { geo: g, mat: m, proto: c, mats: new Set<any>(), items: [] }));
     b.mats.add(m);
     b.items.push(c);
   });
@@ -769,15 +770,15 @@ export function autoInstance(root, { min = 5, skipNames = /#shine|decal|screen|l
  * cell=100 m 时 −511 次，按视口正负号都会翻）—— 省下的提交被剔除粒度吃回去。
  * 跨资产的重复形状交给 core/canonical-shapes.js 在**资产内**塌缩，那一步是净赚。
  */
-export function mergeInstances(root, { min = 2 } = {}) {
+export function mergeInstances(root, { min = 2 }: any = {}) {
   if (!root) return root;
   root.updateMatrixWorld(true);
-  const hosts = new Map();          // host -> Map(key -> [im...])
+  const hosts = new Map<any, any>();          // host -> Map(key -> [im...])
   const bad = (m) => !m || Array.isArray(m) || m.transparent || m.blending !== THREE.NormalBlending;
 
   const bucketFor = (host) => {
     let b = hosts.get(host);
-    if (!b) hosts.set(host, (b = new Map()));
+    if (!b) hosts.set(host, (b = new Map<any, any>()));
     return b;
   };
   const visit = (node, host) => {
@@ -805,7 +806,7 @@ export function mergeInstances(root, { min = 2 } = {}) {
   const col = new THREE.Color(1, 1, 1);
   let merged = 0;
   let saved = 0;
-  for (const [host, buckets] of hosts) {
+  for (const [host, buckets] of (hosts as any)) {
     const inv = new THREE.Matrix4().copy(host.matrixWorld).invert();
     for (const list of buckets.values()) {
       if (list.length < min) continue;
@@ -823,7 +824,7 @@ export function mergeInstances(root, { min = 2 } = {}) {
       im.matrixAutoUpdate = false;
       im.matrixWorldNeedsUpdate = true;
       let j = 0;
-      for (const s of list) {
+      for (const s of (list as any[])) {
         hostM.copy(s.matrixWorld);
         const tinted = !!s.instanceColor;
         for (let i = 0; i < s.count; i++) {
@@ -853,7 +854,7 @@ export function mergeInstances(root, { min = 2 } = {}) {
 }
 
 /* ------------------------------ 货架商品的原型复用 ------------------------------ */
-const protoCache = new Map();
+const protoCache = new Map<any, any>();
 /**
  * 同一个「型号 + 变体」的商品，就是货架上被重复摆放的同一件东西。
  * 建一次原型，其余用 clone() —— three 的 Object3D.clone 共享 geometry 与 material 引用，
@@ -900,7 +901,7 @@ export function pruneToClip(root) {
     const empty = [];
     root.traverse((n) => { if (n !== root && n.parent && n.isGroup && !n.children.length) empty.push(n); });
     if (!empty.length) break;
-    for (const n of empty) { n.parent.remove(n); removed++; }
+    for (const n of (empty as any[])) { n.parent.remove(n); removed++; }
   }
   root.userData.clipped = removed;
   return root;
@@ -938,7 +939,7 @@ import { addOutline } from './outline';
  * @param group 资产根
  * @param o { outline: false | 'thin' | 'normal' | 'bold' | number, outlineColor, minSize, exclude }
  */
-export function finish(group, o = {}) {
+export function finish(group, o: any = {}) {
   if (o.outline !== false) {
     addOutline(group, {
       thickness: o.outline ?? 'normal',
@@ -962,7 +963,7 @@ export function yieldToBrowser() {
   return new Promise((resolve) => {
     if (typeof MessageChannel === 'function') {
       const ch = new MessageChannel();
-      ch.port1.onmessage = () => { ch.port1.close(); resolve(); };
+      ch.port1.onmessage = () => { ch.port1.close(); resolve(undefined); };
       ch.port2.postMessage(0);
       return;
     }

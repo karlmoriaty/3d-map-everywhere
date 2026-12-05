@@ -42,7 +42,7 @@ function fareTex() {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 7307;
   const rnd = rand(seed);
   const g = grp('timetable-board');
@@ -117,7 +117,7 @@ export function build(options = {}) {
     sheet(sheetTex('down', 'a'), -CASE_W * 0.25, CASE_W * 0.46, CASE_H * 0.86, -0.7, 'down');
     sheet(sheetTex('up', 'b'), CASE_W * 0.25, CASE_W * 0.46, CASE_H * 0.86, 0.5, 'up');
     // 見出し（下り／上り）
-    for (const [x, t] of [[-CASE_W * 0.25, '下り'], [CASE_W * 0.25, '上り']]) {
+    for (const [x, t] of ([[-CASE_W * 0.25, '下り'], [CASE_W * 0.25, '上り']] as any[])) {
       const hd = grp('sheet-head', { pos: [x, CASE_H * 0.44, -0.026] });
       hd.add(mesh(box(0.19, 0.05, 0.004), MAT.paint(PAL.signBlue, { steps: 2, spec: 0.12 }), { cast: false }));
       decal(hd, { map: TEX.signboard({ text: t, bg: PAL.signBlue, fg: '#f6f4e8' }), w: 0.17, h: 0.042, pos: [0, 0, 0.004], order: 1 });
@@ -135,7 +135,7 @@ export function build(options = {}) {
   cs.add(mesh(box(CASE_W - 0.005, CASE_H - 0.005, 0.008), mAcrylic, { pos: [0, 0, CASE_D / 2 - 0.004], name: 'acrylic', cast: false }));
   weather(cs, { w: 0.4, h: 0.24, pos: [-0.16, 0.12, CASE_D / 2 + 0.002], kind: 'scratch', color: '#efe9d2', opacity: 0.22, seed: seed + 35, density: 1.2, spread: 0.02 });
   // 押さえプラ枠（4 本）
-  for (const [w, h, x, y] of [[CASE_W + 0.02, 0.022, 0, CASE_H / 2 - 0.006], [CASE_W + 0.02, 0.022, 0, -CASE_H / 2 + 0.006]]) {
+  for (const [w, h, x, y] of ([[CASE_W + 0.02, 0.022, 0, CASE_H / 2 - 0.006], [CASE_W + 0.02, 0.022, 0, -CASE_H / 2 + 0.006]] as any[])) {
     cs.add(mesh(box(w, h, 0.014), mFrame, { pos: [x, y, CASE_D / 2 + 0.002], cast: false }));
   }
   for (const sx of [-1, 1]) cs.add(mesh(box(0.022, CASE_H + 0.02, 0.014), mFrame, { pos: [sx * (CASE_W / 2 - 0.006), 0, CASE_D / 2 + 0.002], cast: false }));

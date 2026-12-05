@@ -67,7 +67,7 @@ function screenTex(txt) {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 5505;
   const withBox = options.withTicketBox !== false;
   const rnd = rand(seed);

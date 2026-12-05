@@ -17,7 +17,7 @@ export const meta = {
 
 const D2R = Math.PI / 180;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const W = Math.max(0.9, Math.min(2.6, options.w ?? 1.8));
@@ -98,7 +98,7 @@ export function build(options = {}) {
   const gz = fg - 0.009;
   frame.add(mesh(box(cw - rim * 2 + 0.006, chh - rim * 2 + 0.006, 0.005), acrylic, { pos: [0, (caseY0 + caseY1) / 2, gz], cast: false, receive: false }));
   // 枠のネジ（上下左右に、幅に応じて）
-  for (const [fx, ny] of [[-0.36, 1.435], [0.36, 1.435], [-0.36, 0.645], [0.36, 0.645], [-0.85, 1.04], [0.85, 1.04]]) {
+  for (const [fx, ny] of ([[-0.36, 1.435], [0.36, 1.435], [-0.36, 0.645], [0.36, 0.645], [-0.85, 1.04], [0.85, 1.04]] as any[])) {
     const fxp = fx * (cw / 1.70);
     frame.add(mesh(cyl(0.0058, 0.0058, 0.008, 6), MAT.stainless({ repeat: 8 }), { pos: [fxp, ny, fg + 0.006], rot: [Math.PI / 2, 0, 0] }));
     weather(frame, { w: 0.026, h: 0.030, pos: [fxp, ny - 0.020, fg + 0.0062], kind: 'rust', color: PAL.rust, opacity: 0.6, seed: seed + 21 + Math.round(ny * 10 + fx), density: 0.8, spread: 0.003 });   // ネジ周囲の錆
@@ -185,7 +185,7 @@ export function build(options = {}) {
   slot.add(flap);
   flap.add(mesh(rbox(bw - 0.07, 0.060, 0.003, 0.0015, 2), acrylic, { pos: [0, -0.030, 0], cast: false }));
   // 中のチラシ（数束、口から覗く）
-  for (const [fx, fw, fh] of [[-0.10, 0.115, 0.150], [0.03, 0.100, 0.140], [0.13, 0.090, 0.130]]) {
+  for (const [fx, fw, fh] of ([[-0.10, 0.115, 0.150], [0.03, 0.100, 0.140], [0.13, 0.090, 0.130]] as any[])) {
     slot.add(mesh(rbox(fw, fh, 0.020 + rnd() * 0.012, 0.003, 2), MAT.paper({ color: fx < 0 ? '#f7f2e4' : '#eef3ee' }), { pos: [fx - 0.02, boxY - 0.010, -0.008], rot: [3 * D2R, 0, range(rnd, -3, 3) * D2R] }));
   }
   // 蓋（後ろへ開いた状態＝中身が見える）・錠前・ラベル

@@ -21,7 +21,7 @@ export const meta = {
 const D2R = Math.PI / 180;
 const noOut = (o) => { o.userData.noOutline = true; return o; };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 231;
   const rnd = rand(seed);
   const g = grp('wall-facilities');
@@ -82,7 +82,7 @@ export function build(options = {}) {
     const y = -avH / 2 + 0.040 + i * ((avH - 0.080) / 5);
     ventA.add(mesh(box(avW - 0.038, 0.042, 0.010), alu, { pos: [0, y, 0.038 + (i === 3 ? 0.010 : 0)], rot: [0.72 + (i === 3 ? -0.22 : 0), 0, 0] }));
   }
-  for (const [bx, by] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+  for (const [bx, by] of ([[1, 1], [-1, 1], [1, -1], [-1, -1]] as any[])) {
     bolt(ventA, bx * (avW / 2 + 0.006), by * (avH / 2 + 0.006), 0.070, 0.0068);
   }
   decal(ventA, { map: TEX.gradient({ stops: [[0, 'rgba(255,235,186,1)'], [1, 'rgba(240,228,196,0)']] }), w: avW + 0.05, h: avH + 0.06, pos: [0, 0, 0.073], opacity: 0.44 });
@@ -187,7 +187,7 @@ export function build(options = {}) {
   weather(pipes, { w: 0.46, h: 0.20, pos: [px + 0.10, 0.07, 0.016], kind: 'moss', color: PAL.moss, opacity: 0.55, seed: seed + 222, density: 1.9, spread: 0.01 });
   decal(pipes, { map: TEX.wear({ kind: 'dirt', color: '#5d6a58', seed: seed + 223, density: 1.4 }), w: 0.36, h: 0.30, pos: [px + 0.20, 0.026, 0.24], rot: [-Math.PI / 2, 0, 0], opacity: 0.5 });
   // 細管 2 本（塩ビ＋銅、並走）
-  for (const [sx, r, mm] of [[-0.05, 0.024, pvc], [0.05, 0.020, copper]]) {
+  for (const [sx, r, mm] of ([[-0.05, 0.024, pvc], [0.05, 0.020, copper]] as any[])) {
     pipes.add(mesh(cyl(r, r, 1.30, 14), mm, { pos: [px + 0.30 + sx, 1.34, 0.152] }));
     pipes.add(noOut(mesh(cyl(r + 0.008, r + 0.008, 0.030, 14), mm, { pos: [px + 0.30 + sx, 1.06, 0.152], cast: false })));
     wallClip(pipes, px + 0.30 + sx, 1.72, r, galv);
@@ -243,7 +243,7 @@ export function build(options = {}) {
   }
   elec.add(mesh(box(0.44, 0.54, 0.006), coverResin, { pos: [mx, my, 0.150], cast: false, receive: false }));   // 樹脂カバー
   for (const dy of [0.28, -0.28]) elec.add(mesh(box(0.44, 0.022, 0.014), alu, { pos: [mx, my + dy, 0.156] }));
-  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) bolt(elec, mx + sx * 0.24, my + sy * 0.30, 0.142, 0.0072);
+  for (const [sx, sy] of ([[1, 1], [-1, 1], [1, -1], [-1, -1]] as any[])) bolt(elec, mx + sx * 0.24, my + sy * 0.30, 0.142, 0.0072);
   elec.add(mesh(cyl(0.030, 0.030, 0.050, 14), pvcGrey, { pos: [mx, my - 0.352, 0.070] }));                    // 下部導管受口
   // 碍子（磁器がい・金具）と幹線
   const insulator = (x, y) => {
@@ -296,7 +296,7 @@ export function build(options = {}) {
   hatch.add(mesh(cyl(0.010, 0.010, 0.010, 12), MAT.metal('#a9a5a0', { repeat: 7 }), { pos: [hx + hW / 2 - 0.055, hy, 0.052], rot: [90 * D2R, 0, 0] }));
   hatch.add(mesh(box(0.005, 0.016, 0.006), deep, { pos: [hx + hW / 2 - 0.055, hy, 0.058] }));                        // 鍵穴
   hatch.add(mesh(box(0.058, 0.014, 0.016), alu, { pos: [hx + hW / 2 - 0.055, hy - 0.062, 0.046] }));                  // 抓み
-  for (const [sx, sy] of [[1, 1], [1, -1]]) bolt(hatch, hx + sx * (hW / 2 - 0.04), hy + sy * (hH / 2 - 0.04), 0.040, 0.006);
+  for (const [sx, sy] of ([[1, 1], [1, -1]] as any[])) bolt(hatch, hx + sx * (hW / 2 - 0.04), hy + sy * (hH / 2 - 0.04), 0.040, 0.006);
   weather(hatch, { w: 0.16, h: 0.10, pos: [hx + hW * 0.30, hy - hH * 0.40, 0.040], kind: 'rust', color: PAL.rust, opacity: 0.6, seed: seed + 251, density: 2.0, spread: 0.006 });
   weather(hatch, { w: 0.20, h: 0.12, pos: [hx - 0.08, hy + 0.12, 0.040], kind: 'scratch', color: '#efe9dc', opacity: 0.4, seed: seed + 252, density: 1.6, spread: 0.006 });
   decal(hatch, { map: TEX.signboard({ text: '点検口', sub: '関係者以外 開閉禁止', bg: '#f2eee1', fg: '#465058' }), w: 0.19, h: 0.062, pos: [hx - 0.06, hy + 0.02, 0.040], opacity: 0.9 });
@@ -395,7 +395,7 @@ export function build(options = {}) {
   weather(wear, { w: 1.6, h: 0.5, pos: [-1.10, 2.30, 0.008], kind: 'chip', color: '#c2bbab', opacity: 0.4, seed: seed + 261, density: 1.4, spread: 0.03 });
   weather(wear, { w: span * 0.60, h: 0.24, pos: [0, 0.13, 0.009], kind: 'dirt', color: '#5f5a4e', opacity: 0.34, seed: seed + 262, density: 1.8, spread: 0.03 });
   weather(wear, { w: 2.4, h: 0.18, pos: [0.6, 0.05, 0.010], kind: 'moss', color: PAL.moss, opacity: 0.42, seed: seed + 263, density: 1.9, spread: 0.02 });
-  for (const [x, y, w, h] of [[-0.20, 2.30, 0.86, 0.014], [-2.16, 1.02, 0.014, 0.72], [2.66, 1.32, 0.014, 0.50]]) {
+  for (const [x, y, w, h] of ([[-0.20, 2.30, 0.86, 0.014], [-2.16, 1.02, 0.014, 0.72], [2.66, 1.32, 0.014, 0.50]] as any[])) {
     wear.add(noOut(mesh(box(w, h, 0.009), gasket, { pos: [x, y, 0.010], cast: false })));           // コーキング打ち増し
   }
   for (const x of [x0 + 0.30, -1.32, 0.94, x1 - 0.24]) {                                             // 型枠の打継筋

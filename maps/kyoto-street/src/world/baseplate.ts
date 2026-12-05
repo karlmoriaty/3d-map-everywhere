@@ -14,7 +14,7 @@ export const PLATE = {
   content: 36, // 内容区 x,z ∈ [-18,18]
 };
 
-export function build({ color = PAL.baseplate } = {}) {
+export function build({ color = PAL.baseplate }: any = {}) {
   const g = grp('baseplate');
   const W = PLATE_RECT.x1 - PLATE_RECT.x0, D = PLATE_RECT.z1 - PLATE_RECT.z0;
   const CX = (PLATE_RECT.x0 + PLATE_RECT.x1) / 2, CZ = (PLATE_RECT.z0 + PLATE_RECT.z1) / 2;

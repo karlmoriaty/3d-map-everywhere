@@ -61,7 +61,7 @@ function graffitiTex(seed) {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 6101;
   const rnd = rand(seed);
   const g = grp('platform-bench');

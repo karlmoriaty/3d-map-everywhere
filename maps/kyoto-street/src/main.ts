@@ -23,7 +23,7 @@ async function boot() {
   // 装配耗时是交付指标之一（「打开太慢」必须能被量化），记在 engine.timings 上给工具读；
   // 页面上仍然不出现任何东西，零 UI 不变。
   const T0 = performance.now();
-  const timings = {};
+  const timings: any = {};
   // T0 本身就是「导航 → 入口代码开始跑」的墙钟：模块下载 + 解析 + 求值全算在里面。
   // 不记这一段的话，工具看到的「到 built 11 s」里有几秒是 JS 加载，却无处可查。
   timings.bootstrap = Math.round(T0);
@@ -44,7 +44,7 @@ async function boot() {
   const engine = createEngine({ canvas, quality: q });
   engine.quality = q;
   // 尽早暴露：装配分批让出主线程，工具（以及调试者）需要能在建图过程中就轮询状态
-  window.__DIORAMA__ = engine;
+  (window as any).__DIORAMA__ = engine;
   engine.trace = TRACE;   // ?trace=1 时才有内容，零 UI 场景下耗时剖析的唯一出口
   // 加载状态：包住 markProgress，装配代码照常报进度，画面外那一层跟着走。
   // 它是整个页面里唯一一处 DOM 覆盖层，首帧画出来就摘掉。

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { LOD_TICK_FIRST } from './style';
 
-const DEFAULTS = { hullRange: 16, pxThreshold: 9, interval: 0.2, hysteresis: 1.14 };
+const DEFAULTS: any = { hullRange: 16, pxThreshold: 9, interval: 0.2, hysteresis: 1.14 };
 
 /** 升序数组里第一个 ≥ v 的下标（即 < v 的个数） */
 function lowerBound(arr, v) {
@@ -37,7 +37,7 @@ export function markStatic(root) {
     n.matrixWorldAutoUpdate = false;
     n.matrixAutoUpdate = false;
   });
-  for (const sw of swayers) {
+  for (const sw of (swayers as any[])) {
     sw.matrixAutoUpdate = true;
     sw.matrixWorldAutoUpdate = true;
     sw.traverse((c) => {
@@ -48,7 +48,7 @@ export function markStatic(root) {
   return root;
 }
 
-export function installLod(engine, root, opts = {}) {
+export function installLod(engine, root, opts: any = {}) {
   const cfg = { ...DEFAULTS, ...opts };
   const groups = [];
   const tmpBox = new THREE.Box3();
@@ -65,7 +65,7 @@ export function installLod(engine, root, opts = {}) {
     for (const layer of node.children) {
       if (!layer.isObject3D) continue;
       const units = layer.name === 'map' || layer.name === 'assets' ? layer.children : [layer];
-      for (const child of units) {
+      for (const child of (units as any[])) {
       const hulls = [];
       const parts = [];
       child.updateMatrixWorld(true);
@@ -136,7 +136,7 @@ export function installLod(engine, root, opts = {}) {
   function pass() {
     const cam = engine.camera.position;
     const pxScale = pxToScale();                       // 1 m 在 1 m 处占多少像素
-    for (const g of groups) {
+    for (const g of (groups as any[])) {
       const d = Math.max(0.2, cam.distanceTo(g.center) - g.radius);
       // 描边壳开关加滞回：临界距离上逐帧开关就是「一闪一闪」的直接来源
       const hr = cfg.hullRange;
@@ -179,7 +179,7 @@ export function installLod(engine, root, opts = {}) {
     groups,
     get stats() {
       let hulls = 0, hullOn = 0, parts = 0, hidden = 0;
-      for (const g of groups) {
+      for (const g of (groups as any[])) {
         hulls += g.hulls.length;
         parts += g.parts.length;
         if (g.hullOn) hullOn += g.hulls.length;
@@ -194,7 +194,7 @@ export function installLod(engine, root, opts = {}) {
         acc = cfg.interval;
         return;
       }
-      for (const g of groups) {
+      for (const g of (groups as any[])) {
         for (const h of g.hulls) h.visible = true;
         for (const p of g.parts) p.n.visible = true;
         g.hullOn = true;
@@ -207,9 +207,9 @@ export function installLod(engine, root, opts = {}) {
      * 必须把 g.cut 复位成 -1，否则滞回会把上一档的判定结果继续延用，
      * 表现为「降档了但要转一下镜头才生效」。
      */
-    setThresholds(o = {}) {
+    setThresholds(o: any = {}) {
       Object.assign(cfg, o);
-      for (const g of groups) {
+      for (const g of (groups as any[])) {
         g.cut = -1;
         g.hullOn = true;
       }

@@ -118,7 +118,7 @@ const fingerprintTex = (seed) => memo(`reg:fp|${seed}`, () => {
 });
 
 /* ================================== 本体 ================================== */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 723;
   const rnd = rand(seed);
   const L = Math.max(1.4, options.len ?? 2.6);   // 天板長（X）
@@ -360,7 +360,7 @@ export function build(options = {}) {
   rack.add(mesh(rbox(0.5, 0.16, 0.012, 0.004, 2), MAT.glassLite({ color: '#eaf4f6', opacity: 0.28 }), { pos: [0, 0.24, 0.106] })); // 前ガラス
   rack.add(mesh(box(0.5, 0.01, 0.012), rackMat, { pos: [0, 0.32, 0.106] }));
   const tierY = [0.012, 0.125];
-  for (const ty of tierY) {
+  for (const ty of (tierY as any[])) {
     rack.add(mesh(box(0.48, 0.008, 0.2), rackMat, { pos: [0, ty, 0] }));
     rack.add(mesh(box(0.48, 0.026, 0.006), MAT.plastic('#e9e3d3', { spec: 0.24 }), { pos: [0, ty + 0.014, -0.098] }));
     rack.add(mesh(box(0.46, 0.006, 0.014), rackMat, { pos: [0, ty + 0.003, 0.086] }));
@@ -405,7 +405,7 @@ export function build(options = {}) {
   shelf.add(mesh(box(sw, 0.024, sd), MAT.metal('#aeb3b4', { worn: 0.6 }), { pos: [0, sh + 0.012, 0] }));
   shelf.add(mesh(box(sw - 0.02, sh, 0.012), bodyMat, { pos: [0, sh / 2, -sd / 2 + 0.006], name: 'shelf-back' })); // 背面＝内容あり
   const sy2 = [0.06, 0.52, 1.02, 1.46];
-  for (const y of sy2) {
+  for (const y of (sy2 as any[])) {
     shelf.add(mesh(box(sw - 0.05, 0.016, sd - 0.03), steel, { pos: [0, y, 0] }));
     shelf.add(mesh(box(sw - 0.05, 0.02, 0.008), MAT.plastic('#dcd6c6'), { pos: [0, y + 0.018, (sd - 0.03) / 2 - 0.004] }));
     shelf.add(mesh(box(0.012, 0.014, sd - 0.05), steelDk, { pos: [-sw / 2 + 0.03, y + 0.02, 0], cast: false }));

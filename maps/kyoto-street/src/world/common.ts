@@ -1,6 +1,6 @@
 // 地图层共用工具：有厚度的地块 / 路缘 / 条带
 import * as THREE from 'three';
-import { grp, mesh, box, rbox, insideClip, clipRun, clipRect, clipBounds } from '../core/kit';
+import { grp, mesh, box, rbox, insideClip, clipRun, clipRect, clipBounds, slab } from '../core/kit';
 import { TEX } from '../core/textures';
 export { retile, surface, wallX, wallZ, slab, insideClip, clipRun, clipRect, clipBounds } from '../core/kit';
 
@@ -44,11 +44,11 @@ export function roadWord(g, chars, { axis = 'x', at, from, step = 0.72, size = 0
 /** 轴对齐地块：由两个角点定义，顶面在 yTop，厚度 th */
 
 /** 沿 X 方向的条带（路缘石、标线、白线） */
-export function stripX(x0, x1, z, yTop, w, th, mat, o = {}) {
+export function stripX(x0, x1, z, yTop, w, th, mat, o: any = {}) {
   return slab(x0, x1, z - w / 2, z + w / 2, yTop, th, mat, o);
 }
 /** 沿 Z 方向的条带 */
-export function stripZ(z0, z1, x, yTop, w, th, mat, o = {}) {
+export function stripZ(z0, z1, x, yTop, w, th, mat, o: any = {}) {
   return slab(x - w / 2, x + w / 2, z0, z1, yTop, th, mat, o);
 }
 
@@ -56,7 +56,7 @@ export function stripZ(z0, z1, x, yTop, w, th, mat, o = {}) {
  * 路缘石：沿路径排布的一段段石材（每段独立 Mesh，接缝真实）
  * @param axis 'x' 表示沿 X 延伸
  */
-export function curbRun(axis, from, to, at, mat, { y = 0.15, h = 0.18, w = 0.16, seg = 1.99, gap = 0.012, name = 'curb' } = {}) {
+export function curbRun(axis, from, to, at, mat, { y = 0.15, h = 0.18, w = 0.16, seg = 1.99, gap = 0.012, name = 'curb' }: any = {}) {
   const g = grp(name);
   const len = Math.abs(to - from);
   const n = Math.max(1, Math.round(len / seg));

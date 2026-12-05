@@ -7,7 +7,7 @@ import { PAL } from '../core/palette';
 import { surface, slab, wallX, Y, clipRun } from './common';
 import { SEG, RAIL, PLOT } from './plan';
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const g = grp('station-track');
   const rnd = rand(options.seed ?? 5150);
   const T = { ...SEG.track };
@@ -24,7 +24,7 @@ export function build(options = {}) {
   /* ---------- 路盤（砕石 + 砂利層） ---------- */
   g.add(surface(x0, x1, T.z0 + 0.05, T.z1 - 0.05, T.y, MAT.ballast({ repeat: 1 }), { tile: 1.3, name: 'ballast', segs: 4 }));
   // 路肩の盛土（線路際の外側へ広がる砕石）
-  for (const [zz, w] of [[T.z0 - 0.1, 0.5], [T.z1 + 0.1, 0.42]]) {
+  for (const [zz, w] of ([[T.z0 - 0.1, 0.5], [T.z1 + 0.1, 0.42]] as any[])) {
     g.add(surface(x0, x1, zz - w / 2, zz + w / 2, T.y - 0.01, MAT.ballast({ repeat: 1 }), { tile: 1.1, name: 'ballast-shoulder' }));
   }
   // 防草シート（敷石帯、緑がかった黒）

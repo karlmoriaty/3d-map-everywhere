@@ -72,7 +72,7 @@ const flagTex = (seed, txt) => memo(`mz:flag|${txt}|${seed}`, () => {
 });
 
 /* ================================ 本体 ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 733;
   const rnd = rand(seed);
   const L = Math.max(0.7, options.len ?? 1.6);          // 枠幅（X）
@@ -169,7 +169,7 @@ export function build(options = {}) {
       // 背陳列（1 冊ずつ独立 Mesh・90° 回転で背表紙を顾客へ）
       const spineSet = [['comic', 6], ['weekly', 5], ['magazine', 4], ['women', 5]];
       let sx2 = -L / 2 + 0.1;
-      spineSet.forEach(([v, cnt], gi) => {
+      spineSet.forEach(([v, cnt]: any[], gi) => {
         for (let k = 0; k < cnt; k++) {
           const one = magazineItem({ seed: seed + 400 + gi * 61 + k * 13, variant: v });
           const thick = 0.019 + ((k + gi) % 3) * 0.006;

@@ -38,7 +38,7 @@ function tapeTex() {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = ['pipe', 'concrete', 'folding'].includes(options.kind) ? options.kind : 'pipe';
   const h = options.h ?? 0.7;
   const seed = options.seed ?? 63;

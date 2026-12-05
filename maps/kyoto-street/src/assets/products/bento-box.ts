@@ -18,7 +18,7 @@ export const VARIANTS = meta.variants;
 
 const W = 0.170, H = 0.050, D = 0.120;
 
-const SPEC = {
+const SPEC: any = {
   chicken: {
     tray: '#25282c', trayKind: 'pp', rice: null, lid: 'dome', sleeve: false,
     name: '唐揚げ弁当', sub: 'FRIED CHICKEN 6pc', bg: '#f4ecdc', accent: '#c8564d',
@@ -117,14 +117,14 @@ function rrOutline(a, b, r, n) {
     { arc: [ax, -az, Math.PI * 1.5, Math.PI * 2] },
   ];
   let total = 0;
-  for (const it of items) {
+  for (const it of (items as any[])) {
     it.len = it.l ? Math.hypot(it.l[1][0] - it.l[0][0], it.l[1][1] - it.l[0][1]) : r * Math.PI / 2;
     total += it.len;
   }
   const pts = [];
   for (let i = 0; i < n; i++) {
     let s = (i / n) * total, done = false;
-    for (const it of items) {
+    for (const it of (items as any[])) {
       if (s > it.len) { s -= it.len; continue; }
       const t = s / it.len;
       if (it.l) pts.push([lerp(it.l[0][0], it.l[1][0], t), lerp(it.l[0][1], it.l[1][1], t)]);
@@ -181,7 +181,7 @@ function grains(parent, n, mat, geo, area, y, rnd) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'chicken');
@@ -320,7 +320,7 @@ export function build(options = {}) {
       Leaf(Math.cos(a) * range(rnd, 0.018, 0.056), foodY + 0.002 + (i % 3) * 0.0035, Math.sin(a) * range(rnd, 0.012, 0.036), range(rnd, 0.015, 0.024), cols[i % 5], 0.55);
     }
     const tom = [[-0.040, 0.022], [0.008, 0.030], [0.044, -0.006], [-0.012, -0.026]];
-    for (const [x, z] of tom) {
+    for (const [x, z] of (tom as any[])) {
       g.add(mesh(sph(0.0098, 12, 9), MAT.food({ color: '#d3372c', spec: 0.66, specPower: 110, shadowAmt: 0.55 }), { pos: [x, foodY + 0.0088, z], scale: [1, 0.92, 1] }));
       g.add(mesh(cyl(0.0021, 0.0029, 0.0026, 7), MAT.food({ color: '#5c8f3f' }), { pos: [x, foodY + 0.0178, z], cast: false }));
     }

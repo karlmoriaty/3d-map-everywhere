@@ -26,8 +26,8 @@ export const meta = {
 };
 
 const PI = Math.PI;
-const PRODUCTS = { bento: P_BENTO, oni: P_ONI, sushi: P_SUSHI, deli: P_DELI };
-const DIM = {};
+const PRODUCTS: any = { bento: P_BENTO, oni: P_ONI, sushi: P_SUSHI, deli: P_DELI };
+const DIM: any = {};
 for (const k in PRODUCTS) DIM[k] = (PRODUCTS[k].meta && PRODUCTS[k].meta.real) || [0.15, 0.05, 0.11];
 
 /* ---------- 寸法 ---------- */
@@ -53,7 +53,7 @@ function dust(parent, o) {
 /** plan = [{k, v, to, rows, gap}] を区画幅割合で並べる */
 function stockTier(parent, plan, { x0, x1, y, zf, seed, rnd, back }) {
   let cursor = x0;
-  for (const seg of plan) {
+  for (const seg of (plan as any[])) {
     const [w, h, d] = DIM[seg.k];
     const segX1 = Math.min(x1, x0 + seg.to * (x1 - x0));
     const pitch = w + (seg.gap ?? 0.007);
@@ -97,7 +97,7 @@ function emptyTray(parent, { x, y, z, zf, w, seed, rnd }, mats) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { len = 2.4, tiers = 3, seed = 5501, density = 1 } = options;
   const back = Math.max(0.25, Math.min(0.75, 0.45 * density));
   const rnd = rand(seed);
@@ -105,7 +105,7 @@ export function build(options = {}) {
   const HW = len / 2;
   const topY = Y_HDR;
 
-  const mats = {
+  const mats: any = {
     skin: MAT.metalPaint('#e6e1d3', { worn: 0.55, repeat: 3 }),
     steel: MAT.metal('#b9bcbb', { worn: 0.6, dir: 'h', repeat: 2 }),
     alu: MAT.metal('#cfd3d4', { worn: 0.3, dir: 'v', spec: 0.66, repeat: 3 }),
@@ -145,7 +145,7 @@ export function build(options = {}) {
     dust(base, { w: 0.4, h: 0.3, pos: [s * (HW + 0.011), 0.28, range(rnd, -0.1, 0.14)], rot: [0, s * PI / 2, 0], kind: 'scratch', color: '#cfc9ba', opacity: 0.3, seed: seed + s * 13, density: 1.5, spread: 0.05 });
   }
   grill(base, { w: len - 0.7, h: 0.13, nx: 2, ny: 12, bar: 0.007, mat: mats.aluDim, pos: [0, 0.24, D / 2 - 0.004] });
-  for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+  for (const [sx, sz] of ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as any[])) {
     base.add(mesh(cyl(0.026, 0.026, 0.060, 10), mats.rubber, { pos: [sx * (HW - 0.10), 0.030, sz * (D / 2 - 0.10)], name: 'caster' }));
     base.add(mesh(cyl(0.009, 0.009, 0.070, 8), mats.chrome, { pos: [sx * (HW - 0.10), 0.048, sz * (D / 2 - 0.10)], name: 'caster-bolt', cast: false }));
   }

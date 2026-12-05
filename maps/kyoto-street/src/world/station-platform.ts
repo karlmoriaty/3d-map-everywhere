@@ -7,7 +7,7 @@ import { PAL } from '../core/palette';
 import { surface, slab, wallX, wallZ, repeats, Y, clipRun, insideClip } from './common';
 import { SEG, RAIL, PLOT } from './plan';
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const g = grp('station-platform');
   const rnd = rand(options.seed ?? 1717);
   const P = { ...SEG.platform };

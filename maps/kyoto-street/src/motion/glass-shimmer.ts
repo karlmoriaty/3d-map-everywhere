@@ -20,7 +20,7 @@ function shineTexture() {
     [0.62, 0.12, 0.75],
     [0.8, 0.025, 0.45],
   ];
-  for (const [c, w, a] of bands) {
+  for (const [c, w, a] of (bands as any[])) {
     const x = c * 256;
     const bw = Math.max(2, w * 256);
     const gr = g.createLinearGradient(x - bw, 0, x + bw, 0);
@@ -78,7 +78,7 @@ export function attach(engine, world) {
   });
   if (!targets.length) return null;
   engine.onUpdate((dt, t) => {
-    for (const s of targets) {
+    for (const s of (targets as any[])) {
       s.mat.map.offset.x = ((t * s.speed * s.dir + s.phase) % 1 + 1) % 1;
       const pulse = 0.72 + 0.28 * Math.sin(t * 0.23 + s.phase * 6.283);
       // 加算の白い帯を強く貼ると、ガラスが「曇り板」になって店内が見えなくなる。

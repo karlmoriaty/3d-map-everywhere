@@ -122,7 +122,7 @@ function buildSwitch(g, rnd, seed, K) {
   p.add(fnd);
   fnd.add(mesh(rbox(0.72, 0.12, 0.42, 0.01, 2), K.conc, { pos: [0, 0.06, 0.02], name: 'footing' }));
   fnd.add(mesh(box(0.66, 0.014, 0.36), K.concDark, { pos: [0, 0.126, 0.02], name: 'grout-bed' }));
-  for (const [bx, bz] of [[-0.29, 0.17], [0.29, 0.17], [-0.29, -0.13], [0.29, -0.13]]) boltY(fnd, K.rust, bx, 0.132, bz, 0.011, 0.03);
+  for (const [bx, bz] of ([[-0.29, 0.17], [0.29, 0.17], [-0.29, -0.13], [0.29, -0.13]] as any[])) boltY(fnd, K.rust, bx, 0.132, bz, 0.011, 0.03);
   fnd.add(mesh(box(0.05, 0.05, 0.02), K.rust, { pos: [0.35, 0.1, 0.23], cast: false }));          // 名板ブラケット
   decal(fnd, { map: numberTex('2', 'WB-2'), w: 0.05, h: 0.05, pos: [0.35, 0.1, 0.242], order: 1 });
   weather(fnd, { w: 0.6, h: 0.14, pos: [0, 0.095, 0.24], kind: 'moss', color: PAL.moss, opacity: 0.45, seed: seed + 11, density: 1.6, spread: 0.04 });
@@ -134,7 +134,7 @@ function buildSwitch(g, rnd, seed, K) {
   frame.add(mesh(box(0.62, 0.06, 0.34), K.paintDark, { pos: [0, 0.163, 0.02], name: 'bed-plate' }));
   frame.add(mesh(rbox(0.36, 0.3, 0.28, 0.018, 2), K.paintGreen, { pos: [0.05, 0.345, 0.02], name: 'cover' }));
   frame.add(mesh(box(0.38, 0.02, 0.3), K.alu, { pos: [0.05, 0.505, 0.02], name: 'cover-lid' }));
-  for (const [bx, bz] of [[-0.12, -0.1], [0.22, -0.1], [-0.12, 0.14], [0.22, 0.14]]) boltZ(frame, K.steel, bx, 0.47, 0.02 + bz, 0.007, 0.01);
+  for (const [bx, bz] of ([[-0.12, -0.1], [0.22, -0.1], [-0.12, 0.14], [0.22, 0.14]] as any[])) boltZ(frame, K.steel, bx, 0.47, 0.02 + bz, 0.007, 0.01);
   frame.add(mesh(box(0.02, 0.24, 0.02), K.alu, { pos: [0.232, 0.34, 0.02], cast: false }));        // 目地押さえ
   frame.add(mesh(box(0.3, 0.03, 0.04), K.dark, { pos: [0.05, 0.2, -0.11], cast: false }));         // 下蓋
   // 標のぞき窓（カバーの +Z 面）
@@ -175,7 +175,7 @@ function buildSwitch(g, rnd, seed, K) {
   const rod = grp('detection-rods');
   p.add(rod);
   const rodY = 0.19, zOut = -0.62;
-  for (const [ry, off, len] of [[rodY, -0.1, 1.0], [rodY - 0.055, 0.06, 0.86]]) {
+  for (const [ry, off, len] of ([[rodY, -0.1, 1.0], [rodY - 0.055, 0.06, 0.86]] as any[])) {
     const x0 = -0.16;
     rod.add(mesh(cyl(0.012, 0.012, len, 10), K.steel, { pos: [x0, ry, -0.1 - len / 2 + 0.06], rot: [HALF_PI, 0, 0], name: 'rod' }));
     rod.add(mesh(box(0.05, 0.04, 0.12), K.dark, { pos: [x0, ry, -0.2 - off], cast: false }));           // アジャスター
@@ -295,7 +295,7 @@ function buildMarker(g, rnd, seed, K) {
   st.add(mesh(cyl(0.13, 0.13, 0.016, 24), K.paintDark, { pos: [0, 0, 0.004], rot: [HALF_PI, 0, 0], name: 'target-outer' }));
   st.add(mesh(cyl(0.09, 0.09, 0.006, 24), K.paintWhite, { pos: [0, 0, 0.014], rot: [HALF_PI, 0, 0], cast: false, name: 'target-inner' }));
   st.add(mesh(box(0.15, 0.026, 0.006), K.paintWhite, { pos: [0, 0, 0.017], cast: false }));
-  for (const [bx, by] of [[-0.14, 0.12], [0.14, 0.12], [-0.14, -0.12], [0.14, -0.12]]) boltZ(st, K.ss, bx, by, 0.004, 0.006, 0.009);
+  for (const [bx, by] of ([[-0.14, 0.12], [0.14, 0.12], [-0.14, -0.12], [0.14, -0.12]] as any[])) boltZ(st, K.ss, bx, by, 0.004, 0.006, 0.009);
   weather(st, { w: 0.24, h: 0.12, pos: [0.02, -0.06, 0.018], kind: 'chip', color: '#c9c3b2', opacity: 0.42, seed: seed + 141, density: 1.5, spread: 0.01 });
   weather(st, { w: 0.14, h: 0.2, pos: [-0.05, 0.02, 0.019], kind: 'dirt', color: '#8a8474', opacity: 0.35, seed: seed + 142, density: 1.3, spread: 0.01 });
 
@@ -351,7 +351,7 @@ function buildStop(g, rnd, seed, K) {
     p.add(col);
     col.add(mesh(cyl(0.085, 0.1, 0.52, 14), mBeam, { pos: [0, 0.26, 0], name: 'column' }));
     col.add(mesh(box(0.26, 0.03, 0.26), K.paintDark, { pos: [0, 0.02, 0], name: 'base-plate' }));
-    for (const [bx, bz] of [[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.09], [0.09, 0.09]]) boltY(col, K.rust, bx, 0.035, bz, 0.011, 0.026);
+    for (const [bx, bz] of ([[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.09], [0.09, 0.09]] as any[])) boltY(col, K.rust, bx, 0.035, bz, 0.011, 0.026);
     col.add(mesh(box(0.24, 0.2, 0.024), K.paintDark, { pos: [0, 0.42, 0.02], name: 'gusset' }));
     col.add(mesh(tubeOf([[0, 0.16, -0.02], [-sx * 0.2, 0.14, -0.26], [-sx * 0.28, 0.1, -0.36]], 0.026, 14, 7), mBeam, { name: 'diagonal-brace' }));
     weather(col, { w: 0.14, h: 0.26, pos: [0.04, 0.3, 0.09], kind: 'rust', color: '#7a4526', opacity: 0.55, seed: seed + 221 + sx, density: 1.9, spread: 0.02 });
@@ -360,7 +360,7 @@ function buildStop(g, rnd, seed, K) {
   /* バッファ梁（上下一対・車輪受けはゲージ位置） */
   const beams = grp('buffer-beams');
   p.add(beams);
-  for (const [by, bh] of [[0.18, 0.15], [0.36, 0.13]]) {
+  for (const [by, bh] of ([[0.18, 0.15], [0.36, 0.13]] as any[])) {
     beams.add(mesh(box(W, bh, 0.16), mBeam, { pos: [0, by, zBeam], name: 'beam' }));
     beams.add(mesh(box(W + 0.02, 0.022, 0.18), K.alu, { pos: [0, by + bh / 2 - 0.01, zBeam], cast: false, name: 'beam-cap' }));
     beams.add(mesh(box(W, 0.02, 0.02), K.paintDark, { pos: [0, by - bh / 2 + 0.008, zBeam + 0.09], cast: false }));
@@ -372,7 +372,7 @@ function buildStop(g, rnd, seed, K) {
     bu.add(mesh(cyl(0.062, 0.072, 0.05, 14), K.paintDark, { pos: [0, 0, 0.026], rot: [HALF_PI, 0, 0], name: 'buffer-plate' }));
     bu.add(mesh(cyl(0.05, 0.056, 0.036, 14), K.rubber, { pos: [0, 0, 0.062], rot: [HALF_PI, 0, 0], name: 'rubber-pad' }));
     bu.add(hoop(0.066, 0.007, K.rust, { pos: [0, 0, 0.03], rot: [HALF_PI, 0, 0], cast: false }));
-    for (const [ax, ay] of [[-0.04, 0], [0.04, 0], [0, 0.04], [0, -0.04]]) boltZ(bu, K.steel, ax, ay, 0.052, 0.006, 0.008);
+    for (const [ax, ay] of ([[-0.04, 0], [0.04, 0], [0, 0.04], [0, -0.04]] as any[])) boltZ(bu, K.steel, ax, ay, 0.052, 0.006, 0.008);
     weather(bu, { w: 0.1, h: 0.1, pos: [0.01, -0.03, 0.05], kind: 'chip', color: '#b8b2a2', opacity: 0.4, seed: seed + 231 + Math.round(bx * 10), density: 1.4 });
   }
   // 車輪受け（ゲージ 1.067 に合う 2 枚のガイド plate、レールと干渉しないよう前端は梁より下流）
@@ -399,7 +399,7 @@ function buildStop(g, rnd, seed, K) {
   target.add(mesh(rbox(0.3, 0.3, 0.014, 0.01, 2), K.paintDark, { pos: [0, 0, 0], name: 'target-plate' }));
   target.add(mesh(box(0.22, 0.05, 0.008), K.paintWhite, { pos: [0, 0, 0.011], cast: false }));
   target.add(mesh(box(0.05, 0.22, 0.008), K.paintWhite, { pos: [0, 0, 0.011], cast: false }));
-  for (const [bx, by] of [[-0.12, 0.12], [0.12, 0.12], [-0.12, -0.12], [0.12, -0.12]]) boltZ(target, K.ss, bx, by, 0.012, 0.006, 0.009);
+  for (const [bx, by] of ([[-0.12, 0.12], [0.12, 0.12], [-0.12, -0.12], [0.12, -0.12]] as any[])) boltZ(target, K.ss, bx, by, 0.012, 0.006, 0.009);
   decal(target, { map: TEX.signboard({ text: '停止', sub: '春日社区線', bg: '#2c2f33', fg: '#f2efe2' }), w: 0.22, h: 0.06, pos: [0, -0.11, 0.012], order: 2 });
   // 反射板の汚れ・シール剥がし跡（経年①）
   weather(target, { w: 0.24, h: 0.2, pos: [0.02, 0.02, 0.016], kind: 'dirt', color: '#9a9484', opacity: 0.32, seed: seed + 251, density: 1.3, spread: 0.01 });
@@ -505,7 +505,7 @@ function buildSpeed(g, rnd, seed, K) {
   /* 支柱（根元コンクリ・アンカー 4 本・微傾き） */
   p.add(mesh(rbox(0.26, 0.09, 0.26, 0.012, 2), K.concDark, { pos: [0, 0.045, -0.02], name: 'footing' }));
   p.add(mesh(box(0.3, 0.02, 0.3), K.conc, { pos: [0, 0.098, -0.02], name: 'grout' }));
-  for (const [bx, bz] of [[-0.09, -0.11], [0.09, -0.11], [-0.09, 0.07], [0.09, 0.07]]) boltY(p, K.rust, bx, 0.108, bz, 0.01, 0.028);
+  for (const [bx, bz] of ([[-0.09, -0.11], [0.09, -0.11], [-0.09, 0.07], [0.09, 0.07]] as any[])) boltY(p, K.rust, bx, 0.108, bz, 0.01, 0.028);
   const post = grp('post', { pos: [0, 0.11, -0.02], rot: [range(rnd, -0.012, 0.014), 0, range(rnd, -0.016, 0.012)] });
   p.add(post);
   post.add(mesh(box(0.062, POST_H, 0.05), K.paintGrey, { pos: [0, POST_H / 2, 0], name: 'angle-post' }));
@@ -520,7 +520,7 @@ function buildSpeed(g, rnd, seed, K) {
   sp.add(mesh(cyl(0.178, 0.178, 0.01, 28), K.paintWhite, { pos: [0, 0, 0.002], rot: [HALF_PI, 0, 0], name: 'sign-face' }));
   sp.add(mesh(tor(0.164, 0.012, 6, 26), K.paintDark, { pos: [0, 0, 0.008], cast: false, name: 'sign-ring' }));
   decal(sp, { map: numberTex('45', 'km/h'), w: 0.2, h: 0.2, pos: [0, 0.005, 0.009], order: 1 });
-  for (const [bx, by] of [[-0.13, -0.11], [0.13, -0.11], [0, 0.15]]) boltZ(sp, K.ss, bx, by, 0.01, 0.006, 0.009);
+  for (const [bx, by] of ([[-0.13, -0.11], [0.13, -0.11], [0, 0.15]] as any[])) boltZ(sp, K.ss, bx, by, 0.01, 0.006, 0.009);
   weather(sp, { w: 0.2, h: 0.16, pos: [0.05, -0.07, 0.011], kind: 'chip', color: '#cfc9b6', opacity: 0.45, seed: seed + 411, density: 1.5, spread: 0.02 });
   weather(sp, { w: 0.1, h: 0.26, pos: [-0.1, 0.02, 0.011], kind: 'dirt', color: '#8a8474', opacity: 0.32, seed: seed + 412, density: 1.2, spread: 0.02 });
 
@@ -535,7 +535,7 @@ function buildSpeed(g, rnd, seed, K) {
   p.add(bs);
   bs.add(mesh(rbox(0.3, 0.06, 0.2, 0.01, 2), K.concDark, { pos: [0, 0.01, 0], name: 'booster-frame' }));
   bs.add(mesh(box(0.24, 0.014, 0.15), K.galv, { pos: [0, 0.046, 0], name: 'booster-cover' }));
-  for (const [bx, bz] of [[-0.09, -0.05], [0.09, -0.05], [-0.09, 0.05], [0.09, 0.05]]) boltZ(bs, K.rust, bx, 0.054, bz, 0.006, 0.008);
+  for (const [bx, bz] of ([[-0.09, -0.05], [0.09, -0.05], [-0.09, 0.05], [0.09, 0.05]] as any[])) boltZ(bs, K.rust, bx, 0.054, bz, 0.006, 0.008);
   bs.add(mesh(tubeOf([[0.11, 0.05, 0.06], [0.22, 0.14, 0.2], [0.14, 0.22, 0.42]], 0.011, 12, 6), K.rubberOld, { name: 'booster-lead' }));
 
   /* 経年：土砂・枯葉・錆・苔・剥した貼紙 */
@@ -682,9 +682,9 @@ function buildVerge(g, rnd, seed, K) {
 }
 
 /* ═════════════════════════════════════════════════════════════════ build */
-const KINDS = { switch: buildSwitch, duct: buildDuct, marker: buildMarker, stop: buildStop, drain: buildDrain, speed: buildSpeed, weed: buildWeed, verge: buildVerge };
+const KINDS: any = { switch: buildSwitch, duct: buildDuct, marker: buildMarker, stop: buildStop, drain: buildDrain, speed: buildSpeed, weed: buildWeed, verge: buildVerge };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 661;
   const rnd = rand(seed);
   const kind = options.kind ?? 'switch';

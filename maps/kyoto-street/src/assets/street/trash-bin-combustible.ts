@@ -17,7 +17,7 @@ export const meta = {
 
 const D2R = Math.PI / 180;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const lidOpen = Math.max(0, Math.min(1, options.lidOpen ?? 0));
@@ -131,7 +131,7 @@ export function build(options = {}) {
   g.add(bag);
   const yRim = yBody1 + 0.022;                    // リム天面 0.614
   const bagTop = 0.534;                           // 袋の嵩（リムより下＝蓋と干渉しない）
-  for (const [x, z, tilt] of [[-0.068, 0.038, 0.13], [0.062, -0.038, -0.10], [-0.015, -0.005, 0.05]]) {
+  for (const [x, z, tilt] of ([[-0.068, 0.038, 0.13], [0.062, -0.038, -0.10], [-0.015, -0.005, 0.05]] as any[])) {
     const s = 0.086 + rnd() * 0.028;
     bag.add(mesh(sph(s, 12, 9), bagMat, { pos: [x, bagTop - s * 0.34, z], scale: [1.08, 0.76, 0.96], rot: [tilt * D2R, 0, tilt * 0.6 * D2R] }));
   }

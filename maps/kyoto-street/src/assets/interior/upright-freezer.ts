@@ -94,7 +94,7 @@ function basket(parent, { iw, y, seed, rnd }, mats) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { doors = 2, w = 0.92, h = 1.92, seed = 7301, density = 1 } = options;
   const back = Math.max(0.3, Math.min(1, 0.62 * density));
   const rnd = rand(seed);
@@ -103,7 +103,7 @@ export function build(options = {}) {
   const D = 0.66;
   const yBodyTop = h - 0.22;        // 箱体上端（上箱をのせる）
 
-  const mats = {
+  const mats: any = {
     skin: MAT.metalPaint('#ece7db', { worn: 0.5, repeat: 3 }),
     skinSide: MAT.metalPaint('#dcd6c8', { worn: 0.7, repeat: 2 }),
     steel: MAT.metal('#b2b6b7', { worn: 0.7, dir: 'h', repeat: 2 }),
@@ -277,7 +277,7 @@ export function build(options = {}) {
   {
     const bot = grp('underside');
     g.add(bot);
-    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    for (const [sx, sz] of ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as any[])) {
       bot.add(mesh(cyl(0.022, 0.028, 0.055, 10), mats.rubber, { pos: [sx * (HW - 0.09), 0.0275, sz * (D / 2 - 0.09)], name: 'foot' }));
       bot.add(mesh(cyl(0.009, 0.009, 0.060, 8), mats.chrome, { pos: [sx * (HW - 0.09), 0.042, sz * (D / 2 - 0.09)], name: 'foot-bolt', cast: false }));
     }

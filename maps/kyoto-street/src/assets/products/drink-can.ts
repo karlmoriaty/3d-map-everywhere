@@ -17,7 +17,7 @@ export const VARIANTS = meta.variants;
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
-const SPEC = {
+const SPEC: any = {
   coffee: { name: '微糖珈琲', sub: 'CAFE LATTE', a: '#6b4a2c', b: '#efe0c8', ink: ['#c8a274', '#4a3121'], frost: 0.35, flute: 0, defect: 'scuff', open: false, mat: 0.55 },
   cola: { name: '炭酸', sub: 'COLA', a: '#bb231b', b: '#f6e2d6', ink: ['#e03a2c', '#f7f3ea'], frost: 0.75, flute: 0, defect: 'dent', open: true, mat: 0.35 },
   beer: { name: '発泡酒', sub: 'DRAFT STYLE', a: '#1f6fa8', b: '#e8f2f6', ink: ['#d9b45a', '#1b4f78'], frost: 1.0, flute: 0, defect: 'watermark', open: false, mat: 0.2 },
@@ -67,7 +67,7 @@ function bodyProfile(sp, rnd) {
   // 直胴 + ビード（環沟）
   const beads = [0.0300, 0.0620, 0.0940];
   let y = 0.0078;
-  for (const by of beads) {
+  for (const by of (beads as any[])) {
     p.push([R, by - 0.0052], [R - 0.0004, by - 0.0026], [R - 0.0014, by], [R - 0.0004, by + 0.0026], [R, by + 0.0052]);
     y = by + 0.0052;
   }
@@ -113,7 +113,7 @@ function tabGeo() {
 }
 
 /* ------------------------------------------------------------------- build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'cola');

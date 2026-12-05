@@ -12,13 +12,13 @@ export const meta = {
   origin: 'center-ground',
 };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { seed = 207, width = 1.9, height = 2.32, open = 0.35, y0 = 0.12 } = options;
   const rnd = rand(seed);
   const g = grp('auto-door');
   const HX = width / 2;
 
-  const M = {
+  const M: any = {
     alu: MAT.metal('#bcc1c4', { worn: 0.35, dir: 'v', repeat: 2, spec: 0.55, specPower: 120 }),
     aluDark: MAT.metal('#7d8386', { worn: 0.6 }),
     glass: MAT.glassLite({ color: '#dfeef0', opacity: 0.08, spec: 0.95, specPower: 240, rim: 0.34, shadowAmt: 0.22 }),
@@ -71,12 +71,12 @@ export function build(options = {}) {
     pane.userData.glassShine = { w: leafW * 0.8, h: height * 0.75, z: 0.012, speed: 0.05, phase: s * 1.3 + 0.4, opacity: 0.1 };
     leaf.add(pane);
     // 上下アルミ框・縦框
-    for (const [dy, bh] of [[y0 + 0.04, 0.08], [y0 + height - 0.06, 0.07]]) {
+    for (const [dy, bh] of ([[y0 + 0.04, 0.08], [y0 + height - 0.06, 0.07]] as any[])) {
       leaf.add(mesh(box(leafW - 0.03, bh, 0.05), M.alu, { pos: [0, dy, 0], cast: true, receive: true }));
     }
     leaf.add(mesh(box(0.035, height - 0.14, 0.05), M.alu, { pos: [s * (leafW / 2 - 0.03), y0 + height / 2, 0], cast: true, receive: true }));
     // ガラス押さえゴム
-    for (const [dy, bw, bh] of [[y0 + 0.08, leafW - 0.06, 0.014], [y0 + height - 0.1, leafW - 0.06, 0.014]]) {
+    for (const [dy, bw, bh] of ([[y0 + 0.08, leafW - 0.06, 0.014], [y0 + height - 0.1, leafW - 0.06, 0.014]] as any[])) {
       for (const zz of [0.026, -0.026]) leaf.add(mesh(box(bw, bh, 0.01), M.rubber, { pos: [0, dy, zz], cast: false }));
     }
     // 安全ステッカー（手押し側・中央帯）

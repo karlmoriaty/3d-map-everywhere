@@ -20,7 +20,7 @@ const D2R = Math.PI / 180;
 const noHull = (o) => { o.userData.noOutline = true; return o; };
 
 /* 寸法：厚み t + 反り 3*curl + 帯 ≤ meta.real[2]、傾きによる AABB 増分込みで幅 ≤ 210mm に設計 */
-const SPEC = {
+const SPEC: any = {
   weekly: { w: 0.2045, h: 0.291, t: 0.0142, curl: 0.0015, bg: '#f2e7d5', ink: '#1f2b3a', accent: '#d94f3d', title: '週刊サンデー', sub: '春の駅旅特集' },
   comic: { w: 0.1745, h: 0.260, t: 0.0152, curl: 0.0013, bg: '#242837', ink: '#f6f2e6', accent: '#f2b23c', title: '週刊漫画王', sub: '創刊号・付録付き' },
   magazine: { w: 0.1985, h: 0.286, t: 0.0118, curl: 0.0013, bg: '#e8eee4', ink: '#2c4a3c', accent: '#4f9a72', title: '街と電車', sub: 'ローカル線 春の時刻表' },
@@ -290,7 +290,7 @@ function mats(o) {
   };
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = SPEC[options.variant] ? options.variant : 'weekly';
   const seed = options.seed ?? 1;
   const pack = Math.max(1, Math.min(6, options.pack ?? 1));

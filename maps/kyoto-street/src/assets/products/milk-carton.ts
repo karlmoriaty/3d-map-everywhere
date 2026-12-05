@@ -19,7 +19,7 @@ export const VARIANTS = meta.variants;
 const W = 0.075, D = 0.065, H = 0.205;
 const BT = 0.0013;                                 // 面取り幅
 
-const SPEC = {
+const SPEC: any = {
   milk1000: {
     top: 'gable', bodyH: 0.1580, roofH: 0.0410, ridge: 0.0050,
     title: '牛乳', sub: '北海道産 生乳100%', accent: '#2f6fa8', bg: '#f7f5ec',
@@ -137,7 +137,7 @@ function wearOn(parent, { kind, color, seed, density = 1.4, w, h, pos, rotY = 0,
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'milk1000');

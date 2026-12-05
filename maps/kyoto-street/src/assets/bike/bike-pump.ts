@@ -17,12 +17,12 @@ export const meta = {
   origin: 'ground-center',
 };
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 305;
   const rnd = rand(seed);
   const g = grp('bike-pump');
 
-  const M = {
+  const M: any = {
     barrel: MAT.metalPaint('#3f6f8c', { worn: 0.68, repeat: 2.4 }),
     barrelDark: MAT.metal('#4a5a62', { worn: 0.85 }),
     chrome: MAT.chrome({ spec: 0.8 }),

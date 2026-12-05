@@ -38,7 +38,7 @@ function pickZone(zones, r) {
   for (const z of zones) total += z[4];
   let acc = 0;
   const target = r * total;
-  for (const z of zones) {
+  for (const z of (zones as any[])) {
     acc += z[4];
     if (target <= acc) return z;
   }
@@ -51,7 +51,7 @@ function pickZone(zones, r) {
  */
 function clipZones(zones) {
   const out = [];
-  for (const z of zones) {
+  for (const z of (zones as any[])) {
     const r = clipRect(z[0], z[1], z[2], z[3]);
     if (!r) continue;
     const old = Math.max(1e-6, (z[1] - z[0]) * (z[3] - z[2]));
@@ -63,7 +63,7 @@ function clipZones(zones) {
   return out;
 }
 
-export function attach(engine, world, opts = {}) {
+export function attach(engine, world, opts: any = {}) {
   const group = grp('petal-storm');
   const airZones = clipZones(ZONES_AIR);
   const groundZones = clipZones(ZONES_GROUND);

@@ -22,7 +22,7 @@ const cl = (v, a, b) => Math.min(b, Math.max(a, v));
 const rq = (v) => Math.max(0.001, Math.round(v * 1000) / 1000);
 
 /* ---------------- 羽化アルファマスク（黒背景＋白斑：alphaMap は .g を参照） ---------------- */
-function blobMask(key, { blobs = 13, spread = 0.36, hard = 0.62, seed = 3 } = {}) {
+function blobMask(key, { blobs = 13, spread = 0.36, hard = 0.62, seed = 3 }: any = {}) {
   return memo(`gc|blob|${key}|${blobs}|${spread}|${hard}|${seed}`, () => {
     const cv = makeCanvas(256);
     if (!cv) return toTexture(null);
@@ -52,7 +52,7 @@ function blobMask(key, { blobs = 13, spread = 0.36, hard = 0.62, seed = 3 } = {}
   });
 }
 /** 亀裂マスク（ジグザグの白線＝裂け目） */
-function crackMask(key, { lines = 3, seed = 5 } = {}) {
+function crackMask(key, { lines = 3, seed = 5 }: any = {}) {
   return memo(`gc|crack|${key}|${lines}|${seed}`, () => {
     const cv = makeCanvas(256);
     if (!cv) return toTexture(null);
@@ -65,7 +65,7 @@ function crackMask(key, { lines = 3, seed = 5 } = {}) {
       let x = w * (0.04 + rnd() * 0.1), y = h * (0.2 + rnd() * 0.6);
       pts.push([x, y]);
       for (let k = 0; k < 16; k++) { x += w * (0.03 + rnd() * 0.06); y += (rnd() - 0.5) * h * 0.1; pts.push([x, y]); }
-      for (const [wd, al] of [[13, 0.22], [7, 0.55], [3.2, 1]]) {
+      for (const [wd, al] of ([[13, 0.22], [7, 0.55], [3.2, 1]] as any[])) {
         g.strokeStyle = `rgba(255,255,255,${al})`; g.lineWidth = wd;
         g.beginPath(); pts.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke();
       }
@@ -106,7 +106,7 @@ function bladeGeo(w, h, bend = 0.4, seg = 3) {
   return g;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const area = Array.isArray(options.area) ? options.area : [3, 3];
   const W = area[0] ?? 3, D = area[1] ?? 3;
   const kind = ['moss', 'fallen-petals', 'weeds-crack', 'dirt-patch'].includes(options.kind) ? options.kind : 'moss';
@@ -116,7 +116,7 @@ export function build(options = {}) {
 
   /** 羽化レイヤ：y ミリメートルで重ね、マスク違い＝輪郭が揃わない。
    *  面内回転（spin）で AABB が膨らまないよう w/k・d/k に縮める → area 指定を守れる */
-  function layer(y, color, mask, { map, alphaTest = 0.38, opacity, w = W, d = D, name = 'layer', rough = 1, sat = 1.02 } = {}) {
+  function layer(y, color, mask, { map, alphaTest = 0.38, opacity, w = W, d = D, name = 'layer', rough = 1, sat = 1.02 }: any = {}) {
     const square = Math.min(w, d) / Math.max(w, d) > 0.62;          // 帯状（亀裂・側溝）は回さない
     const spin = square ? rnd() * 0.6 : 0;
     const k = Math.abs(Math.cos(spin)) + Math.abs(Math.sin(spin));
@@ -130,7 +130,7 @@ export function build(options = {}) {
   }
   const scatter = (n, gen) => { const a = []; for (let i = 0; i < n; i++) a.push(gen()); return a; };
   /** inst で色を乗せる版（海量同质の葉・花弁・石。色阶は配列側で決める） */
-  const placeC = (arr, geo, mat, name, opts = {}) => {
+  const placeC = (arr, geo, mat, name, opts: any = {}) => {
     if (!arr.length) return;
     g.add(inst(geo, mat, arr.length, (i, d, r, col) => {
       const s = arr[i];

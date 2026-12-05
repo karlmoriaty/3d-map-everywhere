@@ -34,7 +34,7 @@ function cardGeo(w, h, bend = 0.14, segY = 3) {
 }
 
 /** 先細り枝：曲線に沿ってテーパー円柱を連結（各節が独立 Mesh・merge しない） */
-function limb(parent, pts, r0, r1, mat, { segs = 5, name = 'limb' } = {}) {
+function limb(parent, pts, r0, r1, mat, { segs = 5, name = 'limb' }: any = {}) {
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => V(p[0], p[1], p[2])), false, 'catmullrom', 0.4);
   for (let i = 0; i < segs; i++) {
     const t0 = i / segs, t1 = (i + 1) / segs;
@@ -52,7 +52,7 @@ function limb(parent, pts, r0, r1, mat, { segs = 5, name = 'limb' } = {}) {
   return curve;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = (options.seed ?? 7) | 0;
   const H = options.height ?? 4.2;                 // 樹高
   const CR = options.crown ?? 2.8;                 // 樹冠半径
@@ -159,7 +159,7 @@ export function build(options = {}) {
   const tipsDead = [];       // 枯れ梢
 
   /** 枝 1 本：計算途中でドームへ引き込む → 葉アンカーと枝先端がズレない */
-  function twig(from, dir, len, r0, level, parent, opts = {}) {
+  function twig(from, dir, len, r0, level, parent, opts: any = {}) {
     const d = dir.clone().normalize();
     const droop = opts.droop ?? (level >= 2 ? 0.30 : level === 1 ? -0.08 : -0.02);
     const mid = from.clone().addScaledVector(d, len * 0.52).add(V(0, len * 0.11 * (opts.up ?? 1), 0));
@@ -244,7 +244,7 @@ export function build(options = {}) {
   }
 
   /* ---------------- 枯れ梢（地上部に残す茶色い枝） ---------------- */
-  for (const p of tipsDead) {
+  for (const p of (tipsDead as any[])) {
     for (let k = 0; k < 3; k++) {
       const a = rnd() * 6.283;
       limb(crown, [
@@ -258,7 +258,7 @@ export function build(options = {}) {
   /* ---------------- 葉カード（階層別 inst・枚数は seed で決まる） ---------------- */
   const cards = [[], [], [], [], []];
   const put = (p, tier, s, rot) => cards[tier].push({ p, s, rot });
-  for (const an of anchors) {
+  for (const an of (anchors as any[])) {
     if (rnd() > 0.90) continue;                             // 透かし（樹冠に隙間）
     const hRel = (an.p.y + yFork) / Y_TOP;                  // 天端に近いほど明るい階層
     const axz = Math.hypot(an.p.x, an.p.z) / CR;
@@ -277,7 +277,7 @@ export function build(options = {}) {
       put(p, tier, range(rnd, 0.55, 1.15), V(range(rnd, -2.1, 2.1), rnd() * 6.283, range(rnd, -1.1, 1.1)));
     }
   }
-  for (const p of droopAnchors) {
+  for (const p of (droopAnchors as any[])) {
     const n = 4 + Math.round(rnd() * 3);
     for (let i = 0; i < n; i++) {
       const a = rnd() * 6.283, rr = Math.pow(rnd(), 0.6) * 0.2;

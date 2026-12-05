@@ -160,7 +160,7 @@ function leafGeo(len, wid, crinkle, seed) {
   return g;
 }
 /** PP トレイ（外殻＝押出＋内底・フチのロール） */
-function deliTray(parent, M, { w, d, h, mat, floor, y = 0, round = 0.012 }) {
+function deliTray(parent, M, { w, d, h, mat, floor = undefined, y = 0, round = 0.012 }: any = {}) {
   const T = grp('tray'); parent.add(T);
   const sh = shape((s) => {
     const hw = w / 2, hd = d / 2;
@@ -181,7 +181,7 @@ function deliTray(parent, M, { w, d, h, mat, floor, y = 0, round = 0.012 }) {
   inner.rotateX(-Math.PI / 2);
   T.add(noHull(mesh(inner, floor || mat, { pos: [0, y + h - 0.0022, 0], cast: false, receive: false })));
   // フチのroll（周回 4 本）
-  for (const [ox, oz, sx, sz] of [[0, -d / 2, w, 0.0032], [0, d / 2, w, 0.0032], [-w / 2, 0, 0.0032, d], [w / 2, 0, 0.0032, d]]) {
+  for (const [ox, oz, sx, sz] of ([[0, -d / 2, w, 0.0032], [0, d / 2, w, 0.0032], [-w / 2, 0, 0.0032, d], [w / 2, 0, 0.0032, d]] as any[])) {
     T.add(noHull(mesh(rbox(sx, 0.0022, sz, 0.001, 2), mat, { pos: [ox, y + h + bt * 2 + 0.0006, oz], cast: false })));
   }
   return T;
@@ -241,11 +241,11 @@ function vSalad(P, M, rnd, o) {
   const tom = mesh(blob(0.0135, 0.012, 0.0132, 0.05, 11, 0, 16, 12), M.tomato, { pos: [-0.032, base + 0.011, 0.014], name: 'tomato' });
   B.add(tom);
   B.add(noHull(mesh(circ(0.0125, 16), M.tomatoIn, { pos: [-0.032, base + 0.0225, 0.014], rot: [-90 * D2R, 0, 0], cast: false })));
-  for (const [x, z, a] of [[0.03, -0.02, 0.4], [0.044, 0.014, -0.7], [-0.01, -0.028, 1.1]]) {
+  for (const [x, z, a] of ([[0.03, -0.02, 0.4], [0.044, 0.014, -0.7], [-0.01, -0.028, 1.1]] as any[])) {
     B.add(noHull(mesh(cyl(0.0108, 0.0108, 0.0026, 16), M.cucumber, { pos: [x, base + 0.0105, z], rot: [a * 0.2, a, 0], cast: false })));
     B.add(noHull(mesh(cyl(0.0084, 0.0084, 0.0028, 14), M.cucumberIn, { pos: [x, base + 0.0105, z], rot: [a * 0.2, a, 0], cast: false })));
   }
-  for (const [x, z, ry] of [[0.012, 0.024, 0.3], [-0.022, -0.006, -0.6]]) {
+  for (const [x, z, ry] of ([[0.012, 0.024, 0.3], [-0.022, -0.006, -0.6]] as any[])) {
     // 玉子（1/4 巾切）
     const e = grp('egg'); B.add(e);
     e.position.set(x, base + 0.0095, z); e.rotation.set(0, ry, 0);
@@ -513,10 +513,10 @@ function vPotato(P, M, rnd, o) {
   priceLabel(P, M, { name: 'ポテトサラダ', price: 260, pos: [TW * 0.16, 0.0424, TD * 0.1], rot: [-Math.PI / 2, 0, -0.07], tone: '#6b5a2a' });
 }
 
-const VARIANTS = { salad: vSalad, karaage: vKaraage, hamburgu: vHamburgu, edamame: vEdamame, 'sushi-roll': vSushiRoll, potato: vPotato };
+const VARIANTS: any = { salad: vSalad, karaage: vKaraage, hamburgu: vHamburgu, edamame: vEdamame, 'sushi-roll': vSushiRoll, potato: vPotato };
 export const VARIANT_LIST = Object.keys(VARIANTS);
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = VARIANTS[options.variant] ? options.variant : 'salad';
   const seed = options.seed ?? 1;
   const rnd = rand(seed + variant.length * 19);

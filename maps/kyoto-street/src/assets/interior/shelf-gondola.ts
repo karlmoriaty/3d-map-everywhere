@@ -29,11 +29,11 @@ export const meta = {
 };
 
 const PI = Math.PI;
-const PRODUCTS = {
+const PRODUCTS: any = {
   bottle: P_BOTTLE, can: P_CAN, milk: P_MILK, chip: P_CHIP,
   candy: P_CANDY, snack: P_SNACK, bread: P_BREAD, cup: P_CUP,
 };
-const DIM = {};
+const DIM: any = {};
 for (const k in PRODUCTS) DIM[k] = (PRODUCTS[k].meta && PRODUCTS[k].meta.real) || [0.08, 0.12, 0.08];
 
 /* ---------- 寸法（米） ---------- */
@@ -84,7 +84,7 @@ const PLAN = [
 const EMPTY = [[3, 0, 1], [2, 1, 2]];
 
 /* --------------------------------------------------------- パンチング板纹理 */
-const _texMemo = new Map();
+const _texMemo = new Map<any, any>();
 function punchMaps(base = '#e0d9ca', step = 32, r = 6.4) {
   const key = `punch|${base}|${step}|${r}`;
   if (_texMemo.has(key)) return _texMemo.get(key);
@@ -269,7 +269,7 @@ function carcass(g, { len, tiers, deckY, mats, rnd, seed }) {
     dust(base, { w: 0.52, h: 0.038, pos: [range(rnd, -HW + 0.5, HW - 0.5), 0.036, s * 0.456], kind: 'dirt', color: '#5d574c', opacity: 0.5, seed: seed + s * 57, density: 1.4, spread: 0.03 });
     dust(base, { w: 0.22, h: 0.02, pos: [range(rnd, -HW + 0.3, HW - 0.3), 0.128, s * 0.452], rot: [-PI / 2, 0, 0], kind: 'dirt', color: '#8b8375', opacity: 0.35, seed: seed + s * 73, density: 1.8, spread: 0.02 });
   }
-  for (const [cx, cz] of [[HW - 0.012, 0.428], [-HW + 0.012, -0.428], [HW - 0.012, -0.428]]) {
+  for (const [cx, cz] of ([[HW - 0.012, 0.428], [-HW + 0.012, -0.428], [HW - 0.012, -0.428]] as any[])) {
     base.add(mesh(rbox(0.048, 0.088, 0.048, 0.014, 2), mats.alu, { pos: [cx, 0.084, cz], name: 'corner-guard' }));
   }
 
@@ -352,7 +352,7 @@ function shelfBoard(face, { len, tier, y, mats, rnd, seed }) {
 }
 
 /* --------------------------------------------------------------- build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const { len = 3.2, tiers = 5, bothSides = true, seed = 4711, density = 1 } = options;
   const back = Math.max(0.25, Math.min(0.9, 0.45 * density));   // 奥列の充足率（装配層で調整可）
   const rnd = rand(seed);
@@ -361,7 +361,7 @@ export function build(options = {}) {
   const faces = bothSides ? [1, -1] : [1];
 
   const pm = punchMaps();
-  const mats = {
+  const mats: any = {
     body: MAT.metalPaint(PAL.shelfBody, { worn: 0.5, repeat: 3 }),
     steel: MAT.metal('#b4b1aa', { worn: 0.65, repeat: 2 }),
     alu: MAT.metal('#cfd2d1', { worn: 0.3, dir: 'h', spec: 0.68, repeat: 3 }),
@@ -451,7 +451,7 @@ export function build(options = {}) {
           }
         } else {
           const spec = PLAN[t][f][i];
-          const opt = {
+          const opt: any = {
             x0, x1, y, seed: seed + t * 277 + i * 61 + f * 811, rnd, variants: spec.v,
           };
           const tall = DIM[spec.k][1] > 0.14;                       // 背の高い物は前面＋奥に在庫ケース

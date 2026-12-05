@@ -137,13 +137,13 @@ function tower(M, { x, z, h, seed, lean = 0 }) {
 }
 
 /* ================================================================== build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = (options.seed ?? 807) | 0;
   const rnd = rand(seed);
   const S = Math.max(12, options.span ?? 36);
   const g = grp('utility-background');
 
-  const M = {
+  const M: any = {
     towerSteel: MAT.metal('#9aa0a4', { worn: 0.66, repeat: 2, spec: 0.42 }),
     towerBolt: MAT.metal('#7f8286', { worn: 0.8, spec: 0.3 }),
     towerFnd: MAT.concrete({ base: '#b3ada0', repeat: 1, joints: 1 }),

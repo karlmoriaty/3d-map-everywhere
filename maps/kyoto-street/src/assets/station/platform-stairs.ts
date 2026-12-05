@@ -58,7 +58,7 @@ function signTex(jp, en) {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const steps = Math.max(3, Math.round(options.steps ?? 5));
   const width = options.width ?? 1.6;
   const rise = options.rise ?? 0.72;
@@ -181,7 +181,7 @@ export function build(options = {}) {
       hr.add(mesh(cyl(0.022, 0.026, hgt, 10), mSteel, { pos: [0, yTop + hgt / 2 - 0.04, z], name: 'hr-post' }));
       // 柱脚（ベースプレート + アンカー 2 本）
       hr.add(mesh(box(0.09, 0.014, 0.09), mIron, { pos: [0, yTop - 0.03, z], cast: false }));
-      for (const [ox, oz] of [[-0.03, -0.03], [0.03, 0.03]]) {
+      for (const [ox, oz] of ([[-0.03, -0.03], [0.03, 0.03]] as any[])) {
         hr.add(mesh(cyl(0.008, 0.009, 0.03, 6), mSteel, { pos: [ox, yTop - 0.012, z + oz], cast: false }));
       }
       weather(hr, { w: 0.06, h: 0.28, pos: [0.024, yTop + 0.24, z], kind: 'rust', color: '#7d4a2c', opacity: 0.55, seed: seed + i * 7 + (sx + 1) * 31, density: 1.7, spread: 0.03 });

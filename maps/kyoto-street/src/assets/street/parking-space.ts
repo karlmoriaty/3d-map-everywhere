@@ -57,7 +57,7 @@ function tireTex() {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const len = options.len ?? 5;
   const seed = options.seed ?? 88;
   const rnd = rand(seed);

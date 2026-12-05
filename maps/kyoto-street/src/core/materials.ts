@@ -4,13 +4,13 @@ import { toon, glow, physical } from './toon';
 import { TEX } from './textures';
 import { PAL } from './palette';
 
-const T = (o = {}) => ({ ...o });
+const T = (o: any = {}) => ({ ...o });
 /** 过滤 undefined：避免调用方传 {map:undefined} 覆盖预设默认值 */
-const clean = (o = {}) => { const r = {}; for (const k in o) if (o[k] !== undefined) r[k] = o[k]; return r; };
+const clean = (o: any = {}) => { const r = {}; for (const k in o) if (o[k] !== undefined) r[k] = o[k]; return r; };
 
 export const MAT = {
   /* ---------- 通用喷漆 / 塑料 ---------- */
-  paint: (color, o = {}) =>
+  paint: (color, o: any = {}) =>
     toon(
       T({
         color,
@@ -48,11 +48,11 @@ export const MAT = {
     ),
 
   /** 塑料（货架件、容器、外壳）：柔和窄高光 */
-  plastic: (color, o = {}) =>
+  plastic: (color, o: any = {}) =>
     MAT.paint(color, { spec: 0.3, specPower: 34, specCut: 0.2, sheen: 0.06, shadowAmt: 0.78, ...o }),
 
   /** 硬质塑胶（贩卖机面板、自行车挡泥板） */
-  hardPlastic: (color, o = {}) =>
+  hardPlastic: (color, o: any = {}) =>
     MAT.paint(color, {
       spec: 0.42,
       specPower: 70,
@@ -66,7 +66,7 @@ export const MAT = {
     }),
 
   /** 喷漆金属（车身、栏杆、铁皮）：细颗粒 + 磨损 */
-  metalPaint: (color, o = {}) => {
+  metalPaint: (color, o: any = {}) => {
     const wear = TEX.metal({ base: color, worn: o.worn ?? 0.5, repeat: o.repeat ?? 2 });
     return MAT.paint(o.base ?? color, {
       spec: 0.34,
@@ -83,7 +83,7 @@ export const MAT = {
   },
 
   /** 裸露金属 / 不锈钢（拉丝） */
-  metal: (color = '#b9bcc0', o = {}) => {
+  metal: (color = '#b9bcc0', o: any = {}) => {
     const t = TEX.metal({ base: color, dir: o.dir ?? 'v', worn: o.worn ?? 0.35, repeat: o.repeat ?? 1 });
     return MAT.paint(o.base ?? color, {
       spec: o.spec ?? 0.62,
@@ -102,10 +102,10 @@ export const MAT = {
       ...clean(o),
     });
   },
-  stainless: (o = {}) => MAT.metal('#c3c7cb', { worn: 0.4, repeat: 2, ...o }),
-  chrome: (o = {}) => MAT.metal('#dfe4e8', { spec: 0.85, specPower: 200, specCut: 0.07, sheen: 0.28, ...o }),
-  darkIron: (o = {}) => MAT.metal('#5b5f66', { spec: 0.4, sheen: 0.1, ...o }),
-  galvanized: (o = {}) =>
+  stainless: (o: any = {}) => MAT.metal('#c3c7cb', { worn: 0.4, repeat: 2, ...o }),
+  chrome: (o: any = {}) => MAT.metal('#dfe4e8', { spec: 0.85, specPower: 200, specCut: 0.07, sheen: 0.28, ...o }),
+  darkIron: (o: any = {}) => MAT.metal('#5b5f66', { spec: 0.4, sheen: 0.1, ...o }),
+  galvanized: (o: any = {}) =>
     MAT.paint('#a7adad', {
       map: TEX.metal({ base: '#a7adad', worn: 0.6, repeat: 2 }).map,
       normalMap: TEX.metal({ base: '#a7adad', worn: 0.6, repeat: 2 }).normalMap,
@@ -115,7 +115,7 @@ export const MAT = {
     }),
 
   /* ---------- 玻璃 / 液体 ---------- */
-  glass: (o = {}) =>
+  glass: (o: any = {}) =>
     physical({
       color: o.color ?? '#dceef2',
       transmission: o.transmission ?? 0.95,
@@ -137,7 +137,7 @@ export const MAT = {
       uv: o.uv,
     }),
   /** 卡通化薄玻璃（货架门小窗、展示罩）：省开销 */
-  glassLite: (o = {}) =>
+  glassLite: (o: any = {}) =>
     toon({
       color: o.color ?? '#dceef2',
       transparent: true,
@@ -154,7 +154,7 @@ export const MAT = {
       steps: 2,
       ...clean(o),
     }),
-  water: (o = {}) =>
+  water: (o: any = {}) =>
     toon({
       color: '#7fa9b8',
       transparent: true,
@@ -171,7 +171,7 @@ export const MAT = {
     }),
 
   /* ---------- 木 / 树皮 ---------- */
-  wood: (o = {}) => {
+  wood: (o: any = {}) => {
     const t = TEX.wood({ light: o.light ?? '#c9a878', dark: o.dark ?? '#8b6a45', knots: o.knots, repeat: o.repeat ?? 1 });
     return MAT.paint(o.base ?? o.light ?? '#c9a878', {
       map: t.map,
@@ -185,7 +185,7 @@ export const MAT = {
       ...clean(o),
     });
   },
-  bark: (o = {}) => {
+  bark: (o: any = {}) => {
     const base = o.base ?? PAL.trunk;
     const t = TEX.bark({ base, seed: o.seed ?? 1, repeat: o.repeat ?? 1 });
     return MAT.paint(base, {
@@ -205,7 +205,7 @@ export const MAT = {
   },
 
   /* ---------- 石 / 沥青 / 混凝土 ---------- */
-  asphalt: (o = {}) => {
+  asphalt: (o: any = {}) => {
     const t = TEX.asphalt({ tone: o.tone ?? 2, repeat: o.repeat ?? 4 });
     return MAT.paint(o.base ?? ['#8b8880', '#83807a', '#7a7772'][o.tone ?? 2], {
       map: t.map,
@@ -222,7 +222,7 @@ export const MAT = {
       ...clean(o),
     });
   },
-  concrete: (o = {}) => {
+  concrete: (o: any = {}) => {
     const base = o.base ?? PAL.concrete;
     const t = TEX.concrete({ base, repeat: o.repeat ?? 2, joints: o.joints, cracked: o.cracked });
     return MAT.paint(base, {
@@ -237,7 +237,7 @@ export const MAT = {
       ...clean(o),
     });
   },
-  paving: (o = {}) => {
+  paving: (o: any = {}) => {
     const t = TEX.paving({ color: o.color ?? PAL.sidewalk, mode: o.mode ?? 'block', cells: o.cells ?? 6, repeat: o.repeat ?? 2 });
     return MAT.paint(o.base ?? o.color ?? PAL.sidewalk, {
       map: t.map,
@@ -252,7 +252,7 @@ export const MAT = {
     });
   },
   /** 瓷砖（室内壁・关东煮柜台・腰壁）：贴图承载基色 */
-  tile: (o = {}) => {
+  tile: (o: any = {}) => {
     const t = TEX.tile({ color: o.color ?? '#eef2f0', n: o.n ?? 8, grout: o.grout, repeat: o.repeat ?? 1 });
     return MAT.paint(o.base ?? o.color ?? '#eef2f0', {
       map: t.map,
@@ -268,19 +268,19 @@ export const MAT = {
       ...clean(o),
     });
   },
-  stone: (o = {}) => MAT.paint(o.color ?? '#a8a29a', { map: TEX.concrete({ base: o.color ?? '#a8a29a', repeat: 1 }).map, spec: 0.08, shadowAmt: 0.9, ...o }),
-  ballast: (o = {}) => {
+  stone: (o: any = {}) => MAT.paint(o.color ?? '#a8a29a', { map: TEX.concrete({ base: o.color ?? '#a8a29a', repeat: 1 }).map, spec: 0.08, shadowAmt: 0.9, ...o }),
+  ballast: (o: any = {}) => {
     const t = TEX.ballast({ repeat: o.repeat ?? 8 });
     return MAT.paint(o.base ?? PAL.ballast, { map: t.map, normalMap: t.normalMap, normalScaleX: 2.2, normalScaleY: 2.2, spec: 0.1, shadowAmt: 0.95, ...o });
   },
-  tactile: (o = {}) => {
+  tactile: (o: any = {}) => {
     const t = TEX.tactile({ kind: o.kind ?? 'dot', base: PAL.tactile });
     // 決め色は PAL.tactile（黄色）側から寄越す。'#ffffff' を既定にすると、
     // flat モードは map を剥ぐので点字がただの白い四角になる
     // （`shots/y1/v-crossing.png` の踏切口の一列がそれだった）。
     return MAT.paint(o.base ?? PAL.tactile, { map: t.map, normalMap: t.normalMap, normalScaleX: 2.4, normalScaleY: 2.4, spec: 0.16, ...o });
   },
-  grass: (o = {}) => {
+  grass: (o: any = {}) => {
     const base = o.base ?? PAL.grass;
     const t = TEX.grass({ base, repeat: o.repeat ?? 6 });
     return MAT.paint(base, {
@@ -296,18 +296,18 @@ export const MAT = {
       ...clean(o),
     });
   },
-  roofTile: (o = {}) => {
+  roofTile: (o: any = {}) => {
     const base = o.base ?? PAL.minkaRoof;
     const t = TEX.roofTile({ base, repeat: o.repeat ?? 1 });
     return MAT.paint(base, { map: t.map, normalMap: t.normalMap, normalScaleX: 1.6, normalScaleY: 1.6, spec: 0.22, specPower: 70, ...o });
   },
-  corrugated: (o = {}) => {
+  corrugated: (o: any = {}) => {
     const t = TEX.corrugated({ base: o.base ?? '#9fa7a4', repeat: o.repeat ?? 1 });
     return MAT.paint(o.tintBase ?? o.base ?? '#9fa7a4', { map: t.map, normalMap: t.normalMap, normalScaleX: 1.2, normalScaleY: 1.2, spec: 0.3, ...o });
   },
 
   /* ---------- 纸 / 海报 / 布 ---------- */
-  paper: (o = {}) =>
+  paper: (o: any = {}) =>
     MAT.paint(o.color ?? '#f4efe1', {
       map: o.map || TEX.paper({ base: o.color ?? '#f4efe1' }).map,
       spec: 0.05,
@@ -317,9 +317,9 @@ export const MAT = {
       uv: o.uv,
       ...clean(o),
     }),
-  poster: (o = {}) =>
+  poster: (o: any = {}) =>
     MAT.paint('#ffffff', { map: o.map, graphic: true, spec: 0.12, specPower: 26, sheen: 0.02, shadowAmt: 0.7, steps: 2, ...o }),
-  fabric: (o = {}) => {
+  fabric: (o: any = {}) => {
     const t = TEX.fabric({ base: o.color ?? '#5d6470', repeat: o.repeat ?? 8 });
     return MAT.paint(o.base ?? o.color ?? '#5d6470', {
       map: t.map,
@@ -333,12 +333,12 @@ export const MAT = {
       ...clean(o),
     });
   },
-  rubber: (color = '#2f3238', o = {}) =>
+  rubber: (color = '#2f3238', o: any = {}) =>
     MAT.paint(color, { spec: 0.06, specPower: 10, specCut: 0.7, sheen: 0.01, shadowAmt: 0.98, steps: 2, ...o }),
 
   /* ---------- 樱花 / 叶 ---------- */
   /** 花瓣：半透 + 强边缘透光 */
-  petal: (o = {}) =>
+  petal: (o: any = {}) =>
     toon({
       color: [PAL.sakuraPetalPale, PAL.sakuraPetal, PAL.sakuraPetalDeep][o.tone ?? 0],
       map: o.map,
@@ -365,7 +365,7 @@ export const MAT = {
       sat: 1.0,
       ...clean(o),
     }),
-  leaf: (o = {}) =>
+  leaf: (o: any = {}) =>
     toon({
       color: o.color ?? PAL.leaf,
       map: o.map,
@@ -384,7 +384,7 @@ export const MAT = {
     }),
 
   /* ---------- 发光 / 灯具 ---------- */
-  bulb: (o = {}) =>
+  bulb: (o: any = {}) =>
     glow({
       color: o.color ?? '#fff4d8',
       map: o.map,
@@ -395,7 +395,7 @@ export const MAT = {
       uv: o.uv,
     }),
   /** 发光面（带三渲二壳的灯罩：略染色 + bloom 触发） */
-  lampShade: (o = {}) =>
+  lampShade: (o: any = {}) =>
     toon({
       color: o.color ?? '#fff6e2',
       emissive: o.emissive ?? '#ffdda6',
@@ -416,13 +416,13 @@ export const MAT = {
       uv: o.uv,
       ...clean(o),
     }),
-  screen: (o = {}) =>
+  screen: (o: any = {}) =>
     glow({ color: o.color ?? '#cfe6ff', map: o.map, graphic: true, uv: o.uv, toneMapped: o.toneMapped ?? true, transparent: o.transparent, opacity: o.opacity }),
-  ledOn: (color, o = {}) => glow({ color, ...o }),
-  ledOff: (color = '#2b2f33', o = {}) => MAT.paint(color, { spec: 0.05, shadowAmt: 1, steps: 2, ...o }),
+  ledOn: (color, o: any = {}) => glow({ color, ...o }),
+  ledOff: (color = '#2b2f33', o: any = {}) => MAT.paint(color, { spec: 0.05, shadowAmt: 1, steps: 2, ...o }),
 
   /* ---------- 路面标线 / 贴花 ---------- */
-  marking: (color = PAL.marking, o = {}) =>
+  marking: (color = PAL.marking, o: any = {}) =>
     MAT.paint(color, {
       map: o.map || TEX.concrete({ base: color, repeat: 3 }).map,
       spec: 0.14,
@@ -433,7 +433,7 @@ export const MAT = {
       ...clean(o),
     }),
   /** 贴花材质：锈斑 / 污渍 / 贴纸残片 / 青苔（浮于母面上） */
-  decal: (o = {}) =>
+  decal: (o: any = {}) =>
     new THREE.MeshBasicMaterial({
       map: o.map,
       color: new THREE.Color(o.color ?? '#ffffff'),
@@ -451,7 +451,7 @@ export const MAT = {
     }),
 
   /* ---------- 食物 / 商品 ---------- */
-  food: (o = {}) =>
+  food: (o: any = {}) =>
     MAT.paint(o.color ?? '#f0e2c8', {
       spec: o.spec ?? 0.28,
       specPower: 26,
@@ -463,10 +463,10 @@ export const MAT = {
       uv: o.uv,
       ...clean(o),
     }),
-  rice: (o = {}) => MAT.food({ color: '#faf6ec', spec: 0.34, specPower: 34, ...o }),
-  nori: (o = {}) => MAT.paint('#2f3a2c', { spec: 0.22, sheen: 0.05, map: TEX.paper({ base: '#2f3a2c' }).map, ...o }),
-  bread: (o = {}) => MAT.food({ color: '#d8a86a', ...o }),
-  liquidBottle: (o = {}) =>
+  rice: (o: any = {}) => MAT.food({ color: '#faf6ec', spec: 0.34, specPower: 34, ...o }),
+  nori: (o: any = {}) => MAT.paint('#2f3a2c', { spec: 0.22, sheen: 0.05, map: TEX.paper({ base: '#2f3a2c' }).map, ...o }),
+  bread: (o: any = {}) => MAT.food({ color: '#d8a86a', ...o }),
+  liquidBottle: (o: any = {}) =>
     physical({
       color: o.color ?? '#e8f4f6',
       transmission: 0.92,
@@ -477,7 +477,7 @@ export const MAT = {
       attenuationDistance: 0.6,
       envMapIntensity: 1.6,
     }),
-  canBody: (o = {}) => MAT.metal(o.color ?? '#cfd4d8', { spec: 0.8, specPower: 160, specCut: 0.1, ...o }),
+  canBody: (o: any = {}) => MAT.metal(o.color ?? '#cfd4d8', { spec: 0.8, specPower: 160, specCut: 0.1, ...o }),
 };
 
 export { toon, glow, physical, TEX, PAL };

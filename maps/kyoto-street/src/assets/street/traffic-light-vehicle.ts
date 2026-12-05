@@ -18,7 +18,7 @@ export const meta = {
 export const DEFAULT_OPTIONS = { seed: 12, faces: 2 };
 
 const D2R = Math.PI / 180;
-const LAMP_SPEC = {
+const LAMP_SPEC: any = {
   red: { color: '#a8564f', emissive: '#e2685e', base: PAL.storeBand3 },
   yellow: { color: '#ab9760', emissive: '#f2b23c', base: PAL.storeBand2 },
   green: { color: '#5f8f78', emissive: '#4fa37a', base: PAL.vendingGreen },
@@ -55,7 +55,7 @@ function faceTex(no) {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 12;
   const faces = Math.max(1, Math.min(4, options.faces ?? 2));
   const rnd = rand(seed);
@@ -157,7 +157,7 @@ export function build(options = {}) {
       const pwr = grp('power-box', { pos: [0, H + 1.12, 0.06] });
       pwr.add(mesh(rbox(0.19, 0.2, 0.14, 0.012, 2), MAT.metalPaint('#5a6360', { worn: 0.95, base: '#8a918d' }), { name: 'power-box' }));
       pwr.add(mesh(rbox(0.17, 0.05, 0.012, 0.004, 2), MAT.metal('#7f8683', { worn: 0.6 }), { pos: [0, 0.1, 0.07] })); // 屋根
-      for (const [sx, sy] of [[-0.07, 0.075], [0.07, 0.075], [-0.07, -0.075], [0.07, -0.075]]) {
+      for (const [sx, sy] of ([[-0.07, 0.075], [0.07, 0.075], [-0.07, -0.075], [0.07, -0.075]] as any[])) {
         pwr.add(mesh(cyl(0.006, 0.006, 0.008, 6), boltMat, { pos: [sx, sy, 0.072], rot: [90 * D2R, 0, 0] }));
       }
       pwr.add(mesh(cyl(0.012, 0.012, 0.16, 8), MAT.metal('#8f9497', { worn: 0.8 }), { pos: [0, -0.16, -0.02] }));

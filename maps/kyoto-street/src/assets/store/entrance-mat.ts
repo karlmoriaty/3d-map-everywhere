@@ -55,7 +55,7 @@ function shoeLineTex() {
   });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const W = options.w ?? 1.6;
   const D = options.d ?? 0.9;
   const seed = options.seed ?? 2024;

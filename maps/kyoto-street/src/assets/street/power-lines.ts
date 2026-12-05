@@ -50,7 +50,7 @@ export const meta = {
 export const DEFAULT_OPTIONS = { a: [-17.2, 6.3], b: [-13.9, 6.3], config: 'primary', sag: 0.6, seed: 5 };
 
 /* 各レベルの電気的・質感設定（黒ゴム被覆 / アルミ裸線 / 絶縁 低圧 の差） */
-const LEVEL_STYLE = {
+const LEVEL_STYLE: any = {
   primary: { r: 0.0165, sagK: 0.9, mat: 'insulated', color: shade(PAL.asphalt, 0.42), seg: 34 },   // 高圧：黒ゴム被覆 CVT
   secondary: { r: 0.0135, sagK: 1.0, mat: 'insulated', color: shade(PAL.asphalt, 0.5), seg: 30 },  // 低圧：絶縁（やや退色）
   neutral: { r: 0.011, sagK: 1.06, mat: 'bare', color: shade(PAL.railSteel, 1.05), seg: 28 },         // 中性線：アルミ裸線
@@ -69,7 +69,7 @@ function orient(obj, vec, axis = 'z') {
   return obj;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const a = options.a || [-17.2, 6.3];
   const b = options.b || [-13.9, 6.3];
   const config = options.config || 'primary';
@@ -130,7 +130,7 @@ export function build(options = {}) {
     : POLE_ANCHORS.levels.filter((l) => l.name !== 'service');
 
   let laid = 0;
-  for (const lv of levels) {
+  for (const lv of (levels as any[])) {
     const st = LEVEL_STYLE[lv.name];
     // 档距に応じてたるみを自適応（3 m なら僅か、14 m なら sagRef）
     const sag = clamp(sagRef * Math.pow(span / 14, 2) * st.sagK, 0.012, sagRef);
@@ -152,7 +152,7 @@ export function build(options = {}) {
       laid++;
       // ── 両端の金具（バンド・針金巻き・引き留め）── 必ず線が柱側へ向かって終端する
       const gap = Math.hypot(poleA[0] - A[0], poleA[2] - A[2]);
-      for (const [pole, P, sgn] of [[poleA, A, 1], [poleB, B, -1]]) {
+      for (const [pole, P, sgn] of ([[poleA, A, 1], [poleB, B, -1]] as any[])) {
         const dv = new THREE.Vector3(pole[0] - P[0], 0, pole[2] - P[2]);
         const towardPole = dv.lengthSq() > 1e-8 ? dv.normalize() : new THREE.Vector3(sgn * dx, 0, sgn * dz);
         // 線軸（杆から跨中へ抜ける方向）：バンド・針金巻きはこの軸に巻く

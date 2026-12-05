@@ -37,7 +37,7 @@ function tankSignTex() {
   return toTexture(cv, { repeat: 1 });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 96;
   const rnd = rand(seed);
   const g = grp('fire-hydrant');
@@ -59,14 +59,14 @@ export function build(options = {}) {
     ];
     hg.add(mesh(lathe(prof, 22), redMat, { name: 'hydrant-body', pos: [0, 0.06, 0] }));
     // 胴の帯リブ 2 本
-    for (const [ry, rw] of [[0.26, 0.016], [0.5, 0.013]]) hg.add(hoop(0.113, rw, redMat, { pos: [0, 0.06 + ry, 0], rot: [90 * D2R, 0, 0] }));
+    for (const [ry, rw] of ([[0.26, 0.016], [0.5, 0.013]] as any[])) hg.add(hoop(0.113, rw, redMat, { pos: [0, 0.06 + ry, 0], rot: [90 * D2R, 0, 0] }));
     // 側方放出口（大 1・小 2）：キャップとチェーン
     const outlets = [
       { a: 0, r: 0.056, len: 0.14, y: 0.24 },
       { a: Math.PI / 2, r: 0.042, len: 0.11, y: 0.34 },
       { a: -Math.PI / 2, r: 0.042, len: 0.11, y: 0.34 },
     ];
-    for (const o of outlets) {
+    for (const o of (outlets as any[])) {
       const dir = { x: Math.cos(o.a), z: Math.sin(o.a) };
       const og = grp('outlet', { pos: [dir.x * 0.1, 0.06 + o.y, dir.z * 0.1], rotY: -o.a / D2R });
       og.add(mesh(cyl(o.r, o.r * 1.06, o.len, 16), redMat, { pos: [0, 0, 0], rot: [90 * D2R, 0, 0], name: 'nozzle' }));
@@ -114,7 +114,7 @@ export function build(options = {}) {
     const plate = grp('plate', { pos: [0, 1.1, 0] });
     plate.add(mesh(rbox(0.4, 0.2, 0.014, 0.008, 2), MAT.metalPaint('#2f6b52', { worn: 0.75, base: '#3f7b60' }), { name: 'tank-sign' }));
     const st = tankSignTex();
-    for (const [sz, ry] of [[0.009, 0], [-0.009, Math.PI]]) {
+    for (const [sz, ry] of ([[0.009, 0], [-0.009, Math.PI]] as any[])) {
       const f = mesh(plane(0.378, 0.186), MAT.decal({ map: st, opacity: 1 }), { pos: [0, 0, sz], rot: [0, ry, 0], cast: false });
       f.userData.noOutline = true;
       plate.add(f);
@@ -146,7 +146,7 @@ export function build(options = {}) {
       const lid = grp('lid', { pos: [lx, 0.055, i ? 0.012 : -0.006], rot: i ? [0.012, 0, -0.014] : [0, 0, 0.006] });
       lid.add(mesh(rbox(0.62, 0.07, 0.68, 0.01, 2), MAT.concrete({ base: PAL.concrete, repeat: 2, cracked: true }), { name: 'tank-lid' }));
       // 持ち上げ穴 2 か所
-      for (const [hx, hz] of [[-0.2, 0.24], [0.2, -0.24]]) {
+      for (const [hx, hz] of ([[-0.2, 0.24], [0.2, -0.24]] as any[])) {
         lid.add(mesh(cyl(0.032, 0.032, 0.08, 12, true), MAT.paint('#4d5049', { steps: 2, side: THREE.DoubleSide, shadowAmt: 1 }), { pos: [hx, 0.002, hz] }));
         lid.add(hoop(0.034, 0.006, MAT.metal('#8b9092', { worn: 0.9 }), { pos: [hx, 0.038, hz], rot: [90 * D2R, 0, 0] }));
       }

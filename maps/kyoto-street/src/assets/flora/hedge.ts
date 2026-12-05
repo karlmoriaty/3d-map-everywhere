@@ -35,7 +35,7 @@ function cardGeo(w, h, bend = 0.06, segY = 2) {
 }
 /** 直枝（テーパー円柱を数珠つなぎ） */
 function stick(parent, from, to, r0, r1, mat, segs = 3, name = 'stick') {
-  const a = V(...from), b = V(...to);
+  const a = (V as any)(...from), b = (V as any)(...to);
   const dir = b.clone().sub(a);
   const len = dir.length();
   for (let i = 0; i < segs; i++) {
@@ -47,7 +47,7 @@ function stick(parent, from, to, r0, r1, mat, segs = 3, name = 'stick') {
   }
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = options.kind === 'box' ? 'box' : 'privet';
   const len = options.len ?? 3;
   const h = options.h ?? 0.75;

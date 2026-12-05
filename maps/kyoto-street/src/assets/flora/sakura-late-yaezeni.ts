@@ -65,7 +65,7 @@ function leafCardRaw(w, h, curl) {
  * 数十種に落ち、実体差は instance 側の scale（±20% 連続）がそのまま担うので見た目は不変。
  */
 const CARD_STEP = 0.01, CURL_STEP = 0.2;
-const cardCache = new Map();
+const cardCache = new Map<any, any>();
 function cardGeo(raw, w, h, curl) {
   const qw = Math.max(CARD_STEP, Math.round(w / CARD_STEP) * CARD_STEP);
   const qh = Math.max(CARD_STEP, Math.round(h / CARD_STEP) * CARD_STEP);
@@ -84,7 +84,7 @@ function cardGeo(raw, w, h, curl) {
 const petalCard = (w, h, curl) => cardGeo(petalCardRaw, w, h, curl);
 const leafCard = (w, h, curl) => cardGeo(leafCardRaw, w, h, curl);
 /** 花梗の単位形状：長さ 1 cm・太さ 0.5 mm 単位で共有（傾きはインスタンスの回転+縮で出す） */
-const stalkCache = new Map();
+const stalkCache = new Map<any, any>();
 function cachedStalk(L, r) {
   const qL = Math.max(0.01, Math.round(L / 0.01) * 0.01);
   const qR = Math.max(0.0005, Math.round(r / 0.0005) * 0.0005);
@@ -98,7 +98,7 @@ function cachedStalk(L, r) {
   return g;
 }
 /** 锥形曲线枝干 */
-function limbGeo(pts, r0, r1, o = {}) {
+function limbGeo(pts, r0, r1, o: any = {}) {
   const seg = o.seg ?? Math.max(10, (pts.length - 1) * 5);
   const radial = o.radial ?? 9;
   const flat = o.flat ?? 1;
@@ -253,7 +253,7 @@ function lenticelTexture(seed, dense = 1) {
 }
 
 /* ============================== 建模 ============================== */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 53;
   const height = options.height ?? 4.6;
   const spread = options.spread ?? 4.2;
@@ -555,7 +555,7 @@ export function build(options = {}) {
   }
 
   /** 花房：主球 + 副球 + 内層（八重の密な球）＋長梗で下垂 */
-  function blossom(host, p, r, tier, opts = {}) {
+  function blossom(host, p, r, tier, opts: any = {}) {
     if (spent.n >= budget) return null;
     spent.n++;
     const bg = grp('blossom', { pos: [p[0], p[1], p[2]] });
@@ -584,7 +584,7 @@ export function build(options = {}) {
     }
     if (!heads.length) heads.push({ host: bg, at: [0, 0, 0] });
     /* 各梗の先に二重の花球 */
-    for (const hd of heads) {
+    for (const hd of (heads as any[])) {
       const hr = r * range(cr, 0.46, 0.62);
       const hg = grp('blossom-sub', { pos: hd.at });
       hd.host.add(hg);
@@ -802,7 +802,7 @@ export function build(options = {}) {
     const dep = 0.44 + 0.56 * Math.pow(rnd(), 0.34);             // 殻の外側密＝「実った」冠
     const [px, y, pz] = domeAt(az, u, dep);
     let best = null, bd = 1e9;
-    for (const an of anchors) {
+    for (const an of (anchors as any[])) {
       const dx = an.ow[0] - px, dy = an.ow[1] - y, dz = an.ow[2] - pz;
       const d2 = (dx * dx + dy * dy + dz * dz) / (an.w * an.w);
       if (d2 < bd) { bd = d2; best = an; }

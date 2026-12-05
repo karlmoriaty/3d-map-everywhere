@@ -121,7 +121,7 @@ function plantPot(M, { x, z, r = 0.13, h = 0.19, kind = 'terracotta', seed = 1 }
 /* =============================================================================
  *  本構築
  * ===========================================================================*/
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = (options.seed ?? 803) | 0;
   const rnd = rand(seed);
   const L = Math.max(2.6, options.len ?? 5.2);
@@ -130,7 +130,7 @@ export function build(options = {}) {
   g.add(body);
 
   /* ---------------- 素材 ---------------- */
-  const M = {
+  const M: any = {
     plasterOld: MAT.concrete({ base: '#ddd4c0', repeat: 1, cracked: true, tint: '#f4ecd9', sat: 0.92 }),
     plasterShade: MAT.concrete({ base: '#cfc7b4', repeat: 1, cracked: true, sat: 0.88 }),
     base: MAT.concrete({ base: '#a9a496', repeat: 1, joints: 2, cracked: true }),
@@ -244,7 +244,7 @@ export function build(options = {}) {
   });
 
   // 布モルタルの帯（基礎と壁の取り合い水切）
-  for (const [bw, bd, x, z, ry] of [[L + 0.04, 0.024, 0, Z_F + 0.004, 0], [L + 0.04, 0.024, 0, Z_B - 0.004, 0], [sideLen + 0.04, 0.024, L / 2 + 0.004, 0, 90], [sideLen + 0.04, 0.024, -L / 2 - 0.004, 0, 90]]) {
+  for (const [bw, bd, x, z, ry] of ([[L + 0.04, 0.024, 0, Z_F + 0.004, 0], [L + 0.04, 0.024, 0, Z_B - 0.004, 0], [sideLen + 0.04, 0.024, L / 2 + 0.004, 0, 90], [sideLen + 0.04, 0.024, -L / 2 - 0.004, 0, 90]] as any[])) {
     body.add(mesh(box(rq(bw), 0.028, rq(bd)), M.concDark, { pos: [x, FND_TOP + 0.02, z], rot: [0, ry * Math.PI / 180, 0], name: 'wall-dampcourse' }));
   }
 
@@ -340,7 +340,7 @@ export function build(options = {}) {
   wallF.add(kuchi);
   const DW = 0.86, DH = 1.74, y0 = FND_TOP + 0.02;
   // 枠
-  for (const [dx, dy, bw, bh] of [[0, DH / 2 + 0.026, DW + 0.10, 0.052], [-(DW / 2 + 0.026), 0, 0.052, DH], [DW / 2 + 0.026, 0, 0.052, DH]]) {
+  for (const [dx, dy, bw, bh] of ([[0, DH / 2 + 0.026, DW + 0.10, 0.052], [-(DW / 2 + 0.026), 0, 0.052, DH], [DW / 2 + 0.026, 0, 0.052, DH]] as any[])) {
     kuchi.add(mesh(box(rq(bw), rq(bh), 0.075), M.aluDark, { pos: [dx, y0 + dy, 0.030], name: 'door-frame' }));
   }
   // 扉（アルミ框＋波芯、6 分だけ開けて隙間と暗がり）
@@ -396,7 +396,7 @@ export function build(options = {}) {
   const ago = grp('screen', { pos: [-0.10, 0, 0.10], rotY: 16 });
   kuchi.add(ago);
   ago.add(mesh(box(DW - 0.04, DH - 0.06, 0.010), M.meshFabric, { pos: [(DW - 0.04) / 2, y0 + (DH - 0.06) / 2, 0], name: 'screen-mesh' }));
-  for (const [dx, dy, bw, bh] of [[(DW - 0.04) / 2, y0 + DH - 0.07, DW - 0.04, 0.02], [(DW - 0.04) / 2, y0 + 0.01, DW - 0.04, 0.02], [0.01, y0 + (DH - 0.06) / 2, 0.02, DH - 0.06], [DW - 0.05, y0 + (DH - 0.06) / 2, 0.02, DH - 0.06]]) {
+  for (const [dx, dy, bw, bh] of ([[(DW - 0.04) / 2, y0 + DH - 0.07, DW - 0.04, 0.02], [(DW - 0.04) / 2, y0 + 0.01, DW - 0.04, 0.02], [0.01, y0 + (DH - 0.06) / 2, 0.02, DH - 0.06], [DW - 0.05, y0 + (DH - 0.06) / 2, 0.02, DH - 0.06]] as any[])) {
     ago.add(mesh(box(rq(bw), rq(bh), 0.018), M.aluDark, { pos: [dx, dy, 0.003], name: 'screen-frame' }));
   }
   ago.add(mesh(box(0.028, 0.09, 0.014), M.plasticDark ?? M.rubberMat, { pos: [DW - 0.07, y0 + DH * 0.52, 0.016], name: 'screen-pull' }));
@@ -405,7 +405,7 @@ export function build(options = {}) {
   const win = grp('win-kitchen', { pos: [0.62, 1.44, WT / 2] });
   wallF.add(win);
   const WW = 0.84, WH = 0.74;
-  for (const [dx, dy, bw, bh] of [[0, WH / 2 - 0.024, WW, 0.048], [0, -WH / 2 + 0.024, WW, 0.048], [-WW / 2 + 0.024, 0, 0.048, WH], [WW / 2 - 0.024, 0, 0.048, WH]]) {
+  for (const [dx, dy, bw, bh] of ([[0, WH / 2 - 0.024, WW, 0.048], [0, -WH / 2 + 0.024, WW, 0.048], [-WW / 2 + 0.024, 0, 0.048, WH], [WW / 2 - 0.024, 0, 0.048, WH]] as any[])) {
     win.add(mesh(box(rq(bw), rq(bh), 0.07), M.alu, { pos: [dx, dy, 0.026], name: 'win-frame' }));
   }
   win.add(mesh(box(0.03, WH - 0.10, 0.056), M.alu, { pos: [0.05, 0, 0.028], name: 'win-mullion' }));
@@ -507,7 +507,7 @@ export function build(options = {}) {
     const d = grp('shed-door', { pos: [dx, shedY + (wallH - 0.06) / 2 + 0.02, dz], rotY: s < 0 ? 0 : 4 });
     shed.add(d);
     d.add(mesh(box(doorW, wallH - 0.06, 0.018), s < 0 ? M.corrOld : M.corr, { name: 'door-skin' }));
-    for (const [ox, oy, bw, bh] of [[0, (wallH - 0.06) / 2 - 0.014, doorW, 0.028], [0, -(wallH - 0.06) / 2 + 0.014, doorW, 0.028], [-(doorW / 2 - 0.014), 0, 0.028, wallH - 0.06], [doorW / 2 - 0.014, 0, 0.028, wallH - 0.06]]) {
+    for (const [ox, oy, bw, bh] of ([[0, (wallH - 0.06) / 2 - 0.014, doorW, 0.028], [0, -(wallH - 0.06) / 2 + 0.014, doorW, 0.028], [-(doorW / 2 - 0.014), 0, 0.028, wallH - 0.06], [doorW / 2 - 0.014, 0, 0.028, wallH - 0.06]] as any[])) {
       d.add(mesh(box(rq(bw), rq(bh), 0.026), M.aluDark, { pos: [ox, oy, 0.004], name: 'door-frame' }));
     }
     // 下部通風格子
@@ -607,7 +607,7 @@ export function build(options = {}) {
     const pw = x1 - x0 - 0.05, cx = (x0 + x1) / 2;
     const panel = grp('mesh-panel', { pos: [cx, 0.98, Z_BND], rotY: i === 1 ? range(rnd, -1.5, 1.5) : 0 });
     mf.add(panel);
-    for (const [dx, dy, bw, bh] of [[0, 0.375, pw, 0.022], [0, -0.375, pw, 0.022], [-pw / 2 + 0.011, 0, 0.022, 0.75], [pw / 2 - 0.011, 0, 0.022, 0.75]]) {
+    for (const [dx, dy, bw, bh] of ([[0, 0.375, pw, 0.022], [0, -0.375, pw, 0.022], [-pw / 2 + 0.011, 0, 0.022, 0.75], [pw / 2 - 0.011, 0, 0.022, 0.75]] as any[])) {
       panel.add(mesh(box(rq(bw), rq(bh), 0.024), M.alu, { pos: [dx, dy, 0], name: 'panel-frame' }));
     }
     noOut(grill(panel, { w: pw - 0.04, h: 0.72, nx: Math.round(pw / 0.055), ny: 9, bar: 0.005, mat: M.alu, pos: [0, 0, 0] }));

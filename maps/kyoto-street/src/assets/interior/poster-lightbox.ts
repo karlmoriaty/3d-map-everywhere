@@ -115,7 +115,7 @@ function lightCase(w, h, seed, opts, dbl) {
   c.add(mesh(rbox(w, fw, depth, 0.006, 2), alu, { pos: [0, h / 2 - fw / 2, 0] }));
   c.add(mesh(rbox(w, fw, depth, 0.006, 2), alu, { pos: [0, -h / 2 + fw / 2, 0] }));
   for (const sx of [-1, 1]) c.add(mesh(rbox(fw, h - fw * 2, depth, 0.006, 2), alu, { pos: [sx * (w / 2 - fw / 2), 0, 0] }));
-  for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+  for (const [cx, cy] of ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as any[])) {
     c.add(noHull(mesh(rbox(fw + 0.004, fw + 0.004, depth + 0.006, 0.004, 2), aluDark, { pos: [cx * (w / 2 - fw / 2), cy * (h / 2 - fw / 2), 0], cast: false })));
     c.add(noHull(mesh(cyl(0.004, 0.004, 0.004, 8), MAT.metal('#6f7477', { spec: 0.6 }), { pos: [cx * (w / 2 - 0.012), cy * (h / 2 - 0.012), depth / 2 + 0.001], rot: [Math.PI / 2, 0, 0], cast: false })));
   }
@@ -145,7 +145,7 @@ function lightCase(w, h, seed, opts, dbl) {
   c.add(ac);
   decal(c, { map: yellowAcrylicTex(seed), w: w - fw * 1.4, h: h - fw * 1.4, pos: [0, 0, depth / 2 - 0.0025], opacity: 0.9, order: 1 });
   // ポスターの押さえクリップ 4 处
-  for (const [cx, cy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+  for (const [cx, cy] of ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as any[])) {
     c.add(noHull(mesh(box(0.02, 0.028, 0.008), aluDark, { pos: [cx * (w / 2 - fw - 0.016), cy * (h / 2 - fw - 0.02), depth / 2 - 0.012], cast: false })));
   }
   // 角めくれ（紙 1 枚浮く）
@@ -167,7 +167,7 @@ function lightCase(w, h, seed, opts, dbl) {
 }
 
 /* ================================ build ================================ */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 743;
   const rnd = rand(seed);
   const kind = ['wall', 'ceiling', 'shelf'].includes(options.kind) ? options.kind : 'wall';

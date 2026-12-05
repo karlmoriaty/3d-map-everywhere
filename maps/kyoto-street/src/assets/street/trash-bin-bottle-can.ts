@@ -17,7 +17,7 @@ export const meta = {
 
 const D2R = Math.PI / 180;
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
 
@@ -58,7 +58,7 @@ export function build(options = {}) {
   for (const sz of [-1, 1]) tray.add(mesh(box(W - 0.02, 0.026, 0.008), trayMat, { pos: [0, yTray + 0.012, sz * (hd - 0.014)] }));
   for (const sx of [-1, 1]) tray.add(mesh(box(0.008, 0.026, D - 0.036), trayMat, { pos: [sx * (hw - 0.014), yTray + 0.012, 0] }));
   // 排水穴（黒い开口に見せる小判）
-  for (const [x, z] of [[-0.12, -0.06], [0, 0.06], [0.12, -0.06], [-0.06, 0.10], [0.07, -0.11]]) {
+  for (const [x, z] of ([[-0.12, -0.06], [0, 0.06], [0.12, -0.06], [-0.06, 0.10], [0.07, -0.11]] as any[])) {
     tray.add(mesh(cyl(0.011, 0.011, 0.014, 10), MAT.paint('#2a2c2e', { steps: 2, shadowAmt: 1 }), { pos: [x, yTray - 0.006, z] }));
   }
   // 砂利（砕石＝インスタンス可）
@@ -137,7 +137,7 @@ export function build(options = {}) {
   g.add(stuff);
   const canMatA = MAT.canBody({ color: '#c94f45', map: TEX.drinkLabel({ name: 'サイダー', sub: 'SPARKLING', ml: '350ml', a: '#c94f45', b: '#f6efe0' }) });
   const canMatB = MAT.canBody({ color: '#3d76b4', map: TEX.drinkLabel({ name: '緑茶', sub: 'GREEN TEA', ml: '280ml', a: '#3d76b4', b: '#eef4ee' }) });
-  for (const [x, z, ry, mat] of [[-0.095, 0.045, 0.7, canMatA], [0.070, -0.055, -1.9, canMatB]]) {
+  for (const [x, z, ry, mat] of ([[-0.095, 0.045, 0.7, canMatA], [0.070, -0.055, -1.9, canMatB]] as any[])) {
     const can = grp('crushed-can');
     can.position.set(x, yTray + 0.026, z);
     can.rotation.set(74 * D2R, ry, range(rnd, -8, 8) * D2R);

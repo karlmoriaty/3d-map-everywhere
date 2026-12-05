@@ -18,7 +18,7 @@ export const VARIANTS = meta.variants;
 const W = 0.075, H = 0.055, D = 0.060;
 const FLAT = -0.66;                              // 底の平面化位置（単位球基準）
 
-const SPEC = {
+const SPEC: any = {
   salmon:   { rice: '#fbf7ee', k: 0.30, nori: [0.62, 0.24], film: true,  tilt: -0.11, topo: 'flake',  flake: '#e8766a', bump: 1.00, defect: 'loose' },
   kombu:    { rice: '#f7f2e4', k: 0.27, nori: [0.92, 0.34], film: false, tilt: -0.05, topo: 'none',   flake: '#2f3a2c', bump: 0.90, defect: 'torn' },
   tunamayo: { rice: '#f9f4e6', k: 0.33, nori: [0.56, 0.20], film: true,  tilt: -0.15, topo: 'dollop', flake: '#f0dcae', bump: 1.06, defect: 'creased' },
@@ -101,7 +101,7 @@ function frameGeo(w, d, r, t, h) {
 }
 
 /* ------------------------------------------------------------------ build */
-export function build(options = {}) {
+export function build(options: any = {}) {
   const seed = options.seed ?? 2024;
   const rnd = rand(seed);
   const key = String(options.variant ?? 'salmon');
@@ -114,7 +114,7 @@ export function build(options = {}) {
   const topPad = (sp.film ? 0.0020 : 0.0010) + (sp.topo === 'dollop' ? 0.0050 : 0)
     + (sp.topo === 'bonito' ? 0.0018 : 0) + (sp.topo === 'flake' ? 0.0006 : 0);
   const riceH = H - 0.0006 - (TRAY_H - 0.0016) - topPad;
-  const sh = makeSH(sp.k, riceH, M);
+  const sh: any = makeSH(sp.k, riceH, M);
   sh.bumpA = sp.bump;
 
   const g = grp('onigiri');

@@ -28,7 +28,7 @@ function arch(x, h, hw, r, mat, name, zoff = 0) {
   return mesh(tubeOf(pts, r, 26, 8), mat, { name });
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const bays = options.bays ?? 6;
   const seed = options.seed ?? 101;
   const rnd = rand(seed);
@@ -36,7 +36,7 @@ export function build(options = {}) {
 
   const DX = 0.62;                                   // 区画ピッチ（ハンドル干渉を避けるため左右交互に段違い）
   const span = bays * DX;
-  const M = {
+  const M: any = {
     pipe: MAT.galvanized({ repeat: 2.2, worn: 0.7 }),
     pipeDark: MAT.metal('#8d9295', { worn: 0.8, repeat: 2 }),
     weld: MAT.metal('#7d8285', { worn: 0.9 }),

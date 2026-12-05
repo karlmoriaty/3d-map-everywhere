@@ -22,7 +22,7 @@ import * as THREE from 'three';
 const TOL = 1e-6;
 
 /** 原型缓存：族键 → { geo, sx, sy, sz } 的构造信息 */
-const protos = new Map();
+const protos = new Map<any, any>();
 function proto(key, make) {
   let p = protos.get(key);
   if (!p) protos.set(key, (p = { geo: make(), key }));
@@ -98,7 +98,7 @@ const checked = new WeakMap();     // geometry → 计划（false = 不合格）
 function verify(g) {
   const hit = checked.get(g);
   if (hit !== undefined) return hit;
-  let out = false;
+  let out: any = false;
   const pl = planOf(g);
   const sc = pl && scaleOf(g);
   if (pl && sc && sc.every((v) => Number.isFinite(v) && v > 0)) {
@@ -115,7 +115,7 @@ function verify(g) {
         const names = Object.keys(g.attributes).sort();
         if (names.join(',') !== Object.keys(pg.attributes).sort().join(',')) ok = false;
         else {
-          for (const k of names) {
+          for (const k of (names as any[])) {
             if (k === 'position') continue;
             const x = g.attributes[k], y = pg.attributes[k];
             if (!sameArr(x.array, y.array, x.array.length)) { ok = false; break; }
@@ -134,7 +134,7 @@ function verify(g) {
  * 就地归一整棵子树。必须在 autoInstance / mergeInstances **之前**调用：
  * 分桶键用的是 geometry.uuid，晚了就来不及了。
  */
-const TOTAL = { meshes: 0, batches: 0, instances: 0, skipped: 0 };
+const TOTAL: any = { meshes: 0, batches: 0, instances: 0, skipped: 0 };
 
 export function unifyShapes(root) {
   const m4 = new THREE.Matrix4();
@@ -175,7 +175,7 @@ export function unifyShapesMaybe(root) {
 
 /** 归一后剩下的几何种类（交付指标：显存与启动上传量都跟着它走） */
 export function shapeCensus(root) {
-  const geos = new Set();
+  const geos = new Set<any>();
   let verts = 0;
   root.traverse((o) => {
     if (!o.isMesh || !o.geometry) return;

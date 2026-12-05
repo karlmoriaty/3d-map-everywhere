@@ -28,7 +28,7 @@ export function installGpuSway(engine, world) {
 
   /* ---------- 1. 骨骼槽：一个摆动组一格，静态世界矩阵当场烘好 ---------- */
   const groups = [];
-  const slot = new Map();
+  const slot = new Map<any, any>();
   world.traverse((n) => {
     if (!n.userData?.sway) return;
     slot.set(n, groups.length);
@@ -63,7 +63,7 @@ export function installGpuSway(engine, world) {
   };
 
   /* ---------- 3. 材质：同一份 spec 派生「带摆动补丁」的缓存变体 ---------- */
-  const variants = new Map();
+  const variants = new Map<any, any>();
   const swayMat = (m) => {
     if (variants.has(m.uuid)) return variants.get(m.uuid);
     const spec = m.userData && m.userData.spec;
@@ -78,7 +78,7 @@ export function installGpuSway(engine, world) {
     variants.set(m.uuid, v);
     return v;
   };
-  const depths = new Map();
+  const depths = new Map<any, any>();
   const swayDepth = (m) => {
     if (depths.has(m.uuid)) return depths.get(m.uuid);
     const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -96,7 +96,7 @@ export function installGpuSway(engine, world) {
   const treeOf = (o) => { let p = o; while (p.parent && p.parent !== world) p = p.parent; return p; };
   const im = new THREE.Matrix4();
   const col = new THREE.Color();
-  const buckets = new Map();
+  const buckets = new Map<any, any>();
   const take = [];
   world.traverse((n) => {
     if (!n.isInstancedMesh) return;

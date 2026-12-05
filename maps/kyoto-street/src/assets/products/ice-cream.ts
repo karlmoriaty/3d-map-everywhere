@@ -225,7 +225,7 @@ function vParfait(inner, M, rnd, o) {
     [0.033, 0.008, M.strawberry], [0.0418, 0.011, M.milkIce],
   ];
   const rAt = (y) => rB + (rT - rB) * Math.min(1, y / (hC * 0.86)) - 0.0016;
-  for (const [y, hh, mat] of layers) {
+  for (const [y, hh, mat] of (layers as any[])) {
     P.add(noHull(mesh(cyl(rAt(y + hh), rAt(y), hh, 22), mat, { pos: [0, y + hh / 2, 0], cast: false })));
     P.add(noHull(mesh(circ(rAt(y + hh), 20), mat, { pos: [0, y + hh + 0.0004, 0], rot: [-90 * D2R, 0, 0], cast: false, receive: false })));
   }
@@ -365,7 +365,7 @@ function vPopsicle(inner, M, rnd, o) {
   iceCrystals(K, (o.seed ?? 1) + 53, 5, 0.022);
 }
 
-const VARIANTS = { bar: vBar, cup: vCup, parfait: vParfait, mochi: vMochi, popsicle: vPopsicle, twin: vTwin };
+const VARIANTS: any = { bar: vBar, cup: vCup, parfait: vParfait, mochi: vMochi, popsicle: vPopsicle, twin: vTwin };
 export const VARIANT_LIST = Object.keys(VARIANTS);
 
 function seat(g, inner, scale) {
@@ -379,7 +379,7 @@ function seat(g, inner, scale) {
   return g;
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = options.variant && VARIANTS[options.variant] ? options.variant : 'bar';
   const seed = options.seed ?? 1;
   const rnd = rand(seed + variant.length * 71);

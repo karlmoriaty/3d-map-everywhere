@@ -33,7 +33,7 @@ function cardGeo(w, h, bend = 0.1, seg = 2) {
   return g;
 }
 /** 葉身（幅広の湾曲ブレード） */
-function bladeGeo(w, h, { bend = 0.35, taper = 0.35, twist = 0.3 } = {}) {
+function bladeGeo(w, h, { bend = 0.35, taper = 0.35, twist = 0.3 }: any = {}) {
   const g = new THREE.PlaneGeometry(w, h, 2, 6);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -47,7 +47,7 @@ function bladeGeo(w, h, { bend = 0.35, taper = 0.35, twist = 0.3 } = {}) {
   return g;
 }
 /** 花弁（扇形＋反り） */
-function petalGeo(w, h, { dome = 0.24, curl = 0.16 } = {}) {
+function petalGeo(w, h, { dome = 0.24, curl = 0.16 }: any = {}) {
   const g = new THREE.PlaneGeometry(w, h, 4, 4);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -75,7 +75,7 @@ function saucerGeo({ r = 0.115, h = 0.022 }) {
   ], 24);
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const kind = ['conifer', 'seasonal', 'bigpot'].includes(options.kind) ? options.kind : 'conifer';
   const seed = (options.seed ?? 17) | 0;
   const rnd = rand(seed);
@@ -100,7 +100,7 @@ export function build(options = {}) {
   const matDead = MAT.wood({ light: '#a08f70', dark: '#6a5b45', repeat: 1 });
   const matWater = MAT.water({ opacity: 0.5, color: '#8fa6a2' });
   const matLeafG = MAT.leaf({ color: '#e8f0d8', map: TEX.leafCluster({ base: PAL.leaf, seed: seed + 11 }), alphaTest: 0.44, shadowAmt: 0.8 });
-  const petalMat = (c, extra = {}) => MAT.paint(c, { steps: 3, spec: 0.14, specPower: 24, specCut: 0.45, sheen: 0.04, shadowAmt: 0.66, side: THREE.DoubleSide, rim: 0.22, rimColor: '#fff1f6', ...extra });
+  const petalMat = (c, extra: any = {}) => MAT.paint(c, { steps: 3, spec: 0.14, specPower: 24, specCut: 0.45, sheen: 0.04, shadowAmt: 0.66, side: THREE.DoubleSide, rim: 0.22, rimColor: '#fff1f6', ...extra });
 
   /** 名前札（木札＋針金） */
   function namePlate(text, sub, wdt = 0.115, hgt = 0.062, leg = 0.09) {
@@ -206,13 +206,13 @@ export function build(options = {}) {
     // 枝（5 床：下枝長く上床短く）
     const pads = [];
     const PAD = [[0.055, -0.6, 0.055, 0.16], [0.09, 2.4, 0.05, 0.19], [0.13, 4.0, -0.5, 0.145], [0.185, 1.1, -0.2, 0.11], [0.245, 3.4, 0.3, 0.085]];
-    for (const [yh, ang, tilt, ln] of PAD) {
+    for (const [yh, ang, tilt, ln] of (PAD as any[])) {
       const p0 = up.getPointAt(cl(yh / 0.29, 0, 1));
       const dir = V(Math.cos(ang) * Math.cos(tilt), Math.sin(tilt) * 0.55 + 0.15, Math.sin(ang) * Math.cos(tilt)).normalize();
       const pts = [p0, p0.clone().addScaledVector(dir, ln * 0.55).add(V(0, 0.012, 0)), p0.clone().addScaledVector(dir, ln)];
       const limbGeo = pts.map((p) => [p.x - p0.x, p.y - p0.y, p.z - p0.z]);
       for (let i = 0; i < 2; i++) {
-        const a = V(...limbGeo[i]), b = V(...limbGeo[i + 1]);
+        const a = (V as any)(...limbGeo[i]), b = (V as any)(...limbGeo[i + 1]);
         const dd = b.clone().sub(a);
         const seg = mesh(cyl(rq(0.006 - i * 0.0015), rq(0.0085 - i * 0.0015), rq(dd.length() * 1.15), 6), matPineBark, { pos: [p0.x + (a.x + b.x) / 2, p0.y + (a.y + b.y) / 2, p0.z + (a.z + b.z) / 2], name: 'pine-branch' });
         seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dd.normalize());
@@ -255,7 +255,7 @@ export function build(options = {}) {
       }, { name: 'pine-needle-' + ti }));
     });
     // 幹の支柱 2 本＋八ツ手縛り
-    for (const [sx, sz, tilt] of [[0.055, 0.03, -0.13], [-0.05, -0.045, 0.12]]) {
+    for (const [sx, sz, tilt] of ([[0.055, 0.03, -0.13], [-0.05, -0.045, 0.12]] as any[])) {
       const st = bambooStake(0.3, sx, sz, tilt);
       tree.add(st);
       tree.add(mesh(tor(0.02, 0.0035, 4, 9), matRope, { pos: [0.004, 0.14, 0], rot: [Math.PI / 2, 0, 0.3], name: 'tie-8z' }));
@@ -388,7 +388,7 @@ export function build(options = {}) {
     const matBark = MAT.bark({ base: '#6f5b49', seed: seed + 71, uv: { repeat: [1.4, 3] } });
     const stem = [[0, 0, 0], [0.03, 0.16, -0.02], [-0.02, 0.31, 0.03], [0.02, 0.42, -0.01]];
     for (let i = 0; i < stem.length - 1; i++) {
-      const a = V(...stem[i]), b = V(...stem[i + 1]);
+      const a = (V as any)(...stem[i]), b = (V as any)(...stem[i + 1]);
       const dd = b.clone().sub(a);
       const seg = mesh(cyl(rq(0.021 - i * 0.004), rq(0.028 - i * 0.004), rq(dd.length() * 1.1), 7), matBark, { pos: [a.x + dd.x / 2, a.y + dd.y / 2, a.z + dd.z / 2], name: 'shrub-trunk' });
       seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dd.normalize());
@@ -399,7 +399,7 @@ export function build(options = {}) {
       const a = (i / 7) * 6.283 + rnd() * 0.7;
       const el = range(rnd, 0.35, 0.95);
       const L = range(rnd, 0.1, 0.2);
-      const o = V(...stem[Math.min(stem.length - 1, 1 + (i % 3))]);
+      const o = (V as any)(...stem[Math.min(stem.length - 1, 1 + (i % 3))]);
       const dir = V(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el));
       const tip = o.clone().addScaledVector(dir, L);
       const dd = tip.clone().sub(o);

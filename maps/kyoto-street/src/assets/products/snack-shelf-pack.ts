@@ -139,10 +139,10 @@ function mats(o) {
 
 /* -------------------------------- 共通部品 -------------------------------- */
 /**  termoformed トレイ（フチ・内底・仕切り） */
-function tray(parent, { w, d, h, wall = 0.0016, mat, floorMat, y = 0 }) {
+function tray(parent, { w, d, h, wall = 0.0016, mat, floorMat = undefined, y = 0 }: any = {}) {
   const T = grp('tray'); parent.add(T);
   // フチ（厚みのあるリブ：4 本）
-  for (const [sx, len, ox, oz, rotY] of [[0, w, 0, d / 2 - wall / 2, 0], [0, w, 0, -(d / 2 - wall / 2), 0], [1, d, w / 2 - wall / 2, 0, 90], [1, d, -(w / 2 - wall / 2), 0, 90]]) {
+  for (const [sx, len, ox, oz, rotY] of ([[0, w, 0, d / 2 - wall / 2, 0], [0, w, 0, -(d / 2 - wall / 2), 0], [1, d, w / 2 - wall / 2, 0, 90], [1, d, -(w / 2 - wall / 2), 0, 90]] as any[])) {
     T.add(mesh(box(rotY ? wall : len, h, rotY ? len : wall), mat, { pos: [ox, y + h / 2, oz] }));
   }
   // 内底（一段薄くして奥行き感）
@@ -227,7 +227,7 @@ function vBoxsnack(P, M, rnd, o) {
       c.add(noHull(mesh(cyl(0.0026, 0.0026, 0.0012, 10), M.choc, { pos: [0.006, 0.0116, 0.002], cast: false })));
     } else {
       // どら焼き風（二枚の皮＋餡の覗き）
-      for (const [k, dy] of [[0, 0.0026], [1, 0.0092]]) {
+      for (const [k, dy] of ([[0, 0.0026], [1, 0.0092]] as any[])) {
         c.add(mesh(cyl(0.0155, 0.0148, 0.0048, 18), M.cakeCrumb(k ? '#d8a869' : '#c98f52'), { pos: [0, dy, 0], name: 'doraya' }));
       }
       c.add(noHull(mesh(cyl(0.0142, 0.0142, 0.0024, 18), M.cakeCrumb('#5b3a22'), { pos: [0, 0.0059, 0], cast: false })));
@@ -418,7 +418,7 @@ function vCookie(P, M, rnd, o) {
   // 缺陷：割れたビスケット 1 枚・フィルムの破れ穴
   const cracked = grp('crack'); P.add(cracked);
   cracked.position.set(W * 0.28, 0.02, -D * 0.18);
-  for (const [sx, rz] of [[-1, 6], [1, -5]]) {
+  for (const [sx, rz] of ([[-1, 6], [1, -5]] as any[])) {
     cracked.add(mesh(new THREE.CylinderGeometry(0.012, 0.0118, 0.0068, 14, 1, false, sx < 0 ? 0 : Math.PI, Math.PI), M.cakeCrumb('#d3a566'), { rot: [0, 0, 0], pos: [sx * 0.0022, 0, sx * 0.0016], scale: [1, 1, 0.9] }));
   }
   weather(tr, { w: 0.03, h: 0.014, pos: [-W * 0.3, 0.0084, D * 0.3], rot: [-90 * D2R, 0, 0], kind: 'chip', color: '#c9bda2', opacity: 0.4, seed: (o.seed ?? 1) + 19, spread: 0.0012 });
@@ -457,17 +457,17 @@ function vIce(P, M, rnd, o) {
   weather(P, { w: 0.02, h: 0.016, pos: [W * 0.4, 0.012, -D * 0.36], kind: 'dirt', color: '#8d8b80', opacity: 0.3, seed: (o.seed ?? 1) + 31, spread: 0.0014 });
 }
 
-const VARIANTS = { boxsnack: vBoxsnack, jelly: vJelly, pudding: vPudding, yogurt: vYogurt, cookie: vCookie, ice: vIce };
+const VARIANTS: any = { boxsnack: vBoxsnack, jelly: vJelly, pudding: vPudding, yogurt: vYogurt, cookie: vCookie, ice: vIce };
 export const VARIANT_LIST = Object.keys(VARIANTS);
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const variant = VARIANTS[options.variant] ? options.variant : 'boxsnack';
   const seed = options.seed ?? 1;
   const rnd = rand(seed + variant.length * 53);
   const g = grp(`snack-shelf-pack:${variant}`);
   const inner = grp('body');
   const M = mats(options);
-  M.vanillaIce = MAT.food({ color: '#f2ead8', spec: 0.5, specPower: 40, shadowAmt: 0.6, tint: options.tint });
+  (M as any).vanillaIce = MAT.food({ color: '#f2ead8', spec: 0.5, specPower: 40, shadowAmt: 0.6, tint: options.tint });
   g.userData.variant = variant;
   g.userData.real = meta.real;
   VARIANTS[variant](inner, M, rnd, { seed, pack: options.pack, tint: options.tint });

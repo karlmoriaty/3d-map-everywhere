@@ -57,7 +57,7 @@ function crosswalk(g, { x0, x1, z0, z1, axis, bars = 11, worn = 0.5, seed = 1 })
   }
 }
 
-export function build(options = {}) {
+export function build(options: any = {}) {
   const g = grp('crosswalk');
 
   // ① 東西道路の横断歩道（店舗前 → 角地）
