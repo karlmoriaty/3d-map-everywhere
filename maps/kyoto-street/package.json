@@ -6,14 +6,13 @@
   "description": "Modular Three.js miniature diorama: Japanese rural station corner + convenience store, spring daytime toon render",
   "scripts": {
     "dev": "vite",
-    "build": "node ../../scripts/keep-dist.mjs",
+    "build": "vite build",
     "preview": "vite preview",
     "check": "node tools/check-assets.mjs",
     "check:placed": "node tools/check-placed.mjs",
     "check:floor": "node tools/floor-plan.mjs",
     "check:boot": "node tools/boot-check.mjs",
-    "perf": "node tools/perf.mjs",
-    "build:source": "vite build"
+    "perf": "node tools/perf.mjs"
   },
   "dependencies": {
     "three": "^0.186.0"

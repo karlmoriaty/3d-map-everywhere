@@ -5,10 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node ../../scripts/keep-dist.mjs",
+    "build": "tsc --noEmit && vite build",
     "build:wall": "tsc --noEmit && vite build --config vite.config.wall.ts",
-    "preview": "vite preview",
-    "build:source": "tsc --noEmit && vite build"
+    "preview": "vite preview"
   },
   "dependencies": {
     "three": "^0.172.0"
