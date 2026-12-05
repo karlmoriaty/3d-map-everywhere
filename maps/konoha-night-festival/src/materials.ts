@@ -6,7 +6,7 @@ const SIGN_KEYS = ['gate_a', 'gate_n', 'shinobi', 'shinobi_white', 'fire', 'fire
 const THIN_SURFACES = new Set(['tile', 'tileRed', 'weatherTin', 'greenTin', 'blueTin', 'noren', 'navyCloth', 'flag']);
 const ATLAS_FILES = ['surface_albedo.png', 'light_day.png', 'light_dusk.png', 'light_ao.png'];
 const CYCLES_ENCODED_RANGE = 2.25;
-const BAKED_LIGHT_SCALE = { day: .27, dusk: .32 };
+const BAKED_LIGHT_SCALE: any = { day: .27, dusk: .32 };
 const DETAIL_MAPS = new Set(['soil', 'school']);
 
 function nativeOptions() {
@@ -29,7 +29,7 @@ export class MaterialLibrary {
   async prepare() {
     const loader = new THREE.TextureLoader();
     const requirements = new Map();
-    for (const spec of Object.values(palette)) {
+    for (const spec of Object.values(palette) as any[]) {
       if (spec.map) requirements.set(spec.map + '_diff.jpg', true);
       if (spec.normal) requirements.set(spec.map + '_nor_gl.jpg', false);
       if (spec.file) requirements.set(spec.file, true);

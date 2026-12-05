@@ -6,7 +6,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SUN } from './blueprint';
 import { WarmBloom } from './warm_bloom';
 
-const Film = {
+const Film: any = {
   name: 'Color Grading ShaderPass',
   uniforms: {
     tDiffuse: { value: null },

@@ -78,7 +78,7 @@ export class Kit {
     this.lots = [];
   }
 
-  add(key, geometry, opts = {}) {
+  add(key, geometry, opts: any = {}) {
     const units = this.materialLibrary.tile(key);
     if (opts.repeat) resizeUV(geometry, [opts.repeat[0] / units, opts.repeat[1] / units], opts.offset);
     attachAttributes(geometry, opts.shade, opts.floor, opts.crown);
@@ -89,7 +89,7 @@ export class Kit {
     return geometry;
   }
 
-  mesh(key, geometry, opts = {}) {
+  mesh(key, geometry, opts: any = {}) {
     const mesh = new THREE.Mesh(geometry, this.materialLibrary.material(key, false, false, false));
     mesh.receiveShadow = true;
     if (opts.name) mesh.name = opts.name;
@@ -99,7 +99,7 @@ export class Kit {
     return mesh;
   }
 
-  box(key, p, size, yaw = 0, opts = {}) {
+  box(key, p, size, yaw = 0, opts: any = {}) {
     const [w, h, d] = size;
     const g = new THREE.BoxGeometry(w, h, d, 1, Math.min(16, Math.ceil(h / 1.2)), 1);
     const tile = this.materialLibrary.tile(key);
@@ -118,7 +118,7 @@ export class Kit {
     return g;
   }
 
-  plate(key, p, size, yaw = 0, opts = {}) {
+  plate(key, p, size, yaw = 0, opts: any = {}) {
     const [w, h] = size;
     const g = new THREE.PlaneGeometry(w, h, 1, Math.min(16, Math.ceil(h / .8)));
     g.rotateY(yaw);
@@ -126,7 +126,7 @@ export class Kit {
     return this.add(key, g, { ...opts, repeat: opts.fullMap ? null : size });
   }
 
-  upright(key, p, radius, height, opts = {}) {
+  upright(key, p, radius, height, opts: any = {}) {
     const g = new THREE.CylinderGeometry(opts.top ?? radius, radius, height, opts.sides ?? 32,
       Math.min(18, Math.ceil(height / .65)), opts.open ?? false);
     if (opts.receive && !opts.open) throw new Error('Use a separate cap for lightmapped cylinders');
@@ -146,7 +146,7 @@ export class Kit {
     return g;
   }
 
-  pipe(key, a, b, r, rt = r, opts = {}) {
+  pipe(key, a, b, r, rt = r, opts: any = {}) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     return this.add(key, pipeBetween(a, b, r, rt, opts.sides ?? 8),
       { ...opts, repeat: [Math.PI * 2 * r, len] });
@@ -165,13 +165,13 @@ export class Kit {
     return object;
   }
 
-  block(p, size, yaw = 0, opts = {}) {
+  block(p, size, yaw = 0, opts: any = {}) {
     const [x, y, z] = p;
     const [w, h, d] = size;
     this.blocks.push({ x, y, z, w, h, d, yaw, c: Math.cos(yaw), s: Math.sin(yaw), ...opts });
   }
 
-  stamp(key, pattern, geo, p, scale, rotation, color = neutral, opts = {}) {
+  stamp(key, pattern, geo, p, scale, rotation, color = neutral, opts: any = {}) {
     const cx = Math.floor(p[0] / (opts.cell ?? 105)), cz = Math.floor(p[2] / (opts.cell ?? 105));
     const cast = Boolean(opts.cast);
     const id = key + '|' + pattern + '|' + cx + '|' + cz + '|' + cast;
@@ -189,7 +189,7 @@ export class Kit {
     batch.colors.push(color.isColor ? color.clone() : new THREE.Color(color));
   }
 
-  instBox(key, p, size, yaw, shade = neutral, opts) {
+  instBox(key, p, size, yaw = undefined, shade = neutral, opts = undefined) {
     this.stamp(key, 'box', boxUnit, p, size, [0, yaw, 0], shade, opts);
   }
 
@@ -197,7 +197,7 @@ export class Kit {
     this.stamp(key, 'fragment', ballUnit, p, size, rotation, shade, opts);
   }
 
-  instPipe(key, a, b, radius, sides = 6, color = neutral, opts) {
+  instPipe(key, a, b, radius, sides = 6, color = neutral, opts = undefined) {
     const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b);
     const direction = q.clone().sub(p);
     const len = direction.length();
@@ -304,35 +304,35 @@ export class Facade {
     };
   }
 
-  box(key, p, size, opts = {}) {
-    return this.kit.box(key, this.at(...p), size, this.yaw + (opts.yaw ?? 0), this.base(opts));
+  box(key, p, size, opts: any = {}) {
+    return this.kit.box(key, this.at(p[0], p[1], p[2]), size, this.yaw + (opts.yaw ?? 0), this.base(opts));
   }
 
-  plate(key, p, size, opts = {}) {
-    return this.kit.plate(key, this.at(...p), size, this.yaw + (opts.yaw ?? 0), this.base(opts));
+  plate(key, p, size, opts: any = {}) {
+    return this.kit.plate(key, this.at(p[0], p[1], p[2]), size, this.yaw + (opts.yaw ?? 0), this.base(opts));
   }
 
   decal(key, p, size, yaw = 0) {
-    return this.kit.decal(key, this.at(...p), size, this.yaw + yaw);
+    return this.kit.decal(key, this.at(p[0], p[1], p[2]), size, this.yaw + yaw);
   }
 
-  upright(key, p, r, h, opts = {}) {
-    return this.kit.upright(key, this.at(...p), r, h, this.base({ ...opts, yaw: this.yaw + (opts.yaw ?? 0) }));
+  upright(key, p, r, h, opts: any = {}) {
+    return this.kit.upright(key, this.at(p[0], p[1], p[2]), r, h, this.base({ ...opts, yaw: this.yaw + (opts.yaw ?? 0) }));
   }
 
-  pipe(key, a, b, r, rt = r, opts = {}) {
-    return this.kit.pipe(key, this.at(...a), this.at(...b), r, rt, this.base(opts));
+  pipe(key, a, b, r, rt = r, opts: any = {}) {
+    return this.kit.pipe(key, this.at(a[0], a[1], a[2]), this.at(b[0], b[1], b[2]), r, rt, this.base(opts));
   }
 
-  instPipe(key, a, b, r, sides, color, opts) {
-    this.kit.instPipe(key, this.at(...a), this.at(...b), r, sides, color, opts);
+  instPipe(key, a, b, r, sides = 6, color = neutral, opts = undefined) {
+    this.kit.instPipe(key, this.at(a[0], a[1], a[2]), this.at(b[0], b[1], b[2]), r, sides, color, opts);
   }
 
-  instBox(key, p, size, yaw = 0, shade, opts) {
-    this.kit.instBox(key, this.at(...p), size, this.yaw + yaw, shade, opts);
+  instBox(key, p, size, yaw = 0, shade = neutral, opts = undefined) {
+    this.kit.instBox(key, this.at(p[0], p[1], p[2]), size, this.yaw + yaw, shade, opts);
   }
 
-  geometry(key, geometry, opts = {}) {
+  geometry(key, geometry, opts: any = {}) {
     geometry.rotateY(this.yaw).translate(...this.origin);
     return this.kit.add(key, geometry, this.base(opts));
   }

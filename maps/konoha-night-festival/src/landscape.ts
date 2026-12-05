@@ -12,7 +12,7 @@ function grid(x0, x1, z0, z1, step, lift, line = u => u) {
   for (let j = 0; j <= rows; j++) {
     const z = THREE.MathUtils.lerp(z0, z1, j / rows);
     for (let i = 0; i <= columns; i++) {
-      const x = line(THREE.MathUtils.lerp(x0, x1, i / columns), z);
+      const x = (line as any)(THREE.MathUtils.lerp(x0, x1, i / columns), z);
       positions.push(x, getLandY(x, z) + lift, z);
       uvs.push(x / 3.2, -z / 3.2);
       if (i < columns && j < rows) {
@@ -51,7 +51,7 @@ export function buildGround(kit) {
     } });
   }
   function paved(name, area, center = undefined, lift = -.011) {
-    kit.add('soil', grid(...area, .43, lift, center), {
+    kit.add('soil', (grid as any)(...area, .43, lift, center), {
       name, shade: (x, y, z, color) => {
         const macro = noise(x * .28, z * .11), grain = noise(x * 1.15, z * 1.05);
         const lateral = Math.abs(x - (z > 44 ? gateRoadCenter(z) : streetCenter(z)));

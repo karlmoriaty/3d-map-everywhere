@@ -207,7 +207,7 @@ export function makeControls(canvas, camera, kit, hero, ui, video) {
     if (code === 'KeyM' && !event.repeat) { toggleMode(); return; }
     if (code === 'Escape' && mode === 'opening') { endOpening(true); return; }
     if (mode !== 'walk' || (!WALK_KEYS.has(code) && code !== 'KeyE') ||
-        (code === 'Space' && event.target?.matches?.('button:focus'))) return;
+        (code === 'Space' && (event.target as Element)?.matches?.('button:focus'))) return;
     event.preventDefault();
     if (code === 'KeyE') {
       if (!event.repeat && currentSpot) {

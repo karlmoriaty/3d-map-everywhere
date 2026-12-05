@@ -21,7 +21,7 @@ export function fitsFootprint(site, x, z, padding = 0) {
 export function landmarkLayout(manifest) {
   const random = rng(172101);
   const places = [], streets = [], slopes = [], rows = [], pines = [];
-  function place(key, id, position, scale, options = {}) {
+  function place(key, id, position, scale, options: any = {}) {
     const { bounds } = manifest[key];
     const site = {
       key, id, position, scale, yaw: 0, cast: true, terrain: true, ...options,
@@ -96,7 +96,7 @@ export function landmarkLayout(manifest) {
 
   const buildings = places.slice();
   const colors = ['#9CAFC0', '#8DAEB0', '#8195B3', '#9DB9B5', '#AEC3CD'];
-  function tree(x, z, h, options = {}) {
+  function tree(x, z, h, options: any = {}) {
     const yaw = options.yaw ?? random() * TAU;
     let rootY = getLandY(x, z) - .10;
     if (options.category !== 'academy') {

@@ -160,7 +160,7 @@ function fillMansion(kit, site) {
 }
 
 function addAcademyDetails(kit, academy, tree) {
-  const f = new Facade(kit, ...academy.position, academy.yaw);
+  const f = new Facade(kit, academy.position[0], academy.position[1], academy.position[2], academy.yaw);
   const h = academy.height, fascia = h * .324;
   const plaqueY = h * .299;
   for (const x of [-.46, .46]) {
@@ -222,7 +222,7 @@ export function buildLandmarks(kit, manifest) {
   billboard(f, 0, 1.46, .036, 2.74, 1.39, 'notice');
   for (const x of [-1.18, 1.18]) f.box('wood', [x, .79, 0], [.15, 1.62, .15], { cast: true });
   kit.block([-11.22, HALL.y + 1.05, -48.1], [2.75, 2.20, .26], .10, { tag: 'noticeboard', noCamera: true });
-  const r = new Facade(kit, ...ramen.position, ramen.yaw);
+  const r = new Facade(kit, ramen.position[0], ramen.position[1], ramen.position[2], ramen.yaw);
   bakedScreen(kit, r, 'ichiraku_kitchen_screen', 0, ramen.height * .222, ramen.depth * .36, 2.55, .54);
   for (const site of layout.places.filter(p => p.key === 'anime_tree' && p.category !== 'slope' && p.category !== 'ridge')) {
     const ground = site.position[1];
@@ -634,7 +634,7 @@ export function mountLandmarks(kit, models, baked) {
 export function landmarkInfo(kit, manifest) {
   const { places, streets, slopes } = kit.layout;
   return {
-    assets: [...new Set(places.map(site => site.key))].map(key => ({ key, ...manifest[key] })),
+    assets: [...new Set(places.map((site: any) => site.key))].map((key: any) => ({ key, ...manifest[key as string] })),
     rows: kit.layout.rows.map(row => row.flat().length),
     storefronts: streets.length,
     cylinders: streets.filter(site => site.cylinder).length,

@@ -111,7 +111,7 @@ async function main() {
     draw(now);
     if (!ready) {
       ready = true;
-      window.__qaReady = true;
+      (window as any).__qaReady = true;
       $('loading').hidden = true;
     }
     requestAnimationFrame(update);
@@ -132,12 +132,12 @@ async function main() {
     return image;
   }
 
-  window.__konoha = {
+  (window as any).__konoha = {
     replayOpening: controls.startOpening, bindFestivalVideo: video.bind, captureSeed,
     reloadModels: swaps.reloadModels, bindVideo: swaps.bindVideo, paintInfo: inspect,
   };
   if (qa) {
-    window.__konoha.qa = {
+    (window as any).__konoha.qa = {
       cameras: CAMERAS, getStreetY, getLandY, ramen: RAMEN, geometry,
       beginTiming: () => { frames.length = 0; },
       freeze: value => { frozenTime = value; },

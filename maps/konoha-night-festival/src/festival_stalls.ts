@@ -39,7 +39,7 @@ const SIGN_SPECS = [
 ];
 
 export function getShopSigns(places) {
-  const byId = new Map(places.map(site => [site.id, site]));
+  const byId = new Map<any, any>(places.map((site: any) => [site.id, site]));
   const signs = [];
   for (const spec of SIGN_SPECS) {
     const host = byId.get(spec.rowId);

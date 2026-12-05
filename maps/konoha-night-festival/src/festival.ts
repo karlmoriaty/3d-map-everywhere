@@ -313,11 +313,12 @@ export function lightFestival(kit) {
     point(color, (lamp.kind === 'garden' ? 4.8 : lamp.kind === 'sakura' ? 42 : 14.5) * scale,
       lamp.kind === 'garden' ? 4.5 : lamp.kind === 'sakura' ? 12.5 : 10.5, lamp.position);
   }
-  for (const [x, y, z, color, power] of [[-27, 32, -108, '#A9C8F2', 2900], [41, 29, -108, '#D5E2F5', 1450]]) {
+  for (const [x, y, z, color, power] of ([[-27, 32, -108, '#A9C8F2', 2900], [41, 29, -108, '#D5E2F5', 1450]] as any[])) {
     const light = new THREE.SpotLight(color, power, 145, .63, .98, 2);
     light.position.set(x, y, z);
-    light.target.position.set(CLIFF.x + x * .52, 54, CLIFF.z + 25);
-    scene.add(light, light.target);
+    light.target.position.set((CLIFF as any).x + x * .52, 54, (CLIFF as any).z + 25);
+    scene.add(light);
+    scene.add(light.target);
   }
 
   if (kit.useBakedStage) return;

@@ -4,7 +4,7 @@ import { assetUrl } from './asset-url';
 
 const NINJA_FILE = 'ninja_hero.glb';
 const TRANSITION = .2;
-const MOTION = { Idle: /idle|stand/i, Walk: /walk/i, Run: /run|sprint/i, Jump: /jump|air/i };
+const MOTION: any = { Idle: /idle|stand/i, Walk: /walk/i, Run: /run|sprint/i, Jump: /jump|air/i };
 const HERO_COLOR_COOL = new THREE.Color('#DCE6F5');
 const HERO_COLOR_WARM = new THREE.Color('#FFE4C2');
 const HERO_EMISSIVE_COOL = new THREE.Color('#6E8BB8');
@@ -21,14 +21,14 @@ function syncHeroTone(slot) {
 }
 
 function release(scene) {
-  const geometries = new Set(), materials = new Set(), textures = new Set(), skeletons = new Set();
+  const geometries = new Set<any>(), materials = new Set<any>(), textures = new Set<any>(), skeletons = new Set<any>();
   scene.traverse(child => {
     if (!child.isMesh) return;
     geometries.add(child.geometry);
     if (child.isSkinnedMesh) skeletons.add(child.skeleton);
     for (const material of [].concat(child.material)) {
       materials.add(material);
-      for (const [key, v] of Object.entries(material)) if (key !== 'envMap' && v?.isTexture) textures.add(v);
+      for (const [key, v] of Object.entries(material as any) as [string, any][]) if (key !== 'envMap' && v?.isTexture) textures.add(v);
     }
   });
   geometries.forEach(g => g.dispose());
@@ -42,7 +42,7 @@ export function makeSwaps(kit, hero, loader) {
   const originalMaterials = new Map([...screens].map(([k, m]) => [k, m.material]));
   const videos = new Map();
   const pendingVideos = new Map();
-  const roles = new Map([['hero', { anchor: hero.root, isHero: true }],
+  const roles = new Map<any, any>([['hero', { anchor: hero.root, isHero: true }],
     ['hokage_rock', { anchor: kit.cliff.anchor }]]);
   let activeModelRevision = 0;
 
@@ -92,7 +92,7 @@ export function makeSwaps(kit, hero, loader) {
       if (model.animations.length) {
         slot.mixer = new THREE.AnimationMixer(slot.model);
         const idle = model.animations.find(clip => MOTION.Idle.test(clip.name)) ?? model.animations[0];
-        for (const [name, pattern] of Object.entries(MOTION)) {
+        for (const [name, pattern] of Object.entries(MOTION) as [string, RegExp][]) {
           const clip = model.animations.find(clip => pattern.test(clip.name)) ?? idle;
           const action = slot.mixer.clipAction(clip);
           action.timeScale = entry.playback?.[name] ?? 1;

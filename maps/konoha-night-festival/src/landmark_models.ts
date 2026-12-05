@@ -202,7 +202,7 @@ export async function loadLandmarkModels(loader) {
     loadCyclesTexture(texLoader, assetUrl('textures/cycles_night_buildings.jpg'), true),
     loadCyclesTexture(texLoader, assetUrl('textures/cycles_ao_buildings.jpg'), false),
   ]);
-  const models = new Map(entries);
+  const models = new Map<any, any>(entries as any);
   const stage = configureBakedStage(stageGltf, stageGI, stageAO);
   const hero = configureBakedHero(heroGltf, heroGI, heroAO);
   return { manifest, models, baked: { stage, hero } };

@@ -38,7 +38,7 @@ export function paletteShade(random, lo = .78, hi = 1.15) {
   return white.clone().multiplyScalar(lo + (hi - lo) * random());
 }
 
-export function rectangularWalls(f, w, depth, bottom, top, key, options = {}) {
+export function rectangularWalls(f, w, depth, bottom, top, key, options: any = {}) {
   const h = top - bottom;
   const cy = (bottom + top) / 2;
   const y = f.origin[1] + bottom;
@@ -70,7 +70,7 @@ export function rectangularWalls(f, w, depth, bottom, top, key, options = {}) {
   }
 }
 
-export function windowUnit(f, x, y, z, w, h, options = {}) {
+export function windowUnit(f, x, y, z, w, h, options: any = {}) {
   const kit = f.kit;
   const frame = options.key ?? 'frame';
   const meshKey = options.screen ? 'shoji' : 'glass';
@@ -99,12 +99,13 @@ export function windowUnit(f, x, y, z, w, h, options = {}) {
   }
   f.box(options.sill ?? 'stone', [x, y - h / 2 - .085, z + .12], [w + .25, .13, .28], { cast: Boolean(options.shadow) });
   if (options.hood) {
-    const roof = new Facade(kit, ...f.at(x, y + h / 2 + .18, z + .09), f.yaw);
+    const [rx, ry, rz] = f.at(x, y + h / 2 + .18, z + .09);
+    const roof = new Facade(kit, rx, ry, rz, f.yaw);
     canopy(roof, w + .32, .50, 'weatherTin', 0, .19, false);
   }
 }
 
-export function slidingDoor(f, x, y, z, width, height, options = {}) {
+export function slidingDoor(f, x, y, z, width, height, options: any = {}) {
   const w = width / 2;
   f.box('dark', [x, y + height / 2, z - .146], [width + .19, height + .10, .422], { shade: .68 });
   for (const sign of [-1, 1]) {
@@ -181,7 +182,7 @@ function skirt(f, corners, ridges, key, scale, random, tileRows, cast, fascia) {
   }
 }
 
-export function hipRoof(f, w, depth, y, rise, key, random, options = {}) {
+export function hipRoof(f, w, depth, y, rise, key, random, options: any = {}) {
   const inset = options.inset ?? .67;
   const p = w / 2, q = depth / 2;
   const ridge = Math.max(.18, p - q * inset);
@@ -192,7 +193,7 @@ export function hipRoof(f, w, depth, y, rise, key, random, options = {}) {
     options.fascia ?? 'wood');
   const under = corners.map(([x,y,z]) => [x,y-.075,z]);
   f.geometry(options.soffit ?? 'frame', quad(under[3], under[2], under[1], under[0]), { repeat: [w, depth], shade: .82 });
-  f.geometry(key, quad(...top), { repeat: [ridge * 2, rq * 2], cast: options.cast ?? true, shade: .93 });
+  f.geometry(key, quad(top[0], top[1], top[2], top[3]), { repeat: [ridge * 2, rq * 2], cast: options.cast ?? true, shade: .93 });
   f.pipe(options.tile ? 'tile' : 'rail', [-ridge - .15, y + rise + .03, 0], [ridge + .15, y + rise + .03, 0], .097, .097, { sides: 8 });
 }
 
@@ -219,7 +220,7 @@ export function canopy(f, width, depth, key, y, rise, cast = true, trimStart = 0
   }
 }
 
-export function ringRoof(f, y, r, endRadius, rise, key, random, options = {}) {
+export function ringRoof(f, y, r, endRadius, rise, key, random, options: any = {}) {
   const segments = options.segments ?? 64;
   const n = 6;
   const vertices = [], uvs = [], index = [];
@@ -275,7 +276,8 @@ export function ringRail(f, y, r, height, color = 'rail', count = 24, floor = tr
 }
 
 export function crate(f, x, y, z, w, h, d, yaw = 0) {
-  const c = new Facade(f.kit, ...f.at(x, y, z), f.yaw + yaw);
+  const [cx, cy2, cz] = f.at(x, y, z);
+  const c = new Facade(f.kit, cx, cy2, cz, f.yaw + yaw);
   c.box('woodLight', [0, h / 2, 0], [w, h, d], { cast: true, shade: .91 });
   for (const sign of [-1, 1]) {
     for (let i = 0; i <= 3; i++) {
