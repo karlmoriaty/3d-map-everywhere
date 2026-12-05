@@ -72,6 +72,68 @@
 
 ---
 
+## 更多地图
+
+七张同样能在浏览器里直接走进去的场景。
+
+### 重庆 8D 山城雨夜
+
+**Chongqing 8D Rain Box** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [源码](maps/myhometown-chongqing/)
+
+1:150 的重庆山城立体剖面。地下是穿山地铁和 1969 年的防空洞老火锅，地面是青石梯坎与吊脚楼，空中是单轨穿楼和长江索道。三档气候、三层剖面拆解。
+
+![重庆 8D 山城雨夜](maps/myhometown-chongqing/images/cover.jpg)
+
+### 樱花街角 · 电车与便利店
+
+**Kyoto Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [源码](maps/kyoto-street/)
+
+日式街角微缩沙盘：樱花树下的电车轨道、亮着暖光的便利店、整齐的货架与街灯。晴、曇、雨、夕、夜五种天色可切。
+
+![樱花街角](maps/kyoto-street/images/cover.jpg)
+
+### 三坊七巷 · 坊巷漫游
+
+**Ordinary Alley** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [源码](maps/ordinary-alley/)
+
+基于真实 OpenStreetMap 街巷轮廓的福州三坊七巷三维导览。白墙瓦顶、窗棂山墙，可漫游坊巷、点开景点看实景照片与出处。
+
+![三坊七巷](maps/ordinary-alley/images/cover.jpg)
+
+### 深夜拉面摊 · 体素沙盘
+
+**Naruto Uzumaki House** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/) ｜ [源码](maps/narutouzumaki-house/)
+
+旧木推车上的体素拉面摊：外卖摩托循环取餐、煮面篓起落、师傅抻面、灯笼挂在竹竿吊臂上，食客与流浪猫往来。模型、纹理、粒子全部由代码生成，Three.js 已内嵌，断网可运行。
+
+![深夜拉面摊](maps/narutouzumaki-house/images/cover.jpg)
+
+### 雨港 · 霓虹夜
+
+**Future Dream Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [源码](maps/futuredream-street/)
+
+原生 WebGL 2 画的赛博雨夜街区：霓虹招牌、斜雨、薄雾、湿路面与玻璃倒影。几何、贴图和字形都在单个 HTML 里程序化生成。
+
+![雨港霓虹夜](maps/futuredream-street/images/cover.jpg)
+
+### 圣家堂 · 建造时间线
+
+**Great Miracle** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [源码](maps/great-miracle/)
+
+以巴塞罗那圣家堂为原型的程序化建筑。默认蓝调夜景，可沿 1882—2026 年时间线看主要构件的生长，也能切到 18 座塔楼的规划全貌。
+
+![圣家堂](maps/great-miracle/images/cover.jpg)
+
+### 科隆大教堂 · 哥特石构
+
+**Cologne Cathedral** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [源码](maps/colognecathedral-germanylegacy/)
+
+按真实尺寸（1 单位 = 1 米）建模的科隆大教堂：双塔立面、飞扶壁与石构细节，连同广场台地、莱茵河水景和霍亨索伦桥，可在日间与蓝调之间切换。
+
+![科隆大教堂](maps/colognecathedral-germanylegacy/images/cover.jpg)
+
+---
+
 ## 技术
 
 | | 渲染 | 特色 |
@@ -79,8 +141,15 @@
 | 亚特兰蒂斯度假村 | Three.js | 水面着色器、烘焙光照、可漫游第三人称角色 |
 | 木叶村 · 深蓝夏夜祭典 | Three.js | Draco 压缩模型、烘焙贴图、自定义角色控制 |
 | 圣诞快乐 | Three.js + SparkJS | 3D 高斯泼溅、UnrealBloom 后处理、Web Audio 实时合成音效 |
+| 重庆 8D 山城雨夜 | Three.js | 1:150 立体剖面、三档气候、程序化原声 |
+| 樱花街角 | Three.js | 模块化资产按需加载、五种天色 |
+| 三坊七巷 | Three.js | OpenStreetMap 数据驱动、实景照片与出处 |
+| 深夜拉面摊 | Three.js r160（内嵌） | 体素建模，模型/纹理/粒子全部代码生成 |
+| 雨港 · 霓虹夜 | 原生 WebGL 2 | 程序化几何、贴图与字形，单文件离线 |
+| 圣家堂 | Three.js | 1882—2026 时间线生长动画 |
+| 科隆大教堂 | Three.js | 真实尺寸建模、昼夜与夜景照明 |
 
-三张地图都是纯静态站点：零后端、零数据库，构建产物丢到任何静态托管上就能跑。
+十张地图都是纯静态站点：零后端、零数据库，构建产物丢到任何静态托管上就能跑。
 
 ## 本地运行
 

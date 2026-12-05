@@ -43,8 +43,10 @@ async function readMaps() {
 }
 
 async function buildMap(map, stage) {
-  const result = spawnSync(process.execPath, [npm, '--workspace', './maps/' + map.id, 'run', 'build'], {
-    cwd: root, stdio: 'inherit',
+  // 直接在地图目录内执行 npm run build：FAT32 盘无法为 workspace 建立符号链接，
+  // 因此不依赖 npm --workspace。
+  const result = spawnSync(process.execPath, [npm, 'run', 'build'], {
+    cwd: map.projectDir, stdio: 'inherit',
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw Error('Map build failed: ' + map.id);

@@ -1,0 +1,3784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>科隆大教堂 · Kölner Dom 3D 建筑艺术展示</title>
+  <style>
+    :root {
+      --glass-bg: rgba(14, 18, 28, 0.52);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-hover: rgba(255, 255, 255, 0.14);
+      --accent-gold: #e6be7a;
+      --text-main: rgba(248, 246, 240, 0.94);
+      --text-muted: rgba(226, 224, 218, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a1020;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle museum-grade top title */
+    .brand-header {
+      position: fixed;
+      top: 22px;
+      left: 24px;
+      z-index: 20;
+      pointer-events: none;
+      padding: 12px 20px 13px;
+      background: rgba(12, 16, 26, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .brand-en {
+      font-family: "Didot", "Bodoni MT", "Times New Roman", Georgia, serif;
+      font-size: 10.5px;
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      opacity: 0.95;
+      margin-bottom: 3px;
+    }
+
+    .brand-title {
+      font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-meta {
+      margin-top: 4px;
+      font-size: 11.5px;
+      letter-spacing: 0.07em;
+      color: rgba(235, 233, 226, 0.78);
+    }
+
+    /* Top-right compact controls */
+    .top-controls {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .glass-group {
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.22s ease, color 0.22s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      color: #ffffff;
+      background: var(--glass-hover);
+    }
+
+    .ctrl-btn.active {
+      background: rgba(230, 190, 122, 0.24);
+      color: #fff6e5;
+      box-shadow: inset 0 0 0 1px rgba(230, 190, 122, 0.45);
+    }
+
+    .ctrl-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Bottom preset camera dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .focus-toast {
+      padding: 8px 18px;
+      background: rgba(12, 16, 26, 0.72);
+      border: 1px solid rgba(230, 190, 122, 0.34);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 248, 236, 0.94);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .focus-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .focus-toast strong {
+      color: var(--accent-gold);
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .preset-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+      letter-spacing: 0.03em;
+    }
+
+    .preset-btn:hover {
+      color: #ffffff;
+      background: var(--glass-hover);
+    }
+
+    .preset-btn.active {
+      background: rgba(230, 190, 122, 0.24);
+      color: #fff6e5;
+      box-shadow: inset 0 0 0 1px rgba(230, 190, 122, 0.45);
+    }
+
+    .hint-pill {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.56);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    /* Loading veil */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 42%, #15223d 0%, #090e1a 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+
+    #loading-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(230, 190, 122, 0.2);
+      border-top-color: var(--accent-gold);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 0.2em;
+      color: #f8f2e6;
+    }
+
+    .loader-sub {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: rgba(230, 190, 122, 0.8);
+    }
+
+    @media (max-width: 768px) {
+      .brand-header { top: 16px; left: 16px; }
+      .brand-title { font-size: 20px; }
+      .brand-meta { display: none; }
+      .top-controls { top: 16px; right: 14px; gap: 6px; }
+      .ctrl-btn { padding: 6px 10px; font-size: 12px; }
+      .ctrl-btn span.hide-sm { display: none; }
+      .bottom-dock { bottom: 16px; }
+      .hint-pill { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="loader-emblem"></div>
+    <div class="loader-title">科隆大教堂</div>
+    <div class="loader-sub" id="loader-status">正在构筑高精度哥特式石构与光影场景…</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <header class="brand-header">
+    <div class="brand-en">Hohe Domkirche St. Petrus · Kölner Dom</div>
+    <h1 class="brand-title">科隆大教堂</h1>
+    <div class="brand-meta">高哥特式建筑杰作 · 157.3m 双塔 · 1248–1880</div>
+  </header>
+
+  <div class="top-controls">
+    <div class="glass-group" role="group" aria-label="昼夜光照模式">
+      <button class="ctrl-btn active" id="btn-day" title="切换至日间自然日光">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        <span>日间</span>
+      </button>
+      <button class="ctrl-btn" id="btn-night" title="切换至蓝调时刻建筑夜景">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>蓝调夜景</span>
+      </button>
+    </div>
+
+    <div class="glass-group">
+      <button class="ctrl-btn" id="btn-orbit" title="开启或暂停平滑自动环绕">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+        <span class="hide-sm">自动环绕</span>
+      </button>
+      <button class="ctrl-btn" id="btn-reset" title="一键恢复最佳全景视角">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="hide-sm">恢复视角</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="focus-toast" id="focus-toast"></div>
+    <nav class="preset-bar" id="preset-bar" aria-label="建筑镜头预设">
+      <button class="preset-btn active" data-preset="overview">全景全貌</button>
+      <button class="preset-btn" data-preset="west">西立面双塔</button>
+      <button class="preset-btn" data-preset="spires">镂空塔尖</button>
+      <button class="preset-btn" data-preset="south">飞扶壁与南耳堂</button>
+      <button class="preset-btn" data-preset="choir">东端唱诗班</button>
+      <button class="preset-btn" data-preset="plaza">广场仰视</button>
+    </nav>
+    <div class="hint-pill">左键拖动环绕 · 滚轮缩放 · 右键平移 · 点击教堂任意部位聚焦特写</div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+    // =========================================================================
+    // 0. CONSTANTS & ARCHITECTURAL METRICS (1 Three.js unit = 1 real meter)
+    //    Coordinate system: +Z = West (Main Facade), -Z = East (Choir/Rhine),
+    //    +X = South (South Tower/Transept), -X = North, +Y = Up
+    // =========================================================================
+    const ARCH = {
+      NAVE_HALF_W: 7.4,          // Central nave span 14.8m
+      INNER_AISLE_X: 15.0,       // Inner aisle outer wall
+      OUTER_AISLE_X: 22.6,       // Outer aisle wall (45.2m total nave width)
+      CROSSING_Z: -2.0,          // Crossing square center
+      CROSSING_HALF: 7.4,        // Crossing spans Z = [-9.4, +5.4]
+      BAY_Z: 8.1,                // Longitudinal bay pitch
+      TOWER_X: 17.7,             // Twin tower centers (±17.7m)
+      TOWER_Z: 56.7,             // Twin tower Z center (+45.9 to +67.5 -> 21.6m)
+      TOWER_HALF: 10.1,          // Core half-width (20.2m x 20.2m)
+      APSE_Z: -41.8,             // Center of East 7-sided Apse & Radiating Chapels
+      EAVES_OUTER: 20.4,         // Outer side aisle eaves height
+      EAVES_INNER: 24.4,         // Inner side aisle eaves height
+      EAVES_HIGH: 44.0,          // High nave/choir/transept clerestory eaves
+      RIDGE_HIGH: 61.1,          // Main steep lead roof ridge height
+      CROSSING_SPIRE_TOP: 109.1, // Dachreiter with Star of Bethlehem
+      SPIRE_TOP: 157.3,          // Monumental Twin West Spires height
+      PLAZA_Y: -0.6,             // Domplatte upper stone podium
+      LOWER_Y: -2.8,             // Surrounding esplanade & avenue level
+      WATER_Y: -4.4              // Rhine river water plane
+    };
+
+    const container = document.getElementById('canvas-container');
+    const loaderOverlay = document.getElementById('loading-overlay');
+    const loaderStatus = document.getElementById('loader-status');
+    const focusToast = document.getElementById('focus-toast');
+
+    // Shared reactive lighting uniform object (0 = Day, 1 = Blue Hour Night)
+    const SHARED_UNIFORMS = {
+      uNightMix: { value: 0.0 },
+      uTime: { value: 0.0 },
+      uSunDir: { value: new THREE.Vector3(0.58, 0.56, 0.59).normalize() }
+    };
+
+    // =========================================================================
+    // 1. RENDERER, SCENE, CAMERA & POST-PROCESSING
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xd2e3f3, 0.00088);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.8, 2800);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.rotateSpeed = 0.72;
+    controls.zoomSpeed = 0.92;
+    controls.panSpeed = 0.78;
+    controls.minDistance = 24;
+    controls.maxDistance = 480;
+    controls.maxPolarAngle = Math.PI * 0.72; // Allows dramatic upward gaze from plaza while ground floor clamp keeps camera above pavers
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 0.36;
+
+    // Post-processing with refined, restrained architectural bloom
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.08,  // strength (rises smoothly to 0.26 at night — crisp stonework, zero white blowout!)
+      0.52,  // radius
+      0.92   // threshold
+    );
+    composer.addPass(bloomPass);
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+
+    // =========================================================================
+    // 2. PROCEDURAL HIGH-RES PBR TEXTURE FACTORY
+    // =========================================================================
+    function makeSeededRand(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function createStoneTextures(baseHex, darkHex, sootAmount, seed) {
+      const size = 512;
+      const cDiff = document.createElement('canvas');
+      const cBump = document.createElement('canvas');
+      cDiff.width = cBump.width = size;
+      cDiff.height = cBump.height = size;
+      const ctx = cDiff.getContext('2d');
+      const bctx = cBump.getContext('2d');
+      const rand = makeSeededRand(seed);
+
+      const baseCol = new THREE.Color(baseHex);
+      const darkCol = new THREE.Color(darkHex);
+
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, size, size);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, size, size);
+
+      // Ashlar stone block courses (16 courses high x 8 blocks wide per repeat)
+      const rows = 16;
+      const rowH = size / rows;
+      for (let r = 0; r < rows; r++) {
+        const y = r * rowH;
+        const cols = 6 + (r % 2);
+        const offset = (r % 2) * (size / cols) * 0.5;
+        let x = -offset;
+        while (x < size) {
+          const w = (size / cols) * (0.82 + rand() * 0.36);
+          const shade = (rand() - 0.5) * 0.16;
+          const soot = rand() < sootAmount ? -0.14 * rand() : 0;
+          const c = baseCol.clone().lerp(darkCol, Math.max(0, Math.min(1, 0.25 - shade - soot)));
+          // Subtle warm/cool mineral variation
+          c.offsetHSL((rand() - 0.5) * 0.02, (rand() - 0.5) * 0.04, shade * 0.45);
+          ctx.fillStyle = '#' + c.getHexString();
+          ctx.fillRect(x + 1.5, y + 1.5, w - 2.5, rowH - 2.5);
+
+          // Bump block elevation
+          const bv = Math.floor(136 + (rand() - 0.5) * 44);
+          bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+          bctx.fillRect(x + 2, y + 2, w - 3.5, rowH - 3.5);
+
+          // Mortar line darkening
+          ctx.strokeStyle = 'rgba(22, 20, 18, 0.36)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 0.75, y + 0.75, w - 1.5, rowH - 1.5);
+          bctx.strokeStyle = 'rgb(42,42,42)';
+          bctx.lineWidth = 2;
+          bctx.strokeRect(x + 0.75, y + 0.75, w - 1.5, rowH - 1.5);
+
+          x += w;
+        }
+      }
+
+      // Vertical Gothic rain-weathering & Cologne trachyte patina streaks
+      for (let i = 0; i < 240; i++) {
+        const sx = rand() * size;
+        const sy = rand() * size;
+        const sw = 2 + rand() * 14;
+        const sh = 30 + rand() * 160;
+        const g = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+        const alpha = (0.04 + rand() * 0.09) * (0.6 + sootAmount);
+        g.addColorStop(0, `rgba(18, 17, 16, ${alpha})`);
+        g.addColorStop(0.5, `rgba(26, 24, 21, ${alpha * 0.65})`);
+        g.addColorStop(1, 'rgba(18, 17, 16, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(sx, sy, sw, sh);
+      }
+
+      // Fine chiseled stone grain
+      const imgData = ctx.getImageData(0, 0, size, size);
+      const bData = bctx.getImageData(0, 0, size, size);
+      for (let i = 0; i < imgData.data.length; i += 4) {
+        const n = (rand() - 0.5) * 18;
+        imgData.data[i] = Math.max(0, Math.min(255, imgData.data[i] + n));
+        imgData.data[i + 1] = Math.max(0, Math.min(255, imgData.data[i + 1] + n));
+        imgData.data[i + 2] = Math.max(0, Math.min(255, imgData.data[i + 2] + n));
+        const bn = (rand() - 0.5) * 26;
+        bData.data[i] = bData.data[i + 1] = bData.data[i + 2] = Math.max(0, Math.min(255, bData.data[i] + bn));
+      }
+      ctx.putImageData(imgData, 0, 0);
+      bctx.putImageData(bData, 0, 0);
+
+      const map = new THREE.CanvasTexture(cDiff);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+
+      const bumpMap = new THREE.CanvasTexture(cBump);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.anisotropy = 4;
+
+      return { map, bumpMap };
+    }
+
+    function createLeadRoofTextures() {
+      const size = 512;
+      const c = document.createElement('canvas');
+      const b = document.createElement('canvas');
+      c.width = b.width = size;
+      c.height = b.height = size;
+      const ctx = c.getContext('2d');
+      const bctx = b.getContext('2d');
+      const rand = makeSeededRand(9012);
+
+      ctx.fillStyle = '#3c464f';
+      ctx.fillRect(0, 0, size, size);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, size, size);
+
+      // Standing-seam lead panels with subtle oxidation patina
+      const panels = 24;
+      const pw = size / panels;
+      for (let i = 0; i < panels; i++) {
+        const x = i * pw;
+        const v = 56 + Math.floor((rand() - 0.5) * 14);
+        const greenTint = Math.floor(rand() * 8);
+        ctx.fillStyle = `rgb(${v - 4}, ${v + 4 + greenTint}, ${v + 12 + greenTint})`;
+        ctx.fillRect(x + 2, 0, pw - 3, size);
+
+        // Raised lead batten roll seam
+        ctx.fillStyle = 'rgba(20, 26, 32, 0.55)';
+        ctx.fillRect(x, 0, 2.5, size);
+        ctx.fillStyle = 'rgba(130, 148, 158, 0.35)';
+        ctx.fillRect(x + 2.5, 0, 1.5, size);
+
+        bctx.fillStyle = '#d8d8d8';
+        bctx.fillRect(x + 0.5, 0, 2.5, size);
+      }
+
+      // Horizontal lead sheet overlap joints
+      for (let y = 0; y < size; y += 64) {
+        ctx.fillStyle = 'rgba(16, 20, 24, 0.35)';
+        ctx.fillRect(0, y, size, 2);
+        bctx.fillStyle = '#404040';
+        bctx.fillRect(0, y, size, 2);
+      }
+
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+
+      const bumpMap = new THREE.CanvasTexture(b);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      return { map, bumpMap };
+    }
+
+    function createStainedGlassTexture(isRichter = false) {
+      const w = 512, h = 1024;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      const rand = makeSeededRand(isRichter ? 2007 : 1322);
+
+      ctx.fillStyle = '#0d1018';
+      ctx.fillRect(0, 0, w, h);
+
+      if (isRichter) {
+        // Gerhard Richter's iconic 2007 Cologne South Transept stained-glass window (11,263 hand-blown glass squares)
+        const palette = [
+          '#c9302a', '#df8e22', '#eac754', '#2654b0', '#1c7c60',
+          '#733482', '#be5434', '#3f7cc4', '#dfd0ac', '#24356e',
+          '#a62542', '#4c9648', '#cb782e', '#325f7c', '#ece0c4',
+          '#1b2848', '#903b28', '#d4a644'
+        ];
+        const cols = 36, rows = 72;
+        const cw = w / cols, ch = h / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const color = palette[Math.floor(rand() * palette.length)];
+            ctx.fillStyle = color;
+            ctx.fillRect(col * cw + 0.8, r * ch + 0.8, cw - 1.6, ch - 1.6);
+          }
+        }
+        // Subtle leaded iron saddle-bar shadows
+        ctx.fillStyle = 'rgba(12, 14, 18, 0.65)';
+        for (let i = 1; i < 6; i++) {
+          ctx.fillRect((w / 6) * i - 2.5, 0, 5, h);
+        }
+        for (let y = 128; y < h; y += 128) {
+          ctx.fillRect(0, y - 1.5, w, 3);
+        }
+      } else {
+        // Authentic High Gothic medieval stained glass: deep leaded jewel panels & gothic diamond grisaille
+        const cols = 4;
+        const colW = w / cols;
+        const jewelPalette = ['#1d3c78', '#244a8c', '#74202b', '#986624', '#1d4d42', '#3c2a58', '#b88534'];
+        for (let i = 0; i < cols; i++) {
+          const x0 = i * colW;
+          const grad = ctx.createLinearGradient(x0, 0, x0, h);
+          grad.addColorStop(0.0, '#16284d');
+          grad.addColorStop(0.32, '#4a1b26');
+          grad.addColorStop(0.58, '#7a5220');
+          grad.addColorStop(0.80, '#193b36');
+          grad.addColorStop(1.0, '#182b4d');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x0 + 6, 6, colW - 12, h - 12);
+
+          // Fine leaded Gothic mosaic quarry panes (subtle & realistic, never cartoonish!)
+          const rows = 28;
+          const rh = h / rows;
+          const subCols = 4;
+          const sw = (colW - 12) / subCols;
+          for (let r = 0; r < rows; r++) {
+            for (let sc = 0; sc < subCols; sc++) {
+              const px = x0 + 6 + sc * sw;
+              const py = r * rh;
+              const isBorder = (sc === 0 || sc === subCols - 1 || r % 7 === 0);
+              ctx.fillStyle = isBorder
+                ? jewelPalette[(r + sc + i) % jewelPalette.length]
+                : jewelPalette[Math.floor(rand() * jewelPalette.length)];
+              ctx.globalAlpha = isBorder ? 0.55 : 0.38;
+              ctx.fillRect(px + 1, py + 1, sw - 2, rh - 2);
+            }
+          }
+          ctx.globalAlpha = 1.0;
+
+          // Subtle Gothic pointed-arch lancet tracery canopy inside each bay
+          ctx.strokeStyle = 'rgba(12, 14, 18, 0.82)';
+          ctx.lineWidth = 2.5;
+          for (let y = 0; y < h; y += 96) {
+            ctx.beginPath();
+            ctx.moveTo(x0 + 6, y);
+            ctx.lineTo(x0 + colW - 6, y);
+            ctx.stroke();
+          }
+          ctx.lineWidth = 4;
+          ctx.strokeRect(x0 + 5, 5, colW - 10, h - 10);
+        }
+      }
+
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      return map;
+    }
+
+    function createPlazaPaverTextures() {
+      const size = 512;
+      const c = document.createElement('canvas');
+      const b = document.createElement('canvas');
+      c.width = b.width = size;
+      c.height = b.height = size;
+      const ctx = c.getContext('2d');
+      const bctx = b.getContext('2d');
+      const rand = makeSeededRand(5544);
+
+      ctx.fillStyle = '#6f6c66';
+      ctx.fillRect(0, 0, size, size);
+      bctx.fillStyle = '#606060';
+      bctx.fillRect(0, 0, size, size);
+
+      // European granite slab + cobble pattern
+      const grid = 16;
+      const cell = size / grid;
+      for (let r = 0; r < grid; r++) {
+        for (let col = 0; col < grid; col++) {
+          const isBand = (r === 0 || r === 8 || col === 0 || col === 8);
+          const base = isBand ? 132 : 104;
+          const v = base + Math.floor((rand() - 0.5) * 24);
+          const warm = Math.floor((rand() - 0.5) * 10);
+          ctx.fillStyle = `rgb(${v + warm}, ${v + Math.floor(warm * 0.6)}, ${v - Math.floor(warm * 0.4)})`;
+          ctx.fillRect(col * cell + 1.5, r * cell + 1.5, cell - 3, cell - 3);
+
+          const bv = 148 + Math.floor((rand() - 0.5) * 32);
+          bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+          bctx.fillRect(col * cell + 2, r * cell + 2, cell - 4, cell - 4);
+        }
+      }
+
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(18, 18);
+      map.anisotropy = 8;
+
+      const bumpMap = new THREE.CanvasTexture(b);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.repeat.set(18, 18);
+      return { map, bumpMap };
+    }
+
+    function createGlowSpriteTexture() {
+      const size = 128;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      g.addColorStop(0.0, 'rgba(255, 240, 200, 1.0)');
+      g.addColorStop(0.22, 'rgba(255, 198, 120, 0.72)');
+      g.addColorStop(0.55, 'rgba(255, 152, 68, 0.18)');
+      g.addColorStop(1.0, 'rgba(255, 120, 40, 0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // =========================================================================
+    // 3. ARCHITECTURAL MATERIALS WITH CUSTOM NIGHT GRAZING SHADER
+    //    Inspired by Licht Kunst Licht's real Cologne Cathedral LED illumination
+    // =========================================================================
+    function applyCathedralNightLightingShader(material, lightGain = 1.0) {
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uNightMix = SHARED_UNIFORMS.uNightMix;
+        shader.uniforms.uLightGain = { value: lightGain };
+
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             varying vec3 vCatWorldPos;
+             varying vec3 vCatWorldNormal;`
+          )
+          .replace(
+            '#include <worldpos_vertex>',
+            `#include <worldpos_vertex>
+             vec4 catWp = modelMatrix * vec4(transformed, 1.0);
+             #ifdef USE_INSTANCING
+               catWp = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+               vCatWorldNormal = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);
+             #else
+               vCatWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+             #endif
+             vCatWorldPos = catWp.xyz;`
+          );
+
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+             uniform float uNightMix;
+             uniform float uLightGain;
+             varying vec3 vCatWorldPos;
+             varying vec3 vCatWorldNormal;`
+          )
+          .replace(
+            '#include <dithering_fragment>',
+            `if (uNightMix > 0.001) {
+               vec3 wp = vCatWorldPos;
+               vec3 wn = normalize(vCatWorldNormal);
+               float y = wp.y;
+
+               // Grazing response: architectural uplights strike downward soffits & vertical piers strongly
+               float grazeUp = clamp(0.62 - wn.y * 0.58, 0.12, 1.15);
+               float horizFace = 1.0 - abs(wn.y) * 0.45;
+
+               // 1. Ground plinth & portal uplights (Y = 0..24m)
+               float bayWaveZ = 0.72 + 0.28 * cos((wp.z - 5.4) * 0.775);
+               float bayWaveX = 0.75 + 0.25 * cos(wp.x * 0.48);
+               float groundGlow = exp(-max(y - 1.0, 0.0) * 0.088) * smoothstep(-1.5, 1.5, y);
+               // Extra portal brilliance at West portals & Transept portals
+               float westPortalMask = exp(-pow((wp.z - 67.5) * 0.09, 2.0)) * exp(-pow(wp.x * 0.036, 2.0));
+               float transeptMask = exp(-pow((abs(wp.x) - 41.0) * 0.11, 2.0)) * exp(-pow((wp.z + 2.0) * 0.06, 2.0));
+               float portalBoost = 1.0 + 0.95 * westPortalMask + 0.80 * transeptMask;
+
+               // 2. Flying buttress gallery & clerestory ledge grazing (Y = 20..52m)
+               float midLedge = exp(-max(y - 20.5, 0.0) * 0.095) * smoothstep(18.5, 22.0, y);
+               float highLedge = exp(-max(y - 38.0, 0.0) * 0.11) * smoothstep(35.0, 39.5, y);
+               float buttressBand = (midLedge * 0.85 + highLedge * 0.72) * bayWaveZ;
+
+               // 3. East Choir & 7 Radiating Chapels radial uplight glow
+               float apseDist = length(vec2(wp.x, wp.z - (-41.8)));
+               float chevetMask = smoothstep(-32.0, -45.0, wp.z) * smoothstep(34.0, 12.0, apseDist);
+               float apseAngle = atan(wp.x, -(wp.z + 41.8));
+               float radialScallop = 0.72 + 0.28 * cos(apseAngle * 14.0);
+               float chevetGlow = chevetMask * radialScallop * (groundGlow * 0.95 + midLedge * 0.9 + highLedge * 0.65);
+
+               // 4. Twin West Towers multi-tier grazing & iconic INTERNAL OPENWORK GLOW!
+               vec2 toNorthT = vec2(-17.7, 56.7) - wp.xz;
+               vec2 toSouthT = vec2( 17.7, 56.7) - wp.xz;
+               float dNT = length(toNorthT);
+               float dST = length(toSouthT);
+               float dTower = min(dNT, dST);
+               vec2 toNearestTower = (dNT < dST) ? normalize(toNorthT + 1e-4) : normalize(toSouthT + 1e-4);
+               float towerMask = smoothstep(20.0, 11.0, dTower);
+
+               // Tiered external LED ledge washers at Y=23, Y=47, Y=74, Y=98m
+               float tWash2 = exp(-max(y - 23.5, 0.0) * 0.075) * smoothstep(21.5, 24.5, y);
+               float tWash3 = exp(-max(y - 47.5, 0.0) * 0.068) * smoothstep(45.5, 48.5, y);
+               float tWash4 = exp(-max(y - 74.0, 0.0) * 0.062) * smoothstep(72.0, 75.5, y);
+               float tWash5 = exp(-max(y - 98.0, 0.0) * 0.036) * smoothstep(95.5, 99.5, y);
+               float spireTipAccent = exp(-pow((y - 152.5) * 0.14, 2.0)) * smoothstep(10.0, 1.0, dTower);
+
+               // Internal tower radiance: surfaces facing inward toward tower core glow warm amber!
+               float inwardness = clamp(dot(normalize(wn.xz + 1e-4), toNearestTower) * 0.5 + 0.5, 0.0, 1.0);
+               float belfryInner = smoothstep(49.0, 56.0, y) * smoothstep(73.0, 66.0, y) * smoothstep(11.5, 6.5, dTower);
+               float octagonInner = smoothstep(74.0, 80.0, y) * smoothstep(102.0, 94.0, y) * smoothstep(10.5, 5.0, dTower);
+               float spireInner = smoothstep(97.0, 106.0, y) * smoothstep(149.0, 118.0, y) * smoothstep(9.0, 1.5, dTower);
+               float internalGlow = (belfryInner * 0.42 + octagonInner * 0.82 + spireInner * 0.72) * (0.35 + 0.78 * inwardness);
+
+               float towerGrazing = towerMask * (tWash2 * 0.52 + tWash3 * 0.64 + tWash4 * 0.76 + tWash5 * 0.72 + spireTipAccent * 0.78);
+
+               // 5. Transept Gable & West Central Gable dramatic upper grazing
+               float westGableMask = exp(-pow((wp.z - 64.0) * 0.12, 2.0)) * smoothstep(10.0, 2.0, abs(wp.x)) * smoothstep(43.0, 48.0, y) * smoothstep(72.0, 60.0, y);
+               float transeptGableMask = exp(-pow((abs(wp.x) - 39.5) * 0.14, 2.0)) * smoothstep(16.0, 4.0, abs(wp.z + 2.0)) * smoothstep(42.0, 47.0, y) * smoothstep(73.0, 60.0, y);
+
+               // 6. Crossing Spire (Dachreiter) vertical wash
+               float dCross = length(wp.xz - vec2(0.0, -2.0));
+               float crossGlow = smoothstep(8.5, 2.0, dCross) * smoothstep(59.0, 65.0, y) * smoothstep(110.0, 72.0, y) * 0.62;
+
+               // Combine warm 2700K golden-amber exterior grazing + richer 2350K amber internal lantern glow
+               float extIntensity = (
+                 groundGlow * portalBoost * bayWaveZ * bayWaveX * 0.48 +
+                 buttressBand * 0.54 +
+                 chevetGlow * 0.44 +
+                 towerGrazing * 0.62 +
+                 westGableMask * 0.62 +
+                 transeptGableMask * 0.64 +
+                 crossGlow * 0.58
+               ) * grazeUp * horizFace;
+
+               vec3 warmExterior = vec3(1.00, 0.68, 0.34);  // 2700K warm architectural LED gold
+               vec3 warmInterior = vec3(1.00, 0.55, 0.20);  // Deep amber lantern radiance
+               vec3 blueRim = vec3(0.14, 0.28, 0.58) * clamp(wn.y * 0.5 + 0.5, 0.0, 1.0) * 0.11;
+
+               // Modulate by stone diffuse brightness + soft highlight rolloff so carvings stay razor-sharp with ZERO white clipping!
+               vec3 baseAlbedo = max(diffuseColor.rgb, vec3(0.16));
+               vec3 rawNightAdd = baseAlbedo * (
+                 warmExterior * extIntensity * 0.72 +
+                 warmInterior * internalGlow * 0.72 +
+                 blueRim
+               ) * uLightGain;
+               vec3 nightAdd = rawNightAdd / (vec3(1.0) + rawNightAdd * 0.75);
+
+               gl_FragColor.rgb += nightAdd * uNightMix;
+             }
+             #include <dithering_fragment>`
+          );
+      };
+    }
+
+    const texStoneMain = createStoneTextures('#8f877b', '#4d473f', 0.42, 101);
+    const texStoneDark = createStoneTextures('#645e56', '#2e2a26', 0.68, 202);
+    const texStoneLight = createStoneTextures('#b8ae9d', '#787063', 0.18, 303);
+    const texRoof = createLeadRoofTextures();
+    const texStained = createStainedGlassTexture(false);
+    const texRichter = createStainedGlassTexture(true);
+    const texPlaza = createPlazaPaverTextures();
+    const texGlow = createGlowSpriteTexture();
+
+    const MATS = {
+      stoneMain: new THREE.MeshStandardMaterial({
+        map: texStoneMain.map,
+        bumpMap: texStoneMain.bumpMap,
+        bumpScale: 0.22,
+        roughness: 0.86,
+        metalness: 0.04
+      }),
+      stoneDark: new THREE.MeshStandardMaterial({
+        map: texStoneDark.map,
+        bumpMap: texStoneDark.bumpMap,
+        bumpScale: 0.26,
+        roughness: 0.90,
+        metalness: 0.04
+      }),
+      stoneLight: new THREE.MeshStandardMaterial({
+        map: texStoneLight.map,
+        bumpMap: texStoneLight.bumpMap,
+        bumpScale: 0.16,
+        roughness: 0.78,
+        metalness: 0.05
+      }),
+      roofLead: new THREE.MeshStandardMaterial({
+        map: texRoof.map,
+        bumpMap: texRoof.bumpMap,
+        bumpScale: 0.12,
+        roughness: 0.54,
+        metalness: 0.36
+      }),
+      copper: new THREE.MeshStandardMaterial({
+        color: 0x4b7d72,
+        roughness: 0.44,
+        metalness: 0.48
+      }),
+      gold: new THREE.MeshStandardMaterial({
+        color: 0xebb854,
+        emissive: 0x6b450e,
+        emissiveIntensity: 0.15,
+        roughness: 0.28,
+        metalness: 0.88
+      }),
+      bronze: new THREE.MeshStandardMaterial({
+        color: 0x332b24,
+        roughness: 0.48,
+        metalness: 0.62
+      }),
+      stainedGlass: new THREE.MeshStandardMaterial({
+        map: texStained,
+        emissive: new THREE.Color(0xffb562),
+        emissiveMap: texStained,
+        emissiveIntensity: 0.08,
+        roughness: 0.22,
+        metalness: 0.18
+      }),
+      richterGlass: new THREE.MeshStandardMaterial({
+        map: texRichter,
+        emissive: new THREE.Color(0xffcc88),
+        emissiveMap: texRichter,
+        emissiveIntensity: 0.10,
+        roughness: 0.20,
+        metalness: 0.16
+      })
+    };
+
+    // Inject multi-zone Licht Kunst Licht grazing shader onto all cathedral stone & copper surfaces
+    applyCathedralNightLightingShader(MATS.stoneMain, 1.08);
+    applyCathedralNightLightingShader(MATS.stoneDark, 0.92);
+    applyCathedralNightLightingShader(MATS.stoneLight, 1.24);
+    applyCathedralNightLightingShader(MATS.copper, 0.90);
+
+    // =========================================================================
+    // 4. GEOMETRY COLLECTOR & GOTHIC ARCHITECTURAL TOOLKIT
+    // =========================================================================
+    // Normalize geometry attributes and apply world-space metric Box UVs
+    // so every stone course across walls, buttresses, gables & spires aligns seamlessly!
+    function prepareGeometry(rawGeo, matrix, uvScale = 0.085, preserveUV = false) {
+      let g = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo.clone();
+      if (matrix) g.applyMatrix4(matrix);
+      g.computeVertexNormals();
+
+      const pos = g.getAttribute('position');
+      const norm = g.getAttribute('normal');
+      const count = pos.count;
+
+      if (!preserveUV || !g.getAttribute('uv')) {
+        const uvs = new Float32Array(count * 2);
+        for (let i = 0; i < count; i++) {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          const nx = Math.abs(norm.getX(i));
+          const ny = Math.abs(norm.getY(i));
+          const nz = Math.abs(norm.getZ(i));
+          if (ny >= nx && ny >= nz) {
+            uvs[i * 2] = x * uvScale;
+            uvs[i * 2 + 1] = z * uvScale;
+          } else if (nx >= nz) {
+            uvs[i * 2] = z * uvScale;
+            uvs[i * 2 + 1] = y * uvScale;
+          } else {
+            uvs[i * 2] = x * uvScale;
+            uvs[i * 2 + 1] = y * uvScale;
+          }
+        }
+        g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      }
+
+      // Strip extraneous attributes so mergeGeometries never mismatches
+      for (const attr of Object.keys(g.attributes)) {
+        if (attr !== 'position' && attr !== 'normal' && attr !== 'uv') {
+          g.deleteAttribute(attr);
+        }
+      }
+      return g;
+    }
+
+    class SectionBuilder {
+      constructor(sectionId, label, desc, focusOffset) {
+        this.sectionId = sectionId;
+        this.label = label;
+        this.desc = desc;
+        this.focusOffset = focusOffset;
+        this.buckets = new Map();
+      }
+
+      push(matKey, rawGeo, matrix = null, uvScale = 0.085, preserveUV = false) {
+        if (!this.buckets.has(matKey)) this.buckets.set(matKey, []);
+        this.buckets.get(matKey).push(prepareGeometry(rawGeo, matrix, uvScale, preserveUV));
+      }
+
+      addBox(matKey, cx, cy, cz, w, h, d, rotY = 0, uvScale = 0.085) {
+        const g = new THREE.BoxGeometry(w, h, d);
+        const m = new THREE.Matrix4().makeTranslation(cx, cy, cz);
+        if (rotY !== 0) m.multiply(new THREE.Matrix4().makeRotationY(rotY));
+        this.push(matKey, g, m, uvScale);
+      }
+
+      addCylinder(matKey, cx, cy, cz, rTop, rBot, h, segs = 8, rotY = 0, uvScale = 0.09) {
+        const g = new THREE.CylinderGeometry(rTop, rBot, h, segs);
+        const m = new THREE.Matrix4().makeTranslation(cx, cy, cz);
+        if (rotY !== 0) m.multiply(new THREE.Matrix4().makeRotationY(rotY));
+        this.push(matKey, g, m, uvScale);
+      }
+
+      addPrism(matKey, p1, p2, radius, segs = 6, uvScale = 0.11) {
+        const v1 = new THREE.Vector3(...p1);
+        const v2 = new THREE.Vector3(...p2);
+        const dir = new THREE.Vector3().subVectors(v2, v1);
+        const len = dir.length();
+        if (len < 0.01) return;
+        const mid = new THREE.Vector3().addVectors(v1, v2).multiplyScalar(0.5);
+        const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        const m = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
+        const g = new THREE.CylinderGeometry(radius * 0.92, radius, len, segs);
+        this.push(matKey, g, m, uvScale);
+      }
+
+      // True 3D pointed Gothic equilateral arch ring (exact symmetric two-center pointed curve!)
+      addPointedArch(matKey, cx, cy, cz, spanW, riseH, depth, thickness, rotY = 0) {
+        const half = spanW * 0.5;
+        const outerHalf = half + thickness;
+        const outerRise = riseH + thickness * 1.18;
+        const shape = new THREE.Shape();
+        const segs = 12;
+
+        // Symmetric two-center Gothic pointed profile: y(u) for u = |x|/w ∈ [0, 1]
+        // Meets cleanly at apex (u = 0 -> y = h) and springline (u = 1 -> y = 0) with authentic Gothic lancet point
+        const archY = (u, h) => {
+          const c = 0.5; // two-center offset (equilateral-lancet proportion)
+          const r = 1.0 + c;
+          const yMax = Math.sqrt(r * r - c * c);
+          const distFromCenter = u + c;
+          const val = Math.sqrt(Math.max(0, r * r - distFromCenter * distFromCenter));
+          return h * (val / yMax);
+        };
+
+        // Outer pointed profile (left spring -> apex -> right spring)
+        shape.moveTo(-outerHalf, 0);
+        for (let i = 1; i <= segs; i++) {
+          const u = 1.0 - i / segs;
+          shape.lineTo(-outerHalf * u, archY(u, outerRise));
+        }
+        for (let i = 1; i <= segs; i++) {
+          const u = i / segs;
+          shape.lineTo(outerHalf * u, archY(u, outerRise));
+        }
+
+        // Inner pointed cutout (right spring -> apex -> left spring)
+        shape.lineTo(half, 0);
+        for (let i = 1; i <= segs; i++) {
+          const u = 1.0 - i / segs;
+          shape.lineTo(half * u, archY(u, riseH));
+        }
+        for (let i = 1; i <= segs; i++) {
+          const u = i / segs;
+          shape.lineTo(-half * u, archY(u, riseH));
+        }
+        shape.closePath();
+
+        const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+        g.translate(0, 0, -depth * 0.5);
+        const m = new THREE.Matrix4().makeTranslation(cx, cy, cz);
+        if (rotY !== 0) m.multiply(new THREE.Matrix4().makeRotationY(rotY));
+        this.push(matKey, g, m, 0.11);
+      }
+
+      // Steep Gothic triangular gable (Wimperg) with open/blind tracery, oculus & apex finial
+      addWimperg(matKey, cx, cy, cz, width, height, depth, rotY = 0, addTracery = true, addCrockets = false) {
+        const hw = width * 0.5;
+        const m = new THREE.Matrix4().makeTranslation(cx, cy, cz);
+        if (rotY !== 0) m.multiply(new THREE.Matrix4().makeRotationY(rotY));
+
+        // Sloped gable frame (hollow V-chevron + horizontal base molding)
+        const rimT = Math.max(0.28, width * 0.055);
+        const shape = new THREE.Shape();
+        shape.moveTo(-hw, 0);
+        shape.lineTo(0, height);
+        shape.lineTo(hw, 0);
+        shape.lineTo(hw - rimT * 1.4, 0);
+        shape.lineTo(0, height - rimT * 1.75);
+        shape.lineTo(-hw + rimT * 1.4, 0);
+        shape.closePath();
+
+        const frameGeo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+        frameGeo.translate(0, 0, -depth * 0.5);
+        this.push(matKey, frameGeo, m, 0.11);
+
+        // Recessed tympanum web (thinner so gable has sculptural relief)
+        const webShape = new THREE.Shape();
+        webShape.moveTo(-hw + rimT * 1.1, 0);
+        webShape.lineTo(0, height - rimT * 1.45);
+        webShape.lineTo(hw - rimT * 1.1, 0);
+        webShape.closePath();
+        const webGeo = new THREE.ExtrudeGeometry(webShape, { depth: depth * 0.36, bevelEnabled: false });
+        webGeo.translate(0, 0, -depth * 0.18);
+        this.push('stoneDark', webGeo, m, 0.11);
+
+        // Vertical openwork Gothic tracery ribs + rose medallion inside gable
+        if (addTracery && width > 2.2) {
+          const bars = Math.max(3, Math.min(7, Math.floor(width / 1.5)));
+          for (let i = 1; i < bars; i++) {
+            const frac = i / bars;
+            const lx = -hw + width * frac;
+            const localH = height * (1 - Math.abs(lx) / hw) - rimT * 1.3;
+            if (localH > 0.8) {
+              const barG = new THREE.BoxGeometry(Math.max(0.14, width * 0.022), localH, depth * 0.65);
+              barG.translate(lx, localH * 0.5, 0);
+              this.push('stoneLight', barG, m, 0.14);
+            }
+          }
+          // Circular tracery medallion (trefoil/quatrefoil ring)
+          const rRing = Math.min(width * 0.17, height * 0.21);
+          if (rRing > 0.38) {
+            const ringG = new THREE.TorusGeometry(rRing, Math.max(0.11, rRing * 0.14), 6, 14);
+            ringG.translate(0, height * 0.36, depth * 0.16);
+            this.push('stoneLight', ringG, m, 0.14);
+          }
+        }
+
+        // Apex finial bud
+        const fH = Math.min(3.8, height * 0.24);
+        const finG = new THREE.ConeGeometry(Math.max(0.22, width * 0.036), fH, 6);
+        finG.translate(0, height + fH * 0.45, 0);
+        this.push('stoneLight', finG, m, 0.15);
+
+        // Crockets marching along sloping rakes
+        if (addCrockets && crocketMatrices) {
+          const count = Math.max(4, Math.floor(height / 1.55));
+          const scale = Math.max(0.32, Math.min(0.85, width * 0.045));
+          for (let side of [-1, 1]) {
+            for (let i = 1; i < count; i++) {
+              const t = i / count;
+              const localP = new THREE.Vector3(side * hw * (1 - t), height * t + scale * 0.35, 0);
+              localP.applyMatrix4(m);
+              const cm = new THREE.Matrix4().compose(
+                localP,
+                new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, -side * 0.65)),
+                new THREE.Vector3(scale, scale * 1.15, scale)
+              );
+              crocketMatrices.push(cm);
+            }
+          }
+        }
+      }
+
+      // True multi-part Gothic Pinnacle (Fiale): plinth + canopy shaft + 4 gablets + crocketed spirelet + finial
+      addPinnacle(x, y, z, radius, totalH, openCanopy = false) {
+        const plinthH = totalH * 0.16;
+        const shaftH = totalH * 0.36;
+        const spireH = totalH * 0.40;
+        const finialH = totalH * 0.11;
+
+        // Square plinth + molded cornice
+        this.addBox('stoneMain', x, y + plinthH * 0.5, z, radius * 2.25, plinthH, radius * 2.25);
+        this.addBox('stoneLight', x, y + plinthH, z, radius * 2.48, Math.max(0.22, plinthH * 0.18), radius * 2.48);
+
+        if (openCanopy) {
+          // 4 slender corner colonnettes framing an open Gothic tabernacle niche!
+          const off = radius * 0.72;
+          const colR = Math.max(0.18, radius * 0.23);
+          for (const sx of [-1, 1]) {
+            for (const sz of [-1, 1]) {
+              this.addCylinder('stoneLight', x + sx * off, y + plinthH + shaftH * 0.5, z + sz * off, colR, colR * 1.08, shaftH, 6);
+            }
+          }
+          // Canopy roof slab + 4 miniature gablets
+          const capY = y + plinthH + shaftH;
+          this.addBox('stoneLight', x, capY, z, radius * 2.3, Math.max(0.3, radius * 0.25), radius * 2.3);
+          for (let a = 0; a < 4; a++) {
+            const ang = a * Math.PI * 0.5;
+            const gx = x + Math.sin(ang) * radius * 0.96;
+            const gz = z + Math.cos(ang) * radius * 0.96;
+            this.addWimperg('stoneLight', gx, capY, gz, radius * 1.85, spireH * 0.34, 0.26, ang, false, false);
+          }
+        } else {
+          // Tapered paneled shaft
+          this.addBox('stoneMain', x, y + plinthH + shaftH * 0.5, z, radius * 1.72, shaftH, radius * 1.72);
+          this.addBox('stoneLight', x, y + plinthH + shaftH, z, radius * 2.08, Math.max(0.22, radius * 0.22), radius * 2.08);
+        }
+
+        // Octagonal needle spirelet
+        const spireBaseY = y + plinthH + shaftH;
+        const spG = new THREE.ConeGeometry(radius * 0.94, spireH, 8);
+        spG.translate(x, spireBaseY + spireH * 0.5, z);
+        this.push('stoneLight', spG, null, 0.13);
+
+        // Crockets on larger pinnacles
+        if (crocketMatrices && totalH >= 9.0) {
+          const tiers = Math.min(8, Math.floor(spireH / 1.4));
+          const cScale = Math.max(0.24, radius * 0.26);
+          for (let t = 1; t < tiers; t++) {
+            const frac = t / tiers;
+            const rCur = radius * 0.92 * (1 - frac);
+            const cy = spireBaseY + spireH * frac;
+            for (let k = 0; k < 4; k++) {
+              const ang = k * Math.PI * 0.5 + Math.PI * 0.25;
+              const cm = new THREE.Matrix4().compose(
+                new THREE.Vector3(x + Math.cos(ang) * rCur, cy, z + Math.sin(ang) * rCur),
+                new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -ang, 0.45)),
+                new THREE.Vector3(cScale, cScale * 1.2, cScale)
+              );
+              crocketMatrices.push(cm);
+            }
+          }
+        }
+
+        // Sculpted Kreuzblume bud finial at apex
+        const apexY = spireBaseY + spireH;
+        const finStem = new THREE.CylinderGeometry(radius * 0.14, radius * 0.24, finialH * 1.2, 6);
+        finStem.translate(x, apexY + finialH * 0.45, z);
+        this.push('stoneLight', finStem, null, 0.16);
+        const finBud = new THREE.OctahedronGeometry(Math.max(0.24, radius * 0.44), 0);
+        finBud.translate(x, apexY + finialH * 0.82, z);
+        this.push('stoneLight', finBud, null, 0.16);
+      }
+
+      // Full recessed Gothic Window with 3D Bar Tracery, Rosette & optional Wimperg
+      addGothicWindow(cx, cy, cz, w, h, depth, rotY, lights = 4, glassMat = 'stainedGlass', withGable = true, openVoid = false) {
+        const m = new THREE.Matrix4().makeTranslation(cx, cy, cz);
+        if (rotY !== 0) m.multiply(new THREE.Matrix4().makeRotationY(rotY));
+
+        const archRise = Math.min(w * 0.68, h * 0.34);
+        const rectH = h - archRise;
+        const jambW = Math.max(0.32, w * 0.08);
+        const revealZ = openVoid ? 0.0 : depth * 0.32;
+
+        // Deep outer stone jamb piers projecting proudly around the window reveal
+        const jambL = new THREE.BoxGeometry(jambW, rectH, depth);
+        jambL.translate(-w * 0.5 - jambW * 0.4, rectH * 0.5, revealZ);
+        this.push('stoneMain', jambL, m);
+
+        const jambR = new THREE.BoxGeometry(jambW, rectH, depth);
+        jambR.translate(w * 0.5 + jambW * 0.4, rectH * 0.5, revealZ);
+        this.push('stoneMain', jambR, m);
+
+        // Molded sill
+        const sill = new THREE.BoxGeometry(w + jambW * 2.2, 0.48, depth + 0.35);
+        sill.translate(0, 0.24, revealZ + 0.12);
+        this.push('stoneLight', sill, m);
+
+        // Pointed arch hood molding (in world space via local transform)
+        const archCenter = new THREE.Vector3(0, rectH, revealZ).applyMatrix4(m);
+        this.addPointedArch('stoneLight', archCenter.x, archCenter.y, archCenter.z, w, archRise, depth + 0.24, jambW * 1.15, rotY);
+
+        // Recessed stained glass plane standing cleanly proud of the backing masonry wall (localZ = +0.16)
+        if (!openVoid) {
+          const gShape = new THREE.Shape();
+          gShape.moveTo(-w * 0.49, 0.35);
+          gShape.lineTo(-w * 0.49, rectH);
+          gShape.quadraticCurveTo(-w * 0.36, rectH + archRise * 0.72, 0, h - 0.12);
+          gShape.quadraticCurveTo(w * 0.36, rectH + archRise * 0.72, w * 0.49, rectH);
+          gShape.lineTo(w * 0.49, 0.35);
+          gShape.closePath();
+          const glassG = new THREE.ShapeGeometry(gShape, 10);
+          // Normalize UVs [0..1] onto stained glass panel so lancets & Richter pixels fit crisply!
+          const gPos = glassG.getAttribute('position');
+          const gUV = new Float32Array(gPos.count * 2);
+          for (let i = 0; i < gPos.count; i++) {
+            gUV[i * 2] = (gPos.getX(i) + w * 0.5) / w;
+            gUV[i * 2 + 1] = gPos.getY(i) / h;
+          }
+          glassG.setAttribute('uv', new THREE.BufferAttribute(gUV, 2));
+          glassG.translate(0, 0, 0.16);
+          this.push(glassMat, glassG, m, 1.0, true);
+        }
+
+        // 3D Vertical Stone Mullions standing proud in front of the stained glass
+        const mullW = Math.max(0.14, w * 0.03);
+        const mullD = Math.max(0.32, depth * 0.48);
+        const traceryZ = openVoid ? 0.06 : 0.44;
+        for (let i = 1; i < lights; i++) {
+          const frac = i / lights;
+          const mx = -w * 0.5 + w * frac;
+          const isMajor = (lights >= 4 && i === lights / 2);
+          const extraH = isMajor ? archRise * 0.22 : archRise * 0.05;
+          const mh = rectH + extraH;
+          const mg = new THREE.BoxGeometry(isMajor ? mullW * 1.45 : mullW, mh, isMajor ? mullD * 1.25 : mullD);
+          mg.translate(mx, mh * 0.5, traceryZ);
+          this.push('stoneLight', mg, m, 0.14);
+        }
+
+        // Horizontal stone transom on tall windows
+        if (h > 10.5) {
+          const trans = new THREE.BoxGeometry(w, mullW * 1.15, mullD * 0.85);
+          trans.translate(0, rectH * 0.52, traceryZ);
+          this.push('stoneLight', trans, m, 0.14);
+        }
+
+        // Sub-arches over pairs of lights + Main Traceried Rosette (Oculus) in the pointed arch head!
+        const subPairs = lights >= 4 ? 2 : 1;
+        const subW = w / subPairs;
+        for (let p = 0; p < subPairs; p++) {
+          const sx = -w * 0.5 + subW * (p + 0.5);
+          const sp = new THREE.Vector3(sx, rectH - 0.1, traceryZ + 0.04).applyMatrix4(m);
+          this.addPointedArch('stoneLight', sp.x, sp.y, sp.z, subW * 0.9, archRise * 0.46, mullD * 0.85, mullW * 1.1, rotY);
+        }
+
+        const roseR = Math.min(w * 0.22, archRise * 0.34);
+        if (roseR > 0.35) {
+          const ry = rectH + archRise * 0.52;
+          const outerRing = new THREE.TorusGeometry(roseR, Math.max(0.12, mullW * 0.85), 6, 18);
+          outerRing.translate(0, ry, traceryZ + 0.06);
+          this.push('stoneLight', outerRing, m, 0.15);
+
+          // Inner foil petals / radial mullions inside the rose
+          const spokes = lights >= 4 ? 6 : 4;
+          for (let s = 0; s < spokes; s++) {
+            const ang = (s / spokes) * Math.PI * 2;
+            const spokeG = new THREE.BoxGeometry(mullW * 0.72, roseR * 1.85, mullD * 0.65);
+            spokeG.rotateZ(ang);
+            spokeG.translate(0, ry, traceryZ + 0.06);
+            this.push('stoneLight', spokeG, m, 0.16);
+          }
+          // Miniature side oculus circles on wide 4-6 light windows
+          if (lights >= 4 && roseR > 0.7) {
+            for (const side of [-1, 1]) {
+              const subR = roseR * 0.45;
+              const srG = new THREE.TorusGeometry(subR, Math.max(0.09, mullW * 0.62), 5, 12);
+              srG.translate(side * w * 0.24, rectH + archRise * 0.25, traceryZ + 0.04);
+              this.push('stoneLight', srG, m, 0.16);
+            }
+          }
+        }
+
+        // Crowning Wimperg gable above window
+        if (withGable) {
+          const gp = new THREE.Vector3(0, rectH + archRise * 0.22, revealZ + depth * 0.42).applyMatrix4(m);
+          this.addWimperg('stoneLight', gp.x, gp.y, gp.z, w + jambW * 1.9, archRise * 1.25 + 1.8, 0.45, rotY, true, w > 5.5);
+        }
+      }
+
+      // Deeply Splayed Multi-Order Gothic Portal with receding archivolts, tympanum, trumeau, bronze doors & tall Wimperg
+      addDeepPortal(cx, cy, cz, w, h, depth, rotY, isMain = false) {
+        const m = new THREE.Matrix4().makeTranslation(cx, cy, cz);
+        if (rotY !== 0) m.multiply(new THREE.Matrix4().makeRotationY(rotY));
+
+        const orders = isMain ? 5 : 4;
+        const doorH = h * 0.56;
+        const archRise = h - doorH;
+
+        // Stepped splayed receding archivolts + statue-jamb shafts
+        for (let i = 0; i < orders; i++) {
+          const frac = i / orders;
+          const curW = w * (1.0 - frac * 0.44);
+          const curRise = archRise * (1.0 - frac * 0.36);
+          const curZ = (0.5 - frac) * depth;
+          const stepD = depth / orders + 0.18;
+          const jambT = (w * 0.48) / orders;
+          const matKey = i % 2 === 0 ? 'stoneLight' : 'stoneDark';
+
+          // Left & Right splayed jambs
+          for (const side of [-1, 1]) {
+            const jx = side * (curW * 0.5 + jambT * 0.42);
+            const jg = new THREE.BoxGeometry(jambT * 1.15, doorH, stepD);
+            jg.translate(jx, doorH * 0.5, curZ);
+            this.push(matKey, jg, m);
+
+            // Delicate Gothic jamb statue column + canopy
+            const colG = new THREE.CylinderGeometry(0.16, 0.18, doorH * 0.72, 6);
+            colG.translate(jx - side * jambT * 0.35, doorH * 0.48, curZ + stepD * 0.28);
+            this.push('stoneLight', colG, m, 0.15);
+          }
+
+          // Pointed archivolt ring
+          const ap = new THREE.Vector3(0, doorH, curZ).applyMatrix4(m);
+          this.addPointedArch(matKey, ap.x, ap.y, ap.z, curW, curRise, stepD, jambT * 1.12, rotY);
+        }
+
+        // Recessed Tympanum relief wall inside innermost arch
+        const innerW = w * 0.56;
+        const innerRise = archRise * 0.64;
+        const tympShape = new THREE.Shape();
+        tympShape.moveTo(-innerW * 0.5, 0);
+        tympShape.quadraticCurveTo(-innerW * 0.38, innerRise * 0.7, 0, innerRise);
+        tympShape.quadraticCurveTo(innerW * 0.38, innerRise * 0.7, innerW * 0.5, 0);
+        tympShape.closePath();
+        const tympG = new THREE.ExtrudeGeometry(tympShape, { depth: 0.45, bevelEnabled: false });
+        tympG.translate(0, doorH, -depth * 0.48);
+        this.push('stoneMain', tympG, m, 0.14);
+
+        // Horizontal carved stone lintel & relief frieze bands
+        const lintel = new THREE.BoxGeometry(innerW + 0.5, 0.85, 0.7);
+        lintel.translate(0, doorH, -depth * 0.38);
+        this.push('stoneLight', lintel, m);
+
+        // Central trumeau pier with saint canopy
+        const trumeau = new THREE.BoxGeometry(0.62, doorH, 0.85);
+        trumeau.translate(0, doorH * 0.5, -depth * 0.34);
+        this.push('stoneLight', trumeau, m);
+
+        // Twin dark patinated bronze portal doors
+        const doorG = new THREE.BoxGeometry(innerW, doorH - 0.3, 0.32);
+        doorG.translate(0, (doorH - 0.3) * 0.5, -depth * 0.48);
+        this.push('bronze', doorG, m, 0.2);
+
+        // Monumental crowning Wimperg gable soaring above the portal!
+        const wimpH = isMain ? h * 0.88 : h * 0.78;
+        const gp = new THREE.Vector3(0, doorH + archRise * 0.16, depth * 0.52).applyMatrix4(m);
+        this.addWimperg('stoneLight', gp.x, gp.y, gp.z, w * 1.16, wimpH, 0.62, rotY, true, true);
+
+        // Framing tall portal buttress pinnacles flanking the portal
+        for (const side of [-1, 1]) {
+          const pp = new THREE.Vector3(side * (w * 0.58), 0, depth * 0.42).applyMatrix4(m);
+          this.addBox('stoneMain', pp.x, h * 0.45, pp.z, 1.35, h * 0.9, 1.35, rotY);
+          this.addPinnacle(pp.x, h * 0.9, pp.z, 0.78, isMain ? 12.5 : 9.5, true);
+        }
+      }
+
+      // True Cologne Double-Tiered Openwork Flying Buttress Span (between outer pier, inner pier & clerestory!)
+      addFlyingButtress(sideSign, z, xClerestory, xInnerPier, xOuterPier, includeOuter = true) {
+        const s = sideSign; // +1 for South, -1 for North
+
+        // Helper for a single arched flyer spanning x1 -> x2 from y1 (outer) up to y2 (inner)
+        const addFlyerArch = (xFrom, xTo, yFrom, yTo) => {
+          const dx = xTo - xFrom;
+          const dy = yTo - yFrom;
+          const span = Math.abs(dx);
+          const segs = 7;
+
+          // Curved arch underside + sloped straight stone coping beam on top
+          for (let i = 0; i < segs; i++) {
+            const t0 = i / segs;
+            const t1 = (i + 1) / segs;
+            const px0 = xFrom + dx * t0;
+            const px1 = xFrom + dx * t1;
+            // Pointed quadrant arch curve
+            const py0 = yFrom + dy * Math.sin(t0 * Math.PI * 0.5) * 0.86 + Math.sin(t0 * Math.PI) * 1.15;
+            const py1 = yFrom + dy * Math.sin(t1 * Math.PI * 0.5) * 0.86 + Math.sin(t1 * Math.PI) * 1.15;
+            this.addPrism('stoneLight', [px0, py0, z], [px1, py1, z], 0.44, 6);
+
+            // Vertical openwork Gothic tracery colonnettes filling the spandrel under the coping!
+            if (i > 0 && i < segs) {
+              const copingY = (yFrom + 1.85) + (dy - 0.15) * t0;
+              if (copingY - py0 > 0.55) {
+                this.addBox('stoneLight', px0, (py0 + copingY) * 0.5, z, 0.24, copingY - py0, 0.42);
+              }
+            }
+          }
+          // Straight steeply pitched water-channel coping beam
+          this.addPrism('stoneMain', [xFrom, yFrom + 1.85, z], [xTo, yTo + 1.7, z], 0.46, 4);
+        };
+
+        // Inner Buttress Pier rising cleanly above inner aisle roof (X = s * xInnerPier)
+        const xIn = s * xInnerPier;
+        this.addBox('stoneMain', xIn, 29.0, z, 2.35, 19.5, 2.25);
+        this.addBox('stoneDark', xIn, 21.0, z, 2.75, 16.0, 2.55);
+        this.addPinnacle(xIn, 38.6, z, 1.25, 13.5, true);
+
+        // Two stacked flyers bridging Inner Pier -> High Clerestory Wall
+        addFlyerArch(xIn - s * 0.9, s * xClerestory, 28.5, 33.4);
+        addFlyerArch(xIn - s * 0.9, s * xClerestory, 35.8, 41.2);
+
+        if (includeOuter) {
+          // Massive Outer Exterior Buttress Pier standing along outer nave wall (X = s * xOuterPier)
+          const xOut = s * xOuterPier;
+          // Stepped lower pier base
+          this.addBox('stoneDark', xOut + s * 0.7, 6.5, z, 3.8, 13.0, 2.75);
+          this.addBox('stoneMain', xOut + s * 0.4, 17.5, z, 3.2, 11.5, 2.55);
+          this.addBox('stoneMain', xOut, 28.2, z, 2.65, 13.5, 2.35);
+          // Stepped stone setback weatherings
+          this.addBox('stoneLight', xOut + s * 1.1, 13.0, z, 1.4, 0.65, 2.88);
+          this.addBox('stoneLight', xOut + s * 0.65, 23.2, z, 1.3, 0.6, 2.68);
+          // Towering open-canopy outer buttress pinnacle!
+          this.addPinnacle(xOut, 34.8, z, 1.38, 15.2, true);
+          // Secondary lower outer decorative pinnacle on the setback
+          this.addPinnacle(xOut + s * 1.55, 13.2, z, 0.65, 7.2, false);
+
+          // Projecting sculpted Gothic Gargoyle water spouts
+          this.addPrism('stoneLight', [xOut + s * 1.2, 23.0, z], [xOut + s * 3.1, 22.8, z], 0.22, 6);
+          this.addPrism('stoneLight', [xOut + s * 1.1, 34.2, z], [xOut + s * 2.8, 34.0, z], 0.20, 6);
+
+          // Two stacked flyers bridging Outer Pier -> Inner Pier
+          addFlyerArch(xOut - s * 1.0, xIn + s * 0.9, 24.8, 29.2);
+          addFlyerArch(xOut - s * 1.0, xIn + s * 0.9, 31.8, 36.4);
+        }
+      }
+
+      // Radial Flying Buttress for the 7-sided East Choir Chevet
+      addRadialFlyingButtress(cx, cz, angle) {
+        const dirX = Math.sin(angle);
+        const dirZ = -Math.cos(angle);
+        const rotY = -angle;
+
+        const rCler = 7.6;
+        const rInner = 15.4;
+        const rOuter = 23.6;
+
+        const pIn = [cx + dirX * rInner, 0, cz + dirZ * rInner];
+        const pOut = [cx + dirX * rOuter, 0, cz + dirZ * rOuter];
+
+        // Inner ambulatory pier + pinnacle
+        this.addBox('stoneMain', pIn[0], 29.0, pIn[2], 2.1, 18.5, 2.2, rotY);
+        this.addPinnacle(pIn[0], 38.2, pIn[2], 1.15, 12.8, true);
+
+        // Outer chapel-dividing buttress pier + pinnacle
+        this.addBox('stoneDark', pOut[0], 12.0, pOut[2], 2.4, 24.0, 3.0, rotY);
+        this.addBox('stoneMain', pOut[0], 28.0, pOut[2], 2.1, 12.5, 2.4, rotY);
+        this.addPinnacle(pOut[0], 34.2, pOut[2], 1.25, 14.2, true);
+
+        const addRadFlyer = (rFrom, rTo, yFrom, yTo) => {
+          const segs = 6;
+          for (let i = 0; i < segs; i++) {
+            const t0 = i / segs;
+            const t1 = (i + 1) / segs;
+            const r0 = rFrom + (rTo - rFrom) * t0;
+            const r1 = rFrom + (rTo - rFrom) * t1;
+            const y0 = yFrom + (yTo - yFrom) * Math.sin(t0 * Math.PI * 0.5) * 0.86 + Math.sin(t0 * Math.PI) * 1.05;
+            const y1 = yFrom + (yTo - yFrom) * Math.sin(t1 * Math.PI * 0.5) * 0.86 + Math.sin(t1 * Math.PI) * 1.05;
+            this.addPrism('stoneLight', [cx + dirX * r0, y0, cz + dirZ * r0], [cx + dirX * r1, y1, cz + dirZ * r1], 0.4, 6);
+            if (i > 0 && i < segs) {
+              const copY = (yFrom + 1.7) + (yTo - yFrom - 0.1) * t0;
+              if (copY - y0 > 0.5) {
+                this.addBox('stoneLight', cx + dirX * r0, (y0 + copY) * 0.5, cz + dirZ * r0, 0.36, copY - y0, 0.24, rotY);
+              }
+            }
+          }
+          this.addPrism('stoneMain', [cx + dirX * rFrom, yFrom + 1.7, cz + dirZ * rFrom], [cx + dirX * rTo, yTo + 1.6, cz + dirZ * rTo], 0.42, 4);
+        };
+
+        // Inner double-tier flyers
+        addRadFlyer(rInner - 0.8, rCler, 28.5, 33.4);
+        addRadFlyer(rInner - 0.8, rCler, 35.8, 41.2);
+        // Outer double-tier flyers
+        addRadFlyer(rOuter - 0.9, rInner + 0.8, 24.8, 29.2);
+        addRadFlyer(rOuter - 0.9, rInner + 0.8, 31.8, 36.4);
+      }
+
+      // Steep pitched roof block along Z or X axis
+      addPitchedRoof(matKey, cx, baseY, cz, width, height, length, alongX = false) {
+        const shape = new THREE.Shape();
+        shape.moveTo(-width * 0.5, 0);
+        shape.lineTo(0, height);
+        shape.lineTo(width * 0.5, 0);
+        shape.closePath();
+        const g = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+        g.translate(0, 0, -length * 0.5);
+        const m = new THREE.Matrix4().makeTranslation(cx, baseY, cz);
+        if (alongX) m.multiply(new THREE.Matrix4().makeRotationY(Math.PI * 0.5));
+        this.push(matKey, g, m, 0.08);
+      }
+
+      // Sloped lean-to side aisle roof
+      addLeanToRoof(matKey, xLow, xHigh, yLow, yHigh, zCenter, zLen) {
+        const shape = new THREE.Shape();
+        shape.moveTo(xLow, yLow);
+        shape.lineTo(xHigh, yHigh);
+        shape.lineTo(xHigh, yLow - 0.4);
+        shape.lineTo(xLow, yLow - 0.4);
+        shape.closePath();
+        const g = new THREE.ExtrudeGeometry(shape, { depth: zLen, bevelEnabled: false });
+        g.translate(0, 0, zCenter - zLen * 0.5);
+        this.push(matKey, g, null, 0.085);
+      }
+
+      // Openwork Gothic stone cornice balustrade along roof eaves
+      addParapet(x1, z1, x2, z2, y, height = 1.9) {
+        const dx = x2 - x1, dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        const angle = Math.atan2(dx, dz);
+        const mx = (x1 + x2) * 0.5, mz = (z1 + z2) * 0.5;
+        // Top & bottom rails
+        this.addBox('stoneLight', mx, y + 0.25, mz, 0.46, 0.42, len, angle);
+        this.addBox('stoneLight', mx, y + height, mz, 0.52, 0.36, len, angle);
+        // Repeating pierced Gothic balustrade mullions
+        const count = Math.max(2, Math.floor(len / 1.15));
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          this.addBox('stoneLight', x1 + dx * t, y + height * 0.52, z1 + dz * t, 0.26, height - 0.3, 0.26, angle);
+        }
+      }
+
+      // Sculpted monumental Kreuzblume (8-petal double-tiered Gothic Cross-Flower Finial)
+      addKreuzblume(cx, baseY, cz, scale = 1.0) {
+        const s = scale;
+        // Central octagonal core shaft + spire tip
+        this.addCylinder('stoneLight', cx, baseY + 3.4 * s, cz, 0.36 * s, 0.68 * s, 6.8 * s, 8);
+        const tipG = new THREE.ConeGeometry(0.45 * s, 2.2 * s, 8);
+        tipG.translate(cx, baseY + 7.4 * s, cz);
+        this.push('stoneLight', tipG, null, 0.14);
+
+        // Two ornate tiers of 4 primary + 4 diagonal radiating foliate buds
+        const tiers = [
+          { y: baseY + 2.3 * s, r: 1.75 * s, bud: 0.62 * s, rot: 0 },
+          { y: baseY + 5.1 * s, r: 2.25 * s, bud: 0.82 * s, rot: 0 }
+        ];
+        for (const tier of tiers) {
+          for (let k = 0; k < 8; k++) {
+            const ang = tier.rot + k * (Math.PI / 4);
+            const isMajor = (k % 2 === 0);
+            const reach = tier.r * (isMajor ? 1.0 : 0.72);
+            const px = cx + Math.cos(ang) * reach;
+            const pz = cz + Math.sin(ang) * reach;
+            // Upward curving stone stem
+            this.addPrism('stoneLight', [cx, tier.y - 0.9 * s, cz], [px, tier.y + 0.25 * s, pz], 0.26 * s, 6);
+            // Stylized foliate leaf cluster
+            const budG = new THREE.DodecahedronGeometry(tier.bud * (isMajor ? 1.0 : 0.76), 0);
+            budG.scale(1.0, 1.28, 1.0);
+            budG.translate(px, tier.y + 0.38 * s, pz);
+            this.push('stoneLight', budG, null, 0.14);
+          }
+        }
+      }
+
+      buildGroup() {
+        const group = new THREE.Group();
+        group.name = this.sectionId;
+        group.userData = {
+          sectionId: this.sectionId,
+          label: this.label,
+          desc: this.desc,
+          focusOffset: this.focusOffset
+        };
+        for (const [matKey, geos] of this.buckets.entries()) {
+          if (!geos.length) continue;
+          const merged = mergeGeometries(geos, false);
+          geos.forEach((g) => g.dispose());
+          const mesh = new THREE.Mesh(merged, MATS[matKey]);
+          mesh.castShadow = (matKey !== 'stainedGlass' && matKey !== 'richterGlass');
+          mesh.receiveShadow = true;
+          mesh.userData = group.userData;
+          group.add(mesh);
+        }
+        return group;
+      }
+    }
+
+    // Instanced detail arrays (hundreds of 3D crockets & ornate roof cresting fleur-de-lis!)
+    const crocketMatrices = [];
+    const crestingMatrices = [];
+    const interactiveMeshes = [];
+
+    // =========================================================================
+    // 5. BUILD COMPLETE COLOGNE CATHEDRAL (ALL 6 ARCHITECTURAL SECTIONS)
+    // =========================================================================
+    const cathedralRoot = new THREE.Group();
+    scene.add(cathedralRoot);
+
+    function buildTwinWestTowersAndFacade() {
+      const sec = new SectionBuilder(
+        'west_facade',
+        '西立面与 157.3m 哥特双塔',
+        '世界面积最大的教堂立面，五层塔身由方形过渡至八角镂空灯笼层与双座镂空石构尖顶',
+        new THREE.Vector3(24, 16, 62)
+      );
+
+      const tz = ARCH.TOWER_Z;
+      const th = ARCH.TOWER_HALF;
+
+      // ── A. CENTRAL WEST BAY (between North & South Towers, X ∈ [-7.6, +7.6]) ──
+      // Massive central facade wall block
+      sec.addBox('stoneMain', 0, 22.8, tz + th - 1.4, 15.6, 45.6, 3.8);
+      // Connecting nave bay volume behind west facade up to Z = +45.9
+      sec.addBox('stoneMain', 0, 22.0, tz - 1.5, 15.2, 44.0, 21.0);
+      sec.addPitchedRoof('roofLead', 0, ARCH.EAVES_HIGH, tz - 1.2, 15.6, ARCH.RIDGE_HIGH - ARCH.EAVES_HIGH, 22.4, false);
+
+      // Monumental Main West Portal (deeply splayed 5-order Gothic portal!)
+      sec.addDeepPortal(0, 0, tz + th + 0.6, 12.6, 20.8, 4.4, 0, true);
+
+      // Soaring Great West Window (Y = 23.5 to 45.8m) with rich 6-light bar tracery & great rose!
+      sec.addGothicWindow(0, 23.5, tz + th + 0.6, 11.4, 21.6, 2.2, 0, 6, 'stainedGlass', false, false);
+
+      // Openwork Gothic gallery balustrade across top of Great West Window
+      sec.addParapet(-7.4, tz + th + 0.9, 7.4, tz + th + 0.9, 45.2, 2.4);
+
+      // Colossal Central West Roof Gable (Y = 46.2 to 68.5m) rising proudly between the twin spires!
+      sec.addWimperg('stoneLight', 0, 46.2, tz + th + 0.4, 15.6, 22.8, 1.35, 0, true, true);
+      sec.addKreuzblume(0, 68.4, tz + th + 0.4, 0.42);
+
+      // ── B. NORTH TOWER (-X) & SOUTH TOWER (+X) ──
+      for (const side of [-1, 1]) {
+        const tx = side * ARCH.TOWER_X;
+
+        // ---- STORY 1: Monumental Ground Portal Tier (Y = 0 to 23.5m) ----
+        sec.addBox('stoneDark', tx, 3.2, tz, 21.0, 6.4, 21.0); // Weathered medieval lower plinth
+        sec.addBox('stoneMain', tx, 14.5, tz, 20.2, 18.2, 20.2);
+
+        // Deeply splayed West Side Portal (+Z face) & Outer Lateral Portal (±X face)
+        sec.addDeepPortal(tx, 0, tz + th + 0.5, 9.6, 17.6, 3.8, 0, false);
+        sec.addDeepPortal(tx + side * (th + 0.5), 0, tz, 9.4, 17.2, 3.4, side * Math.PI * 0.5, false);
+
+        // Molded horizontal stringcourse cornice between Story 1 & 2
+        sec.addBox('stoneLight', tx, 23.5, tz, 21.2, 1.0, 21.2);
+        sec.addParapet(tx - 9.8, tz + th + 0.3, tx + 9.8, tz + th + 0.3, 23.8, 1.8);
+
+        // ---- STORY 2: First Tall Lancet Window Tier (Y = 23.5 to 47.5m) ----
+        sec.addBox('stoneMain', tx, 35.5, tz, 19.4, 24.0, 19.4);
+
+        // Tall triple-grouped Gothic lancet windows on all exposed tower faces
+        const faceConfigs = [
+          { rot: 0, dx: 0, dz: 9.8 },
+          { rot: side * Math.PI * 0.5, dx: side * 9.8, dz: 0 },
+          { rot: Math.PI, dx: 0, dz: -9.8 }
+        ];
+        for (const fc of faceConfigs) {
+          for (const bayOff of [-4.5, 0, 4.5]) {
+            const wx = tx + fc.dx + Math.cos(fc.rot) * bayOff;
+            const wz = tz + fc.dz - Math.sin(fc.rot) * bayOff;
+            sec.addGothicWindow(wx, 25.0, wz, 3.6, 19.5, 1.5, fc.rot, 2, 'stainedGlass', true, false);
+          }
+        }
+        // Inner face above nave roof (only upper half exposed or blind tracery)
+        sec.addGothicWindow(tx - side * 9.8, 25.5, tz, 5.2, 18.0, 1.3, -side * Math.PI * 0.5, 3, 'stainedGlass', false, false);
+
+        // Story 2–3 Gallery Cornice & Openwork Balustrade
+        sec.addBox('stoneLight', tx, 47.5, tz, 20.2, 1.1, 20.2);
+        for (const dir of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const x1 = tx + (dir[0] !== 0 ? dir[0] * 9.7 : -9.4);
+          const x2 = tx + (dir[0] !== 0 ? dir[0] * 9.7 : 9.4);
+          const z1 = tz + (dir[1] !== 0 ? dir[1] * 9.7 : -9.4);
+          const z2 = tz + (dir[1] !== 0 ? dir[1] * 9.7 : 9.4);
+          sec.addParapet(x1, z1, x2, z2, 47.9, 2.0);
+        }
+
+        // ---- STORY 3: Grand Belfry Square Tier (Y = 47.5 to 74.5m) ----
+        // Build as 4 massive corner structural walls around a hollow/dark belfry core so belfry windows have genuine depth!
+        const bCore = 18.0;
+        sec.addBox('stoneDark', tx, 60.5, tz, 13.8, 25.0, 13.8); // Deep recessed dark interior belfry core
+        for (let f = 0; f < 4; f++) {
+          const ang = f * Math.PI * 0.5;
+          const fx = tx + Math.sin(ang) * (bCore * 0.5);
+          const fz = tz + Math.cos(ang) * (bCore * 0.5);
+
+          // Twin soaring paired belfry lancet windows (total 4 lights) per face
+          for (const sub of [-3.3, 3.3]) {
+            const wx = fx + Math.cos(ang) * sub;
+            const wz = fz - Math.sin(ang) * sub;
+            sec.addGothicWindow(wx, 49.0, wz, 5.4, 21.5, 1.9, ang, 2, 'stainedGlass', false, true);
+          }
+
+          // Dramatic colossal triangular Wimperg gable crowning EACH of the 4 square belfry faces (Y = 66 to 78.5m)!
+          sec.addWimperg('stoneLight', fx, 66.2, fz, 13.4, 13.0, 0.95, ang, true, true);
+        }
+
+        // ---- MASSIVE MULTI-STEPPED CORNER BUTTRESS CLUSTERS (ALL 4 CORNERS OF EACH TOWER!) ----
+        for (const cxSign of [-1, 1]) {
+          for (const czSign of [-1, 1]) {
+            const bx = tx + cxSign * 9.8;
+            const bz = tz + czSign * 9.8;
+            // Avoid blocking central Great West Window too much on inner-west corner, keep crisp orthogonal profile
+            const projX = (cxSign === side) ? 2.8 : 1.4;
+            const projZ = (czSign === 1) ? 2.8 : 1.9;
+
+            // Tier 1 Buttress Base (Y = 0..24m)
+            sec.addBox('stoneDark', bx + cxSign * projX * 0.5, 12.0, bz + czSign * projZ * 0.5, 3.6 + projX, 24.0, 3.6 + projZ);
+            // Two flanking orthogonal buttress fins for authentic Cologne Plan-F stepped silhouette
+            sec.addBox('stoneMain', bx + cxSign * (projX + 0.9), 11.5, bz - czSign * 1.1, 2.2, 23.0, 2.4);
+            sec.addBox('stoneMain', bx - cxSign * 1.1, 11.5, bz + czSign * (projZ + 0.9), 2.4, 23.0, 2.2);
+
+            // Setback Pinnacles on Tier 1 shoulders (Y = 23m)
+            sec.addPinnacle(bx + cxSign * (projX + 0.9), 23.0, bz - czSign * 1.1, 0.95, 11.2, true);
+            sec.addPinnacle(bx - cxSign * 1.1, 23.0, bz + czSign * (projZ + 0.9), 0.95, 11.2, true);
+
+            // Tier 2 Buttress Shaft (Y = 24..48m)
+            sec.addBox('stoneMain', bx + cxSign * projX * 0.32, 36.0, bz + czSign * projZ * 0.32, 3.5 + projX * 0.55, 24.0, 3.5 + projZ * 0.55);
+            sec.addPinnacle(bx + cxSign * (projX * 0.85 + 0.6), 47.8, bz + czSign * (projZ * 0.85 + 0.6), 1.05, 12.6, true);
+
+            // Tier 3 Upper Square Buttress (Y = 48..65m)
+            const ux = tx + cxSign * 8.9;
+            const uz = tz + czSign * 8.9;
+            sec.addBox('stoneMain', ux, 56.5, uz, 3.8, 17.5, 3.8);
+
+            // ---- 4 COLOSSAL CORNER OPENWORK TURRETS (Ecktürmchen, Y = 65 to 94m!) ----
+            // This iconic Cologne transition surrounds the Octagonal Drum with 4 freestanding spirelets!
+            const turBaseY = 65.2;
+            const turH = 16.5;
+            // 4 slender piers forming a hollow open lantern turret
+            const tOff = 1.45;
+            for (const sx of [-1, 1]) {
+              for (const sz of [-1, 1]) {
+                sec.addCylinder('stoneLight', ux + sx * tOff, turBaseY + turH * 0.5, uz + sz * tOff, 0.42, 0.48, turH, 6);
+              }
+            }
+            // Openwork pointed arches on turret sides
+            for (let a = 0; a < 4; a++) {
+              const aa = a * Math.PI * 0.5;
+              sec.addPointedArch('stoneLight', ux + Math.sin(angRad(a)) * tOff, turBaseY + turH * 0.52, uz + Math.cos(angRad(a)) * tOff, 2.3, 4.4, 0.55, 0.32, aa);
+              sec.addWimperg('stoneLight', ux + Math.sin(angRad(a)) * (tOff + 0.12), turBaseY + turH * 0.84, uz + Math.cos(angRad(a)) * (tOff + 0.12), 2.8, 4.6, 0.35, aa, false, false);
+            }
+            // Delicate mini flying buttress strut bracing each Corner Turret inward to the main Octagon!
+            const octPtX = tx + cxSign * 6.0;
+            const octPtZ = tz + czSign * 6.0;
+            sec.addPrism('stoneLight', [ux, turBaseY + 11.5, uz], [octPtX, turBaseY + 14.5, octPtZ], 0.36, 6);
+            sec.addPrism('stoneLight', [ux, turBaseY + 15.2, uz], [octPtX, turBaseY + 17.8, octPtZ], 0.32, 6);
+
+            // Tall crocketed turret spirelet reaching Y = 95m!
+            sec.addPinnacle(ux, turBaseY + turH, uz, 1.55, 14.8, false);
+          }
+        }
+      }
+      cathedralRoot.add(sec.buildGroup());
+
+      // ── C. DEDICATED INTERACTIVE SECTION FOR UPPER OCTAGONS & 157.3m OPENWORK SPIRES ──
+      const spireSec = new SectionBuilder(
+        'twin_spires',
+        '八角镂空灯笼层与 157.3m 石构尖顶',
+        '97.25m 塔台之上矗立八角形镂空石构花窗塔身与 51m 穿孔尖顶，顶部冠以 8.3m 高双层十字花冠（Kreuzblume）',
+        new THREE.Vector3(24, 18, 44)
+      );
+
+      for (const side of [-1, 1]) {
+        const tx = side * ARCH.TOWER_X;
+        const octBaseY = 74.0;
+        const octTopY = 97.25; // Official Cologne Tower Platform height!
+        const octH = octTopY - octBaseY;
+        const octR = 8.4;
+
+        // Octagonal base stone transition collar
+        spireSec.addCylinder('stoneMain', tx, octBaseY + 1.0, tz, octR * 1.06, octR * 1.12, 2.2, 8, Math.PI / 8);
+
+        // ---- STORY 4: GENUINELY HOLLOW 8-SIDED OPENWORK OCTAGONAL DRUM (Y = 74 to 97.25m) ----
+        for (let k = 0; k < 8; k++) {
+          const angCorner = (k + 0.5) * (Math.PI / 4);
+          const cx = tx + Math.cos(angCorner) * octR;
+          const cz = tz + Math.sin(angCorner) * octR;
+
+          // Sculpted octagonal corner pier with buttress fin
+          spireSec.addCylinder('stoneMain', cx, octBaseY + octH * 0.5, cz, 0.88, 1.05, octH, 8);
+          spireSec.addBox(
+            'stoneLight',
+            tx + Math.cos(angCorner) * (octR + 0.65),
+            octBaseY + octH * 0.5,
+            tz + Math.sin(angCorner) * (octR + 0.65),
+            0.95, octH * 0.94, 1.25, -angCorner + Math.PI * 0.5
+          );
+
+          // Soaring Octagon Corner Pinnacles rising to Y = 112m around the spire base!
+          spireSec.addPinnacle(
+            tx + Math.cos(angCorner) * (octR + 0.45),
+            octTopY - 0.5,
+            tz + Math.sin(angCorner) * (octR + 0.45),
+            0.95, 14.2, true
+          );
+
+          // Face midpoint: OPENWORK Gothic pointed arch window (openVoid = true so light shines right through!)
+          const angFace = k * (Math.PI / 4);
+          const faceR = octR * Math.cos(Math.PI / 8); // ~7.76m apothem
+          const fx = tx + Math.cos(angFace) * faceR;
+          const fz = tz + Math.sin(angFace) * faceR;
+          const faceRotY = Math.atan2(Math.cos(angFace), Math.sin(angFace));
+
+          spireSec.addGothicWindow(fx, octBaseY + 1.8, fz, 5.2, octH - 3.6, 1.25, faceRotY, 2, 'stainedGlass', false, true);
+
+          // Steep crowning Wimperg gable above each of the 8 octagonal faces (Y = 93.2 to 103.5m!)
+          spireSec.addWimperg(
+            'stoneLight',
+            tx + Math.cos(angFace) * (faceR + 0.35),
+            octTopY - 3.6,
+            tz + Math.sin(angFace) * (faceR + 0.35),
+            6.1, 10.2, 0.52, faceRotY, true, true
+          );
+        }
+
+        // Octagonal pierced platform gallery ring at Y = 97.25m
+        const platRing = new THREE.TorusGeometry(octR * 0.98, 0.48, 6, 8);
+        platRing.rotateX(Math.PI * 0.5);
+        platRing.rotateY(Math.PI / 8);
+        platRing.translate(tx, octTopY, tz);
+        spireSec.push('stoneLight', platRing, null, 0.12);
+
+        // ---- STORY 5: GENUINELY HOLLOW OPENWORK FILIGREE STONE SPIRE (Y = 97.25 to 149.0m) ----
+        const spBaseY = 97.4;
+        const spTopY = 149.0;
+        const spH = spTopY - spBaseY;
+        const rBot = 7.85;
+        const rTop = 0.85;
+        const tiers = 9;
+
+        const cornerPt = (k, t) => {
+          const ang = (k + 0.5) * (Math.PI / 4);
+          const r = rBot + (rTop - rBot) * t;
+          const y = spBaseY + spH * t;
+          return [tx + Math.cos(ang) * r, y, tz + Math.sin(ang) * r];
+        };
+
+        // 8 continuous structural diagonal spire ribs + 3D instanced crockets climbing every rib!
+        for (let k = 0; k < 8; k++) {
+          const pBot = cornerPt(k, 0);
+          const pMid = cornerPt(k, 0.55);
+          const pTop = cornerPt(k, 1.0);
+          spireSec.addPrism('stoneMain', pBot, pMid, 0.52, 6);
+          spireSec.addPrism('stoneLight', pMid, pTop, 0.34, 6);
+
+          // 26 sculpted 3D crockets marching up every octagonal rib!
+          const ang = (k + 0.5) * (Math.PI / 4);
+          const crocketCount = 26;
+          for (let c = 1; c < crocketCount; c++) {
+            const t = c / crocketCount;
+            const pt = cornerPt(k, t);
+            const cScale = (1.0 - t * 0.55) * 0.68;
+            const outR = 0.32 * (1.0 - t * 0.45);
+            const cm = new THREE.Matrix4().compose(
+              new THREE.Vector3(pt[0] + Math.cos(ang) * outR, pt[1], pt[2] + Math.sin(ang) * outR),
+              new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -ang, 0.42)),
+              new THREE.Vector3(cScale, cScale * 1.25, cScale)
+            );
+            crocketMatrices.push(cm);
+          }
+        }
+
+        // Openwork Gothic Filigree Lattice across all 8 faces x 9 tiers!
+        for (let ti = 0; ti < tiers; ti++) {
+          const t0 = ti / tiers;
+          const t1 = (ti + 1) / tiers;
+          const tMid = (t0 + t1) * 0.5;
+          const barR = Math.max(0.11, 0.24 * (1 - t0 * 0.55));
+
+          for (let k = 0; k < 8; k++) {
+            const kNext = (k + 1) % 8;
+            const bl = cornerPt(k, t0);
+            const br = cornerPt(kNext, t0);
+            const tl = cornerPt(k, t1);
+            const tr = cornerPt(kNext, t1);
+
+            const midBot = [(bl[0] + br[0]) * 0.5, (bl[1] + br[1]) * 0.5, (bl[2] + br[2]) * 0.5];
+            const midTop = [(tl[0] + tr[0]) * 0.5, (tl[1] + tr[1]) * 0.5, (tl[2] + tr[2]) * 0.5];
+            const midL = [(bl[0] + tl[0]) * 0.5, (bl[1] + tl[1]) * 0.5, (bl[2] + tl[2]) * 0.5];
+            const midR = [(br[0] + tr[0]) * 0.5, (br[1] + tr[1]) * 0.5, (br[2] + tr[2]) * 0.5];
+
+            // Horizontal stone collar transom
+            spireSec.addPrism('stoneLight', bl, br, barR * 1.15, 5);
+
+            // Gothic diamond/pointed-arch openwork lattice inside each pierced panel!
+            spireSec.addPrism('stoneLight', midBot, midL, barR * 0.86, 4);
+            spireSec.addPrism('stoneLight', midBot, midR, barR * 0.86, 4);
+            spireSec.addPrism('stoneLight', midL, midTop, barR * 0.86, 4);
+            spireSec.addPrism('stoneLight', midR, midTop, barR * 0.86, 4);
+
+            // Central filigree quatrefoil ring in lower 6 wider tiers
+            if (ti < 6) {
+              const center = [(bl[0] + br[0] + tl[0] + tr[0]) * 0.25, (bl[1] + tl[1]) * 0.5, (bl[2] + br[2] + tl[2] + tr[2]) * 0.25];
+              const faceW = Math.hypot(br[0] - bl[0], br[2] - bl[2]);
+              const angFace = k * (Math.PI / 4) + Math.PI / 4; // face normal angle
+              const faceNormalAng = (k + 1) * (Math.PI / 4);
+              const qR = faceW * 0.22;
+              if (qR > 0.32) {
+                const ringG = new THREE.TorusGeometry(qR, barR * 0.65, 5, 10);
+                // Orient torus parallel to sloping octagonal spire face
+                const nx = Math.cos((k + 1) * (Math.PI / 4));
+                const nz = Math.sin((k + 1) * (Math.PI / 4));
+                const slopeVec = new THREE.Vector3(nx, 0.14, nz).normalize();
+                const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), slopeVec);
+                const rm = new THREE.Matrix4().compose(new THREE.Vector3(...center), quat, new THREE.Vector3(1, 1, 1));
+                spireSec.push('stoneLight', ringG, rm, 0.16);
+              }
+            }
+          }
+        }
+
+        // ---- MONUMENTAL DOUBLE-TIERED KREUZBLUME (Y = 149.0 to 157.3m!) ----
+        spireSec.addKreuzblume(tx, 149.0, tz, 1.0);
+      }
+
+      cathedralRoot.add(spireSec.buildGroup());
+    }
+
+    function angRad(idx) { return idx * Math.PI * 0.5; }
+
+    function buildNaveAndFlyingButtresses() {
+      const sec = new SectionBuilder(
+        'nave_buttresses',
+        '五廊中殿与双层飞扶壁森林',
+        '43.35m 极高哥特拱顶由四列双层镂空飞扶壁与尖塔墩柱共同承托，展现纯粹的骨架建筑力学之美',
+        new THREE.Vector3(42, 16, 26)
+      );
+
+      // Nave spans Z = +5.4 (Crossing West pier) to Z = +45.9 (West Tower East face) = 40.5m (5 bays x 8.1m)
+      const zStart = ARCH.CROSSING_Z + ARCH.CROSSING_HALF; // +5.4
+      const zEnd = zStart + 5 * ARCH.BAY_Z;                // +45.9
+      const zMid = (zStart + zEnd) * 0.5;
+      const zLen = zEnd - zStart;
+
+      // High central nave interior core & walls (X = ±7.4, Y = 0..44m)
+      sec.addBox('stoneDark', 0, 21.8, zMid, ARCH.NAVE_HALF_W * 2 - 0.6, 43.6, zLen);
+      // High steep lead nave roof (Y = 44.0 to 61.1m)
+      sec.addPitchedRoof('roofLead', 0, ARCH.EAVES_HIGH, zMid, ARCH.NAVE_HALF_W * 2 + 0.6, ARCH.RIDGE_HIGH - ARCH.EAVES_HIGH, zLen + 1.0, false);
+
+      // Ornate roof ridge cresting along Nave
+      for (let z = zStart + 1.2; z <= zEnd + 16.0; z += 2.2) {
+        crestingMatrices.push(new THREE.Matrix4().makeTranslation(0, ARCH.RIDGE_HIGH + 0.75, z));
+      }
+
+      // Inner & Outer Side Aisles for the 4 clear Nave bays (Z = +13.5 to +45.9)
+      const clearStart = zStart + ARCH.BAY_Z; // +13.5
+      const clearLen = zEnd - clearStart;     // 32.4m
+      const clearMid = (clearStart + zEnd) * 0.5;
+
+      for (const side of [-1, 1]) {
+        // High clerestory cornice & pierced parapet along full nave
+        sec.addBox('stoneLight', side * ARCH.NAVE_HALF_W, ARCH.EAVES_HIGH - 0.4, zMid, 0.9, 1.1, zLen);
+        sec.addParapet(side * (ARCH.NAVE_HALF_W + 0.15), zStart, side * (ARCH.NAVE_HALF_W + 0.15), zEnd, ARCH.EAVES_HIGH, 2.0);
+
+        // Inner aisle wall & sloped lead roof (X = 7.4 to 15.0)
+        sec.addBox('stoneMain', side * (ARCH.INNER_AISLE_X - 0.35), ARCH.EAVES_INNER * 0.5, clearMid, 0.9, ARCH.EAVES_INNER, clearLen);
+        sec.addLeanToRoof('roofLead', side * ARCH.INNER_AISLE_X, side * ARCH.NAVE_HALF_W, ARCH.EAVES_INNER, ARCH.EAVES_INNER + 4.4, clearMid, clearLen);
+
+        // Outer aisle wall & sloped lead roof (X = 15.0 to 22.6)
+        sec.addBox('stoneMain', side * (ARCH.OUTER_AISLE_X - 0.35), ARCH.EAVES_OUTER * 0.5, clearMid, 1.1, ARCH.EAVES_OUTER, clearLen);
+        sec.addBox('stoneDark', side * (ARCH.OUTER_AISLE_X - 0.2), 2.8, clearMid, 1.4, 5.6, clearLen);
+        sec.addLeanToRoof('roofLead', side * ARCH.OUTER_AISLE_X, side * ARCH.INNER_AISLE_X, ARCH.EAVES_OUTER, ARCH.EAVES_OUTER + 4.0, clearMid, clearLen);
+
+        // Outer aisle eaves cornice & pierced Gothic balustrade
+        sec.addBox('stoneLight', side * ARCH.OUTER_AISLE_X, ARCH.EAVES_OUTER, clearMid, 1.1, 0.8, clearLen);
+        sec.addParapet(side * (ARCH.OUTER_AISLE_X + 0.15), clearStart, side * (ARCH.OUTER_AISLE_X + 0.15), zEnd, ARCH.EAVES_OUTER + 0.35, 1.9);
+
+        // Bay-by-bay Gothic Clerestory Windows, Triforium blind arcades & Outer Aisle Windows
+        const rotY = side * Math.PI * 0.5;
+        for (let b = 0; b < 5; b++) {
+          const bz = zStart + (b + 0.5) * ARCH.BAY_Z;
+          // Soaring 4-light High Clerestory Window (Y = 29.8 to 43.2m)
+          sec.addGothicWindow(side * (ARCH.NAVE_HALF_W + 0.15), 29.8, bz, 5.6, 13.4, 1.25, rotY, 4, 'stainedGlass', true, false);
+          // Triforium blind Gothic gallery below clerestory (Y = 25.0 to 29.4m)
+          sec.addGothicWindow(side * (ARCH.NAVE_HALF_W + 0.1), 25.2, bz, 5.4, 4.2, 0.7, rotY, 4, 'stoneDark', false, true);
+
+          // Outer Aisle Tall 4-light Windows (for the 4 clear bays outside Transept West aisle)
+          if (b >= 1) {
+            sec.addGothicWindow(side * (ARCH.OUTER_AISLE_X + 0.15), 4.6, bz, 5.4, 14.5, 1.25, rotY, 4, 'stainedGlass', true, false);
+          }
+        }
+
+        // Double-Tiered Openwork Flying Buttresses at every bay pier line!
+        for (let p = 1; p <= 4; p++) {
+          const pz = zStart + p * ARCH.BAY_Z;
+          const isOuter = (p >= 2); // Pier p=1 merges with Transept West wall
+          sec.addFlyingButtress(side, pz, ARCH.NAVE_HALF_W, ARCH.INNER_AISLE_X + 0.4, ARCH.OUTER_AISLE_X + 1.1, isOuter);
+        }
+      }
+
+      cathedralRoot.add(sec.buildGroup());
+    }
+
+    function buildTranseptsAndCrossing() {
+      const sec = new SectionBuilder(
+        'transepts',
+        '南北耳堂、里希特花窗与交叉点尖塔',
+        '86.2m 宏伟耳堂配备三重深凹哥特大门与镂空山墙；南耳堂镶嵌格哈德·里希特现代彩绘玻璃花窗，交叉点矗立 109.1m 绿铜尖塔与金色伯利恒之星',
+        new THREE.Vector3(58, 16, 12)
+      );
+
+      const cz = ARCH.CROSSING_Z; // -2.0
+      const halfSpan = 38.6;      // Transept walls reach X = ±38.6m, facades & buttresses out to ±43.1m (86.2m total!)
+
+      // Central Transept High Hall & Steep Intersecting Lead Roof (exact 61.1m ridge meeting Nave/Choir!)
+      sec.addBox('stoneDark', 0, 21.8, cz, halfSpan * 2, 43.6, ARCH.NAVE_HALF_W * 2 - 0.6);
+      sec.addPitchedRoof('roofLead', 0, ARCH.EAVES_HIGH, cz, ARCH.NAVE_HALF_W * 2 + 0.6, ARCH.RIDGE_HIGH - ARCH.EAVES_HIGH, halfSpan * 2 + 1.2, true);
+
+      // Ornate roof ridge cresting along North-South Transept roof
+      for (let x = -halfSpan + 2.0; x <= halfSpan - 2.0; x += 2.2) {
+        if (Math.abs(x) > 5.5) {
+          const m = new THREE.Matrix4().makeTranslation(x, ARCH.RIDGE_HIGH + 0.75, cz);
+          m.multiply(new THREE.Matrix4().makeRotationY(Math.PI * 0.5));
+          crestingMatrices.push(m);
+        }
+      }
+
+      // Flanking East & West Transept Side Aisles (Z = cz ± 7.4 to cz ± 15.5, total 31.0m E-W width)
+      const tAisleW = ARCH.BAY_Z; // 8.1m
+      for (const side of [-1, 1]) { // South (+1) & North (-1) Transept Arms
+        const armStart = ARCH.OUTER_AISLE_X; // 22.6
+        const armEnd = halfSpan;             // 38.6
+        const armLen = armEnd - armStart;    // 16.0m (2 projecting bays!)
+        const armMid = (armStart + armEnd) * 0.5;
+
+        // Flanking West (+1) & East (-1) aisles of this Transept arm
+        for (const ew of [-1, 1]) {
+          const zWall = cz + ew * (ARCH.NAVE_HALF_W + tAisleW); // cz ± 15.5
+          const zMidAisle = cz + ew * (ARCH.NAVE_HALF_W + tAisleW * 0.5);
+          const rotEW = ew > 0 ? 0 : Math.PI;
+
+          // Aisle volume from inner nave edge to transept facade
+          const aisleStartX = ARCH.NAVE_HALF_W;
+          const aisleLenX = armEnd - aisleStartX;
+          const aisleMidX = (aisleStartX + armEnd) * 0.5;
+
+          sec.addBox('stoneMain', side * aisleMidX, ARCH.EAVES_INNER * 0.5, zMidAisle, aisleLenX, ARCH.EAVES_INNER, tAisleW);
+          sec.addBox('stoneDark', side * aisleMidX, 2.2, zWall, aisleLenX, 4.4, 1.1);
+
+          // Sloped lean-to lead roof along Transept side aisle (leans INWARD from zWall toward high Transept wall!)
+          const roofShape = new THREE.Shape();
+          roofShape.moveTo(0, ARCH.EAVES_INNER);
+          roofShape.lineTo(tAisleW, ARCH.EAVES_INNER + 4.6);
+          roofShape.lineTo(tAisleW, ARCH.EAVES_INNER - 0.5);
+          roofShape.lineTo(0, ARCH.EAVES_INNER - 0.5);
+          roofShape.closePath();
+          const rg = new THREE.ExtrudeGeometry(roofShape, { depth: aisleLenX, bevelEnabled: false });
+          rg.translate(0, 0, -aisleLenX * 0.5);
+          const rm = new THREE.Matrix4().makeTranslation(side * aisleMidX, 0, zWall);
+          // rotateY(+PI/2) maps local +X to -Z (inward from +Z wall); rotateY(-PI/2) maps local +X to +Z (inward from -Z wall)
+          rm.multiply(new THREE.Matrix4().makeRotationY(ew > 0 ? Math.PI * 0.5 : -Math.PI * 0.5));
+          sec.push('roofLead', rg, rm, 0.085);
+
+          // High Transept Clerestory cornice & parapet
+          sec.addParapet(side * armStart, cz + ew * (ARCH.NAVE_HALF_W + 0.2), side * armEnd, cz + ew * (ARCH.NAVE_HALF_W + 0.2), ARCH.EAVES_HIGH, 2.0);
+          // Aisle parapet
+          sec.addParapet(side * armStart, zWall + ew * 0.15, side * armEnd, zWall + ew * 0.15, ARCH.EAVES_INNER + 0.3, 1.9);
+
+          // 2 projecting bays of Transept Clerestory & Aisle Windows + Flying Buttresses!
+          for (let b = 0; b < 2; b++) {
+            const bx = side * (armStart + (b + 0.5) * (armLen * 0.5));
+            sec.addGothicWindow(bx, 29.8, cz + ew * (ARCH.NAVE_HALF_W + 0.15), 5.6, 13.4, 1.2, rotEW, 4, 'stainedGlass', true, false);
+            sec.addGothicWindow(bx, 4.8, zWall + ew * 0.15, 5.4, 16.5, 1.2, rotEW, 4, 'stainedGlass', true, false);
+          }
+
+          // Exterior Transept Flying Buttress pier at mid-arm
+          const bpX = side * armMid;
+          sec.addBox('stoneMain', bpX, 17.5, zWall + ew * 1.1, 2.4, 35.0, 2.8);
+          sec.addPinnacle(bpX, 34.8, zWall + ew * 1.1, 1.25, 14.5, true);
+          // Double flyers bridging back to Transept high clerestory
+          for (const [y0, y1] of [[28.0, 33.4], [35.2, 41.2]]) {
+            sec.addPrism('stoneLight', [bpX, y0, zWall], [bpX, y1, cz + ew * ARCH.NAVE_HALF_W], 0.42, 6);
+            sec.addPrism('stoneMain', [bpX, y0 + 1.8, zWall], [bpX, y1 + 1.6, cz + ew * ARCH.NAVE_HALF_W], 0.44, 4);
+          }
+        }
+
+        // ── MONUMENTAL SOUTH (+X) & NORTH (-X) TRANSEPT FACADES ──
+        const fx = side * halfSpan;
+        const fRotY = side * Math.PI * 0.5;
+        const glassKey = (side === 1) ? 'richterGlass' : 'stainedGlass'; // Iconic Gerhard Richter Window on South Transept!
+
+        // Solid masonry transept facade screen
+        sec.addBox('stoneMain', fx, 22.2, cz, 2.8, 44.4, 31.4);
+
+        // Triple Deeply Splayed Gothic Transept Portals (central grand + 2 flanking aisle portals)
+        sec.addDeepPortal(fx + side * 1.4, 0, cz, 9.6, 16.8, 3.6, fRotY, true);
+        sec.addDeepPortal(fx + side * 1.2, 0, cz - 10.6, 6.4, 14.2, 2.8, fRotY, false);
+        sec.addDeepPortal(fx + side * 1.2, 0, cz + 10.6, 6.4, 14.2, 2.8, fRotY, false);
+
+        // Upper Transept Window Register: Iconic 6-light South Richter Window / North Medieval Window!
+        sec.addGothicWindow(fx + side * 1.48, 22.8, cz, 11.4, 20.6, 1.85, fRotY, 6, glassKey, false, false);
+        // Flanking blind/lancet aisle upper gablets
+        for (const zOff of [-11.2, 11.2]) {
+          sec.addGothicWindow(fx + side * 1.46, 18.5, cz + zOff, 4.4, 9.5, 1.1, fRotY, 2, 'stainedGlass', true, false);
+        }
+
+        // Openwork gallery balustrade below the towering Transept Gable
+        sec.addParapet(fx + side * 1.5, cz - 14.8, fx + side * 1.5, cz + 14.8, 44.2, 2.2);
+
+        // Colossal Steep Triangular Transept Openwork Gable (Y = 44.8 to 68.5m!)
+        sec.addWimperg('stoneLight', fx + side * 1.2, 44.8, cz, 16.6, 24.0, 1.35, fRotY, true, true);
+        sec.addKreuzblume(fx + side * 1.2, 68.2, cz, 0.44);
+
+        // Four Massive Stepped Transept Facade Corner & Inner Buttress Turrets!
+        for (const zOff of [-15.8, -7.8, 7.8, 15.8]) {
+          const isInner = Math.abs(zOff) < 10;
+          const bH = isInner ? 52.0 : 34.0;
+          sec.addBox('stoneDark', fx + side * 2.4, 8.0, cz + zOff, 3.8, 16.0, 2.8);
+          sec.addBox('stoneMain', fx + side * 2.0, bH * 0.5, cz + zOff, 3.2, bH, 2.5);
+          sec.addPinnacle(fx + side * 2.0, bH, cz + zOff, isInner ? 1.55 : 1.3, isInner ? 21.5 : 16.5, true);
+        }
+      }
+
+      // ── CROSSING SPIRE (VIERUNGSTURM / DACHREITER, Y = 58.0 to 109.1m!) ──
+      // Patinated green copper & iron openwork Gothic flèche crowned with the gilded Star of Bethlehem!
+      const cx = 0;
+      const baseY = 58.2;
+      // Flared octagonal base drum emerging from the 61.1m crossing roof intersection
+      sec.addCylinder('copper', cx, baseY + 6.5, cz, 3.65, 4.55, 13.0, 8, Math.PI / 8);
+      // 8 delicate corner buttress pinnacles around the base of the Dachreiter
+      for (let k = 0; k < 8; k++) {
+        const ang = (k + 0.5) * (Math.PI / 4);
+        const px = cx + Math.cos(ang) * 4.05;
+        const pz = cz + Math.sin(ang) * 4.05;
+        sec.addCylinder('copper', px, baseY + 11.5, pz, 0.32, 0.42, 11.0, 6);
+        const cg = new THREE.ConeGeometry(0.45, 3.8, 6);
+        cg.translate(px, baseY + 18.8, pz);
+        sec.push('copper', cg);
+      }
+
+      // Openwork Octagonal Lantern Belfry (Y = 71.0 to 84.5m — glows warm amber inside at night!)
+      const lanY = 71.0;
+      const lanH = 13.5;
+      const lanR = 3.2;
+      for (let k = 0; k < 8; k++) {
+        const ang = (k + 0.5) * (Math.PI / 4);
+        sec.addCylinder('copper', cx + Math.cos(ang) * lanR, lanY + lanH * 0.5, cz + Math.sin(ang) * lanR, 0.28, 0.34, lanH, 6);
+        // Pointed Gothic gablet crown over each face of the lantern
+        const fAng = k * (Math.PI / 4);
+        const fx = cx + Math.cos(fAng) * (lanR * 0.94);
+        const fz = cz + Math.sin(fAng) * (lanR * 0.94);
+        const fRot = Math.atan2(Math.cos(fAng), Math.sin(fAng));
+        sec.addWimperg('copper', fx, lanY + lanH - 2.2, fz, 2.6, 5.2, 0.24, fRot, false, false);
+      }
+      // Upper cornice collar ring
+      sec.addCylinder('copper', cx, lanY + lanH, cz, 3.3, 3.45, 0.9, 8, Math.PI / 8);
+
+      // Tall Slender Octagonal Verdigris Needle Spire (Y = 84.5 to 106.8m)
+      const needleH = 22.3;
+      const needleG = new THREE.ConeGeometry(3.05, needleH, 8);
+      needleG.rotateY(Math.PI / 8);
+      needleG.translate(cx, lanY + lanH + needleH * 0.5, cz);
+      sec.push('copper', needleG);
+
+      // Ornate gilded ribs / finial stem & the famous 1.8m Gilded Star of Bethlehem at Y = 108.5m!
+      sec.addCylinder('gold', cx, 106.8, cz, 0.14, 0.24, 3.6, 8);
+      const orb = new THREE.SphereGeometry(0.55, 10, 8);
+      orb.translate(cx, 106.4, cz);
+      sec.push('gold', orb);
+
+      // 8-pointed 3D Golden Star of Bethlehem (diameter 1.8m!)
+      const starY = 108.4;
+      for (let a = 0; a < 4; a++) {
+        const rayG = new THREE.OctahedronGeometry(0.95, 0);
+        rayG.scale(0.16, 1.0, 0.16);
+        rayG.rotateZ(a * Math.PI * 0.25);
+        rayG.translate(cx, starY, cz);
+        sec.push('gold', rayG);
+        const rayG2 = new THREE.OctahedronGeometry(0.95, 0);
+        rayG2.scale(0.16, 1.0, 0.16);
+        rayG2.rotateX(a * Math.PI * 0.25);
+        rayG2.translate(cx, starY, cz);
+        sec.push('gold', rayG2);
+      }
+
+      cathedralRoot.add(sec.buildGroup());
+    }
+
+    function buildEastChoirAndChevet() {
+      const sec = new SectionBuilder(
+        'east_choir',
+        '东端唱诗班、半圆回廊与七座放射状礼拜堂',
+        '1248–1322 年最早建成的经典高哥特唱诗班，环绕七座多边形礼拜堂（Kapellenkranz）与扇形辐射双层飞扶壁冠冕',
+        new THREE.Vector3(44, 18, -62)
+      );
+
+      // Straight Choir spans Z = -9.4 (Crossing East pier) to Z = -41.8 (4 bays x 8.1m = 32.4m)
+      const zEastStart = ARCH.CROSSING_Z - ARCH.CROSSING_HALF; // -9.4
+      const zApse = ARCH.APSE_Z;                               // -41.8
+      const straightLen = zEastStart - zApse;                  // 32.4m
+      const straightMid = (zEastStart + zApse) * 0.5;
+
+      // Central High Choir body & steep lead roof
+      sec.addBox('stoneDark', 0, 21.8, straightMid, ARCH.NAVE_HALF_W * 2 - 0.6, 43.6, straightLen);
+      sec.addPitchedRoof('roofLead', 0, ARCH.EAVES_HIGH, straightMid, ARCH.NAVE_HALF_W * 2 + 0.6, ARCH.RIDGE_HIGH - ARCH.EAVES_HIGH, straightLen + 0.4, false);
+
+      // Ornate roof ridge cresting along Choir
+      for (let z = zEastStart - 1.5; z >= zApse; z -= 2.2) {
+        crestingMatrices.push(new THREE.Matrix4().makeTranslation(0, ARCH.RIDGE_HIGH + 0.75, z));
+      }
+
+      // 3 clear straight Choir bays (outside East Transept aisle, Z = -17.5 to -41.8)
+      const clearEastStart = zEastStart - ARCH.BAY_Z; // -17.5
+      const clearLen = clearEastStart - zApse;        // 24.3m
+      const clearMid = (clearEastStart + zApse) * 0.5;
+
+      for (const side of [-1, 1]) {
+        const rotY = side * Math.PI * 0.5;
+
+        // Clerestory cornice & parapet
+        sec.addBox('stoneLight', side * ARCH.NAVE_HALF_W, ARCH.EAVES_HIGH - 0.4, straightMid, 0.9, 1.1, straightLen);
+        sec.addParapet(side * (ARCH.NAVE_HALF_W + 0.15), zEastStart, side * (ARCH.NAVE_HALF_W + 0.15), zApse, ARCH.EAVES_HIGH, 2.0);
+
+        // Inner & Outer Choir Aisles (weathered darker medieval Drachenfels trachyte!)
+        sec.addBox('stoneDark', side * (ARCH.INNER_AISLE_X - 0.35), ARCH.EAVES_INNER * 0.5, clearMid, 0.9, ARCH.EAVES_INNER, clearLen);
+        sec.addLeanToRoof('roofLead', side * ARCH.INNER_AISLE_X, side * ARCH.NAVE_HALF_W, ARCH.EAVES_INNER, ARCH.EAVES_INNER + 4.4, clearMid, clearLen);
+
+        sec.addBox('stoneDark', side * (ARCH.OUTER_AISLE_X - 0.35), ARCH.EAVES_OUTER * 0.5, clearMid, 1.1, ARCH.EAVES_OUTER, clearLen);
+        sec.addLeanToRoof('roofLead', side * ARCH.OUTER_AISLE_X, side * ARCH.INNER_AISLE_X, ARCH.EAVES_OUTER, ARCH.EAVES_OUTER + 4.0, clearMid, clearLen);
+        sec.addParapet(side * (ARCH.OUTER_AISLE_X + 0.15), clearEastStart, side * (ARCH.OUTER_AISLE_X + 0.15), zApse, ARCH.EAVES_OUTER + 0.35, 1.9);
+
+        // Choir Windows (4 straight bays clerestory + 3 clear outer bays)
+        for (let b = 0; b < 4; b++) {
+          const bz = zEastStart - (b + 0.5) * ARCH.BAY_Z;
+          sec.addGothicWindow(side * (ARCH.NAVE_HALF_W + 0.15), 29.8, bz, 5.6, 13.4, 1.25, rotY, 4, 'stainedGlass', true, false);
+          if (b >= 1) {
+            sec.addGothicWindow(side * (ARCH.OUTER_AISLE_X + 0.15), 4.6, bz, 5.4, 14.5, 1.25, rotY, 4, 'stainedGlass', true, false);
+          }
+        }
+
+        // Double-Tiered Choir Flying Buttresses
+        for (let p = 1; p <= 4; p++) {
+          const pz = zEastStart - p * ARCH.BAY_Z;
+          sec.addFlyingButtress(side, pz, ARCH.NAVE_HALF_W, ARCH.INNER_AISLE_X + 0.4, ARCH.OUTER_AISLE_X + 1.1, p >= 2);
+        }
+      }
+
+      // ── POLYGONAL 7-FACETED HIGH APSE, CURVED AMBULATORY & 7 RADIATING CHAPELS ──
+      const facets = 7;
+      const rApse = 7.6;
+      const rAmb = 15.2;
+
+      // High Apse polygonal core + 7-faceted steep pyramidal-conical lead roof meeting Y = 61.1m ridge!
+      const apseCoreG = new THREE.CylinderGeometry(rApse - 0.15, rApse - 0.15, ARCH.EAVES_HIGH, facets, 1, false, -Math.PI * 0.5, Math.PI);
+      apseCoreG.rotateY(Math.PI);
+      apseCoreG.translate(0, ARCH.EAVES_HIGH * 0.5, zApse);
+      sec.push('stoneDark', apseCoreG);
+
+      // 7-faceted semi-conical apse roof joining the straight choir roof seamlessly
+      const apseRoofG = new THREE.ConeGeometry(rApse + 0.35, ARCH.RIDGE_HIGH - ARCH.EAVES_HIGH, facets, 1, false, -Math.PI * 0.5, Math.PI);
+      apseRoofG.rotateY(Math.PI);
+      apseRoofG.translate(0, ARCH.EAVES_HIGH + (ARCH.RIDGE_HIGH - ARCH.EAVES_HIGH) * 0.5, zApse);
+      sec.push('roofLead', apseRoofG, null, 0.085);
+
+      // Finial atop East Apse roof apex
+      sec.addCylinder('copper', 0, ARCH.RIDGE_HIGH + 2.4, zApse, 0.12, 0.25, 4.8, 6);
+      sec.addKreuzblume(0, ARCH.RIDGE_HIGH + 3.4, zApse, 0.24);
+
+      // Semicircular Ambulatory volume & radial lean-to lead roof (R = 7.6 to 15.2)
+      const ambCoreG = new THREE.CylinderGeometry(rAmb, rAmb, ARCH.EAVES_INNER, 14, 1, false, -Math.PI * 0.5, Math.PI);
+      ambCoreG.rotateY(Math.PI);
+      ambCoreG.translate(0, ARCH.EAVES_INNER * 0.5, zApse);
+      sec.push('stoneDark', ambCoreG);
+
+      const ambRoofG = new THREE.CylinderGeometry(rApse, rAmb + 0.4, 4.4, 14, 1, false, -Math.PI * 0.5, Math.PI);
+      ambRoofG.rotateY(Math.PI);
+      ambRoofG.translate(0, ARCH.EAVES_INNER + 2.2, zApse);
+      sec.push('roofLead', ambRoofG, null, 0.085);
+
+      // 7 High Apse Clerestory Windows + 7 Projecting Polygonal Radiating Chapels (Kapellenkranz)!
+      for (let k = 0; k < facets; k++) {
+        const a0 = -Math.PI * 0.5 + (k / facets) * Math.PI;
+        const a1 = -Math.PI * 0.5 + ((k + 1) / facets) * Math.PI;
+        const aMid = (a0 + a1) * 0.5;
+        const dirX = Math.sin(aMid);
+        const dirZ = -Math.cos(aMid);
+        const faceRotY = Math.atan2(dirX, dirZ);
+
+        // High Apse 3-light Clerestory Window on this facet
+        sec.addGothicWindow(dirX * (rApse - 0.15), 29.8, zApse + dirZ * (rApse - 0.15), 3.1, 13.0, 0.95, faceRotY, 2, 'stainedGlass', true, false);
+
+        // Radial Double-Tiered Flying Buttresses fanning along the facet boundaries!
+        if (k > 0) {
+          sec.addRadialFlyingButtress(0, zApse, a0);
+        }
+
+        // ── RADIATING POLYGONAL CHAPEL #k ──
+        // Each chapel projects outward from the ambulatory ring as a distinct 5-sided Gothic jewel!
+        const chapDist = 19.6;
+        const chapR = 5.4;
+        const chapH = ARCH.EAVES_OUTER - 0.6;
+        const chX = dirX * chapDist;
+        const chZ = zApse + dirZ * chapDist;
+
+        // Polygonal chapel masonry body
+        const chWall = new THREE.CylinderGeometry(chapR, chapR, chapH, 6);
+        chWall.rotateY(faceRotY);
+        chWall.translate(chX, chapH * 0.5, chZ);
+        sec.push('stoneDark', chWall);
+
+        // Stepped stone chapel base plinth
+        const chPlinth = new THREE.CylinderGeometry(chapR + 0.45, chapR + 0.6, 3.6, 6);
+        chPlinth.rotateY(faceRotY);
+        chPlinth.translate(chX, 1.8, chZ);
+        sec.push('stoneMain', chPlinth);
+
+        // Steep polygonal lead roof capping each radiating chapel + miniature copper finial
+        const chRoof = new THREE.ConeGeometry(chapR + 0.45, 6.2, 6);
+        chRoof.rotateY(faceRotY);
+        chRoof.translate(chX, chapH + 3.1, chZ);
+        sec.push('roofLead', chRoof, null, 0.09);
+        sec.addCylinder('copper', chX, chapH + 6.9, chZ, 0.08, 0.18, 1.8, 6);
+
+        // 3 tall slender lancet windows wrapping the outer faces of each radiating chapel
+        for (const subAng of [-0.62, 0, 0.62]) {
+          const wa = aMid + subAng;
+          const wx = chX + Math.sin(wa) * (chapR - 0.35);
+          const wz = chZ - Math.cos(wa) * (chapR - 0.35);
+          const wRot = Math.atan2(Math.sin(wa), -Math.cos(wa));
+          sec.addGothicWindow(wx, 4.4, wz, 2.5, 13.6, 0.9, wRot, 2, 'stainedGlass', true, false);
+        }
+
+        // Outer chapel corner buttresses & delicate pinnacles
+        for (const subAng of [-0.95, -0.32, 0.32, 0.95]) {
+          const ba = aMid + subAng;
+          const bx = chX + Math.sin(ba) * (chapR + 0.55);
+          const bz = chZ - Math.cos(ba) * (chapR + 0.55);
+          sec.addBox('stoneMain', bx, chapH * 0.52, bz, 1.15, chapH * 1.04, 1.35, -ba);
+          sec.addPinnacle(bx, chapH + 0.4, bz, 0.62, 7.6, false);
+        }
+      }
+
+      cathedralRoot.add(sec.buildGroup());
+    }
+
+    function buildCathedralPlinthAndInstancedOrnaments() {
+      const sec = new SectionBuilder(
+        'stylobate',
+        '教堂基座与礼仪石阶',
+        '高耸于大教堂广场之上的巨型花岗岩石座，层叠宽阶环绕东西南北四方大门',
+        new THREE.Vector3(36, 12, 48)
+      );
+
+      // Cruciform stone stylobate directly beneath cathedral footprint (Y = -0.6 to +0.15)
+      sec.addBox('stoneDark', 0, -0.25, 14.0, 50.0, 0.78, 114.0);
+      sec.addBox('stoneDark', 0, -0.25, ARCH.TOWER_Z, 66.5, 0.78, 30.0);
+      sec.addBox('stoneDark', 0, -0.25, ARCH.CROSSING_Z, 90.0, 0.78, 35.5);
+      const apseStyl = new THREE.CylinderGeometry(28.5, 29.2, 0.78, 16);
+      apseStyl.translate(0, -0.25, ARCH.APSE_Z);
+      sec.push('stoneDark', apseStyl);
+
+      // Broad ceremonial entrance steps at West Portals, South Transept & North Transept
+      for (let i = 0; i < 4; i++) {
+        const y = -0.55 + i * 0.16;
+        // West front broad stairs
+        sec.addBox('stoneLight', 0, y, 71.2 + (3 - i) * 0.72, 62.0 - i * 1.2, 0.18, 0.9);
+        // South & North Transept portal stairs
+        for (const side of [-1, 1]) {
+          sec.addBox('stoneLight', side * (43.2 + (3 - i) * 0.68), y, ARCH.CROSSING_Z, 0.85, 0.18, 30.0 - i * 0.8);
+        }
+      }
+
+      cathedralRoot.add(sec.buildGroup());
+
+      // Instanced 3D Gothic Crockets (hundreds of carved leaf buds along spires, gables & pinnacles!)
+      if (crocketMatrices.length > 0) {
+        const cGeo = new THREE.DodecahedronGeometry(0.46, 0);
+        cGeo.scale(0.85, 1.35, 0.75);
+        const cMesh = new THREE.InstancedMesh(cGeo, MATS.stoneLight, crocketMatrices.length);
+        for (let i = 0; i < crocketMatrices.length; i++) {
+          cMesh.setMatrixAt(i, crocketMatrices[i]);
+        }
+        cMesh.castShadow = true;
+        cMesh.receiveShadow = true;
+        cathedralRoot.add(cMesh);
+      }
+
+      // Instanced Ornate Verdigris-Copper Roof Ridge Cresting (Dachkamm fleur-de-lis!)
+      if (crestingMatrices.length > 0) {
+        const crestShape = new THREE.Shape();
+        crestShape.moveTo(-0.35, 0);
+        crestShape.lineTo(-0.14, 0.7);
+        crestShape.lineTo(-0.46, 1.05);
+        crestShape.lineTo(-0.12, 1.15);
+        crestShape.lineTo(0, 1.78);
+        crestShape.lineTo(0.12, 1.15);
+        crestShape.lineTo(0.46, 1.05);
+        crestShape.lineTo(0.14, 0.7);
+        crestShape.lineTo(0.35, 0);
+        crestShape.closePath();
+        const crGeo = new THREE.ExtrudeGeometry(crestShape, { depth: 0.14, bevelEnabled: false });
+        crGeo.translate(0, -0.5, -0.07);
+        crGeo.rotateY(Math.PI * 0.5);
+        const crMesh = new THREE.InstancedMesh(crGeo, MATS.copper, crestingMatrices.length);
+        for (let i = 0; i < crestingMatrices.length; i++) {
+          crMesh.setMatrixAt(i, crestingMatrices[i]);
+        }
+        cathedralRoot.add(crMesh);
+      }
+
+      // Collect all cathedral meshes for click-to-focus raycasting
+      cathedralRoot.traverse((obj) => {
+        if (obj.isMesh && obj.userData && obj.userData.sectionId) {
+          interactiveMeshes.push(obj);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. ARTISTIC SURROUNDING ENVIRONMENT (DOMPLATTE, RHINE RIVER, BRIDGE, TREES & LANTERNS)
+    // =========================================================================
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    const nightLampGlows = [];
+    const nightLampPoolMeshes = [];
+    const nightCityWindowMats = [];
+    let waterUniforms = null;
+    let skyUniforms = null;
+
+    function buildEnvironment() {
+      const matPlaza = new THREE.MeshStandardMaterial({
+        map: texPlaza.map,
+        bumpMap: texPlaza.bumpMap,
+        bumpScale: 0.08,
+        roughness: 0.76,
+        metalness: 0.06
+      });
+
+      const matStoneTrim = new THREE.MeshStandardMaterial({
+        color: 0x9b9284,
+        roughness: 0.84,
+        metalness: 0.04
+      });
+
+      const matOuterGround = new THREE.MeshStandardMaterial({
+        map: texPlaza.map.clone(),
+        color: 0x868178,
+        roughness: 0.86,
+        metalness: 0.04
+      });
+      matOuterGround.map.repeat.set(42, 42);
+
+      // 1. Elevated Domplatte Stone Podium (Y = -0.6m top)
+      const domGeo = new THREE.BoxGeometry(132, 2.4, 190);
+      const domMesh = new THREE.Mesh(domGeo, matPlaza);
+      domMesh.position.set(0, ARCH.PLAZA_Y - 1.2, 12);
+      domMesh.receiveShadow = true;
+      envGroup.add(domMesh);
+
+      // Subtle architectural granite paving bands framing the cathedral on the Domplatte
+      const bandMat = new THREE.MeshStandardMaterial({ color: 0xb5aba0, roughness: 0.72, metalness: 0.06 });
+      const borderFrame = new THREE.Mesh(new THREE.BoxGeometry(133.2, 0.45, 191.2), matStoneTrim);
+      borderFrame.position.set(0, ARCH.PLAZA_Y - 0.24, 12);
+      borderFrame.receiveShadow = true;
+      envGroup.add(borderFrame);
+
+      // Ceremonial axial carpet paving on West Forecourt
+      const axisWalk = new THREE.Mesh(new THREE.PlaneGeometry(18, 42), bandMat);
+      axisWalk.rotation.x = -Math.PI * 0.5;
+      axisWalk.position.set(0, ARCH.PLAZA_Y + 0.02, 89);
+      axisWalk.receiveShadow = true;
+      envGroup.add(axisWalk);
+
+      // 2. Monumental Grand Staircases descending from Domplatte (-0.6m) to Lower Esplanade (-2.8m)
+      const stairGeos = [];
+      const steps = 10;
+      for (let i = 0; i < steps; i++) {
+        const y = ARCH.PLAZA_Y - (i + 0.5) * 0.22;
+        // West ceremonial grand staircase
+        const gw = new THREE.BoxGeometry(44 + i * 0.8, 0.24, 0.85);
+        gw.translate(0, y, 107.4 + i * 0.8);
+        stairGeos.push(gw);
+        // South grand staircase
+        const gs = new THREE.BoxGeometry(0.85, 0.24, 38 + i * 0.6);
+        gs.translate(66.4 + i * 0.8, y, 22);
+        stairGeos.push(gs);
+        // East Rhine Overlook staircase
+        const ge = new THREE.BoxGeometry(36 + i * 0.6, 0.24, 0.85);
+        ge.translate(0, y, -83.4 - i * 0.8);
+        stairGeos.push(ge);
+      }
+      const stairsMesh = new THREE.Mesh(mergeGeometries(stairGeos, false), matStoneTrim);
+      stairsMesh.receiveShadow = true;
+      stairsMesh.castShadow = true;
+      envGroup.add(stairsMesh);
+
+      // Stone terrace retaining walls & balustrades around the Domplatte perimeter
+      const balGeos = [];
+      const addBalustradeRun = (x1, z1, x2, z2) => {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const ang = Math.atan2(x2 - x1, z2 - z1);
+        const mx = (x1 + x2) * 0.5, mz = (z1 + z2) * 0.5;
+        const m = new THREE.Matrix4().makeTranslation(mx, ARCH.PLAZA_Y + 0.62, mz).multiply(new THREE.Matrix4().makeRotationY(ang));
+        const g1 = new THREE.BoxGeometry(0.55, 1.15, len);
+        g1.applyMatrix4(m);
+        balGeos.push(g1);
+        const g2 = new THREE.BoxGeometry(0.76, 0.22, len + 0.2);
+        g2.applyMatrix4(new THREE.Matrix4().makeTranslation(mx, ARCH.PLAZA_Y + 1.24, mz).multiply(new THREE.Matrix4().makeRotationY(ang)));
+        balGeos.push(g2);
+      };
+      addBalustradeRun(-65.5, 106.5, -24, 106.5);
+      addBalustradeRun(24, 106.5, 65.5, 106.5);
+      addBalustradeRun(65.5, 106.5, 65.5, 42);
+      addBalustradeRun(65.5, 2, 65.5, -82.5);
+      addBalustradeRun(-65.5, 106.5, -65.5, -82.5);
+      addBalustradeRun(-65.5, -82.5, -20, -82.5);
+      addBalustradeRun(20, -82.5, 65.5, -82.5);
+      const balMesh = new THREE.Mesh(mergeGeometries(balGeos, false), matStoneTrim);
+      balMesh.castShadow = true;
+      balMesh.receiveShadow = true;
+      envGroup.add(balMesh);
+
+      // 3. Famous 1:1 Replica Stone Kreuzblume Monument on the West Forecourt!
+      const monSec = new SectionBuilder(
+        'kreuzblume_monument',
+        '1:1 十字花冠复制纪念碑',
+        '矗立在西广场前坪的等比例石构十字花冠（高 8.3m、宽 4.6m），让观者直观感受 157m 塔顶构件的宏大尺度',
+        new THREE.Vector3(14, 7, 18)
+      );
+      monSec.addCylinder('stoneDark', 21.5, ARCH.PLAZA_Y + 0.55, 92.5, 3.2, 3.6, 1.1, 8);
+      monSec.addKreuzblume(21.5, ARCH.PLAZA_Y + 1.05, 92.5, 0.96);
+      const monGroup = monSec.buildGroup();
+      envGroup.add(monGroup);
+      monGroup.traverse((o) => { if (o.isMesh) interactiveMeshes.push(o); });
+
+      // 4. Vast Seamless Lower European Esplanade & Riverside Promenade (blends seamlessly into horizon mist!)
+      matOuterGround.map.repeat.set(95, 95);
+      const landMesh = new THREE.Mesh(new THREE.BoxGeometry(2800, 3.2, 1450), matOuterGround);
+      landMesh.position.set(0, ARCH.LOWER_Y - 1.6, 613); // Ends cleanly at Z = -112m (Rhine River Quay Wall!)
+      landMesh.receiveShadow = true;
+      envGroup.add(landMesh);
+
+      // Rhine River Stone Quay Embankment Wall at Z = -112m
+      const quayWall = new THREE.Mesh(new THREE.BoxGeometry(2800, 4.2, 2.8), matStoneTrim);
+      quayWall.position.set(0, ARCH.LOWER_Y - 1.8, -112);
+      quayWall.receiveShadow = true;
+      envGroup.add(quayWall);
+
+      // Manicured green grass parterres framing the North, South & East promenade edges
+      const grassMat = new THREE.MeshStandardMaterial({ color: 0x3b5839, roughness: 0.94, metalness: 0.0 });
+      const lawnCoords = [
+        [-106, -46, 36, 108],
+        [94, -46, 46, 108],
+        [-98, 72, 48, 86],
+        [98, 72, 48, 86],
+        [-38, -98, 34, 20],
+        [58, -98, 66, 20]
+      ];
+      for (const [lx, lz, lw, ld] of lawnCoords) {
+        const lawn = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.25, ld), grassMat);
+        lawn.position.set(lx, ARCH.LOWER_Y + 0.12, lz);
+        lawn.receiveShadow = true;
+        envGroup.add(lawn);
+      }
+
+      // 5. Animated Rhine River Water Surface (Z = -112 to -680m) with Blue-Hour Golden Reflections!
+      waterUniforms = {
+        uTime: SHARED_UNIFORMS.uTime,
+        uNightMix: SHARED_UNIFORMS.uNightMix,
+        uSunDir: SHARED_UNIFORMS.uSunDir
+      };
+      const waterMat = new THREE.ShaderMaterial({
+        uniforms: waterUniforms,
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uNightMix;
+          uniform vec3 uSunDir;
+          varying vec3 vWorldPos;
+
+          float wave(vec2 p, float t) {
+            float w = sin(p.x * 0.16 + t * 0.9 + cos(p.y * 0.11)) * 0.5;
+            w += sin(p.x * 0.34 - p.y * 0.25 + t * 1.4) * 0.32;
+            w += cos(p.x * 0.65 + p.y * 0.48 - t * 1.9) * 0.18;
+            return w;
+          }
+
+          void main() {
+            vec2 p = vWorldPos.xz;
+            float eps = 0.35;
+            float h0 = wave(p, uTime);
+            float hx = wave(p + vec2(eps, 0.0), uTime);
+            float hz = wave(p + vec2(0.0, eps), uTime);
+            vec3 n = normalize(vec3((h0 - hx) * 0.12, 1.0, (h0 - hz) * 0.12));
+
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            float fresnel = pow(1.0 - max(dot(n, V), 0.0), 3.6);
+
+            // Day water colors vs Blue-Hour sleek midnight-sapphire water colors
+            vec3 dayDeep = vec3(0.11, 0.24, 0.35);
+            vec3 daySky = vec3(0.56, 0.74, 0.90);
+            vec3 nightDeep = vec3(0.010, 0.024, 0.062);
+            vec3 nightSky = vec3(0.036, 0.075, 0.175);
+
+            vec3 deepCol = mix(dayDeep, nightDeep, uNightMix);
+            vec3 skyRefl = mix(daySky, nightSky, uNightMix);
+            vec3 col = mix(deepCol, skyRefl, clamp(fresnel * 0.78 + 0.08, 0.0, 1.0));
+
+            // Daytime solar sparkle
+            vec3 H = normalize(uSunDir + V);
+            float sunSpec = pow(max(dot(n, H), 0.0), 110.0) * (1.0 - uNightMix);
+            col += vec3(1.0, 0.94, 0.80) * sunSpec * 0.95;
+
+            // Nighttime delicate, realistic shimmering golden reflections of Cathedral spires, quay lanterns & Hohenzollern Bridge
+            float ripple = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(p.y * 0.95 + h0 * 6.0 + uTime * 2.0), 1.8);
+            float spireRefl = exp(-pow(p.x * 0.026, 2.0)) * smoothstep(-338.0, -116.0, p.y);
+            float twinGlint = (exp(-pow((p.x - 18.0) * 0.065, 2.0)) + exp(-pow((p.x + 18.0) * 0.065, 2.0))) * smoothstep(-280.0, -118.0, p.y);
+            float quayLights = exp(-pow((p.y + 114.5) * 0.08, 2.0)) * (0.55 + 0.45 * sin(p.x * 0.28));
+            float farQuayLights = exp(-pow((p.y + 338.0) * 0.07, 2.0)) * (0.45 + 0.55 * cos(p.x * 0.16));
+            // Bridge crosses the river perpendicular to both banks along X = -76 (Z from -112 to -340)
+            float bridgeSpanMask = smoothstep(-344.0, -334.0, p.y) * smoothstep(-108.0, -118.0, p.y);
+            float bridgeLights = exp(-pow((p.x + 76.0) * 0.065, 2.0)) * bridgeSpanMask * (0.55 + 0.45 * cos(p.y * 0.14));
+
+            vec3 goldRefl = vec3(0.95, 0.62, 0.26) * (spireRefl * 0.16 + twinGlint * 0.24 + quayLights * 0.28 + farQuayLights * 0.16 + bridgeLights * 0.32) * ripple;
+            col += goldRefl * uNightMix;
+
+            // Distance fog integration matching exact horizon fog
+            float dist = length(cameraPosition - vWorldPos);
+            float fogAmt = 1.0 - exp(-pow(dist * mix(0.00088, 0.00128, uNightMix), 2.0));
+            vec3 fogColor = mix(vec3(0.824, 0.890, 0.953), vec3(0.036, 0.065, 0.148), uNightMix);
+            col = mix(col, fogColor, clamp(fogAmt, 0.0, 1.0));
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      // Rhine River channel spanning Z = -112 (Cathedral West Bank) to Z = -340 (Deutz East Bank), flowing along X
+      const riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(2800, 240), waterMat);
+      riverMesh.rotation.x = -Math.PI * 0.5;
+      riverMesh.position.set(0, ARCH.WATER_Y, -226);
+      envGroup.add(riverMesh);
+
+      // Far East Bank opposite the Rhine (starts cleanly at Z = -340 at matching elevation ARCH.LOWER_Y = -2.8)
+      const farBankMat = new THREE.MeshStandardMaterial({ color: 0x525754, roughness: 0.94 });
+      const farBank = new THREE.Mesh(new THREE.BoxGeometry(2800, 3.6, 1100), farBankMat);
+      farBank.position.set(0, ARCH.LOWER_Y - 1.8, -890); // Front edge exactly at Z = -340m!
+      farBank.receiveShadow = true;
+      envGroup.add(farBank);
+
+      // Matching stone quay embankment wall along the Far East Bank (Z = -340m)
+      const farQuayWall = new THREE.Mesh(new THREE.BoxGeometry(2800, 4.2, 2.8), matStoneTrim);
+      farQuayWall.position.set(0, ARCH.LOWER_Y - 1.8, -340);
+      envGroup.add(farQuayWall);
+
+      // 6. Iconic Hohenzollern-Inspired Triple-Arch Steel Bridge crossing the Rhine perpendicular to both banks!
+      buildRhineBridge();
+
+      // 7. Historic Cast-Iron Street Lanterns with Warm Night Halo & Cobblestone Light Pools!
+      buildStreetLanterns();
+
+      // 8. Formal European Linden Tree Avenues (instanced natural multi-crown trees!)
+      buildTreeAvenues();
+
+      // 9. Tasteful Distant Rhineland Low-Rise Historic Plaza Framing Silhouettes (13–19m tall)
+      buildDistantCityFrame();
+
+      // 10. Subtle Human-Scale Strolling Figures on the Domplatte (for true 157m scale awe!)
+      buildScaleFigures();
+    }
+
+    function buildRhineBridge() {
+      // Authentic Hohenzollern Bridge orientation:
+      // Leaves the North-East flank of Cologne Cathedral at X = -76m and crosses PERPENDICULARLY across the Rhine River
+      // along the -Z axis from the West Bank Quay (Z = -112m) to the East Bank Quay (Z = -340m), with stone approach viaducts on both shores!
+      const bridgeX = -76;
+      const zWestBank = -112;
+      const zEastBank = -340;
+      const riverSpan = zWestBank - zEastBank; // 228m across the Rhine
+      const spanLen = riverSpan / 3;           // 76m per steel tied-arch span
+      const deckY = 6.2;
+      const bridgeW = 16.5;
+
+      const bridgeGeos = [];
+      const pierGeos = [];
+      const matBridge = new THREE.MeshStandardMaterial({ color: 0x3a464e, roughness: 0.50, metalness: 0.58 });
+      const matBridgePier = new THREE.MeshStandardMaterial({ color: 0x827a6e, roughness: 0.86 });
+
+      const addSteelMember = (p1, p2, r) => {
+        const v1 = new THREE.Vector3(...p1);
+        const v2 = new THREE.Vector3(...p2);
+        const dir = new THREE.Vector3().subVectors(v2, v1);
+        const len = dir.length();
+        if (len < 0.05) return;
+        const cyl = new THREE.CylinderGeometry(r, r, len, 6);
+        const mid = new THREE.Vector3().addVectors(v1, v2).multiplyScalar(0.5);
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        cyl.applyMatrix4(new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1)));
+        bridgeGeos.push(cyl);
+      };
+
+      // Main level river-crossing bridge deck spanning cleanly between both riverbank abutments (Z = -112 to Z = -340)
+      const deck = new THREE.BoxGeometry(bridgeW, 1.9, riverSpan + 12);
+      deck.translate(bridgeX, deckY, (zWestBank + zEastBank) * 0.5);
+      bridgeGeos.push(deck);
+
+      // Side steel deck plate girders & railings along full river crossing
+      for (const sx of [-1, 1]) {
+        const rail = new THREE.BoxGeometry(0.45, 1.4, riverSpan + 12);
+        rail.translate(bridgeX + sx * (bridgeW * 0.5), deckY + 1.35, (zWestBank + zEastBank) * 0.5);
+        bridgeGeos.push(rail);
+      }
+
+      // Three grand parabolic steel tied arches crossing the Rhine (Z = -112..-188, -188..-264, -264..-340)
+      const archRise = 17.5;
+      const xRibs = [-bridgeW * 0.46, 0, bridgeW * 0.46];
+      for (let s = 0; s < 3; s++) {
+        const z0Span = zWestBank - s * spanLen;
+        const segs = 16;
+        for (let i = 0; i < segs; i++) {
+          const t0 = i / segs, t1 = (i + 1) / segs;
+          const za = z0Span - t0 * spanLen;
+          const zb = z0Span - t1 * spanLen;
+          const ya = deckY + Math.sin(t0 * Math.PI) * archRise;
+          const yb = deckY + Math.sin(t1 * Math.PI) * archRise;
+
+          for (const xOff of xRibs) {
+            // Double-chord Hohenzollern steel arch rib (lower + upper truss chord)
+            addSteelMember([bridgeX + xOff, ya, za], [bridgeX + xOff, yb, zb], 0.46);
+            addSteelMember([bridgeX + xOff, ya + 1.6, za], [bridgeX + xOff, yb + 1.6, zb], 0.34);
+
+            // Vertical steel hanger suspenders every 2 segments
+            if (i > 0 && i < segs && i % 2 === 0) {
+              const hTie = ya - deckY;
+              const tie = new THREE.BoxGeometry(0.24, hTie, 0.24);
+              tie.translate(bridgeX + xOff, deckY + hTie * 0.5, za);
+              bridgeGeos.push(tie);
+            }
+          }
+
+          // Overhead lateral wind-bracing crossbeams tying the 3 parallel steel arches together!
+          if (i >= 3 && i <= segs - 3 && i % 2 === 0) {
+            addSteelMember([bridgeX + xRibs[0], ya + 1.4, za], [bridgeX + xRibs[2], ya + 1.4, za], 0.24);
+          }
+        }
+
+        // Subtle rhythmic warm pedestrian deck lamps along the river-facing South side (+X) of the bridge at night
+        for (const frac of [0.22, 0.5, 0.78]) {
+          const lz = z0Span - frac * spanLen;
+          const spMat = new THREE.SpriteMaterial({
+            map: texGlow,
+            color: 0xffc272,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const sp = new THREE.Sprite(spMat);
+          sp.position.set(bridgeX + bridgeW * 0.52, deckY + 2.6, lz);
+          sp.scale.set(5.0, 5.0, 1);
+          envGroup.add(sp);
+          nightLampGlows.push({ sprite: sp, baseOpacity: 0.62 });
+        }
+      }
+
+      // Two grounded stone river piers at Z = -188 and Z = -264 (cutwaters oriented along X = river flow direction!)
+      for (const pz of [zWestBank - spanLen, zWestBank - spanLen * 2]) {
+        const pier = new THREE.BoxGeometry(bridgeW + 4.5, 19.5, 6.4);
+        pier.translate(bridgeX, -2.0, pz); // Extends firmly down to Y = -11.75m (well below water Y = -4.4m!)
+        pierGeos.push(pier);
+        // Pointed masonry cutwater noses facing upstream/downstream (±X)
+        for (const xs of [-1, 1]) {
+          const cut = new THREE.CylinderGeometry(3.0, 3.4, 18.0, 6);
+          cut.translate(bridgeX + xs * (bridgeW * 0.5 + 2.4), -2.4, pz);
+          pierGeos.push(cut);
+        }
+      }
+
+      // Iconic Neo-Romanesque Twin Stone Bridgehead Portal Piers anchored firmly on BOTH riverbanks (Z = -112 & Z = -340)
+      for (const bz of [zWestBank, zEastBank]) {
+        // Massive riverbank abutment foundation wall
+        const abut = new THREE.BoxGeometry(bridgeW + 5.5, 16.0, 11.0);
+        abut.translate(bridgeX, -0.5, bz);
+        pierGeos.push(abut);
+        // Flanking historic stone bridgehead gateway turrets (Hohenzollernbrücke signature!)
+        for (const xs of [-1, 1]) {
+          const tx = bridgeX + xs * (bridgeW * 0.5 + 1.8);
+          const tower = new THREE.BoxGeometry(3.8, 17.5, 4.4);
+          tower.translate(tx, deckY + 5.8, bz);
+          pierGeos.push(tower);
+          const cap = new THREE.ConeGeometry(2.9, 5.2, 4);
+          cap.rotateY(Math.PI * 0.25);
+          cap.translate(tx, deckY + 17.1, bz);
+          pierGeos.push(cap);
+        }
+      }
+
+      // Smoothly descending stone masonry approach ramps connecting both bridgeheads seamlessly down to ground level (Y = -2.8m)!
+      const addApproachRamp = (zStart, zEnd, segCount) => {
+        const yTop = deckY;
+        const yBot = ARCH.LOWER_Y;
+        const len = Math.abs(zEnd - zStart);
+        const dirZ = Math.sign(zEnd - zStart); // +1 on West bank, -1 on East bank
+
+        // Continuous sloped stone ramp embankment wall (trapezoid in YZ plane, extruded along X)
+        const rampShape = new THREE.Shape();
+        rampShape.moveTo(0, yBot);
+        rampShape.lineTo(0, yTop + 0.95);
+        rampShape.lineTo(len, yBot + 0.35);
+        rampShape.lineTo(len, yBot);
+        rampShape.closePath();
+        const rampGeo = new THREE.ExtrudeGeometry(rampShape, { depth: bridgeW - 0.6, bevelEnabled: false });
+        rampGeo.translate(0, 0, -(bridgeW - 0.6) * 0.5);
+        // Map local +X -> dirZ * Z, local +Z -> X
+        const rm = new THREE.Matrix4().makeTranslation(bridgeX, 0, zStart);
+        rm.multiply(new THREE.Matrix4().makeRotationY(dirZ > 0 ? -Math.PI * 0.5 : Math.PI * 0.5));
+        rampGeo.applyMatrix4(rm);
+        pierGeos.push(rampGeo);
+
+        // Rhythmic stone pilasters along both sides of the descending ramp
+        for (let i = 1; i < segCount; i++) {
+          const frac = i / segCount;
+          const pz = zStart + dirZ * len * frac;
+          const curTop = yTop * (1 - frac) + yBot * frac + 0.9;
+          const pilH = Math.max(1.2, curTop - yBot);
+          const pil = new THREE.BoxGeometry(bridgeW + 0.6, pilH, 1.8);
+          pil.translate(bridgeX, yBot + pilH * 0.5, pz);
+          pierGeos.push(pil);
+        }
+      };
+      addApproachRamp(zWestBank + 5, -24, 6);
+      addApproachRamp(zEastBank - 5, -432, 6);
+
+      const normGeos = (arr) => arr.map((g) => (g.index ? g.toNonIndexed() : g));
+      const bMesh = new THREE.Mesh(mergeGeometries(normGeos(bridgeGeos), false), matBridge);
+      bMesh.castShadow = true;
+      bMesh.receiveShadow = true;
+      const pMesh = new THREE.Mesh(mergeGeometries(normGeos(pierGeos), false), matBridgePier);
+      pMesh.castShadow = true;
+      pMesh.receiveShadow = true;
+      envGroup.add(bMesh, pMesh);
+    }
+
+    function buildStreetLanterns() {
+      const lampPositions = [];
+      // Grand West Forecourt avenue lanterns (on Domplatte Y = -0.6)
+      for (const z of [78, 92, 104]) {
+        lampPositions.push([-24, ARCH.PLAZA_Y, z]);
+        lampPositions.push([24, ARCH.PLAZA_Y, z]);
+      }
+      // South & North Domplatte Promenade lanterns
+      for (const z of [-76, -50, -24, 4, 34, 64, 92]) {
+        lampPositions.push([58, ARCH.PLAZA_Y, z]);
+        lampPositions.push([-58, ARCH.PLAZA_Y, z]);
+      }
+      // East Rhine Overlook & Riverside Quay Promenade lanterns
+      for (const x of [-44, -22, 22, 44]) {
+        lampPositions.push([x, ARCH.PLAZA_Y, -78]);
+      }
+      for (const x of [-114, -46, -14, 14, 46, 78, 110]) {
+        lampPositions.push([x, ARCH.LOWER_Y, -108]);
+      }
+      // West Lower Boulevard lanterns
+      for (const x of [-48, -22, 22, 48]) {
+        lampPositions.push([x, ARCH.LOWER_Y, 122]);
+      }
+
+      const matIron = new THREE.MeshStandardMaterial({ color: 0x1d2126, roughness: 0.45, metalness: 0.72 });
+      const matBulb = new THREE.MeshStandardMaterial({
+        color: 0xfff0d4,
+        emissive: 0xffb454,
+        emissiveIntensity: 0.1,
+        roughness: 0.2
+      });
+      nightCityWindowMats.push({ mat: matBulb, nightIntensity: 4.5, dayIntensity: 0.1 });
+
+      const postGeos = [];
+      const bulbGeos = [];
+
+      const poolMat = new THREE.MeshBasicMaterial({
+        map: texGlow,
+        color: 0xffb85c,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      for (const [lx, ly, lz] of lampPositions) {
+        // Ornate cast-iron base, fluted column, crossarm & twin lantern globes
+        const base = new THREE.CylinderGeometry(0.18, 0.34, 1.1, 6);
+        base.translate(lx, ly + 0.55, lz);
+        postGeos.push(base);
+
+        const pole = new THREE.CylinderGeometry(0.08, 0.13, 4.4, 6);
+        pole.translate(lx, ly + 3.2, lz);
+        postGeos.push(pole);
+
+        const arm = new THREE.BoxGeometry(1.3, 0.09, 0.09);
+        arm.translate(lx, ly + 5.15, lz);
+        postGeos.push(arm);
+
+        for (const ox of [-0.55, 0.55]) {
+          const cap = new THREE.ConeGeometry(0.24, 0.22, 6);
+          cap.translate(lx + ox, ly + 5.62, lz);
+          postGeos.push(cap);
+
+          const bulb = new THREE.SphereGeometry(0.2, 8, 6);
+          bulb.translate(lx + ox, ly + 5.38, lz);
+          bulbGeos.push(bulb);
+        }
+
+        // Soft glowing night halo sprite around lantern head
+        const spMat = new THREE.SpriteMaterial({
+          map: texGlow,
+          color: 0xffc26e,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(spMat);
+        sp.position.set(lx, ly + 5.4, lz);
+        sp.scale.set(6.5, 6.5, 1);
+        envGroup.add(sp);
+        nightLampGlows.push({ sprite: sp, baseOpacity: 0.72 });
+
+        // Warm golden cobblestone light pool directly beneath each lantern at night!
+        const pool = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 14.5), poolMat);
+        pool.rotation.x = -Math.PI * 0.5;
+        pool.position.set(lx, ly + 0.06, lz);
+        envGroup.add(pool);
+        nightLampPoolMeshes.push(pool);
+      }
+
+      const postsMesh = new THREE.Mesh(mergeGeometries(postGeos, false), matIron);
+      postsMesh.castShadow = true;
+      const bulbsMesh = new THREE.Mesh(mergeGeometries(bulbGeos, false), matBulb);
+      envGroup.add(postsMesh, bulbsMesh);
+    }
+
+    function buildTreeAvenues() {
+      const rand = makeSeededRand(7788);
+      const treeSpots = [];
+
+      // Formal European Linden avenues flanking the South, North, East & West esplanades (keeping bridge viaduct at X=-76, Z<-42 clear!)
+      for (let z = -96; z <= 110; z += 18) {
+        if (z < 12 || z > 34) {
+          treeSpots.push([78, ARCH.LOWER_Y, z]);
+          treeSpots.push([96, ARCH.LOWER_Y, z + 6]);
+        }
+        if (z > -18) treeSpots.push([-78, ARCH.LOWER_Y, z]);
+        treeSpots.push([-98, ARCH.LOWER_Y, z + 6]);
+      }
+      for (let x = -110; x <= 110; x += 20) {
+        if (Math.abs(x) > 26) {
+          if (x < -92 || x > -58) treeSpots.push([x, ARCH.LOWER_Y, -98]);
+          treeSpots.push([x, ARCH.LOWER_Y, 134]);
+        }
+      }
+
+      const trunkGeo = new THREE.CylinderGeometry(0.22, 0.36, 4.2, 6);
+      trunkGeo.translate(0, 2.1, 0);
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x45382e, roughness: 0.94 });
+
+      const crownGeo = new THREE.IcosahedronGeometry(3.2, 1);
+      const crownMat = new THREE.MeshStandardMaterial({ color: 0x3b593c, roughness: 0.88, metalness: 0.02 });
+      // Subtle night foliage uplight sheen so promenade trees integrate warmly into the Blue Hour scene
+      crownMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uNightMix = SHARED_UNIFORMS.uNightMix;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vLeafN;')
+          .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvLeafN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uNightMix;\nvarying vec3 vLeafN;')
+          .replace('#include <dithering_fragment>', `
+            if (uNightMix > 0.001) {
+              float under = clamp(-vLeafN.y * 0.65 + 0.35, 0.0, 1.0);
+              gl_FragColor.rgb += vec3(0.28, 0.20, 0.09) * under * uNightMix;
+            }
+            #include <dithering_fragment>`);
+      };
+
+      const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeSpots.length);
+      const crowns = new THREE.InstancedMesh(crownGeo, crownMat, treeSpots.length * 3);
+      trunks.castShadow = true;
+      crowns.castShadow = true;
+      crowns.receiveShadow = true;
+
+      let ci = 0;
+      const tmpM = new THREE.Matrix4();
+      const tmpCol = new THREE.Color();
+
+      for (let i = 0; i < treeSpots.length; i++) {
+        const [tx, ty, tz] = treeSpots[i];
+        const s = 0.82 + rand() * 0.42;
+        tmpM.makeTranslation(tx, ty, tz).scale(new THREE.Vector3(s, s, s));
+        trunks.setMatrixAt(i, tmpM);
+
+        // 3 organic overlapping foliage lobes per tree
+        const offsets = [[0, 6.2, 0, 1.15], [-1.5, 5.2, 1.1, 0.85], [1.4, 5.4, -1.0, 0.88]];
+        for (const [ox, oy, oz, cs] of offsets) {
+          tmpM.makeTranslation(tx + ox * s, ty + oy * s, tz + oz * s)
+            .multiply(new THREE.Matrix4().makeRotationY(rand() * Math.PI * 2))
+            .scale(new THREE.Vector3(cs * s, cs * s * 0.92, cs * s));
+          crowns.setMatrixAt(ci, tmpM);
+          tmpCol.setHSL(0.27 + (rand() - 0.5) * 0.07, 0.28 + rand() * 0.14, 0.24 + rand() * 0.10);
+          crowns.setColorAt(ci, tmpCol);
+          ci++;
+        }
+      }
+      crowns.instanceColor.needsUpdate = true;
+      envGroup.add(trunks, crowns);
+    }
+
+    function buildDistantCityFrame() {
+      // Tasteful low-rise European Rhineland historic buildings framing the distant plaza edges
+      // Kept low (13–18m) and distant (130–175m) so the 157m Cathedral towers in supreme majesty!
+      const rand = makeSeededRand(3321);
+      const wallGeos = [];
+      const roofGeos = [];
+      const winGeos = [];
+
+      const clusters = [
+        // South distant boulevard row
+        { x: 140, z: -60, w: 28, d: 34, h: 15 },
+        { x: 142, z: -12, w: 26, d: 36, h: 17 },
+        { x: 144, z: 38, w: 30, d: 38, h: 16 },
+        { x: 140, z: 90, w: 28, d: 34, h: 15 },
+        // North distant row
+        { x: -140, z: -60, w: 28, d: 36, h: 16 },
+        { x: -144, z: -8, w: 26, d: 38, h: 14 },
+        { x: -142, z: 46, w: 30, d: 36, h: 17 },
+        { x: -140, z: 96, w: 28, d: 34, h: 15 },
+        // Far West perimeter framing blocks (with wide open ceremonial central axis!)
+        { x: -96, z: 165, w: 46, d: 26, h: 16 },
+        { x: -42, z: 172, w: 38, d: 24, h: 14 },
+        { x: 42, z: 172, w: 38, d: 24, h: 15 },
+        { x: 96, z: 165, w: 46, d: 26, h: 17 }
+      ];
+
+      for (const b of clusters) {
+        const y0 = ARCH.LOWER_Y;
+        const gWall = new THREE.BoxGeometry(b.w, b.h, b.d);
+        gWall.translate(b.x, y0 + b.h * 0.5, b.z);
+        wallGeos.push(gWall);
+
+        // Pitched European hip/gable slate roof
+        const gRoof = new THREE.ConeGeometry(Math.max(b.w, b.d) * 0.68, 6.2, 4);
+        gRoof.rotateY(Math.PI * 0.25);
+        gRoof.scale(b.w / Math.max(b.w, b.d), 1, b.d / Math.max(b.w, b.d));
+        gRoof.translate(b.x, y0 + b.h + 3.1, b.z);
+        roofGeos.push(gRoof);
+
+        // Warm lit European apartment/civic windows facing toward the Cathedral plaza at night!
+        const faceX = Math.abs(b.x) > 110;
+        const floors = 3;
+        const cols = 5;
+        for (let fl = 0; fl < floors; fl++) {
+          for (let col = 0; col < cols; col++) {
+            if (rand() < 0.36) continue; // Natural random occupancy!
+            const wy = y0 + 3.6 + fl * 3.8;
+            if (faceX) {
+              const s = b.x > 0 ? -1 : 1;
+              const wz = b.z + ((col + 0.5) / cols - 0.5) * (b.d - 5);
+              const gw = new THREE.BoxGeometry(0.3, 1.8, 1.3);
+              gw.translate(b.x + s * (b.w * 0.5 + 0.1), wy, wz);
+              winGeos.push(gw);
+            } else {
+              const wx = b.x + ((col + 0.5) / cols - 0.5) * (b.w - 6);
+              const gw = new THREE.BoxGeometry(1.3, 1.8, 0.3);
+              gw.translate(wx, wy, b.z - b.d * 0.5 - 0.1);
+              winGeos.push(gw);
+            }
+          }
+        }
+      }
+
+      const matCityWall = new THREE.MeshStandardMaterial({ color: 0x8a8275, roughness: 0.90 });
+      const matCityRoof = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.72, metalness: 0.12 });
+      const matCityWin = new THREE.MeshStandardMaterial({
+        color: 0x2a2f3a,
+        emissive: 0xffbc68,
+        emissiveIntensity: 0.0,
+        roughness: 0.3
+      });
+      nightCityWindowMats.push({ mat: matCityWin, nightIntensity: 1.85, dayIntensity: 0.0 });
+
+      const mWalls = new THREE.Mesh(mergeGeometries(wallGeos, false), matCityWall);
+      mWalls.receiveShadow = true;
+      const mRoofs = new THREE.Mesh(mergeGeometries(roofGeos, false), matCityRoof);
+      const mWins = new THREE.Mesh(mergeGeometries(winGeos, false), matCityWin);
+      envGroup.add(mWalls, mRoofs, mWins);
+    }
+
+    function buildScaleFigures() {
+      // Minimal tasteful 1.75m strolling visitor silhouettes on the plaza to convey monumental scale!
+      const rand = makeSeededRand(4096);
+      const figCount = 46;
+      const bodyG = new THREE.CylinderGeometry(0.18, 0.24, 1.4, 6);
+      bodyG.translate(0, 0.7, 0);
+      const headG = new THREE.SphereGeometry(0.17, 6, 5);
+      headG.translate(0, 1.56, 0);
+      const personGeo = mergeGeometries([bodyG, headG], false);
+      const personMat = new THREE.MeshStandardMaterial({ color: 0x2c303a, roughness: 0.85 });
+
+      const mesh = new THREE.InstancedMesh(personGeo, personMat, figCount);
+      const m = new THREE.Matrix4();
+      for (let i = 0; i < figCount; i++) {
+        // Group visitors naturally around West Forecourt, Kreuzblume monument & South Plaza
+        let x, z;
+        if (i < 28) {
+          x = (rand() - 0.5) * 58;
+          z = 74 + rand() * 30;
+        } else if (i < 38) {
+          x = 46 + rand() * 14;
+          z = -24 + rand() * 72;
+        } else {
+          x = (rand() - 0.5) * 44;
+          z = -74 - rand() * 8;
+        }
+        m.makeTranslation(x, ARCH.PLAZA_Y, z);
+        mesh.setMatrixAt(i, m);
+      }
+      mesh.castShadow = true;
+      envGroup.add(mesh);
+    }
+
+    // =========================================================================
+    // 7. PROCEDURAL ATMOSPHERIC SKY DOME (DAYLIGHT ↔ TWILIGHT BLUE HOUR)
+    // =========================================================================
+    function buildSkyDome() {
+      skyUniforms = {
+        uNightMix: SHARED_UNIFORMS.uNightMix,
+        uTime: SHARED_UNIFORMS.uTime,
+        uSunDir: SHARED_UNIFORMS.uSunDir
+      };
+
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform float uNightMix;
+          uniform float uTime;
+          uniform vec3 uSunDir;
+          varying vec3 vDir;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p = p * 2.04 + vec2(17.1, 9.4);
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec3 d = normalize(vDir);
+            float h = clamp(d.y, 0.0, 1.0);
+
+            // ── DAYTIME CRISP EUROPEAN SKY ──
+            vec3 dayZenith = vec3(0.18, 0.44, 0.78);
+            vec3 dayMid    = vec3(0.45, 0.69, 0.91);
+            vec3 dayHoriz  = vec3(0.84, 0.90, 0.96);
+            vec3 daySky = mix(dayHoriz, dayMid, pow(h, 0.42));
+            daySky = mix(daySky, dayZenith, smoothstep(0.18, 0.88, h));
+
+            // Soft solar disc & warm scattering halo
+            float sunDot = max(dot(d, normalize(uSunDir)), 0.0);
+            daySky += vec3(1.0, 0.93, 0.78) * pow(sunDot, 10.0) * 0.28;
+            daySky += vec3(1.0, 0.97, 0.88) * pow(sunDot, 220.0) * 0.85;
+
+            // Delicate sunlit high-altitude cirrus clouds
+            if (d.y > 0.02) {
+              vec2 cloudUV = d.xz / (d.y + 0.18) * 1.15 + vec2(uTime * 0.004, 0.0);
+              float c = fbm(cloudUV);
+              float cloudMask = smoothstep(0.52, 0.82, c) * smoothstep(0.02, 0.25, d.y);
+              vec3 dayCloudCol = vec3(0.98, 0.97, 0.95);
+              daySky = mix(daySky, dayCloudCol, cloudMask * 0.45);
+            }
+
+            // ── BLUE HOUR TWILIGHT SKY (rich velvety post-sunset indigo!) ──
+            vec3 bhZenith = vec3(0.010, 0.024, 0.088);   // Deep royal twilight indigo
+            vec3 bhMid    = vec3(0.028, 0.068, 0.195);   // Velvety sapphire blue hour
+            vec3 bhHoriz  = vec3(0.068, 0.118, 0.245);   // Luminous deep twilight horizon
+            vec3 nightSky = mix(bhHoriz, bhMid, pow(h, 0.45));
+            nightSky = mix(nightSky, bhZenith, smoothstep(0.14, 0.78, h));
+
+            // Delicate lingering post-sunset warm amber-violet glow low on the western horizon
+            vec3 sunsetDir = normalize(vec3(-0.35, 0.03, 0.93));
+            float sunsetAlign = max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(sunsetDir.x, 0.0, sunsetDir.z))), 0.0);
+            float sunsetBand = exp(-h * 9.5) * pow(sunsetAlign, 2.4);
+            nightSky += vec3(0.42, 0.19, 0.14) * sunsetBand * 0.55;
+            nightSky += vec3(0.22, 0.12, 0.24) * exp(-h * 5.8) * pow(sunsetAlign, 1.4) * 0.24;
+
+            // Faint twilight clouds tinted deep slate-indigo / rose
+            if (d.y > 0.03) {
+              vec2 cUV = d.xz / (d.y + 0.22) * 1.1 + vec2(uTime * 0.003, 0.0);
+              float nc = fbm(cUV);
+              float nMask = smoothstep(0.56, 0.84, nc) * smoothstep(0.03, 0.28, d.y);
+              vec3 twCloud = mix(vec3(0.045, 0.082, 0.18), vec3(0.28, 0.18, 0.22), sunsetBand);
+              nightSky = mix(nightSky, twCloud, nMask * 0.30);
+            }
+
+            // Crisp faint early evening stars near upper sky dome
+            if (d.y > 0.20 && uNightMix > 0.15) {
+              vec2 starGrid = floor((d.xz / (d.y + 0.35)) * 185.0);
+              float sh = hash(starGrid);
+              if (sh > 0.9958) {
+                float twinkle = 0.62 + 0.38 * sin(uTime * 2.2 + sh * 400.0);
+                float starAmt = smoothstep(0.20, 0.62, d.y) * twinkle * smoothstep(0.2, 1.0, uNightMix);
+                nightSky += vec3(0.86, 0.92, 1.0) * starAmt * 0.78;
+              }
+            }
+
+            vec3 finalSky = mix(daySky, nightSky, uNightMix);
+            // Smooth below-horizon match to exact scene fog color so earth dissolves seamlessly
+            if (d.y < 0.02) {
+              vec3 lowCol = mix(vec3(0.824, 0.890, 0.953), vec3(0.036, 0.065, 0.148), uNightMix);
+              finalSky = mix(finalSky, lowCol, smoothstep(0.02, -0.06, d.y));
+            }
+            gl_FragColor = vec4(finalSky, 1.0);
+          }
+        `
+      });
+
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2200, 32, 20), skyMat);
+      scene.add(skyDome);
+    }
+
+    // =========================================================================
+    // 8. DUAL-MODE DAY / BLUE-HOUR NIGHT LIGHTING RIG
+    // =========================================================================
+    const LIGHTS = {};
+    const nightPointLights = [];
+    const towerBeaconSprites = [];
+
+    function setupLighting() {
+      // Primary Directional Sun (Day) / Twilight Skylight (Blue Hour)
+      LIGHTS.mainDir = new THREE.DirectionalLight(0xfff4e0, 2.85);
+      LIGHTS.mainDir.position.set(145, 165, 138);
+      LIGHTS.mainDir.castShadow = true;
+      LIGHTS.mainDir.shadow.mapSize.set(2048, 2048);
+      LIGHTS.mainDir.shadow.camera.near = 40;
+      LIGHTS.mainDir.shadow.camera.far = 480;
+      const d = 135;
+      LIGHTS.mainDir.shadow.camera.left = -d;
+      LIGHTS.mainDir.shadow.camera.right = d;
+      LIGHTS.mainDir.shadow.camera.top = d + 35;
+      LIGHTS.mainDir.shadow.camera.bottom = -d + 15;
+      LIGHTS.mainDir.shadow.bias = -0.0005;
+      LIGHTS.mainDir.shadow.normalBias = 0.045;
+      scene.add(LIGHTS.mainDir);
+
+      // Soft Opposite Fill Light (gives shaded North & East flanks crisp cool sculptural relief!)
+      LIGHTS.fillDir = new THREE.DirectionalLight(0x9bc4f0, 0.72);
+      LIGHTS.fillDir.position.set(-120, 95, -110);
+      scene.add(LIGHTS.fillDir);
+
+      // Sky-to-Ground Hemisphere Bounce
+      LIGHTS.hemi = new THREE.HemisphereLight(0x9ac8f8, 0x7c7062, 0.92);
+      scene.add(LIGHTS.hemi);
+
+      // ── REAL THREE.JS NIGHT ARCHITECTURAL LIGHTS (Calibrated for rich golden stone chiaroscuro, zero blowout!) ──
+      const nightLightSpecs = [
+        // 1. Internal Openwork Tower Octagon & Spire Core Lanterns (South & North Towers!)
+        { pos: [ ARCH.TOWER_X,  86, ARCH.TOWER_Z], color: 0xffa43e, maxInt: 360, dist: 58, decay: 1.55, halo: 16 },
+        { pos: [-ARCH.TOWER_X,  86, ARCH.TOWER_Z], color: 0xffa43e, maxInt: 360, dist: 58, decay: 1.55, halo: 16 },
+        { pos: [ ARCH.TOWER_X, 118, ARCH.TOWER_Z], color: 0xffaa4c, maxInt: 250, dist: 50, decay: 1.55, halo: 13 },
+        { pos: [-ARCH.TOWER_X, 118, ARCH.TOWER_Z], color: 0xffaa4c, maxInt: 250, dist: 50, decay: 1.55, halo: 13 },
+        // 2. West Triple Portals & Great West Window Grazing Uplights (positioned further out for soft sculptural grazing!)
+        { pos: [  0,  14,  80], color: 0xffb662, maxInt: 320, dist: 72, decay: 1.5, halo: 0 },
+        { pos: [ 21,  18,  80], color: 0xffb45c, maxInt: 260, dist: 64, decay: 1.5, halo: 0 },
+        { pos: [-21,  18,  80], color: 0xffb45c, maxInt: 260, dist: 64, decay: 1.5, halo: 0 },
+        // 3. South & North Transept Portals & Gables
+        { pos: [ 54,  18,  -2], color: 0xffb662, maxInt: 310, dist: 68, decay: 1.5, halo: 0 },
+        { pos: [-54,  18,  -2], color: 0xffb662, maxInt: 290, dist: 66, decay: 1.5, halo: 0 },
+        // 4. Crossing Spire (Dachreiter) Openwork Lantern
+        { pos: [  0,  78,  -2], color: 0xffad44, maxInt: 210, dist: 42, decay: 1.55, halo: 11 },
+        // 5. East Choir Chevet & 7 Radiating Chapels Warm Uplight
+        { pos: [  0,  18, -76], color: 0xffb45c, maxInt: 320, dist: 72, decay: 1.5, halo: 0 },
+        // 6. West Forecourt 1:1 Kreuzblume Monument Accent
+        { pos: [ 21.5, 4.5, 96], color: 0xffbe70, maxInt: 95, dist: 24, decay: 1.6, halo: 0 }
+      ];
+
+      for (const spec of nightLightSpecs) {
+        const pl = new THREE.PointLight(spec.color, 0, spec.dist, spec.decay);
+        pl.position.set(...spec.pos);
+        scene.add(pl);
+        nightPointLights.push({ light: pl, maxInt: spec.maxInt });
+
+        if (spec.halo > 0) {
+          const spMat = new THREE.SpriteMaterial({
+            map: texGlow,
+            color: 0xffa63e,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const sp = new THREE.Sprite(spMat);
+          sp.position.set(...spec.pos);
+          sp.scale.set(spec.halo, spec.halo, 1);
+          scene.add(sp);
+          towerBeaconSprites.push({ sprite: sp, baseOpacity: 0.22 });
+        }
+      }
+
+      // Subtle gilded Star of Bethlehem twilight halo atop the 109m Crossing Spire
+      const starHaloMat = new THREE.SpriteMaterial({
+        map: texGlow,
+        color: 0xffe49c,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const starHalo = new THREE.Sprite(starHaloMat);
+      starHalo.position.set(0, 108.4, ARCH.CROSSING_Z);
+      starHalo.scale.set(7.5, 7.5, 1);
+      scene.add(starHalo);
+      towerBeaconSprites.push({ sprite: starHalo, baseOpacity: 0.85 });
+    }
+
+    // Smoothly apply Day (t = 0) ↔ Blue-Hour Night (t = 1) lighting & atmosphere
+    const _daySunCol = new THREE.Color(0xfff4e0);
+    const _nightMoonCol = new THREE.Color(0x4670bd);
+    const _dayFillCol = new THREE.Color(0x9bc4f0);
+    const _nightFillCol = new THREE.Color(0x22407a);
+    const _dayHemiSky = new THREE.Color(0x9ac8f8);
+    const _nightHemiSky = new THREE.Color(0x1f3f7a);
+    const _dayHemiGnd = new THREE.Color(0x7c7062);
+    const _nightHemiGnd = new THREE.Color(0x1a1412);
+    const _dayFog = new THREE.Color(0xd2e3f3);
+    const _nightFog = new THREE.Color(0x091126);
+    const _daySunPos = new THREE.Vector3(145, 165, 138);
+    const _nightMoonPos = new THREE.Vector3(-110, 140, 125);
+
+    function applyAtmosphereMix(t) {
+      SHARED_UNIFORMS.uNightMix.value = t;
+
+      // Primary directional Sun ↔ Blue-Hour Skylight
+      LIGHTS.mainDir.color.lerpColors(_daySunCol, _nightMoonCol, t);
+      LIGHTS.mainDir.intensity = THREE.MathUtils.lerp(2.85, 0.58, t);
+      LIGHTS.mainDir.position.lerpVectors(_daySunPos, _nightMoonPos, t);
+
+      LIGHTS.fillDir.color.lerpColors(_dayFillCol, _nightFillCol, t);
+      LIGHTS.fillDir.intensity = THREE.MathUtils.lerp(0.72, 0.32, t);
+
+      LIGHTS.hemi.color.lerpColors(_dayHemiSky, _nightHemiSky, t);
+      LIGHTS.hemi.groundColor.lerpColors(_dayHemiGnd, _nightHemiGnd, t);
+      LIGHTS.hemi.intensity = THREE.MathUtils.lerp(0.92, 0.48, t);
+
+      // Fog transitions seamlessly from sunlit atmospheric haze to rich Blue-Hour indigo mist
+      scene.fog.color.lerpColors(_dayFog, _nightFog, t);
+      scene.fog.density = THREE.MathUtils.lerp(0.00088, 0.00128, t);
+
+      // Exposure & restrained architectural Bloom (sharp stonework, only lights & highlights bloom!)
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(1.06, 1.05, t);
+      bloomPass.strength = THREE.MathUtils.lerp(0.08, 0.26, t);
+      bloomPass.threshold = THREE.MathUtils.lerp(0.92, 0.88, t);
+
+      // Real cathedral architectural PointLights & internal spire halos
+      const nightGlowEase = Math.pow(t, 1.15);
+      for (const item of nightPointLights) {
+        item.light.intensity = item.maxInt * nightGlowEase;
+      }
+      for (const item of towerBeaconSprites) {
+        item.sprite.material.opacity = item.baseOpacity * nightGlowEase;
+      }
+
+      // Stained glass interior candlelight radiance & gilded Star of Bethlehem
+      MATS.stainedGlass.emissiveIntensity = THREE.MathUtils.lerp(0.04, 0.95, t);
+      MATS.richterGlass.emissiveIntensity = THREE.MathUtils.lerp(0.06, 1.15, t);
+      MATS.gold.emissiveIntensity = THREE.MathUtils.lerp(0.14, 1.45, t);
+
+      // Street lanterns, warm cobblestone light pools & distant Rhineland city windows
+      for (const g of nightLampGlows) {
+        g.sprite.material.opacity = g.baseOpacity * nightGlowEase;
+      }
+      if (nightLampPoolMeshes.length > 0) {
+        nightLampPoolMeshes[0].material.opacity = 0.34 * nightGlowEase;
+      }
+      for (const cw of nightCityWindowMats) {
+        cw.mat.emissiveIntensity = THREE.MathUtils.lerp(cw.dayIntensity, cw.nightIntensity, t);
+      }
+    }
+
+    // =========================================================================
+    // 9. CAMERA PRESETS, SMOOTH FLIGHT TRANSITIONS & CLICK-TO-FOCUS
+    // =========================================================================
+    const PRESETS = {
+      overview: {
+        pos: new THREE.Vector3(196, 86, 258),
+        target: new THREE.Vector3(2, 72, 16),
+        label: '全景全貌',
+        desc: '经典西南斜前方视角 · 完整呈现 157.3m 双塔尖顶、五廊中殿、飞扶壁与莱茵广场全景'
+      },
+      west: {
+        pos: new THREE.Vector3(54, 60, 316),
+        target: new THREE.Vector3(0, 72, 56),
+        label: '西立面双塔',
+        desc: '高 157.3m、宽 61.5m 的世界最大教堂立面，完整呈现三重深凹大门、巨型花窗与双塔尖顶'
+      },
+      spires: {
+        pos: new THREE.Vector3(74, 118, 174),
+        target: new THREE.Vector3(0, 115, 56),
+        label: '镂空塔尖',
+        desc: '近观四座角楼尖塔向八角灯笼层的精妙过渡，以及穿孔石构尖顶、卷叶饰与 8.3m 十字花冠'
+      },
+      south: {
+        pos: new THREE.Vector3(144, 44, 38),
+        target: new THREE.Vector3(22, 34, 6),
+        label: '飞扶壁与南耳堂',
+        desc: '双层镂空飞扶壁森林与南耳堂三重哥特大门、格哈德·里希特现代彩绘玻璃花窗'
+      },
+      choir: {
+        pos: new THREE.Vector3(134, 64, -166),
+        target: new THREE.Vector3(0, 46, -24),
+        label: '东端唱诗班',
+        desc: '俯览 1248 年始建的七座放射状多边形礼拜堂、辐射状双层飞扶壁与 109.1m 交叉点尖塔'
+      },
+      plaza: {
+        pos: new THREE.Vector3(48, 6.8, 246),
+        target: new THREE.Vector3(4, 72, 56),
+        label: '广场仰视',
+        desc: '立于大教堂广场西侧前坪与 1:1 十字花冠纪念碑旁，以宏伟仰角凝望高耸入云的哥特双塔'
+      }
+    };
+
+    let camAnim = null;
+    let toastTimer = null;
+
+    function showToast(title, desc) {
+      focusToast.innerHTML = `<strong>${title}</strong><span>${desc}</span>`;
+      focusToast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        focusToast.classList.remove('visible');
+      }, 4800);
+    }
+
+    function flyTo(pos, target, duration = 1250) {
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: pos.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: target.clone(),
+        startTime: performance.now(),
+        duration
+      };
+    }
+
+    function setActivePreset(key, animate = true) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === key);
+      });
+      if (animate) {
+        flyTo(p.pos, p.target, 1280);
+        showToast(p.label, p.desc);
+      } else {
+        camera.position.copy(p.pos);
+        controls.target.copy(p.target);
+        controls.update();
+      }
+    }
+
+    // Click-to-Focus Raycasting (only triggers on clean click, never conflicts with orbit drag!)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = null;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY, btn: e.button };
+      // User manual drag immediately yields any in-progress camera glide
+      camAnim = null;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!pointerDownPos || pointerDownPos.btn !== 0) return;
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      pointerDownPos = null;
+      if (dist > 5) return; // Was an orbit drag, not a click
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      if (hits.length > 0) {
+        const hit = hits[0];
+        const info = hit.object.userData;
+        const pt = hit.point.clone();
+
+        // Compute ideal close-up vantage point approaching from current camera direction
+        const viewDir = new THREE.Vector3().subVectors(camera.position, pt);
+        if (viewDir.lengthSq() < 1) viewDir.set(1, 0.4, 1);
+        viewDir.normalize();
+        const focusDist = info.sectionId === 'kreuzblume_monument' ? 22 : (pt.y > 90 ? 52 : 58);
+        const destPos = pt.clone().addScaledVector(viewDir, focusDist);
+        destPos.y = Math.max(destPos.y, 4.5);
+
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        flyTo(destPos, pt, 1050);
+        showToast(`聚焦 · ${info.label}`, info.desc);
+      }
+    });
+
+    // =========================================================================
+    // 10. UI CONTROLS WIRING
+    // =========================================================================
+    let targetNightMix = 0.0;
+    let currentNightMix = 0.0;
+
+    const btnDay = document.getElementById('btn-day');
+    const btnNight = document.getElementById('btn-night');
+    const btnOrbit = document.getElementById('btn-orbit');
+    const btnReset = document.getElementById('btn-reset');
+
+    function setDayNightMode(isNight) {
+      targetNightMix = isNight ? 1.0 : 0.0;
+      btnDay.classList.toggle('active', !isNight);
+      btnNight.classList.toggle('active', isNight);
+      if (isNight) {
+        showToast('蓝调时刻夜景', '参考 Licht Kunst Licht 真实灯光设计 · 暖金擦墙洗光与镂空双塔内部光晕');
+      } else {
+        showToast('日间自然光照', '高哥特式石材纹理、风化双色粗面岩与明朗日光阴影层次');
+      }
+    }
+
+    btnDay.addEventListener('click', () => setDayNightMode(false));
+    btnNight.addEventListener('click', () => setDayNightMode(true));
+
+    btnOrbit.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      btnOrbit.classList.toggle('active', controls.autoRotate);
+      if (controls.autoRotate) camAnim = null;
+    });
+
+    btnReset.addEventListener('click', () => {
+      controls.autoRotate = false;
+      btnOrbit.classList.remove('active');
+      setActivePreset('overview', true);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        controls.autoRotate = false;
+        btnOrbit.classList.remove('active');
+        setActivePreset(btn.dataset.preset, true);
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.setSize(w, h);
+    });
+
+    // Expose tiny debug hook for automated visual QA verification
+    window.__COLOGNE_APP__ = {
+      setNight: (isNight, instant = false) => {
+        targetNightMix = isNight ? 1.0 : 0.0;
+        btnDay.classList.toggle('active', !isNight);
+        btnNight.classList.toggle('active', isNight);
+        if (instant) {
+          currentNightMix = targetNightMix;
+          applyAtmosphereMix(currentNightMix);
+        }
+      },
+      setPreset: (key, instant = false) => setActivePreset(key, !instant),
+      setOrbit: (on) => {
+        controls.autoRotate = on;
+        btnOrbit.classList.toggle('active', on);
+      },
+      getStats: () => ({
+        drawCalls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        nightMix: currentNightMix,
+        autoRotate: controls.autoRotate
+      })
+    };
+
+    // =========================================================================
+    // 11. ASSEMBLE SCENE & RUN ANIMATION LOOP
+    // =========================================================================
+    async function init() {
+      buildSkyDome();
+      setupLighting();
+
+      // Build all architectural sections sequentially with a microtask yield so loading veil renders cleanly
+      await new Promise((r) => setTimeout(r, 20));
+      loaderStatus.textContent = '正在雕刻 157.3m 双塔、八角灯笼层与穿孔尖顶…';
+      buildTwinWestTowersAndFacade();
+
+      await new Promise((r) => setTimeout(r, 10));
+      loaderStatus.textContent = '正在构筑五廊中殿、双层飞扶壁与南北耳堂…';
+      buildNaveAndFlyingButtresses();
+      buildTranseptsAndCrossing();
+
+      await new Promise((r) => setTimeout(r, 10));
+      loaderStatus.textContent = '正在构筑东端唱诗班、七座礼拜堂与莱茵河畔广场…';
+      buildEastChoirAndChevet();
+      buildCathedralPlinthAndInstancedOrnaments();
+      buildEnvironment();
+
+      // Apply initial daytime atmosphere & iconic default Southwest 3/4 view (full spires in frame!)
+      applyAtmosphereMix(0.0);
+      setActivePreset('overview', false);
+
+      // Render first frame before lifting loading curtain
+      composer.render();
+      loaderOverlay.classList.add('hidden');
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        SHARED_UNIFORMS.uTime.value += dt;
+
+        // Smooth Day ↔ Blue Hour Night atmosphere interpolation
+        if (Math.abs(currentNightMix - targetNightMix) > 0.0005) {
+          const step = dt * 0.95;
+          if (currentNightMix < targetNightMix) {
+            currentNightMix = Math.min(targetNightMix, currentNightMix + step);
+          } else {
+            currentNightMix = Math.max(targetNightMix, currentNightMix - step);
+          }
+          // Smoothstep perceptual easing
+          const eased = currentNightMix * currentNightMix * (3 - 2 * currentNightMix);
+          applyAtmosphereMix(eased);
+        }
+
+        // Smooth cubic-eased camera flight transition
+        if (camAnim) {
+          const elapsed = performance.now() - camAnim.startTime;
+          const t = Math.min(1, elapsed / camAnim.duration);
+          const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, e);
+          controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, e);
+          if (t >= 1) camAnim = null;
+        }
+
+        // Keep orbit target & camera physically above the plaza surface
+        if (controls.target.y < 1.0) controls.target.y = 1.0;
+
+        controls.update();
+        if (camera.position.y < 1.8) camera.position.y = 1.8;
+        composer.render();
+      }
+      animate();
+    }
+
+    init().catch((err) => {
+      console.error('Cologne Cathedral 3D initialization error:', err);
+      loaderStatus.textContent = '场景加载遇到问题：' + err.message;
+    });
+  </script>
+</body>
+</html>

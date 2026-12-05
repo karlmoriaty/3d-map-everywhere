@@ -1,0 +1,9 @@
+{
+  "name": "narutouzumaki-house",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.cjs && node ../../scripts/copy-static.mjs"
+  }
+}

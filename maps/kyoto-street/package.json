@@ -1,0 +1,24 @@
+{
+  "name": "kyoto-street",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Modular Three.js miniature diorama: Japanese rural station corner + convenience store, spring daytime toon render",
+  "scripts": {
+    "dev": "vite",
+    "build": "node ../../scripts/keep-dist.mjs",
+    "preview": "vite preview",
+    "check": "node tools/check-assets.mjs",
+    "check:placed": "node tools/check-placed.mjs",
+    "check:floor": "node tools/floor-plan.mjs",
+    "check:boot": "node tools/boot-check.mjs",
+    "perf": "node tools/perf.mjs",
+    "build:source": "vite build"
+  },
+  "dependencies": {
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.4"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "myhometown-chongqing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node ../../scripts/keep-dist.mjs",
+    "build:wall": "tsc --noEmit && vite build --config vite.config.wall.ts",
+    "preview": "vite preview",
+    "build:source": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vite-plugin-singlefile": "^2.1.0"
+  }
+}

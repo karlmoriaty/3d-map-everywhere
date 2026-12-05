@@ -1,0 +1,9 @@
+{
+  "name": "futuredream-street",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "scripts": {
+    "build": "node ../../scripts/copy-static.mjs"
+  }
+}
