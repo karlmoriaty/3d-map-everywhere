@@ -2,53 +2,11 @@
 
 十张能直接在浏览器里走进去的场景。点开链接就能逛，不用下载、不用安装。
 
-**[🫧 亚特兰蒂斯度假村](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🍜 木叶村 · 深蓝夏夜祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🎄 圣诞快乐](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)**
+**[🎄 圣诞快乐](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)　·　[🏙 重庆 8D 山城雨夜](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/)　·　[🍥 深夜拉面摊 · 体素沙盘](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/)**
 
-**[🕍 科隆大教堂](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/)　·　[🌃 雨港 · 霓虹夜](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[⛪ 圣家堂](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/)**
+**[🌸 樱花街角 · 电车与便利店](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/)　·　[🕍 科隆大教堂 · 哥特石构](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/)　·　[⛪ 圣家堂 · 建造时间线](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/)**
 
-**[🌸 樱花街角](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/)　·　[🏙 重庆 8D 山城雨夜](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/)　·　[🍥 深夜拉面摊](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/)　·　[🏮 三坊七巷](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
-
----
-
-## 🫧 亚特兰蒂斯度假村
-
-**Atlantis Resort** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [源码](maps/atlantis-resort/)
-
-三座玻璃穹顶浮在海底的彩色小镇，穹顶之间由金色拱廊连通。钟楼、暖黄吊灯、窗台上的花盆，水母从头顶缓缓漂过，鲸鱼在远处掠过礁石。
-
-![亚特兰蒂斯度假村全景](maps/atlantis-resort/images/panorama.png)
-
-| 玻璃隧道 | 海面鲸影 |
-| :---: | :---: |
-| ![玻璃隧道](maps/atlantis-resort/images/tunnel.png) | ![海面鲸影](maps/atlantis-resort/images/whale.png) |
-
-**可以在里面做什么**
-
-- 第一人称或第三人称沿着石板路走，`Shift` 加速
-- 五个机位切换：隧道、穹顶全景、海面鲸影
-- 骑上会冒泡的摩托车，进冰淇淋店，去贝壳邮局寄一张明信片
-- 画质菜单可调清晰度，`H` 隐藏界面专心看景
-
----
-
-## 🍜 木叶村 · 深蓝夏夜祭典
-
-**Konoha Night Festival** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) ｜ [源码](maps/konoha-night-festival/)
-
-入夜后的忍者村。火影岩在村子上空俯瞰，主街挂满红灯笼，一乐拉面的暖光从门帘里透出来，樱花树下的秋千还在轻轻晃。
-
-![木叶村夜景全景](maps/konoha-night-festival/images/panorama.webp)
-
-| 一乐拉面 | 樱花树下的秋千 |
-| :---: | :---: |
-| ![一乐拉面](maps/konoha-night-festival/images/ichiraku.webp) | ![樱花秋千](maps/konoha-night-festival/images/swing.webp) |
-
-**可以在里面做什么**
-
-- 从村口一路走到主街，灯笼、招牌、祭典摊位都是实体，会挡路
-- 一乐拉面的门帘、灶台、座位都能走近看
-- 三个机位：村口鸟瞰、拉面街、樱花秋千
-- 夜幕是天空盒，星星、云、月光各算各的
+**[🍜 木叶村 · 深蓝夏夜祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🌃 雨港 · 霓虹夜](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[🫧 亚特兰蒂斯度假村](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🏮 三坊七巷 · 坊巷漫游](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
 
 ---
 
@@ -73,78 +31,6 @@
 - 内置 9:16 与 16:9 两套导演演示，一键自动运镜
 
 > 国内网络另有一份镜像部署在腾讯云：[打开](https://merry-christmas-godfather-d5gue4af7d05465c7.webapps.tcloudbase.com/)（首次会提示测试域名，点「确定访问」即可）
-
----
-
-## 🕍 科隆大教堂 · 哥特石构
-
-**Cologne Cathedral** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [源码](maps/colognecathedral-germanylegacy/)
-
-按真实尺寸（1 单位 = 1 米）建模的科隆大教堂，157.3 米双塔、飞扶壁与石构细节都在。周围是大教堂广场台地、莱茵河水景和霍亨索伦桥。
-
-![科隆大教堂全景](maps/colognecathedral-germanylegacy/images/cover.jpg)
-
-**可以在里面做什么**
-
-- 日间与蓝调夜景切换，建筑投光、彩窗与广场照明一起变
-- 六组精选镜头：西立面双塔、塔尖、飞扶壁与南耳堂、东端唱诗班、广场仰视、全景
-- 鼠标左键环绕、滚轮缩放、右键平移，点击建筑聚焦
-- 平滑自动环绕，一键恢复视角
-
----
-
-## 🌃 雨港 · 霓虹夜
-
-**Future Dream Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [源码](maps/futuredream-street/)
-
-原生 WebGL 2 画的赛博雨夜街区：霓虹招牌、斜雨、薄雾、湿路面与玻璃倒影。几何、贴图和字形都在单个 HTML 里程序化生成，断网也能打开。
-
-![雨港霓虹夜](maps/futuredream-street/images/cover.jpg)
-
-**可以在里面做什么**
-
-- `F` 或全屏按钮切到全屏，专心看雨
-- 可暂停动画、切到减少动态效果模式
-- 所有招牌文字、路面反光、雨丝都是实时算出来的，不是贴图
-- 单文件交付：一个 HTML 就是整个场景
-
----
-
-## ⛪ 圣家堂 · 建造时间线
-
-**Great Miracle** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [源码](maps/great-miracle/)
-
-以巴塞罗那圣家堂为原型的程序化建筑。默认是蓝调夜景，可以沿 1882—2026 年的时间线看主要构件一层层长出来，也能切到包含 18 座塔楼的规划全貌。
-
-![圣家堂](maps/great-miracle/images/cover.jpg)
-
-**可以在里面做什么**
-
-- 空格键播放或暂停建造历程，看构件按年代生长
-- `D` 日间、`N` 蓝调、`O` 自动环绕、`R` 恢复全景
-- 点击建筑聚焦，配有多组预设特写
-- 鼠标拖动环绕、滚轮缩放、右键平移，触屏支持单指旋转与双指缩放
-
----
-
-## 🌸 樱花街角 · 电车与便利店
-
-**Kyoto Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [源码](maps/kyoto-street/)
-
-日式街角微缩沙盘：樱花树下的电车轨道、亮着暖光的便利店、整齐的货架与街灯。画面里没有文字标注、水印或进度条，只有场景本身。
-
-![樱花街角](maps/kyoto-street/images/cover.jpg)
-
-| 樱花特写 | 夜间街角 |
-| :---: | :---: |
-| ![樱花特写](maps/kyoto-street/images/detail-sakura.jpg) | ![夜间街角](maps/kyoto-street/images/detail-night.jpg) |
-
-**可以在里面做什么**
-
-- 五种天色切换：晴、曇、雨、夕、夜
-- 鼠标或触摸拖拽平移，360° 旋转，无极限缩放
-- 走近便利店看货架、冰柜与门头招牌，轨道上还有电车
-- 加载过程有进度提示，进入后界面完全隐藏
 
 ---
 
@@ -186,6 +72,120 @@
 
 ---
 
+## 🌸 樱花街角 · 电车与便利店
+
+**Kyoto Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [源码](maps/kyoto-street/)
+
+日式街角微缩沙盘：樱花树下的电车轨道、亮着暖光的便利店、整齐的货架与街灯。画面里没有文字标注、水印或进度条，只有场景本身。
+
+![樱花街角](maps/kyoto-street/images/cover.jpg)
+
+| 樱花特写 | 夜间街角 |
+| :---: | :---: |
+| ![樱花特写](maps/kyoto-street/images/detail-sakura.jpg) | ![夜间街角](maps/kyoto-street/images/detail-night.jpg) |
+
+**可以在里面做什么**
+
+- 五种天色切换：晴、曇、雨、夕、夜
+- 鼠标或触摸拖拽平移，360° 旋转，无极限缩放
+- 走近便利店看货架、冰柜与门头招牌，轨道上还有电车
+- 加载过程有进度提示，进入后界面完全隐藏
+
+---
+
+## 🕍 科隆大教堂 · 哥特石构
+
+**Cologne Cathedral** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [源码](maps/colognecathedral-germanylegacy/)
+
+按真实尺寸（1 单位 = 1 米）建模的科隆大教堂，157.3 米双塔、飞扶壁与石构细节都在。周围是大教堂广场台地、莱茵河水景和霍亨索伦桥。
+
+![科隆大教堂全景](maps/colognecathedral-germanylegacy/images/cover.jpg)
+
+**可以在里面做什么**
+
+- 日间与蓝调夜景切换，建筑投光、彩窗与广场照明一起变
+- 六组精选镜头：西立面双塔、塔尖、飞扶壁与南耳堂、东端唱诗班、广场仰视、全景
+- 鼠标左键环绕、滚轮缩放、右键平移，点击建筑聚焦
+- 平滑自动环绕，一键恢复视角
+
+---
+
+## ⛪ 圣家堂 · 建造时间线
+
+**Great Miracle** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [源码](maps/great-miracle/)
+
+以巴塞罗那圣家堂为原型的程序化建筑。默认是蓝调夜景，可以沿 1882—2026 年的时间线看主要构件一层层长出来，也能切到包含 18 座塔楼的规划全貌。
+
+![圣家堂](maps/great-miracle/images/cover.jpg)
+
+**可以在里面做什么**
+
+- 空格键播放或暂停建造历程，看构件按年代生长
+- `D` 日间、`N` 蓝调、`O` 自动环绕、`R` 恢复全景
+- 点击建筑聚焦，配有多组预设特写
+- 鼠标拖动环绕、滚轮缩放、右键平移，触屏支持单指旋转与双指缩放
+
+---
+
+## 🍜 木叶村 · 深蓝夏夜祭典
+
+**Konoha Night Festival** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) ｜ [源码](maps/konoha-night-festival/)
+
+入夜后的忍者村。火影岩在村子上空俯瞰，主街挂满红灯笼，一乐拉面的暖光从门帘里透出来，樱花树下的秋千还在轻轻晃。
+
+![木叶村夜景全景](maps/konoha-night-festival/images/panorama.webp)
+
+| 一乐拉面 | 樱花树下的秋千 |
+| :---: | :---: |
+| ![一乐拉面](maps/konoha-night-festival/images/ichiraku.webp) | ![樱花秋千](maps/konoha-night-festival/images/swing.webp) |
+
+**可以在里面做什么**
+
+- 从村口一路走到主街，灯笼、招牌、祭典摊位都是实体，会挡路
+- 一乐拉面的门帘、灶台、座位都能走近看
+- 三个机位：村口鸟瞰、拉面街、樱花秋千
+- 夜幕是天空盒，星星、云、月光各算各的
+
+---
+
+## 🌃 雨港 · 霓虹夜
+
+**Future Dream Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [源码](maps/futuredream-street/)
+
+原生 WebGL 2 画的赛博雨夜街区：霓虹招牌、斜雨、薄雾、湿路面与玻璃倒影。几何、贴图和字形都在单个 HTML 里程序化生成，断网也能打开。
+
+![雨港霓虹夜](maps/futuredream-street/images/cover.jpg)
+
+**可以在里面做什么**
+
+- `F` 或全屏按钮切到全屏，专心看雨
+- 可暂停动画、切到减少动态效果模式
+- 所有招牌文字、路面反光、雨丝都是实时算出来的，不是贴图
+- 单文件交付：一个 HTML 就是整个场景
+
+---
+
+## 🫧 亚特兰蒂斯度假村
+
+**Atlantis Resort** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [源码](maps/atlantis-resort/)
+
+三座玻璃穹顶浮在海底的彩色小镇，穹顶之间由金色拱廊连通。钟楼、暖黄吊灯、窗台上的花盆，水母从头顶缓缓漂过，鲸鱼在远处掠过礁石。
+
+![亚特兰蒂斯度假村全景](maps/atlantis-resort/images/panorama.png)
+
+| 玻璃隧道 | 海面鲸影 |
+| :---: | :---: |
+| ![玻璃隧道](maps/atlantis-resort/images/tunnel.png) | ![海面鲸影](maps/atlantis-resort/images/whale.png) |
+
+**可以在里面做什么**
+
+- 第一人称或第三人称沿着石板路走，`Shift` 加速
+- 五个机位切换：隧道、穹顶全景、海面鲸影
+- 骑上会冒泡的摩托车，进冰淇淋店，去贝壳邮局寄一张明信片
+- 画质菜单可调清晰度，`H` 隐藏界面专心看景
+
+---
+
 ## 🏮 三坊七巷 · 坊巷漫游
 
 **Ordinary Alley** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [源码](maps/ordinary-alley/)
@@ -201,6 +201,8 @@
 - 景点搜索，按名人故居、文化古迹、街巷筛选
 - 3D / 俯视视角切换、朝北、标签显隐、日/夜切换
 - 内置五站空中漫游，可暂停、继续或手动跳站
+
+---
 
 ---
 
