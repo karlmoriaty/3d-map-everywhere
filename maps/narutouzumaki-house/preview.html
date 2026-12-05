@@ -83,7 +83,8 @@ const geo = {
     material: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.05 }),
     temp: new THREE.Object3D(),
     get_material(color) {
-        if (color && color.isMaterial) return color;
+        if (color && color.isMaterial)
+            return color;
         const key = color === undefined ? 0x999999 : color;
         if (!material_cache.has(key)) {
             const material = new THREE.MeshStandardMaterial({ color: key, roughness: 0.82, metalness: 0.05 });
@@ -113,19 +114,22 @@ const geo = {
         mesh.rotation.set(opts.rx || 0, opts.ry || 0, opts.rz || 0);
         mesh.castShadow = opts.shadow !== false;
         mesh.receiveShadow = true;
-        if (opts.no_collide) mesh.userData.no_collide = true;
+        if (opts.no_collide)
+            mesh.userData.no_collide = true;
         parent.add(mesh);
         return mesh;
     },
     cylinder(parent, x, y, z, radius, height, color, segments = 8, opts = {}) {
-        if (!this.cylinders.has(segments)) this.cylinders.set(segments, new THREE.CylinderGeometry(1, 1, 1, segments));
+        if (!this.cylinders.has(segments))
+            this.cylinders.set(segments, new THREE.CylinderGeometry(1, 1, 1, segments));
         const mesh = new THREE.Mesh(this.cylinders.get(segments), this.get_material(color));
         mesh.position.set(x, y, z);
         mesh.scale.set(radius, height, radius);
         mesh.rotation.set(opts.rx || 0, opts.ry || 0, opts.rz || 0);
         mesh.castShadow = opts.shadow !== false;
         mesh.receiveShadow = true;
-        if (opts.no_collide) mesh.userData.no_collide = true;
+        if (opts.no_collide)
+            mesh.userData.no_collide = true;
         parent.add(mesh);
         return mesh;
     },
@@ -175,14 +179,16 @@ const geo = {
         for (const record of this.records) {
             const material = record.color && record.color.isMaterial ? record.color : this.material;
             const key = material.uuid + '/' + record.shadow;
-            if (!batches.has(key)) batches.set(key, { material, records: [], shadow: record.shadow });
+            if (!batches.has(key))
+                batches.set(key, { material, records: [], shadow: record.shadow });
             batches.get(key).records.push(record);
         }
         for (const batch of batches.values()) {
             const mesh = new THREE.InstancedMesh(this.cube, batch.material, batch.records.length);
             batch.records.forEach((record, index) => {
                 mesh.setMatrixAt(index, new THREE.Matrix4().multiplyMatrices(record.parent.matrixWorld, record.matrix));
-                if (batch.material === this.material) mesh.setColorAt(index, new THREE.Color(record.color));
+                if (batch.material === this.material)
+                    mesh.setColorAt(index, new THREE.Color(record.color));
             });
             mesh.castShadow = batch.shadow;
             mesh.receiveShadow = true;
@@ -195,19 +201,23 @@ const geo = {
     dynamic_batch(group) {
         const batches = new Map();
         for (const child of [...group.children]) {
-            if (!child.isMesh || child.isInstancedMesh || Array.isArray(child.material) || child.userData.no_batch) continue;
+            if (!child.isMesh || child.isInstancedMesh || Array.isArray(child.material) || child.userData.no_batch)
+                continue;
             const material = child.material.userData.flat_batch ? this.material : child.material;
             const key = child.geometry.uuid + '/' + material.uuid;
-            if (!batches.has(key)) batches.set(key, { material, geometry: child.geometry, list: [] });
+            if (!batches.has(key))
+                batches.set(key, { material, geometry: child.geometry, list: [] });
             batches.get(key).list.push(child);
         }
         for (const batch of batches.values()) {
-            if (batch.list.length < 2) continue;
+            if (batch.list.length < 2)
+                continue;
             const mesh = new THREE.InstancedMesh(batch.geometry, batch.material, batch.list.length);
             batch.list.forEach((child, index) => {
                 child.updateMatrix();
                 mesh.setMatrixAt(index, child.matrix);
-                if (batch.material === this.material) mesh.setColorAt(index, child.material.color);
+                if (batch.material === this.material)
+                    mesh.setColorAt(index, child.material.color);
                 group.remove(child);
             });
             mesh.castShadow = batch.list.some(child => child.castShadow);
@@ -307,19 +317,23 @@ const lighting = {
         this.fill.intensity = 0.85 - state.night * 0.45;
         this.room_light.intensity = 42 + state.night * 46;
         const sky = new THREE.Color(0x39434c).lerp(new THREE.Color(0x101a2a), state.night).lerp(new THREE.Color(0x2f3844), state.rain * 0.6);
-        if (dawn > 0) sky.lerp(new THREE.Color(0x8c7d90), dawn * 0.55);
-        if (dusk > 0) sky.lerp(new THREE.Color(0x54382e), dusk * 0.4);
+        if (dawn > 0)
+            sky.lerp(new THREE.Color(0x8c7d90), dawn * 0.55);
+        if (dusk > 0)
+            sky.lerp(new THREE.Color(0x54382e), dusk * 0.4);
         scene.background.copy(sky);
         scene.fog.color.copy(sky);
         scene.fog.density = 0.0072 + dawn * 0.009 + state.night * 0.0012 + state.rain * 0.004;
         for (const lamp of this.lamps) {
             let alpha = (0.06 + state.night * 0.78 + state.rain * 0.4) * lamp.userData.intensity;
-            if (lamp.userData.pulse) alpha *= 0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(state.real_time * 5.5)), 24) * 2.2;
+            if (lamp.userData.pulse)
+                alpha *= 0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(state.real_time * 5.5)), 24) * 2.2;
             lamp.material.uniforms.u_alpha.value = Math.min(1, alpha);
         }
         for (const light of this.point_lights) {
             let value = THREE.MathUtils.lerp(light.userData.day_power, light.userData.night_power * (1 + state.rain * 0.45), state.night);
-            if (light.userData.flicker) value *= 1 - light.userData.flicker * (0.5 + 0.5 * Math.sin(state.real_time * 9.3 + light.position.x * 7));
+            if (light.userData.flicker)
+                value *= 1 - light.userData.flicker * (0.5 + 0.5 * Math.sin(state.real_time * 9.3 + light.position.x * 7));
             light.intensity = value;
         }
     },
@@ -396,8 +410,10 @@ const room = {
         geo.box(scene, 34, 8, 0, 0.7, 38, 62, 0x2b1f19);
         this.window_material = new THREE.MeshBasicMaterial({ color: 0x0e1826 });
         geo.mesh_box(scene, -9, 11.5, -30.5, 30, 20, 0.18, this.window_material, { shadow: false });
-        for (let i = 0; i < 6; i++) geo.box(scene, -24 + i * 6, 11.5, -30.2, 0.3, 20.6, 0.5, 0x1a1210);
-        for (const height of [1.3, 11.5, 21.7]) geo.box(scene, -9, height, -30.2, 30.6, 0.3, 0.6, 0x1a1210);
+        for (let i = 0; i < 6; i++)
+            geo.box(scene, -24 + i * 6, 11.5, -30.2, 0.3, 20.6, 0.5, 0x1a1210);
+        for (const height of [1.3, 11.5, 21.7])
+            geo.box(scene, -9, height, -30.2, 30.6, 0.3, 0.6, 0x1a1210);
         geo.box(scene, -9, 1, -29.8, 31, 0.5, 1.7, 0x3b2c22);
         for (let i = 0; i < 11; i++) {
             const height = 1 + rng.next() * 4;
@@ -522,36 +538,40 @@ const street = {
         this.traffic_red = new THREE.MeshBasicMaterial({ color: 0xff3b2a });
         this.traffic_green = new THREE.MeshStandardMaterial({ color: 0x143a28, roughness: 0.4 });
         this.traffic_yellow = new THREE.MeshStandardMaterial({ color: 0x3a3214, roughness: 0.4 });
-
         // —— 基座与地面分区 ——
         geo.box(group, 0, -1.35, 0, 30.2, 0.7, 20.9, 0x3a332c);
         geo.box(group, 0, -0.75, 0, 30, 1.0, 20.7, 0x463c33);
         geo.box(group, 0, -0.13, 0, 29.8, 0.3, 20.5, 0x57493c);
         geo.box(group, 0, 0.015, 0, 29.6, 0.06, 20.3, 0x6a5c4d);
         geo.box(group, 0, 0.03, 7.95, 29.6, 0.05, 2.4, this.road_material);
-        for (let i = 0; i < 24; i++) geo.box(group, -14.4 + i * 1.25, 0.058, 7.95, 0.55, 0.008, 0.07, 0xd8c690, { shadow: false, ...nc });
+        for (let i = 0; i < 24; i++)
+            geo.box(group, -14.4 + i * 1.25, 0.058, 7.95, 0.55, 0.008, 0.07, 0xd8c690, { shadow: false, ...nc });
         geo.cylinder(group, 2.0, 0.055, 8.5, 0.5, 0.012, 0x565a5e, 18, nc);
         geo.cylinder(group, 2.0, 0.06, 8.5, 0.34, 0.012, 0x61656a, 18, nc);
         geo.box(group, 8.3, 0.056, 6.85, 0.85, 0.014, 0.42, 0x3a3e42, nc);
-        for (let i = 0; i < 5; i++) geo.box(group, 8.3, 0.063, 6.71 + i * 0.07, 0.79, 0.008, 0.03, 0x2e3236, { shadow: false, ...nc });
-        for (let i = 0; i < 7; i++) geo.box(group, 11.9, 0.058, 6.98 + i * 0.33, 1.7, 0.008, 0.2, 0xcfc9ba, { shadow: false, ...nc });
+        for (let i = 0; i < 5; i++)
+            geo.box(group, 8.3, 0.063, 6.71 + i * 0.07, 0.79, 0.008, 0.03, 0x2e3236, { shadow: false, ...nc });
+        for (let i = 0; i < 7; i++)
+            geo.box(group, 11.9, 0.058, 6.98 + i * 0.33, 1.7, 0.008, 0.2, 0xcfc9ba, { shadow: false, ...nc });
         geo.box(group, 0, 0.075, 6.77, 29.6, 0.13, 0.16, C.curb, nc);
         geo.box(group, 0, 0.028, 6.05, 29.6, 0.05, 1.36, this.pave_material);
-        for (let i = 0; i < 34; i++) geo.box(group, -14.6 + i * 0.87, 0.055, 6.05, 0.03, 0.006, 1.3, 0x7b756c, { shadow: false, ...nc });
+        for (let i = 0; i < 34; i++)
+            geo.box(group, -14.6 + i * 0.87, 0.055, 6.05, 0.03, 0.006, 1.3, 0x7b756c, { shadow: false, ...nc });
         geo.box(group, 0, 0.028, 9.8, 29.6, 0.05, 1.3, this.pave_material);
         geo.box(group, 0, 0.075, 9.17, 29.6, 0.13, 0.16, C.curb, nc);
-        for (let i = 0; i < 34; i++) geo.box(group, -14.6 + i * 0.87, 0.055, 9.8, 0.03, 0.006, 1.24, 0x7b756c, { shadow: false, ...nc });
+        for (let i = 0; i < 34; i++)
+            geo.box(group, -14.6 + i * 0.87, 0.055, 9.8, 0.03, 0.006, 1.24, 0x7b756c, { shadow: false, ...nc });
         geo.box(group, 0, 0.025, -2.25, 29.6, 0.05, 3.0, this.alley_material);
         for (let i = 0; i < 5; i++) {
             geo.cylinder(group, -11 + i * 5.4 + rng.next() * 1.6, 0.052, -1.4 + rng.next() * 1.9, 0.4 + rng.next() * 0.5, 0.008, 0x5d564e, 14, nc);
         }
         geo.box(group, 0.5, 0.05, -0.95, 0.95, 0.014, 0.5, 0x4a463f, nc);
-        for (let i = 0; i < 4; i++) geo.box(group, 0.5, 0.058, -1.13 + i * 0.12, 0.88, 0.008, 0.05, 0x3a362f, { shadow: false, ...nc });
+        for (let i = 0; i < 4; i++)
+            geo.box(group, 0.5, 0.058, -1.13 + i * 0.12, 0.88, 0.008, 0.05, 0x3a362f, { shadow: false, ...nc });
         geo.box(group, -1.65, 0.028, 2.3, 9.7, 0.05, 6.1, 0x837a6e);
         geo.box(group, -1.65, 0.052, 0.85, 8.3, 0.012, 1.5, 0x6d6157, nc);
         geo.box(group, 5.25, 0.028, 2.3, 4.2, 0.05, 6.1, 0x867d70);
         geo.box(group, -10.85, 0.028, 2.3, 8.6, 0.05, 6.1, 0x837a6e);
-
         // —— 拉面摊主体 ——
         for (const [px, pz] of [[-6.15, 3.25], [2.85, 3.25], [-6.15, -0.35], [2.85, -0.35]]) {
             geo.cylinder(group, px, 2.3, pz, 0.14, 4.6, C.post, 8);
@@ -561,7 +581,8 @@ const street = {
         const roof = geo.group(group, -1.65, 4.9, 1.45);
         roof.rotation.x = 0.184;
         geo.box(roof, 0, 0, 0, 10.1, 0.16, 4.62, C.tin);
-        for (let i = 0; i < 12; i++) geo.box(roof, 0, 0.1, -2.1 + i * 0.382, 10.1, 0.05, 0.3, i % 2 ? C.tin_dark : 0x6e4234);
+        for (let i = 0; i < 12; i++)
+            geo.box(roof, 0, 0.1, -2.1 + i * 0.382, 10.1, 0.05, 0.3, i % 2 ? C.tin_dark : 0x6e4234);
         geo.box(roof, 0, 0.1, 2.28, 10.1, 0.09, 0.22, 0x8a5240);
         // 招牌灯箱
         geo.box(group, -1.9, 4.7, 3.45, 5.4, 0.7, 0.34, C.wood_dark);
@@ -570,9 +591,11 @@ const street = {
         this.sign_material = geo.label(group, '深 夜 拉 面', -1.9, 4.7, 3.24, 5.1, 0.62, { background: '#2a1810', color: '#ffd9a0', border: '#5d3a22', glow: '#ff9a40', emissive: 0.85 });
         geo.box(group, -1.9, 4.32, 3.45, 5.6, 0.1, 0.4, C.wood_dark);
         // 灯笼横杆与吊架
-        for (const bx of [-2.1, 0.5]) geo.box(group, bx, 4.2, 3.82, 0.09, 0.36, 0.09, C.post, nc);
+        for (const bx of [-2.1, 0.5])
+            geo.box(group, bx, 4.2, 3.82, 0.09, 0.36, 0.09, C.post, nc);
         geo.box(group, -0.8, 4.02, 4.2, 3.4, 0.09, 0.09, C.post, nc);
-        for (let i = 0; i < 5; i++) geo.box(group, -2.0 + i * 0.6, 3.95, 4.2, 0.05, 0.12, 0.05, 0x3d332c, nc);
+        for (let i = 0; i < 5; i++)
+            geo.box(group, -2.0 + i * 0.6, 3.95, 4.2, 0.05, 0.12, 0.05, 0x3d332c, nc);
         // 串灯
         geo.beam(group, [-6.3, 4.42, 3.52], [-1.7, 4.27, 3.56], 0.025, 0x2e2a26, nc);
         geo.beam(group, [-1.7, 4.27, 3.56], [2.9, 4.42, 3.52], 0.025, 0x2e2a26, nc);
@@ -599,22 +622,27 @@ const street = {
             geo.cylinder(group, jx, 1.6, 2.42, 0.065, 0.06, C.wood_dark, 8);
         }
         geo.cylinder(group, -3.55, 1.45, 2.45, 0.14, 0.4, 0xb99a68, 10);
-        for (let i = 0; i < 4; i++) geo.box(group, -3.55 + Math.sin(i * 1.7) * 0.06, 1.72, 2.45, 0.04, 0.28, 0.04, 0xd8b98a, { rz: Math.sin(i) * 0.14 });
-        for (let i = 0; i < 3; i++) geo.cylinder(group, -2.9, 1.32 + i * 0.11, 2.6, 0.24, 0.1, C.white, 12);
+        for (let i = 0; i < 4; i++)
+            geo.box(group, -3.55 + Math.sin(i * 1.7) * 0.06, 1.72, 2.45, 0.04, 0.28, 0.04, 0xd8b98a, { rz: Math.sin(i) * 0.14 });
+        for (let i = 0; i < 3; i++)
+            geo.cylinder(group, -2.9, 1.32 + i * 0.11, 2.6, 0.24, 0.1, C.white, 12);
         geo.box(group, -2.75, 1.32, 2.5, 0.4, 0.14, 0.3, C.cream);
         // 厨房后墙与置物架
         geo.box(group, -1.7, 1.8, 0.07, 8.2, 3.5, 0.15, 0x6a5138);
-        for (let i = 0; i < 9; i++) geo.box(group, -5.6 + i * 0.95, 1.8, 0.075, 0.85, 3.4, 0.02, i % 2 ? 0x6f563c : 0x63492f);
+        for (let i = 0; i < 9; i++)
+            geo.box(group, -5.6 + i * 0.95, 1.8, 0.075, 0.85, 3.4, 0.02, i % 2 ? 0x6f563c : 0x63492f);
         geo.box(group, -1.2, 2.2, 0.32, 3.4, 0.08, 0.5, C.wood_dark);
-        for (let i = 0; i < 6; i++) geo.cylinder(group, -2.6 + i * 0.55, 2.42, 0.32, 0.13, 0.36, [0xb08d4a, 0x8a6a4a, 0x7d6242, 0xa8865a, 0x93744e, 0xb59058][i], 8);
+        for (let i = 0; i < 6; i++)
+            geo.cylinder(group, -2.6 + i * 0.55, 2.42, 0.32, 0.13, 0.36, [0xb08d4a, 0x8a6a4a, 0x7d6242, 0xa8865a, 0x93744e, 0xb59058][i], 8);
         geo.box(group, -1.2, 2.85, 0.32, 3.4, 0.08, 0.5, C.wood_dark);
-        for (let i = 0; i < 4; i++) geo.cylinder(group, -2.3 + i * 0.75, 3.05, 0.32, 0.11, 0.3, 0x8a6a4a, 8);
+        for (let i = 0; i < 4; i++)
+            geo.cylinder(group, -2.3 + i * 0.75, 3.05, 0.32, 0.11, 0.3, 0x8a6a4a, 8);
         geo.box(group, 1.6, 2.6, 0.3, 0.5, 0.7, 0.06, C.wood_red);
         geo.label(group, '本 日 份', 1.6, 2.85, 0.28, 0.42, 0.2, { background: '#8a3a2e', color: '#f2e2c4', border: '#8a3a2e' });
-
         // —— 汤锅与灶台 ——
         geo.box(group, -4.55, 0.52, 1.0, 1.9, 1.05, 1.1, 0x6e5142);
-        for (let i = 0; i < 6; i++) geo.box(group, -5.4 + (i % 3) * 0.42, 0.28 + Math.floor(i / 3) * 0.42, 1.0, 0.4, 0.4, 1.14, i % 2 ? 0x7d5c4a : 0x63483a);
+        for (let i = 0; i < 6; i++)
+            geo.box(group, -5.4 + (i % 3) * 0.42, 0.28 + Math.floor(i / 3) * 0.42, 1.0, 0.4, 0.4, 1.14, i % 2 ? 0x7d5c4a : 0x63483a);
         geo.box(group, -4.55, 1.09, 1.0, 1.98, 0.1, 1.18, 0x4a4038);
         for (let i = 0; i < 16; i++) {
             const a = i / 16 * Math.PI * 2;
@@ -624,7 +652,8 @@ const street = {
         geo.cylinder(group, -4.55, 2.09, 1.0, 0.7, 0.05, 0x6a675f, 20, nc);
         this.broth_material = new THREE.MeshStandardMaterial({ color: 0x7a4318, roughness: 0.3, emissive: 0x3a1c08, emissiveIntensity: 0.5 });
         geo.cylinder(group, -4.55, 1.78, 1.0, 0.68, 0.04, this.broth_material, 20, nc);
-        for (const hx of [-5.42, -3.68]) geo.box(group, hx, 1.92, 1.0, 0.1, 0.1, 0.3, 0x3d3833);
+        for (const hx of [-5.42, -3.68])
+            geo.box(group, hx, 1.92, 1.0, 0.1, 0.1, 0.3, 0x3d3833);
         // 排风罩、烟囱、排风扇
         geo.box(group, -4.55, 3.82, 1.0, 2.4, 0.66, 1.5, 0x5d6468);
         geo.box(group, -4.55, 4.22, 1.0, 2.5, 0.16, 1.6, 0x4d5458);
@@ -666,7 +695,8 @@ const street = {
         geo.beam(group, [2.62, 1.62, 0.72], [2.62, 1.62, 1.05], 0.05, C.brass);
         geo.cylinder(group, 2.62, 1.55, 1.05, 0.035, 0.12, C.brass, 8);
         geo.box(group, 2.25, 1.16, 0.68, 0.9, 0.06, 0.14, 0x8d958f);
-        for (let i = 0; i < 3; i++) geo.cylinder(group, 1.72, 1.14 + i * 0.05, 1.35 - i * 0.02, 0.16, 0.035, C.white, 12);
+        for (let i = 0; i < 3; i++)
+            geo.cylinder(group, 1.72, 1.14 + i * 0.05, 1.35 - i * 0.02, 0.16, 0.035, C.white, 12);
         // 潲水桶
         geo.cylinder(group, 2.95, 0.4, 1.35, 0.34, 0.72, 0x5d6560, 12);
         geo.cylinder(group, 2.95, 0.78, 1.35, 0.36, 0.06, 0x4a5250, 12);
@@ -688,7 +718,8 @@ const street = {
         for (let i = 0; i < 5; i++) {
             const strip = geo.mesh_box(group, -2.32 + i * 0.66, 1.28, 2.95, 0.56, 1.0, 0.03, this.noren_material, { shadow: false });
             strip.userData.noren = true;
-            if (i === 2) geo.mesh_box(group, -1.0, 1.42, 2.93, 0.34, 0.34, 0.012, C.cream, { shadow: false });
+            if (i === 2)
+                geo.mesh_box(group, -1.0, 1.42, 2.93, 0.34, 0.34, 0.012, C.cream, { shadow: false });
         }
         // 菜单牌
         const menu = geo.group(group, 3.45, 0, 4.92);
@@ -702,7 +733,6 @@ const street = {
         geo.label(menu, '拉面 850', 0, 1.08, -0.16, 0.98, 0.34, { background: '#1e2a33', color: '#ffe2b0', border: '#1e2a33', glow: '#ff9a40', emissive: 0.5 });
         geo.label(menu, '叉烧面 950', 0, 0.68, -0.16, 0.98, 0.3, { background: '#1e2a33', color: '#e8d8b8', border: '#1e2a33' });
         geo.label(menu, '啤酒 500', 0, 0.34, -0.16, 0.98, 0.3, { background: '#1e2a33', color: '#e8d8b8', border: '#1e2a33' });
-
         // —— 食客长凳与条桌 ——
         geo.box(group, -1.3, 1.06, 4.1, 6.6, 0.09, 1.0, 0x9a7a56);
         for (const lx of [-3.0, 0.4]) {
@@ -719,7 +749,8 @@ const street = {
             }
         }
         // 桌面陈设
-        for (const [px, pz] of [[-3.3, 4.14], [1.5, 4.0]]) geo.cylinder(group, px, 1.13, pz, 0.09, 0.04, 0x5d3a2a, 10);
+        for (const [px, pz] of [[-3.3, 4.14], [1.5, 4.0]])
+            geo.cylinder(group, px, 1.13, pz, 0.09, 0.04, 0x5d3a2a, 10);
         for (const [px, pz] of [[0.95, 4.28], [1.05, 3.98]]) {
             geo.cylinder(group, px, 1.24, pz, 0.09, 0.26, 0x4a5a3a, 8);
             geo.cylinder(group, px, 1.39, pz, 0.035, 0.08, 0x8a8d7a, 8);
@@ -729,13 +760,13 @@ const street = {
             geo.box(group, px, 1.31, pz, 0.3, 0.05, 0.2, 0xd8cdb4);
         }
         geo.cylinder(group, -0.5, 1.16, 4.16, 0.08, 0.1, 0xb99a68, 8);
-
         // —— 后巷杂物角 ——
         const crate = (px, py, pz, ry) => {
             const c = geo.group(group, px, py, pz);
             c.rotation.y = ry || 0;
             geo.box(c, 0, 0.24, 0, 0.88, 0.48, 0.6, 0x7d5c38);
-            for (const sx of [-0.3, 0, 0.3]) geo.box(c, sx, 0.24, 0.31, 0.24, 0.4, 0.03, 0x8a6a44);
+            for (const sx of [-0.3, 0, 0.3])
+                geo.box(c, sx, 0.24, 0.31, 0.24, 0.4, 0.03, 0x8a6a44);
             geo.box(c, 0, 0.4, 0, 0.9, 0.1, 0.62, 0x6a4c30);
             return c;
         };
@@ -749,16 +780,17 @@ const street = {
             geo.box(group, bx + 0.1 * s, 0.62 * s, bz, 0.5 * s, 0.16 * s, 0.5 * s, 0x454c54, { ry: rng.next() * 0.6 });
         }
         geo.box(group, -12.45, 0.5, -3.55, 0.06, 1.0, 0.7, 0x9a8a6a, { rz: 0.18 });
-        for (let i = 0; i < 3; i++) geo.cylinder(group, -14.5 + rng.next() * 0.6, 0.09, -0.95 - rng.next() * 0.4, 0.09, 0.55, [0x4a5a3a, 0x8a5a2e, 0x5d6a70][i], 8, { rx: Math.PI / 2, rz: rng.next() });
+        for (let i = 0; i < 3; i++)
+            geo.cylinder(group, -14.5 + rng.next() * 0.6, 0.09, -0.95 - rng.next() * 0.4, 0.09, 0.55, [0x4a5a3a, 0x8a5a2e, 0x5d6a70][i], 8, { rx: Math.PI / 2, rz: rng.next() });
         for (let i = 0; i < 14; i++) {
             geo.cylinder(group, -12.3 + rng.next() * 3.4, 0.062, -3.85 - rng.next() * 0.3, 0.025, 0.09, 0xd8cdb4, 6, { rx: Math.PI / 2, rz: rng.next() * 3, ...nc });
         }
-
         // —— 后巷居民楼 ——
         geo.box(group, 0, 3.4, -7.5, 30.2, 6.8, 5.8, C.brick);
         geo.box(group, 0, 0.35, -4.42, 30.2, 0.7, 0.34, C.brick_dark);
         geo.box(group, 0, 7.6, -7.5, 30.2, 0.2, 5.8, 0x4a4038);
-        for (let i = 0; i < 10; i++) geo.box(group, -14.5 + i * 3.1, 6.2, -4.4, 0.3, 0.9, 0.12, C.brick_dark);
+        for (let i = 0; i < 10; i++)
+            geo.box(group, -14.5 + i * 3.1, 6.2, -4.4, 0.3, 0.9, 0.12, C.brick_dark);
         const win_x = [-12.6, -9.4, -6.2, -1.4, 1.8, 5.0, 8.2, 11.4];
         for (let i = 0; i < win_x.length; i++) {
             for (const wy of [2.6, 4.9]) {
@@ -766,7 +798,8 @@ const street = {
                 geo.box(group, win_x[i], wy, -4.33, 1.7, 1.3, 0.06, lit ? this.window_lit_material : this.window_dark_material, { shadow: false });
                 geo.box(group, win_x[i], wy, -4.3, 1.86, 1.46, 0.05, C.brick_dark, { shadow: false });
                 geo.box(group, win_x[i], wy, -4.3, 1.74, 1.34, 0.02, lit ? this.window_lit_material : this.window_dark_material, { shadow: false });
-                for (const bar of [-0.42, 0.42]) geo.box(group, win_x[i] + bar, wy, -4.29, 0.06, 1.36, 0.03, 0x3a322c, { shadow: false });
+                for (const bar of [-0.42, 0.42])
+                    geo.box(group, win_x[i] + bar, wy, -4.29, 0.06, 1.36, 0.03, 0x3a322c, { shadow: false });
                 if ((i + Math.round(wy)) % 3 === 0) {
                     geo.box(group, win_x[i] + 0.3, wy - 0.95, -4.22, 0.85, 0.5, 0.3, 0x8d958f);
                     geo.box(group, win_x[i] + 0.3, wy - 0.95, -4.06, 0.72, 0.4, 0.04, 0x5d6560);
@@ -779,7 +812,8 @@ const street = {
         geo.box(group, 4.28, 2.5, -4.24, 0.16, 0.24, 0.14, 0x3d4448);
         add_lamp(4.3, 2.42, -4.15, 0xffd9a0, 0.55);
         geo.beam(group, [-9.5, 0.1, -4.25], [-9.5, 5.6, -4.25], 0.14, 0x6d655c);
-        for (const py of [1.6, 3.4]) geo.box(group, -9.5, py, -4.18, 0.3, 0.08, 0.2, 0x6d655c);
+        for (const py of [1.6, 3.4])
+            geo.box(group, -9.5, py, -4.18, 0.3, 0.08, 0.2, 0x6d655c);
         // 楼顶
         geo.box(group, -8, 8.6, -7.5, 2.0, 1.5, 2.0, 0x6d655c);
         geo.cylinder(group, -8, 9.6, -7.5, 0.9, 0.6, 0x5d6560, 12);
@@ -790,7 +824,6 @@ const street = {
         geo.box(group, 3.0, 7.75, -8.8, 0.1, 0.7, 0.1, 0x3d4448);
         geo.beam(group, [3.0, 8.1, -8.8], [3.9, 8.1, -8.8], 0.03, 0x3d4448);
         geo.beam(group, [-11.5, 7.62, -7.5], [12.5, 7.62, -7.5], 0.08, 0x6d655c);
-
         // —— 东侧楼与转角小店 ——（进深收至人行道以北，南脸朝向近人行道）
         geo.box(group, 11.2, 2.35, 2.8, 7.8, 4.5, 5.0, 0x6a5648);
         geo.box(group, 11.2, 4.7, 2.8, 7.9, 0.2, 5.1, 0x4a4038);
@@ -805,7 +838,8 @@ const street = {
         geo.box(group, 12.2, 0.95, 5.28, 1.0, 1.9, 0.08, 0x2a2018);
         geo.box(group, 12.2, 2.0, 5.22, 1.3, 0.18, 0.4, 0x4a3c30);
         geo.label(group, '夜 市 杂 货', 8.8, 2.72, 5.38, 2.3, 0.26, { background: '#8a3a2e', color: '#ffe2b0', border: '#5d2a20' });
-        for (const ax of [9.5, 12.5]) geo.box(group, ax, 5.0, 1.6, 1.3, 0.55, 0.9, 0x8d958f);
+        for (const ax of [9.5, 12.5])
+            geo.box(group, ax, 5.0, 1.6, 1.3, 0.55, 0.9, 0x8d958f);
         geo.cylinder(group, 10.8, 5.3, 3.5, 0.8, 1.0, 0x6d655c, 12);
         geo.box(group, 14.0, 5.3, 1.0, 0.1, 0.9, 0.1, 0x3d4448);
         geo.beam(group, [14.0, 5.75, 1.0], [14.0, 5.75, 2.2], 0.03, 0x3d4448);
@@ -814,12 +848,12 @@ const street = {
         vend.rotation.y = 0;
         geo.box(vend, 0, 1.05, 0, 1.1, 2.1, 0.75, 0x8d3226);
         geo.box(vend, 0, 1.3, 0.39, 0.9, 1.3, 0.05, 0x1c2a38);
-        for (let i = 0; i < 8; i++) geo.box(vend, -0.3 + (i % 4) * 0.2, 0.95 + Math.floor(i / 4) * 0.4, 0.42, 0.14, 0.26, 0.02, [0xc0562e, 0x4a7a5d, 0xd8c690, 0x8a5a2e][i % 4], { shadow: false });
+        for (let i = 0; i < 8; i++)
+            geo.box(vend, -0.3 + (i % 4) * 0.2, 0.95 + Math.floor(i / 4) * 0.4, 0.42, 0.14, 0.26, 0.02, [0xc0562e, 0x4a7a5d, 0xd8c690, 0x8a5a2e][i % 4], { shadow: false });
         geo.box(vend, 0, 0.4, 0.4, 0.9, 0.3, 0.06, 0x2a3440);
         this.vend_material = new THREE.MeshBasicMaterial({ color: 0x9adfe8 });
         geo.box(vend, 0.35, 1.95, 0.41, 0.3, 0.12, 0.03, this.vend_material, { shadow: false });
         add_lamp(14.0, 1.7, 5.5, 0x9adfe8, 0.5);
-
         // —— 街口：信号灯、消防栓、电线杆与架空线 ——
         geo.cylinder(group, 11.9, 2.2, 9.7, 0.09, 4.4, 0x4a5250, 8);
         geo.cylinder(group, 11.9, 0.14, 9.7, 0.26, 0.28, 0x3d4448, 10);
@@ -835,7 +869,8 @@ const street = {
         geo.cylinder(group, 10.9, 0.4, 9.62, 0.22, 0.8, C.red, 10);
         geo.cylinder(group, 10.9, 0.86, 9.62, 0.26, 0.12, 0x8a2a24, 10);
         geo.cylinder(group, 10.9, 0.5, 9.62, 0.3, 0.1, 0x8a2a24, 10);
-        for (const s of [-1, 1]) geo.cylinder(group, 10.9 + s * 0.24, 0.68, 9.62, 0.07, 0.1, C.brass, 8, { rz: s * 1.2 });
+        for (const s of [-1, 1])
+            geo.cylinder(group, 10.9 + s * 0.24, 0.68, 9.62, 0.07, 0.1, C.brass, 8, { rz: s * 1.2 });
         geo.beam(group, [10.9, 0.6, 9.62], [10.9, 0.6, 9.32], 0.03, 0x8a6a4a);
         for (const [px, pz, ph] of [[14.1, -2.3, 6.9], [8.6, 9.55, 6.6]]) {
             geo.cylinder(group, px, ph / 2, pz, 0.13, ph, 0x5d5348, 8);
@@ -860,10 +895,10 @@ const street = {
             geo.beam(group, a, mid, 0.028, 0x1e1c1a);
             geo.beam(group, mid, b, 0.028, 0x1e1c1a);
         };
-        for (const off of [-0.08, 0.08]) wire([14.1, 6.28, -2.3 + off], [8.6, 6.18, 9.55 + off], 0.45);
+        for (const off of [-0.08, 0.08])
+            wire([14.1, 6.28, -2.3 + off], [8.6, 6.18, 9.55 + off], 0.45);
         wire([14.1, 6.28, -2.3], [2.0, 5.95, -4.38], 0.5);
         wire([8.6, 6.18, 9.55], [11.2, 5.55, 5.4], 0.2);
-
         // —— 西侧空坪杂物 ——
         crate(-12.85, 0.02, 5.85, 0.3);
         crate(-12.0, 0.02, 5.55, -0.15);
@@ -876,8 +911,8 @@ const street = {
         // 灯笼待挂箱
         geo.box(group, -7.5, 0.28, 4.9, 1.1, 0.55, 0.85, 0x7d5c38);
         geo.box(group, -7.5, 0.58, 4.9, 1.14, 0.08, 0.89, 0x6a4c30);
-        for (let i = 0; i < 4; i++) geo.box(group, -7.8 + (i % 2) * 0.6, 0.72 + Math.floor(i / 2) * 0.22, 4.8 + Math.floor(i / 2) * 0.2, 0.44, 0.2, 0.44, C.red);
-
+        for (let i = 0; i < 4; i++)
+            geo.box(group, -7.8 + (i % 2) * 0.6, 0.72 + Math.floor(i / 2) * 0.22, 4.8 + Math.floor(i / 2) * 0.2, 0.44, 0.2, 0.44, C.red);
         return group;
     },
 };
@@ -892,7 +927,6 @@ const machines = {
         this.ctx = ctx;
         const { THREE, scene, geo, add_lamp } = ctx;
         this.geo = geo;
-
         // —— 排风扇 ——
         this.fan_group = geo.group(scene, -4.55, 3.81, 1.79);
         geo.cylinder(this.fan_group, 0, 0, 0.02, 0.09, 0.09, 0x3d4448, 8, { rx: Math.PI / 2 });
@@ -903,7 +937,6 @@ const machines = {
         }
         geo.cylinder(scene, -4.55, 3.81, 1.84, 0.36, 0.05, 0x3d4448, 20);
         geo.cylinder(scene, -4.55, 3.81, 1.87, 0.1, 0.05, 0x9aa4a8, 10);
-
         // —— 外卖摩托 ——（局部 +z 为车头）
         const moto = geo.group(scene, 5.25, 0, 4.35);
         moto.rotation.y = Math.PI;
@@ -920,7 +953,8 @@ const machines = {
         geo.mesh_box(moto, 0, 0.5, -1.08, 0.1, 0.1, 0.08, 0xb02818);
         geo.mesh_box(moto, 0, 1.12, -0.85, 0.56, 0.5, 0.66, 0xf2ede2);
         geo.mesh_box(moto, 0, 1.12, -0.85, 0.58, 0.1, 0.68, 0xd8cec0);
-        for (const s of [-1, 1]) geo.mesh_box(moto, s * 0.3, 1.12, -0.85, 0.03, 0.44, 0.6, 0xb03830);
+        for (const s of [-1, 1])
+            geo.mesh_box(moto, s * 0.3, 1.12, -0.85, 0.03, 0.44, 0.6, 0xb03830);
         this.box_lid = geo.group(moto, 0, 1.37, -0.85);
         geo.mesh_box(this.box_lid, 0, 0.03, 0, 0.58, 0.06, 0.68, 0xe8e0d2);
         this.box_bowl = geo.group(moto, 0, 1.44, -0.85);
@@ -950,7 +984,6 @@ const machines = {
         add_lamp(0, 0.5, -1.14, 0xff5040, 0.4, moto);
         this.moto = moto;
         this.build_moto_path();
-
         // —— 煮面篓 ——（竹篓 + 竹竿吊杆）
         const strain = geo.group(scene, -4.55, 1.45, 1.0);
         for (let i = 0; i < 10; i++) {
@@ -965,7 +998,6 @@ const machines = {
         }
         this.strain_handle = geo.mesh_box(strain, 0, 1, -0.32, 0.055, 1, 0.055, 0xb99a68);
         this.strainer = strain;
-
         // —— 长竹竿吊运 ——（吊臂绕桅顶回转，滑车沿臂移动）
         geo.cylinder(scene, -7.05, 3.3, 2.55, 0.11, 6.3, 0xb99a68, 8);
         geo.cylinder(scene, -7.05, 6.55, 2.55, 0.07, 0.6, 0xa8895a, 8);
@@ -1010,7 +1042,6 @@ const machines = {
         this.set_moto(0);
         this.update(0, 0, { night: 1, rain: 0, day: 0.935 });
     },
-
     build_lantern(parent) {
         const { geo } = this.ctx;
         this.lantern_material = this.lantern_material || new THREE.MeshBasicMaterial({ color: 0xd83a28 });
@@ -1022,19 +1053,24 @@ const machines = {
         geo.cylinder(parent, 0, -0.24, 0, 0.05, 0.06, 0xd8b04a, 8);
         geo.box(parent, 0, -0.31, 0, 0.03, 0.1, 0.03, 0xd8b04a);
     },
-
     build_crane_timeline() {
         const steps = 4000;
         const table = [];
-        for (let i = 0; i < 5; i++) table.push(new Uint8Array(steps));
+        for (let i = 0; i < 5; i++)
+            table.push(new Uint8Array(steps));
         for (let op = 0; op < 10; op++) {
             const slot = op < 5 ? op : (op - 5) % 5;
             const t0 = op * 400;
             for (let i = 0; i < steps; i++) {
                 const tt = i * 0.1;
-                if (tt < t0) continue;
-                if (op < 5) { if (tt >= t0 + 175) table[slot][i] = 1; }
-                else if (tt >= t0 + 36) table[slot][i] = 0;
+                if (tt < t0)
+                    continue;
+                if (op < 5) {
+                    if (tt >= t0 + 175)
+                        table[slot][i] = 1;
+                }
+                else if (tt >= t0 + 36)
+                    table[slot][i] = 0;
             }
         }
         return {
@@ -1044,7 +1080,6 @@ const machines = {
             },
         };
     },
-
     build_moto_path() {
         const segs = [];
         const straight = (x1, z1, x2, z2) => {
@@ -1068,7 +1103,10 @@ const machines = {
     moto_pose(s) {
         s = ((s % this.path_len) + this.path_len) % this.path_len;
         for (const seg of this.path_segs) {
-            if (s > seg.len) { s -= seg.len; continue; }
+            if (s > seg.len) {
+                s -= seg.len;
+                continue;
+            }
             if (seg.kind === 's') {
                 const t = s / seg.len;
                 return { x: seg.x1 + (seg.x2 - seg.x1) * t, z: seg.z1 + (seg.z2 - seg.z1) * t, yaw: seg.yaw };
@@ -1085,7 +1123,8 @@ const machines = {
     },
     moto_distance(t) {
         const p = ((t % this.MOTO_PERIOD) + this.MOTO_PERIOD) % this.MOTO_PERIOD;
-        if (p < this.DRIVE_START || p > this.DRIVE_END) return 0;
+        if (p < this.DRIVE_START || p > this.DRIVE_END)
+            return 0;
         const u = (p - this.DRIVE_START) / (this.DRIVE_END - this.DRIVE_START);
         return this.path_len * (u - 0.85 * Math.sin(u * Math.PI * 2) / (Math.PI * 2));
     },
@@ -1094,7 +1133,8 @@ const machines = {
         const pose = this.moto_pose(s);
         this.moto.position.set(pose.x, 0, pose.z);
         this.moto.rotation.y = pose.yaw;
-        for (const wheel of this.wheels) wheel.rotation.x = s / 0.35;
+        for (const wheel of this.wheels)
+            wheel.rotation.x = s / 0.35;
         const p = ((t % this.MOTO_PERIOD) + this.MOTO_PERIOD) % this.MOTO_PERIOD;
         const driving = p > this.DRIVE_START && p < this.DRIVE_END;
         const head_on = driving || (p > this.DRIVE_END - 1.2 && p <= this.DRIVE_END) || p < 2.2;
@@ -1105,7 +1145,6 @@ const machines = {
         this.moto_speed = driving ? this.path_len * 0.85 * (1 - Math.cos(u * Math.PI * 2)) / (this.DRIVE_END - this.DRIVE_START) : 0;
         this.moto.rotation.z = driving ? Math.sin(t * 7.3) * 0.012 * Math.min(1, this.moto_speed * 2) : 0;
     },
-
     build_figures(scene) {
         const { THREE } = this.ctx;
         const skin = 0xd8a878;
@@ -1190,17 +1229,20 @@ const machines = {
         this.figure_defs.forEach((def, fi) => {
             def.parts.forEach((part, pi) => {
                 let paint = part.color;
-                if (part.color === 'top') paint = def.top;
-                if (part.color === 'apron') paint = def.apron;
-                if (part.color === 'hair') paint = def.hair;
-                if (def.helmet && part.tag === 'hair') paint = def.helmet;
+                if (part.color === 'top')
+                    paint = def.top;
+                if (part.color === 'apron')
+                    paint = def.apron;
+                if (part.color === 'hair')
+                    paint = def.hair;
+                if (def.helmet && part.tag === 'hair')
+                    paint = def.helmet;
                 this.figure_mesh.setColorAt(def.offset + pi, color.setHex(paint));
             });
         });
         this.figure_mesh.instanceColor.needsUpdate = true;
         this.update(0, 0, { night: 1, rain: 0, day: 0.935 });
     },
-
     set_part(def, pi, px, py, pz, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
         const part = def.parts[pi];
         this.part_obj.position.set(px, py, pz);
@@ -1231,7 +1273,6 @@ const machines = {
     prop_index(def, tag) {
         return def.parts.findIndex(p => p.tag === tag);
     },
-
     update(t, real_time, env) {
         state_night_hint = env.night;
         this.set_moto(t);
@@ -1241,7 +1282,6 @@ const machines = {
         this.update_traffic(env);
         this.update_figures(t, real_time, env);
     },
-
     // —— 煮面篓：抓面下锅、沉入沸水、提起沥水、抖散装碗 ——
     update_strainer(t) {
         const p = ((t % 8) + 8) % 8;
@@ -1249,25 +1289,49 @@ const machines = {
         const pour_x = cycle ? -2.5 : -3.4;
         const pour_z = cycle ? 2.2 : 2.1;
         let x = -4.55, z = 1.0, y = 1.45, rz = 0, tilt = 0;
-        if (p < 1.2) y = 1.45 + (p / 1.2) * 1.0;
-        else if (p < 2.4) { y = 2.45; rz = Math.sin(p * 26) * 0.11 * (1 - (p - 1.2) / 1.2); }
+        if (p < 1.2)
+            y = 1.45 + (p / 1.2) * 1.0;
+        else if (p < 2.4) {
+            y = 2.45;
+            rz = Math.sin(p * 26) * 0.11 * (1 - (p - 1.2) / 1.2);
+        }
         else if (p < 3.4) {
             const k = (p - 2.4);
-            x = -4.55 + (pour_x + 4.55) * k; z = 1.0 + (pour_z - 1.0) * k; y = 2.45 - k * 0.05;
-        } else if (p < 4.2) { x = pour_x; z = pour_z; y = 2.4; tilt = (p - 3.4) / 0.8; rz = tilt * 0.8; }
+            x = -4.55 + (pour_x + 4.55) * k;
+            z = 1.0 + (pour_z - 1.0) * k;
+            y = 2.45 - k * 0.05;
+        }
+        else if (p < 4.2) {
+            x = pour_x;
+            z = pour_z;
+            y = 2.4;
+            tilt = (p - 3.4) / 0.8;
+            rz = tilt * 0.8;
+        }
         else if (p < 5.2) {
             const k = p - 4.2;
-            x = pour_x - (pour_x + 4.55) * k; z = pour_z - (pour_z - 1.0) * k; y = 2.4;
+            x = pour_x - (pour_x + 4.55) * k;
+            z = pour_z - (pour_z - 1.0) * k;
+            y = 2.4;
             rz = (1 - k) * 0.8;
-        } else if (p < 5.9) y = 2.45 - ((p - 5.2) / 0.7) * 1.0;
-        else y = 1.45 + Math.sin(t * 3.1) * 0.035;
+        }
+        else if (p < 5.9)
+            y = 2.45 - ((p - 5.2) / 0.7) * 1.0;
+        else
+            y = 1.45 + Math.sin(t * 3.1) * 0.035;
         this.strainer.position.set(x, y, z);
         this.strainer.rotation.z = rz;
         const clump_visible = p >= 5.9 || p < 4.3;
         this.noodle_clump.visible = clump_visible;
         let cs = 1, cy = 0.02, cx = 0, cz = 0;
-        if (p >= 5.9) cs = Math.min(1, 0.25 + (p - 5.9) / 0.9 * 0.75);
-        if (p >= 3.4 && p < 4.3) { const k = (p - 3.4) / 0.9; cy = -k * 0.85; cs = 1 - k * 0.72; cx = Math.sin(tilt * 3) * 0.1; }
+        if (p >= 5.9)
+            cs = Math.min(1, 0.25 + (p - 5.9) / 0.9 * 0.75);
+        if (p >= 3.4 && p < 4.3) {
+            const k = (p - 3.4) / 0.9;
+            cy = -k * 0.85;
+            cs = 1 - k * 0.72;
+            cx = Math.sin(tilt * 3) * 0.1;
+        }
         this.noodle_clump.position.set(cx, cy, cz);
         this.noodle_clump.scale.setScalar(Math.max(0.001, cs));
         // 竹竿吊杆：从篓沿到排风罩下的卷扬架（局部坐标，随篓移动）
@@ -1279,7 +1343,6 @@ const machines = {
         this.strain_handle.quaternion.setFromUnitVectors(new this.ctx.THREE.Vector3(0, 1, 0), dir.normalize());
         this.strain_handle.scale.set(0.055, len, 0.055);
     },
-
     // —— 长竹竿吊运灯笼 ——
     update_crane(t) {
         const tc = t + 200;
@@ -1296,25 +1359,58 @@ const machines = {
         let az = az_crate, r = r_crate, rope = rope_high, sway = 0;
         if (p < 4) {
             rope = removing ? rope_high + (rope_rail - rope_high) * ease(p / 4) : rope_high + (rope_crate - rope_high) * ease(p / 4);
-        } else if (p < 6.5) {
+        }
+        else if (p < 6.5) {
             rope = removing ? rope_rail + (rope_high - rope_rail) * ease((p - 4) / 2.5) : rope_crate + (rope_high - rope_crate) * ease((p - 4) / 2.5);
-        } else if (p < 15) {
+        }
+        else if (p < 15) {
             const k = ease((p - 6.5) / 8.5);
             az = az_crate + (az_slot - az_crate) * k;
             r = r_crate + (r_slot - r_crate) * k;
-            if (removing) { az = az_slot + (az_crate - az_slot) * k; r = r_slot + (r_crate - r_slot) * k; }
-        } else if (p < 17.5) {
-            if (removing) { az = az_crate; r = r_crate; rope = rope_high + (rope_crate - rope_high) * ease((p - 15) / 2.5); }
-            else { az = az_slot; r = r_slot; rope = rope_high + (rope_rail - rope_high) * ease((p - 15) / 2.5); }
-        } else if (p < 19) {
-            if (removing) { az = az_crate; r = r_crate; rope = rope_crate + (rope_high - rope_crate) * ease((p - 17.5) / 1.5); }
-            else { az = az_slot; r = r_slot; rope = rope_rail + (rope_high - rope_rail) * ease((p - 17.5) / 1.5); }
-        } else if (p < 28) {
+            if (removing) {
+                az = az_slot + (az_crate - az_slot) * k;
+                r = r_slot + (r_crate - r_slot) * k;
+            }
+        }
+        else if (p < 17.5) {
+            if (removing) {
+                az = az_crate;
+                r = r_crate;
+                rope = rope_high + (rope_crate - rope_high) * ease((p - 15) / 2.5);
+            }
+            else {
+                az = az_slot;
+                r = r_slot;
+                rope = rope_high + (rope_rail - rope_high) * ease((p - 15) / 2.5);
+            }
+        }
+        else if (p < 19) {
+            if (removing) {
+                az = az_crate;
+                r = r_crate;
+                rope = rope_crate + (rope_high - rope_crate) * ease((p - 17.5) / 1.5);
+            }
+            else {
+                az = az_slot;
+                r = r_slot;
+                rope = rope_rail + (rope_high - rope_rail) * ease((p - 17.5) / 1.5);
+            }
+        }
+        else if (p < 28) {
             const k = ease((p - 19) / 9);
-            if (removing) { az = az_crate; r = r_crate; }
-            else { az = az_slot + (az_crate - az_slot) * k; r = r_slot + (r_crate - r_slot) * k; }
-        } else {
-            az = az_crate; r = r_crate; sway = Math.sin(t * 0.5) * 0.02;
+            if (removing) {
+                az = az_crate;
+                r = r_crate;
+            }
+            else {
+                az = az_slot + (az_crate - az_slot) * k;
+                r = r_slot + (r_crate - r_slot) * k;
+            }
+        }
+        else {
+            az = az_crate;
+            r = r_crate;
+            sway = Math.sin(t * 0.5) * 0.02;
         }
         this.boom.rotation.y = az + sway;
         this.trolley.position.x = r;
@@ -1329,13 +1425,12 @@ const machines = {
             this.rail_lanterns[i].pivot.rotation.z = Math.sin(t * 1.3 + i * 1.7) * 0.035;
         }
     },
-
     update_fan(t) {
         this.fan_group.rotation.z = t * 5.2;
     },
-
     update_traffic(env) {
-        if (!env_world.street) return;
+        if (!env_world.street)
+            return;
         const street = env_world.street;
         const night = env.night > 0.5;
         const phase = ((env.day || 0.935) * 3) % 1;
@@ -1344,26 +1439,44 @@ const machines = {
         street.traffic_green.color.setHex(!night && green ? 0x46e08a : 0x143a28);
         street.traffic_yellow.color.setHex(!night && phase >= 0.55 && phase < 0.7 ? 0xffc23a : 0x3a3214);
     },
-
     // —— 人物 ——
     update_figures(t, real_time, env) {
         for (const def of this.figure_defs) {
             switch (def.mode) {
-                case 'chef': this.anim_chef(def, t); break;
-                case 'prep': this.anim_prep(def, t); break;
-                case 'wash': this.anim_wash(def, t); break;
-                case 'wipe': this.anim_wipe(def, t); break;
-                case 'wait': this.anim_wait(def, t); break;
-                case 'photo': this.anim_photo(def, t); break;
-                case 'rider': this.anim_rider(def, t); break;
-                case 'walker': this.anim_walker(def, t); break;
-                case 'eater': this.anim_eater(def, t); break;
-                case 'cat': this.anim_cat(def, t); break;
+                case 'chef':
+                    this.anim_chef(def, t);
+                    break;
+                case 'prep':
+                    this.anim_prep(def, t);
+                    break;
+                case 'wash':
+                    this.anim_wash(def, t);
+                    break;
+                case 'wipe':
+                    this.anim_wipe(def, t);
+                    break;
+                case 'wait':
+                    this.anim_wait(def, t);
+                    break;
+                case 'photo':
+                    this.anim_photo(def, t);
+                    break;
+                case 'rider':
+                    this.anim_rider(def, t);
+                    break;
+                case 'walker':
+                    this.anim_walker(def, t);
+                    break;
+                case 'eater':
+                    this.anim_eater(def, t);
+                    break;
+                case 'cat':
+                    this.anim_cat(def, t);
+                    break;
             }
         }
         this.figure_mesh.instanceMatrix.needsUpdate = true;
     },
-
     anim_chef(def, t) {
         const p = ((t % 8) + 8) % 8;
         this.figure_transform(def, def.x, 0.02, def.z, def.yaw);
@@ -1373,46 +1486,74 @@ const machines = {
         let ball_s = 0, ball_y = 1.38;
         let work = null;
         if (p < 1.2) {
-            armL = -1.15 + Math.sin(p * 14) * 0.12; armR = armL;
+            armL = -1.15 + Math.sin(p * 14) * 0.12;
+            armR = armL;
             ball_s = 1;
-        } else if (p < 2.0) {
+        }
+        else if (p < 2.0) {
             const k = (p - 1.2) / 0.8;
-            armL = -1.15 - k * 0.5; armR = armL;
-            ball_s = 1; ball_y = 1.38 + k * 0.22;
-        } else if (p < 4.0) {
+            armL = -1.15 - k * 0.5;
+            armR = armL;
+            ball_s = 1;
+            ball_y = 1.38 + k * 0.22;
+        }
+        else if (p < 4.0) {
             const k = Math.min(1, (p - 2.0) / 1.6);
             const fold = p > 3.0 ? Math.min(1, (p - 3.0) / 0.4) : 0;
             const spread = 0.16 + k * 0.4;
-            armL = -1.55; armR = -1.55; armLrz = -0.15 - spread; armRrz = 0.15 + spread;
+            armL = -1.55;
+            armR = -1.55;
+            armLrz = -0.15 - spread;
+            armRrz = 0.15 + spread;
             const sx = fold > 0 ? 0.55 + (k - 0.55) * 1.3 : 0.35 + k * 1.5;
             work = { x: 0, y: 1.52, z: 0.47, sx: Math.max(0.3, sx), sy: 1 - k * 0.45, sz: fold > 0 ? 1.6 : 1, rz: 0 };
-        } else if (p < 5.4) {
+        }
+        else if (p < 5.4) {
             const k = (p - 4.0) / 1.4;
             const spread = 0.56 + k * 0.3;
-            armL = -1.6; armR = -1.6; armLrz = -0.15 - spread; armRrz = 0.15 + spread;
+            armL = -1.6;
+            armR = -1.6;
+            armLrz = -0.15 - spread;
+            armRrz = 0.15 + spread;
             work = { x: 0, y: 1.55 + Math.sin(t * 21) * 0.02, z: 0.47, sx: 1.1 + k * 0.9, sy: 0.55, sz: 1, rz: Math.sin(t * 19) * 0.05 };
-        } else if (p < 6.0) {
+        }
+        else if (p < 6.0) {
             const k = (p - 5.4) / 0.6;
-            armL = -1.6 + k * 0.5; armR = armL; armLrz = -0.45 + k * 0.25; armRrz = 0.45 - k * 0.25;
+            armL = -1.6 + k * 0.5;
+            armR = armL;
+            armLrz = -0.45 + k * 0.25;
+            armRrz = 0.45 - k * 0.25;
             work = { x: 0, y: 1.5, z: 0.47, sx: 1.0 - k * 0.65, sy: 0.7 + k * 0.3, sz: 1, rz: 0 };
-        } else if (p < 6.6) {
+        }
+        else if (p < 6.6) {
             const k = (p - 6.0) / 0.6;
-            armL = -2.0; armR = -2.0; armLrz = -0.2; armRrz = 0.2;
+            armL = -2.0;
+            armR = -2.0;
+            armLrz = -0.2;
+            armRrz = 0.2;
             work = {
                 x: -0.15 - k * 2.1, y: 2.0 + Math.sin(k * Math.PI) * 0.62 - k * 0.12, z: 0.5 - k * 0.85,
                 sx: 0.85 - k * 0.5, sy: 1, sz: 0.8, rz: k * 1.2,
             };
-        } else if (p < 7.2) {
-            armL = -1.7 + (p - 6.6) * 0.8; armR = armL; armLrz = -0.3; armRrz = 0.3;
-        } else {
+        }
+        else if (p < 7.2) {
+            armL = -1.7 + (p - 6.6) * 0.8;
+            armR = armL;
+            armLrz = -0.3;
+            armRrz = 0.3;
+        }
+        else {
             const k = (p - 7.2) / 0.8;
-            armL = -1.15; armR = -1.15;
+            armL = -1.15;
+            armR = -1.15;
             ball_s = Math.min(1, k * 1.6);
         }
         this.body(def, { armLrx: armL, armRrx: armR, armLrz, armRrz, lean });
         this.set_part(def, BA, 0, ball_y + 0.01, 0.47, 0, 0, 0, ball_s, ball_s, ball_s);
-        if (work) this.set_part(def, BW, work.x, work.y, work.z, 0, 0, work.rz, work.sx, work.sy, work.sz);
-        else this.set_part(def, BW, 0, -1, 0, 0, 0, 0, 0.001, 0.001, 0.001);
+        if (work)
+            this.set_part(def, BW, work.x, work.y, work.z, 0, 0, work.rz, work.sx, work.sy, work.sz);
+        else
+            this.set_part(def, BW, 0, -1, 0, 0, 0, 0, 0.001, 0.001, 0.001);
         // 两碗汤面：装碗、沿台面递出（与煮面篓浇注节奏同步，隔轮交替）
         const is_a_cycle = Math.floor(((t % 16) + 16) % 16 / 8) === 0;
         for (const [tag, mtag, is_a, rest_x, rest_z] of [['bowl_a', 'mound_a', true, -3.4, 2.1], ['bowl_b', 'mound_b', false, -2.5, 2.2]]) {
@@ -1420,20 +1561,27 @@ const machines = {
             const cp = ((t % 8) + 8) % 8;
             const active = is_a === is_a_cycle;
             let s = 1, mound = 0, slide = 0;
-            if (!active) s = 0.001;
+            if (!active)
+                s = 0.001;
             else {
-                if (cp >= 3.5 && cp < 4.3) mound = (cp - 3.5) / 0.8;
-                else if (cp >= 4.3) mound = 1;
-                if (cp >= 4.6 && cp < 6.4) slide = ease_step((cp - 4.6) / 1.8);
-                if (cp >= 6.4 && cp < 7.0) { slide = 1; s = 1 - (cp - 6.4) / 0.6; }
-                if (cp >= 7.0) s = 0.001;
+                if (cp >= 3.5 && cp < 4.3)
+                    mound = (cp - 3.5) / 0.8;
+                else if (cp >= 4.3)
+                    mound = 1;
+                if (cp >= 4.6 && cp < 6.4)
+                    slide = ease_step((cp - 4.6) / 1.8);
+                if (cp >= 6.4 && cp < 7.0) {
+                    slide = 1;
+                    s = 1 - (cp - 6.4) / 0.6;
+                }
+                if (cp >= 7.0)
+                    s = 0.001;
             }
             const bx = rest_x + slide * (2.05 - rest_x), bz = rest_z + slide * (2.45 - rest_z);
             this.set_part(def, idx, bx - def.x, 1.36, bz - def.z, 0, 0, 0, s, s, s);
             this.set_part(def, midx, bx - def.x, 1.36 + 0.1 * mound * s, bz - def.z, 0, 0, 0, mound * s, mound * s, mound * s);
         }
     },
-
     anim_prep(def, t) {
         const p = (t % 2.4) / 2.4;
         const chop = Math.abs(Math.sin(p * Math.PI * 3));
@@ -1450,7 +1598,6 @@ const machines = {
             this.set_part(def, idx, bx - def.x + Math.sin(seed + t * 0.35) * 0.05, 1.19 + jump, bz - def.z, 0, seed + t, 0);
         }
     },
-
     anim_wash(def, t) {
         const p = (t % 6) / 6;
         const lift = Math.max(0, Math.sin(p * Math.PI * 2));
@@ -1464,7 +1611,6 @@ const machines = {
         const PI_ = this.prop_index(def, 'plate');
         this.set_part(def, PI_, 0.02 + Math.sin(t * 5) * 0.06, 1.0 + lift * 0.5, 0.76 - lift * 0.31, lift * 0.5, Math.sin(t * 5) * 0.3, 0);
     },
-
     anim_wipe(def, t) {
         const sway_x = Math.sin(t * 0.55) * 0.3;
         const p = (t % 3) / 3;
@@ -1476,7 +1622,6 @@ const machines = {
         const CI = this.prop_index(def, 'cloth');
         this.set_part(def, CI, Math.sin(p * Math.PI * 2) * 0.28, 1.19, 0.34, 0, 0, 0);
     },
-
     anim_wait(def, t) {
         this.figure_transform(def, def.x, 0.02, def.z, def.yaw);
         this.body(def, {
@@ -1484,7 +1629,6 @@ const machines = {
             head_ry: Math.sin(t * 0.55) * 0.5, head_rx: 0.06, bob: Math.sin(t * 1.4) * 0.012,
         });
     },
-
     anim_photo(def, t) {
         const p = (t % 8) / 8;
         const raise = p < 0.25 ? p / 0.25 : p < 0.75 ? 1 : 1 - (p - 0.75) / 0.25;
@@ -1497,7 +1641,6 @@ const machines = {
         const PI_ = this.prop_index(def, 'phone');
         this.set_part(def, PI_, 0.1, 0.62 + raise * 0.5, 0.4 - raise * 0.05, -raise * 0.25, 0, 0, raise, raise, raise);
     },
-
     // —— 外卖骑手：停车取餐、装箱 ——
     anim_rider(def, t) {
         const p = ((t % 48) + 48) % 48;
@@ -1529,24 +1672,59 @@ const machines = {
         for (const [t0, t1, px, pz, kind] of pts) {
             if (p >= t0 && p < t1) {
                 const k = (p - t0) / (t1 - t0);
-                x = px; z = pz; phase = kind;
+                x = px;
+                z = pz;
+                phase = kind;
                 // 上下车：位置与骑乘落座点无缝衔接，朝向始终朝行进方向平滑过渡
-                if (kind === 'dismount') { x = 5.25 - 0.83 * k; z = 4.63 - 0.31 * k; seated = 1 - k; yaw = Math.PI + k * 0.735; }
-                if (kind === 'remount') { x = 4.42 + 0.83 * k; z = 4.32 + 0.31 * k; seated = k; yaw = Math.PI / 2 + k * Math.PI / 2; }
-                if (kind === 'grab') { bowl = Math.min(1, k * 2); yaw = -2.406 + k * 0.436; }
-                if (kind === 'place') { bowl = 1 - Math.max(0, (k - 0.5) * 2); yaw = 0.567 + k * 1.004; }
+                if (kind === 'dismount') {
+                    x = 5.25 - 0.83 * k;
+                    z = 4.63 - 0.31 * k;
+                    seated = 1 - k;
+                    yaw = Math.PI + k * 0.735;
+                }
+                if (kind === 'remount') {
+                    x = 4.42 + 0.83 * k;
+                    z = 4.32 + 0.31 * k;
+                    seated = k;
+                    yaw = Math.PI / 2 + k * Math.PI / 2;
+                }
+                if (kind === 'grab') {
+                    bowl = Math.min(1, k * 2);
+                    yaw = -2.406 + k * 0.436;
+                }
+                if (kind === 'place') {
+                    bowl = 1 - Math.max(0, (k - 0.5) * 2);
+                    yaw = 0.567 + k * 1.004;
+                }
                 break;
             }
         }
         if (phase === 'walk') {
             const k = (p - 2.2) / 2;
-            if (k < 0.5) { const k2 = k / 0.5; x = 4.42 + (4.0 - 4.42) * k2; z = 4.32 + (3.35 - 4.32) * k2; }
-            else { const k2 = (k - 0.5) / 0.5; x = 4.0 + (3.0 - 4.0) * k2; z = 3.35 + (2.75 - 3.35) * k2; }
+            if (k < 0.5) {
+                const k2 = k / 0.5;
+                x = 4.42 + (4.0 - 4.42) * k2;
+                z = 4.32 + (3.35 - 4.32) * k2;
+            }
+            else {
+                const k2 = (k - 0.5) / 0.5;
+                x = 4.0 + (3.0 - 4.0) * k2;
+                z = 3.35 + (2.75 - 3.35) * k2;
+            }
             yaw = -2.406;
-        } else if (phase === 'carry') {
+        }
+        else if (phase === 'carry') {
             const k = (p - 5.8) / 1.8;
-            if (k < 0.5) { const k2 = k / 0.5; x = 3.0 + (4.0 - 3.0) * k2; z = 2.75 + (3.35 - 2.75) * k2; }
-            else { const k2 = (k - 0.5) / 0.5; x = 4.0 + (4.48 - 4.0) * k2; z = 3.35 + (5.08 - 3.35) * k2; }
+            if (k < 0.5) {
+                const k2 = k / 0.5;
+                x = 3.0 + (4.0 - 3.0) * k2;
+                z = 2.75 + (3.35 - 2.75) * k2;
+            }
+            else {
+                const k2 = (k - 0.5) / 0.5;
+                x = 4.0 + (4.48 - 4.0) * k2;
+                z = 3.35 + (5.08 - 3.35) * k2;
+            }
             yaw = Math.atan2(1.48, 2.33);
         }
         const walking = phase === 'walk' || phase === 'carry';
@@ -1566,7 +1744,6 @@ const machines = {
         this.box_lid.rotation.x = -lid_k * 1.5;
         this.box_bowl.scale.setScalar(phase === 'place' && p > 8.9 ? Math.min(1, (p - 8.9) * 2) : p > 9.6 && p < 12.5 ? 1 : 0.001);
     },
-
     // —— 食客：从街口走入、菜单牌驻足、落座、吸面、离场（双车道分离） ——
     walker_timeline(def, t) {
         const p = (((t + def.t_offset) % 40) + 40) % 40;
@@ -1574,37 +1751,108 @@ const machines = {
         const lerp = (a, b, k) => a + (b - a) * k;
         let x, z, yaw = Math.PI, scale = 1, state = 'walk', swing = 0;
         const ease = ease_step;
-        if (p < 1.2) { x = 12.6; z = 9.75; scale = p / 1.2; state = 'spawn'; }
-        else if (p < 5.0) { const k = ease((p - 1.2) / 3.8); x = lerp(12.6, 12.3, k); z = lerp(9.75, wz, k); yaw = Math.PI; }
-        else if (p < 7.5) { const k = ease((p - 5.0) / 2.5); x = lerp(12.3, mx, k); z = wz; yaw = -Math.PI / 2; }
-        else if (p < 10.0) { x = mx; z = wz; yaw = Math.PI; state = 'menu'; }
+        if (p < 1.2) {
+            x = 12.6;
+            z = 9.75;
+            scale = p / 1.2;
+            state = 'spawn';
+        }
+        else if (p < 5.0) {
+            const k = ease((p - 1.2) / 3.8);
+            x = lerp(12.6, 12.3, k);
+            z = lerp(9.75, wz, k);
+            yaw = Math.PI;
+        }
+        else if (p < 7.5) {
+            const k = ease((p - 5.0) / 2.5);
+            x = lerp(12.3, mx, k);
+            z = wz;
+            yaw = -Math.PI / 2;
+        }
+        else if (p < 10.0) {
+            x = mx;
+            z = wz;
+            yaw = Math.PI;
+            state = 'menu';
+        }
         else if (p < 13.0) {
             const k = ease((p - 10.0) / 3.0);
-            if (k < 0.4) { const k2 = k / 0.4; x = lerp(mx, 2.55, k2); z = lerp(wz, az1, k2); yaw = Math.PI * 0.75; }
-            else { const k2 = (k - 0.4) / 0.6; x = lerp(2.55, seat, k2); z = lerp(az1, az2, k2); yaw = -Math.PI / 2; }
+            if (k < 0.4) {
+                const k2 = k / 0.4;
+                x = lerp(mx, 2.55, k2);
+                z = lerp(wz, az1, k2);
+                yaw = Math.PI * 0.75;
+            }
+            else {
+                const k2 = (k - 0.4) / 0.6;
+                x = lerp(2.55, seat, k2);
+                z = lerp(az1, az2, k2);
+                yaw = -Math.PI / 2;
+            }
         }
         else if (p < 14.0) {
             const k = p - 13.0;
             state = 'sitting';
-            if (k < 0.5) { x = seat; z = az2; swing = ease(k / 0.5); }
-            else { x = seat; z = lerp(az2, 4.73, ease((k - 0.5) / 0.5)); swing = 1; }
+            if (k < 0.5) {
+                x = seat;
+                z = az2;
+                swing = ease(k / 0.5);
+            }
+            else {
+                x = seat;
+                z = lerp(az2, 4.73, ease((k - 0.5) / 0.5));
+                swing = 1;
+            }
             yaw = Math.PI;
         }
-        else if (p < 30.0) { x = seat; z = 4.73; yaw = Math.PI; state = 'eat'; }
+        else if (p < 30.0) {
+            x = seat;
+            z = 4.73;
+            yaw = Math.PI;
+            state = 'eat';
+        }
         else if (p < 31.0) {
             const k = p - 30.0;
             state = 'sitting';
-            if (k < 0.5) { x = seat; z = lerp(4.73, az2, ease(k / 0.5)); swing = 1; }
-            else { x = seat; z = az2; swing = 1 - ease((k - 0.5) / 0.5); }
+            if (k < 0.5) {
+                x = seat;
+                z = lerp(4.73, az2, ease(k / 0.5));
+                swing = 1;
+            }
+            else {
+                x = seat;
+                z = az2;
+                swing = 1 - ease((k - 0.5) / 0.5);
+            }
             yaw = Math.PI;
         }
         else if (p < 34.5) {
             const k = ease((p - 31.0) / 3.5);
-            if (k < 0.55) { const k2 = k / 0.55; x = lerp(seat, 2.55, k2); z = lerp(az2, az1, k2); yaw = Math.PI / 2; }
-            else { const k2 = (k - 0.55) / 0.45; x = lerp(2.55, 11.9, k2); z = wz; yaw = Math.PI / 2; }
+            if (k < 0.55) {
+                const k2 = k / 0.55;
+                x = lerp(seat, 2.55, k2);
+                z = lerp(az2, az1, k2);
+                yaw = Math.PI / 2;
+            }
+            else {
+                const k2 = (k - 0.55) / 0.45;
+                x = lerp(2.55, 11.9, k2);
+                z = wz;
+                yaw = Math.PI / 2;
+            }
         }
-        else if (p < 38.8) { const k = ease((p - 34.5) / 4.3); x = lerp(11.9, 12.6, k); z = lerp(wz, 9.75, k); yaw = 0; }
-        else { x = 12.6; z = 9.75; scale = Math.max(0.001, 1 - (p - 38.8) / 1.2); state = 'despawn'; }
+        else if (p < 38.8) {
+            const k = ease((p - 34.5) / 4.3);
+            x = lerp(11.9, 12.6, k);
+            z = lerp(wz, 9.75, k);
+            yaw = 0;
+        }
+        else {
+            x = 12.6;
+            z = 9.75;
+            scale = Math.max(0.001, 1 - (p - 38.8) / 1.2);
+            state = 'despawn';
+        }
         return { x, z, yaw, scale, state, swing: state === 'walk' ? Math.sin(p * 11) * 0.5 : swing };
     },
     anim_walker(def, t) {
@@ -1613,7 +1861,8 @@ const machines = {
         this.figure_transform(def, w.x, 0.02 + seated * 0.28, w.z, w.yaw, Math.max(0.001, w.scale));
         if (w.state === 'eat' || w.state === 'sitting') {
             this.eat_pose(def, t, seated, true);
-        } else {
+        }
+        else {
             this.body(def, {
                 legL: w.swing, legR: -w.swing, armLrx: -w.swing * 0.7, armRrx: w.swing * 0.7,
                 bob: Math.abs(Math.sin((w.state === 'walk' ? t * 5.5 : 0))) * 0.02,
@@ -1640,14 +1889,14 @@ const machines = {
         const MI = this.prop_index(def, 'mound');
         const SI = this.prop_index(def, 'sticks');
         this.set_part(def, BI, 0.02, bowl_local_y, 0.47, 0, 0, 0, seated, seated, seated);
-        if (MI !== -1) this.set_part(def, MI, 0.02, bowl_local_y + 0.09, 0.47, 0, 0, 0, seated, seated, seated);
+        if (MI !== -1)
+            this.set_part(def, MI, 0.02, bowl_local_y + 0.09, 0.47, 0, 0, 0, seated, seated, seated);
         this.set_part(def, SI, 0.2, 1.02, 0.36 + stick * 0.14, -0.4 - stick * 1.3, 0, 0.15, seated, seated, seated);
     },
     anim_eater(def, t) {
         this.figure_transform(def, def.x, 0.3, def.z, def.yaw);
         this.eat_pose(def, t, 1, false);
     },
-
     // —— 流浪猫：桌脚与后巷游走、嗅闻、跳上啤酒箱打盹 ——
     cat_timeline(t) {
         const p = ((t % 40) + 40) % 40;
@@ -1691,7 +1940,8 @@ const machines = {
         }
         const moving = w.kind === 'walk';
         let yaw = Math.PI / 2;
-        if (w.kind === 'hop') yaw = w.yaw;
+        if (w.kind === 'hop')
+            yaw = w.yaw;
         else if (moving || w.kind === 'sniff') {
             const cur = segs[w.index];
             const prev = segs[Math.max(0, w.index - 1)];
@@ -1705,8 +1955,10 @@ const machines = {
             this.set_part(def, 3, 0.06, 0.26, 0.26, 0.3, 0, 0);
             this.set_part(def, 4, 0, 0.12, 0.36, 0.3, 0, 0);
             this.set_part(def, 5, 0, 0.14 + Math.sin(t * 1.8) * 0.05, -0.42, Math.sin(t * 1.8) * 0.5, 0, 0.3);
-            for (let i = 6; i < 10; i++) this.set_part(def, i, def.parts[i].pos[0], 0.05, def.parts[i].pos[2], 0, 0, 0, 1, 0.45, 1);
-        } else {
+            for (let i = 6; i < 10; i++)
+                this.set_part(def, i, def.parts[i].pos[0], 0.05, def.parts[i].pos[2], 0, 0, 0, 1, 0.45, 1);
+        }
+        else {
             const gait = moving ? Math.sin(t * 13) : 0;
             const sniff = w.kind === 'sniff' ? Math.min(1, Math.sin(w.k * Math.PI) * 2) : 0;
             this.set_part(def, 0, 0, 0.23, -0.04, 0, 0, 0);
@@ -1721,7 +1973,6 @@ const machines = {
             this.set_part(def, 9, 0.08, 0.07 + Math.max(0, gait) * 0.05, -0.22, -gait * 0.5, 0, 0);
         }
     },
-
 };
 function ease_step(k) {
     return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
@@ -1752,7 +2003,6 @@ const effects = {
         scene.environment = this.env_target.texture;
         pmrem.dispose();
         env_texture.dispose();
-
         // —— 汤锅蒸汽 ——
         const steam_count = 300;
         const steam_pos = new Float32Array(steam_count * 3);
@@ -1797,7 +2047,6 @@ const effects = {
         this.steam_points = new THREE.Points(steam_geometry, this.steam_material);
         this.steam_points.frustumCulled = false;
         scene.add(this.steam_points);
-
         // —— 夜雨 ——（斜落雨丝，遇摊位屋顶与楼顶截止）
         const rain_count = 2300;
         const rain_positions = new Float32Array(rain_count * 6);
@@ -1845,7 +2094,6 @@ const effects = {
         this.rain_lines.frustumCulled = false;
         this.rain_lines.visible = false;
         scene.add(this.rain_lines);
-
         // —— 水洼（涟漪 + 灯光高光） ——
         this.puddle_material = new THREE.ShaderMaterial({
             uniforms: { u_time: { value: 0 }, u_rain: { value: 0 }, u_night: { value: 1 } },
@@ -1883,23 +2131,22 @@ const effects = {
             scene.add(puddle);
             this.puddles.push(puddle);
         }
-
         // —— 湿地面长条倒影 ——（雨夜在路面/人行道/后巷拖出灯光光带）
         this.streak_material = new THREE.ShaderMaterial({
             uniforms: {
                 u_time: { value: 0 }, u_wet: { value: 0 },
                 u_cam: { value: new THREE.Vector3() },
                 u_lights: { value: [
-                    new THREE.Vector3(-4.55, 1.0, 1.15), new THREE.Vector3(-1.7, 1.0, 2.7),
-                    new THREE.Vector3(-1.5, 1.0, 4.1), new THREE.Vector3(12.7, 1.0, -2.75),
-                    new THREE.Vector3(8.6, 1.0, 5.85), new THREE.Vector3(11.9, 1.0, 8.5),
-                    new THREE.Vector3(-4.55, 1.0, 1.15), new THREE.Vector3(7.4, 1.0, 2.2),
-                ] },
+                        new THREE.Vector3(-4.55, 1.0, 1.15), new THREE.Vector3(-1.7, 1.0, 2.7),
+                        new THREE.Vector3(-1.5, 1.0, 4.1), new THREE.Vector3(12.7, 1.0, -2.75),
+                        new THREE.Vector3(8.6, 1.0, 5.85), new THREE.Vector3(11.9, 1.0, 8.5),
+                        new THREE.Vector3(-4.55, 1.0, 1.15), new THREE.Vector3(7.4, 1.0, 2.2),
+                    ] },
                 u_colors: { value: [
-                    new THREE.Color(0xffb46a), new THREE.Color(0xffc890), new THREE.Color(0xffa050),
-                    new THREE.Color(0xffd9a0), new THREE.Color(0xffd9a0), new THREE.Color(0xff5040),
-                    new THREE.Color(0xffb46a), new THREE.Color(0x9adfe8),
-                ] },
+                        new THREE.Color(0xffb46a), new THREE.Color(0xffc890), new THREE.Color(0xffa050),
+                        new THREE.Color(0xffd9a0), new THREE.Color(0xffd9a0), new THREE.Color(0xff5040),
+                        new THREE.Color(0xffb46a), new THREE.Color(0x9adfe8),
+                    ] },
             },
             vertexShader: `varying vec3 v_world; void main(){vec4 world=modelMatrix*vec4(position,1.);v_world=world.xyz;gl_Position=projectionMatrix*viewMatrix*world;}`,
             fragmentShader: `
@@ -1938,18 +2185,14 @@ const effects = {
         streak_mesh.rotation.x = -Math.PI / 2;
         streak_mesh.position.set(0, 0.075, 2.65);
         scene.add(streak_mesh);
-
         // —— 暖帘随夜风摆动 ——（顶点着色器注入，顶端固定）
         this.noren_time = { value: 0 };
         street.noren_material.onBeforeCompile = shader => {
             shader.uniforms.u_noren_time = this.noren_time;
-            shader.vertexShader = 'uniform float u_noren_time;\n' + shader.vertexShader.replace(
-                '#include <begin_vertex>',
-                `#include <begin_vertex>
+            shader.vertexShader = 'uniform float u_noren_time;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
                 float noren_factor=clamp((0.5-transformed.y)/1.0,0.,1.);
                 transformed.x+=sin(u_noren_time*1.7+transformed.y*5.1+position.z*7.)*.09*noren_factor;
-                transformed.z+=sin(u_noren_time*1.25+transformed.y*3.7)*.06*noren_factor;`
-            );
+                transformed.z+=sin(u_noren_time*1.25+transformed.y*3.7)*.06*noren_factor;`);
         };
         street.noren_material.needsUpdate = true;
     },
@@ -1968,7 +2211,8 @@ const effects = {
         this.streak_material.uniforms.u_time.value = state.real_time;
         this.streak_material.uniforms.u_wet.value = state.rain * (0.35 + state.night * 0.65);
         this.streak_material.uniforms.u_cam.value.copy(camera.position);
-        for (const puddle of this.puddles) puddle.visible = state.rain > 0.02 || state.night > 0.3;
+        for (const puddle of this.puddles)
+            puddle.visible = state.rain > 0.02 || state.night > 0.3;
         // 夜色下摊位灯火
         const glow = 0.12 + state.night * 0.95 + state.rain * 0.35;
         street.sign_material.emissiveIntensity = 0.15 + state.night * 0.85 + state.rain * 0.3;
@@ -2002,9 +2246,11 @@ const orbit = {
     raycaster: new THREE.Raycaster(),
     pointer_ndc: new THREE.Vector2(),
     build() {
-        if (innerWidth / innerHeight < 1.2) this.target_distance = this.distance = 66;
+        if (innerWidth / innerHeight < 1.2)
+            this.target_distance = this.distance = 66;
         canvas.addEventListener('pointerdown', event => {
-            if (event.button !== 0 && event.pointerType === 'mouse') return;
+            if (event.button !== 0 && event.pointerType === 'mouse')
+                return;
             this.pointers.set(event.pointerId, new THREE.Vector2(event.clientX, event.clientY));
             this.pointer_start = { x: event.clientX, y: event.clientY };
             this.drag_distance = 0;
@@ -2027,13 +2273,15 @@ const orbit = {
                 if (this.pointers.size === 1) {
                     this.target_theta -= delta_x * 0.006;
                     this.target_phi = THREE.MathUtils.clamp(this.target_phi + delta_y * 0.004, 0.2, 1.12);
-                } else {
+                }
+                else {
                     const points = [...this.pointers.values()];
                     const distance = points[0].distanceTo(points[1]);
                     this.target_distance = THREE.MathUtils.clamp(this.target_distance * this.pinch_distance / Math.max(10, distance), 34, 92);
                     this.pinch_distance = distance;
                 }
-            } else {
+            }
+            else {
                 this.pointer_ndc.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2);
                 this.raycaster.setFromCamera(this.pointer_ndc, camera);
                 const hits = this.raycaster.intersectObjects(room.knobs.map(knob => knob.hit));
@@ -2045,7 +2293,8 @@ const orbit = {
                 this.pointer_ndc.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2);
                 this.raycaster.setFromCamera(this.pointer_ndc, camera);
                 const hits = this.raycaster.intersectObjects(room.knobs.map(knob => knob.hit));
-                if (hits.length) ui.change_control(hits[0].object.userData.control);
+                if (hits.length)
+                    ui.change_control(hits[0].object.userData.control);
             }
             this.pointers.delete(event.pointerId);
             canvas.style.cursor = 'grab';
@@ -2065,16 +2314,13 @@ const orbit = {
         });
     },
     update(dt) {
-        if (this.pointers.size === 0 && state.real_time - this.last_input > 10 && !document.getElementById('help').classList.contains('open')) this.target_theta += dt * 0.02;
+        if (this.pointers.size === 0 && state.real_time - this.last_input > 10 && !document.getElementById('help').classList.contains('open'))
+            this.target_theta += dt * 0.02;
         const blend = 1 - Math.exp(-dt * 10);
         this.theta = THREE.MathUtils.lerp(this.theta, this.target_theta, blend);
         this.phi = THREE.MathUtils.lerp(this.phi, this.target_phi, blend);
         this.distance = THREE.MathUtils.lerp(this.distance, this.target_distance, blend);
-        camera.position.set(
-            Math.sin(this.theta) * Math.cos(this.phi) * this.distance,
-            this.target.y + Math.sin(this.phi) * this.distance,
-            Math.cos(this.theta) * Math.cos(this.phi) * this.distance,
-        );
+        camera.position.set(Math.sin(this.theta) * Math.cos(this.phi) * this.distance, this.target.y + Math.sin(this.phi) * this.distance, Math.cos(this.theta) * Math.cos(this.phi) * this.distance);
         camera.lookAt(this.target);
     },
 };
@@ -2105,15 +2351,18 @@ const ui = {
             document.getElementById('help-button').focus();
         });
         document.getElementById('help').addEventListener('click', event => {
-            if (event.target.id === 'help') document.getElementById('close-help').click();
+            if (event.target.id === 'help')
+                document.getElementById('close-help').click();
         });
         window.addEventListener('keydown', event => {
             if (event.code === 'Space' && !event.repeat) {
-                if (document.getElementById('help').classList.contains('open')) return;
+                if (document.getElementById('help').classList.contains('open'))
+                    return;
                 event.preventDefault();
                 this.toggle_rain();
             }
-            if (event.code === 'Escape') document.getElementById('help').classList.remove('open');
+            if (event.code === 'Escape')
+                document.getElementById('help').classList.remove('open');
         });
         this.sync_controls();
     },
@@ -2123,10 +2372,12 @@ const ui = {
             state.speed_index = (state.speed_index + 1) % this.speeds.length;
             state.speed = this.speeds[state.speed_index];
             this.toast(state.speed === 0 ? '摊位已打烊，时间与天气继续流动' : `摊位运转速度 · ${state.speed.toFixed(1)}×`);
-        } else if (index === 1) {
+        }
+        else if (index === 1) {
             state.day_cycle = !state.day_cycle;
             this.toast(state.day_cycle ? '昼夜循环已开启 · 一天约 3 分钟' : '昼夜循环已暂停 · 留住此刻灯影');
-        } else {
+        }
+        else {
             state.steam = (state.steam + 1) % 3;
             this.toast(`汤锅蒸汽 · ${['关闭', '轻微', '浓郁'][state.steam]}`);
         }
@@ -2156,18 +2407,24 @@ const ui = {
         this.toast_timeout = setTimeout(() => toast.classList.remove('show'), 2600);
     },
     update(dt) {
-        for (const knob of room.knobs) knob.group.rotation.y = THREE.MathUtils.lerp(knob.group.rotation.y, knob.angle, 1 - Math.exp(-dt * 12));
+        for (const knob of room.knobs)
+            knob.group.rotation.y = THREE.MathUtils.lerp(knob.group.rotation.y, knob.angle, 1 - Math.exp(-dt * 12));
         const second = Math.floor(state.real_time);
-        if (second === this.last_second) return;
+        if (second === this.last_second)
+            return;
         this.last_second = second;
         const minutes = Math.floor(state.day * 1440) % 1440;
         const hour = Math.floor(minutes / 60);
         document.getElementById('clock').textContent = String(hour).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
         let phase = '白昼';
-        if (hour < 5 || hour >= 20) phase = '夜晚灯火';
-        else if (hour < 8) phase = '黎明薄雾';
-        else if (hour >= 11 && hour < 14) phase = '正午强光';
-        else if (hour >= 16 && hour < 19) phase = '黄昏逆光';
+        if (hour < 5 || hour >= 20)
+            phase = '夜晚灯火';
+        else if (hour < 8)
+            phase = '黎明薄雾';
+        else if (hour >= 11 && hour < 14)
+            phase = '正午强光';
+        else if (hour >= 16 && hour < 19)
+            phase = '黄昏逆光';
         document.getElementById('phase').textContent = (state.rain > 0.3 ? '夜雨' : '晴朗') + ' · ' + phase;
         document.getElementById('fps').textContent = Math.round(state.fps) + ' FPS';
     },
@@ -2209,19 +2466,19 @@ const app = {
         });
         canvas.addEventListener('webglcontextrestored', () => location.reload());
         Object.defineProperty(window, 'ramen_info', { get: () => ({
-            ready: this.frame_count > 2,
-            three_revision: THREE.REVISION,
-            fps: Math.round(state.fps),
-            pixel_ratio: renderer.getPixelRatio(),
-            draw_calls: renderer.info.render.calls,
-            triangles: renderer.info.render.triangles,
-            static_instances: geo.count,
-            rain: state.rain,
-            speed: state.speed,
-            steam: state.steam,
-            day_cycle: state.day_cycle,
-            day: state.day,
-        }) });
+                ready: this.frame_count > 2,
+                three_revision: THREE.REVISION,
+                fps: Math.round(state.fps),
+                pixel_ratio: renderer.getPixelRatio(),
+                draw_calls: renderer.info.render.calls,
+                triangles: renderer.info.render.triangles,
+                static_instances: geo.count,
+                rain: state.rain,
+                speed: state.speed,
+                steam: state.steam,
+                day_cycle: state.day_cycle,
+                day: state.day,
+            }) });
         window.ramen_selfcheck = steps => this.self_check(steps || 1600);
         requestAnimationFrame(this.frame.bind(this));
     },
@@ -2245,17 +2502,21 @@ const app = {
                 box.setFromObject(root);
                 boxes.push({ name, box: box.clone() });
                 if (box.min.x < bounds.min_x || box.max.x > bounds.max_x || box.min.z < bounds.min_z || box.max.z > bounds.max_z) {
-                    if (!violations.some(v => v.name === name && v.kind === 'outside')) violations.push({ name, kind: 'outside', t, box: box.min.toArray().concat(box.max.toArray()) });
+                    if (!violations.some(v => v.name === name && v.kind === 'outside'))
+                        violations.push({ name, kind: 'outside', t, box: box.min.toArray().concat(box.max.toArray()) });
                 }
             }
             for (let a = 0; a < boxes.length; a++) {
                 for (let b = 0; b < boxes.length; b++) {
-                    if (a === b) continue;
+                    if (a === b)
+                        continue;
                     const first = boxes[a], second = boxes[b];
-                    if ((first.name === 'moto' && second.name === 'lanterns') || (first.name === 'lanterns' && second.name === 'moto')) continue;
+                    if ((first.name === 'moto' && second.name === 'lanterns') || (first.name === 'lanterns' && second.name === 'moto'))
+                        continue;
                     if (first.box.intersectsBox(second.box)) {
                         const key = [first.name, second.name].sort().join('/') + '/pair';
-                        if (!violations.some(v => v.kind === 'pair' && v.name === key)) violations.push({ name: key, kind: 'pair', t });
+                        if (!violations.some(v => v.kind === 'pair' && v.name === key))
+                            violations.push({ name: key, kind: 'pair', t });
                     }
                 }
             }
@@ -2266,13 +2527,17 @@ const app = {
     },
     frame(now) {
         requestAnimationFrame(this.frame.bind(this));
-        if (document.hidden) { this.last_frame = now; return; }
+        if (document.hidden) {
+            this.last_frame = now;
+            return;
+        }
         const raw_dt = (now - this.last_frame) / 1000;
         const dt = Math.min(raw_dt, 0.05);
         this.last_frame = now;
         state.real_time += dt;
         state.time += dt * state.speed;
-        if (state.day_cycle) state.day = (state.day + dt / 180) % 1;
+        if (state.day_cycle)
+            state.day = (state.day + dt / 180) % 1;
         state.rain = THREE.MathUtils.lerp(state.rain, state.rain_target, 1 - Math.exp(-dt * (state.rain_target ? 0.6 : 0.23)));
         orbit.update(dt);
         machines.update(state.time, state.real_time, state);
@@ -2298,7 +2563,8 @@ const app = {
                 if (this.slow_samples >= 2 && renderer.getPixelRatio() > 0.72) {
                     renderer.setPixelRatio(Math.max(0.7, renderer.getPixelRatio() - 0.15));
                     this.slow_samples = 0;
-                } else if (this.fast_samples >= 8 && renderer.getPixelRatio() < max_ratio) {
+                }
+                else if (this.fast_samples >= 8 && renderer.getPixelRatio() < max_ratio) {
                     renderer.setPixelRatio(Math.min(max_ratio, renderer.getPixelRatio() + 0.1));
                     this.fast_samples = 0;
                 }
@@ -2309,11 +2575,13 @@ const app = {
 };
 window.addEventListener('error', event => {
     const status = document.getElementById('loader-status');
-    if (status) status.textContent = '加载遇到问题：' + event.message;
+    if (status)
+        status.textContent = '加载遇到问题：' + event.message;
 });
 try {
     app.build();
-} catch (error) {
+}
+catch (error) {
     console.error(error);
     document.getElementById('loader-status').textContent = '无法建立 WebGL 场景：' + error.message;
 }

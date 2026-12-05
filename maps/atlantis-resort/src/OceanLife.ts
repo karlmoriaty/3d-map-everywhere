@@ -131,9 +131,9 @@ function makeJellies(scene, time, bloom) {
   const canopy = new LatheGeometry(shape, 40);
   const rim = new TorusGeometry(0.402, 0.024, 8, 40);
   const tendrils = jellyTendrils();
-  const small = jellies.map(([x, y, z, size, color]) =>
+  const small = jellies.map(([x, y, z, size, color]: any[]) =>
     [...scaledPoint([x, y, z]), size * 1.25, color]);
-  return [...small, ...giants].map(([x, y, z, size, color, period], index) => {
+  return [...small, ...giants].map(([x, y, z, size, color, period]: any[], index) => {
     const giant = !!period;
     const phase = index * 1.19;
     const frequency = giant ? 2 * Math.PI / period : 1.55;

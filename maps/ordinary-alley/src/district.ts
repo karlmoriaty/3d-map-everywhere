@@ -295,7 +295,7 @@ async function loadJson(url) {
   return response.json();
 }
 
-export async function createDistrict({ scene, onProgress = () => {} }) {
+export async function createDistrict({ scene, onProgress = (_p: number) => {} }: { scene: any; onProgress?: (progress: number) => void }) {
   onProgress(0.08);
   const [map, placesData] = await Promise.all([
     loadJson(`${import.meta.env.BASE_URL}data/map.geojson`),
@@ -308,7 +308,7 @@ export async function createDistrict({ scene, onProgress = () => {} }) {
   scene.add(group);
   const roofMap = roofTexture(),
     pavingMap = pavingTexture();
-  const materials = {
+  const materials: any = {
     wall: new THREE.MeshStandardMaterial({ color: "#eee9d9", roughness: 0.94 }),
     warmWall: new THREE.MeshStandardMaterial({
       color: "#dfd7c0",
@@ -796,7 +796,7 @@ export async function createDistrict({ scene, onProgress = () => {} }) {
         [x + w / 2, z - d / 2],
         [x + w / 2, z + d / 2],
         [x - w / 2, z + d / 2],
-      ].every((p) => inPolygon(...p, polygon))
+      ].every((p) => inPolygon(p[0], p[1], polygon))
     )
       return true;
     return roads.some((r) =>
@@ -937,8 +937,8 @@ export async function createDistrict({ scene, onProgress = () => {} }) {
             }
             split.push(b);
             for (let j = 1; j < split.length; j++) {
-              const pa = world(...split[j - 1]),
-                pb = world(...split[j]),
+              const pa = world(split[j - 1][0], split[j - 1][1]),
+                pb = world(split[j][0], split[j][1]),
                 ya = roofY(split[j - 1][1]),
                 yb = roofY(split[j][1]);
               appendWall(
@@ -978,8 +978,8 @@ export async function createDistrict({ scene, onProgress = () => {} }) {
                   -Math.atan2(pb[1] - pa[1], pb[0] - pa[0]),
                 );
             }
-            const pa = world(...a),
-              pb = world(...b),
+            const pa = world(a[0], a[1]),
+              pb = world(b[0], b[1]),
               length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
             if (length > 4) {
               const angle = -Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
@@ -1061,7 +1061,7 @@ export async function createDistrict({ scene, onProgress = () => {} }) {
             );
             for (let i = 1; i < vertices.length - 1; i++)
               for (const p of [vertices[0], vertices[i], vertices[i + 1]]) {
-                const wp = world(...p);
+                const wp = world(p[0], p[1]);
                 roofVertices.push(wp[0], roofY(p[1]) + 0.09, wp[1]);
                 roofUvs.push(p[0] / 9, p[1] / 13);
               }
@@ -1319,7 +1319,7 @@ export async function createDistrict({ scene, onProgress = () => {} }) {
           list.forEach((material) => material.dispose());
         }
       });
-      Object.values(materials).forEach((material) => material.dispose());
+      (Object.values(materials) as any[]).forEach((material: any) => material.dispose());
       roofMap.dispose();
       pavingMap.dispose();
       scene.remove(group);

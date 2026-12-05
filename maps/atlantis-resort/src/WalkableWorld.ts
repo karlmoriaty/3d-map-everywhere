@@ -87,12 +87,12 @@ export class WalkableWorld {
     return floor?.point.y ?? null;
   }
 
-  capsuleContact(foot, radius, height, onlyDoor) {
+  capsuleContact(foot, radius, height, onlyDoor = null) {
     this.segment.start.copy(foot).addScaledVector(up, radius);
     this.segment.end.copy(foot).addScaledVector(up, height - radius);
     this.worldBounds.setFromPoints([this.segment.start, this.segment.end]).expandByScalar(radius);
     let deepest = 0.00005;
-    const cast = (tree, segment, bounds, matrix, scale = 1) => {
+    const cast = (tree, segment, bounds, matrix = undefined, scale = 1) => {
       tree.shapecast({
         intersectsBounds: (box) => box.intersectsBox(bounds),
         intersectsTriangle: (triangle) => {

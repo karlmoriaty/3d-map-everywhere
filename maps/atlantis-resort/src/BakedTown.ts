@@ -34,7 +34,7 @@ export function mountBakedTown(stage, baked) {
     patches.push(node);
   });
   if (!patches.length || !originals.size) throw Error('No baked static town surfaces');
-  for (const original of originals) original.visible = false;
+  for (const original of [...originals] as any[]) original.visible = false;
   baked.name = 'BAKED_STATIC_TOWN';
   stage.add(baked);
   return { patches: patches.length, replaced: originals.size };

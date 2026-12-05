@@ -223,7 +223,7 @@ export class SceneCameras {
   }
 }
 
-export function inspectSceneCamera(cameras, position, target, { fov = 53, height } = {}) {
+export function inspectSceneCamera(cameras, position, target, { fov = 53, height }: any = {}) {
   cameras.controls?.dispose();
   cameras.controls = null;
   cameras.drag = null;

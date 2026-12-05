@@ -475,7 +475,7 @@ function renderMarkers() {
     (a, b) =>
       (b.point.id === activePoint?.id ? 1 : 0) -
         (a.point.id === activePoint?.id ? 1 : 0) ||
-      (a.point.category === "street") - (b.point.category === "street"),
+      Number(a.point.category === "street") - Number(b.point.category === "street"),
   );
   for (const marker of ordered) {
     projected.copy(marker.position).project(camera);
@@ -681,9 +681,9 @@ async function init() {
 }
 
 document.addEventListener("click", (event) => {
-  const placeButton = event.target.closest("[data-place]");
+  const placeButton = (event.target as HTMLElement).closest("[data-place]") as HTMLElement | null;
   if (placeButton) return selectPlace(placeButton.dataset.place);
-  const filter = event.target.closest("[data-filter]");
+  const filter = (event.target as HTMLElement).closest("[data-filter]") as HTMLElement | null;
   if (filter) {
     activeFilter = filter.dataset.filter;
     document.querySelectorAll("[data-filter]").forEach((el) => {
@@ -692,7 +692,7 @@ document.addEventListener("click", (event) => {
     });
     return renderList();
   }
-  const view = event.target.closest("[data-view]");
+  const view = (event.target as HTMLElement).closest("[data-view]") as HTMLElement | null;
   if (view) {
     if (view.dataset.view === "about") return openDialog("about");
     document
@@ -706,7 +706,7 @@ document.addEventListener("click", (event) => {
       routeLine.visible = view.dataset.view === "routes" || tour.active;
     return;
   }
-  const action = event.target.closest("[data-action]")?.dataset.action;
+  const action = ((event.target as HTMLElement).closest("[data-action]") as HTMLElement | null)?.dataset.action;
   if (!action) return;
   const actions = {
     "zoom-in": () => zoom(0.78),
@@ -761,7 +761,7 @@ document.addEventListener("click", (event) => {
       document
         .querySelectorAll("[data-view]")
         .forEach((el) =>
-          el.classList.toggle("active", el.dataset.view === "explore"),
+          el.classList.toggle("active", (el as HTMLElement).dataset.view === "explore"),
         );
       if (routeLine) routeLine.visible = tour.active;
     },
@@ -770,8 +770,8 @@ document.addEventListener("click", (event) => {
       activeFilter = "all";
       $("#search").value = "";
       document.querySelectorAll("[data-filter]").forEach((el) => {
-        el.classList.toggle("active", el.dataset.filter === "all");
-        el.setAttribute("aria-pressed", String(el.dataset.filter === "all"));
+        el.classList.toggle("active", (el as HTMLElement).dataset.filter === "all");
+        el.setAttribute("aria-pressed", String((el as HTMLElement).dataset.filter === "all"));
       });
       renderList();
     },
@@ -805,7 +805,7 @@ $("#info-dialog").addEventListener("click", (event) => {
   if (event.target === $("#info-dialog")) $("#info-dialog").close();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.target.matches("input,textarea") || $("#info-dialog").open) return;
+  if ((event.target as Element).matches("input,textarea") || $("#info-dialog").open) return;
   if (event.key === "/") {
     event.preventDefault();
     $(".explorer").classList.add("mobile-open");

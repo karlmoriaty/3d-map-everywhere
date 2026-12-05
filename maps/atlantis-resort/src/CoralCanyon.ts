@@ -158,7 +158,7 @@ function staghorn(simplified = false) {
   for (const [index, [path, radius, tip]] of branches.entries()) {
     if (simplified && (index === 2 || index === 6 || index === 8)) continue;
     parts.push(taperedStem(path, radius, simplified ? 0.008 : tip, simplified ? 4 : 5, simplified ? 2 : 5));
-    if (!simplified) parts.push(new SphereGeometry(tip, 6, 4).translate(...path.at(-1)));
+    if (!simplified) parts.push(new SphereGeometry(tip, 6, 4).translate(...(path as any[]).at(-1)));
   }
   const geometry = joinParts(parts);
   const bark = new Color('#903963'), growth = new Color('#ffb4bd'), tint = new Color();
@@ -345,7 +345,7 @@ function coralFinish(time, isKelp = false) {
   return material;
 }
 
-function instanceCells(root, name, geometry, material, placements, { castShadow = false, simplified, details } = {}) {
+function instanceCells(root, name, geometry, material, placements, { castShadow = false, simplified, details }: any = {}) {
   const cells = new Map();
   for (const placement of placements) {
     const { x, z } = placement;
@@ -421,7 +421,7 @@ export function growCanyon(scene, seabed, time, ocean) {
   const random = randomSequence(318402);
   const range = (min, max) => lerp(min, max, random());
   const pick = (items) => items[Math.floor(random() * items.length)];
-  const fishRoutes = [...new Set(ocean.fish.map(({ path }) => path))].flatMap((path) => path.getSpacedPoints(56));
+  const fishRoutes = [...new Set(ocean.fish.map(({ path }) => path))].flatMap((path) => (path as any).getSpacedPoints(56));
   const swimmersClear = (x, z, radius, top) => !fishRoutes.some((point) =>
     point.y - 0.56 <= top && Math.hypot(x - point.x, z - point.z) < radius + 0.60);
   const rock = [];

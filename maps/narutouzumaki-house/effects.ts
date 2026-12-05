@@ -1,4 +1,4 @@
-const effects = {
+const effects: any = {
     build() {
         const env_canvas = document.createElement('canvas');
         env_canvas.width = 512;

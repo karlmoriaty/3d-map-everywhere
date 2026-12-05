@@ -1,4 +1,6 @@
-const orbit = {
+interface Window { ramen_selfcheck?: (steps?: number) => any; }
+
+const orbit: any = {
     theta: 0.62,
     phi: 0.46,
     distance: 54,
@@ -89,7 +91,7 @@ const orbit = {
         camera.lookAt(this.target);
     },
 };
-const ui = {
+const ui: any = {
     speeds: [0, 0.5, 1, 2],
     last_second: -1,
     toast_timeout: null,
@@ -116,7 +118,7 @@ const ui = {
             document.getElementById('help-button').focus();
         });
         document.getElementById('help').addEventListener('click', event => {
-            if (event.target.id === 'help') document.getElementById('close-help').click();
+            if ((event.target as HTMLElement).id === 'help') document.getElementById('close-help').click();
         });
         window.addEventListener('keydown', event => {
             if (event.code === 'Space' && !event.repeat) {
@@ -183,7 +185,7 @@ const ui = {
         document.getElementById('fps').textContent = Math.round(state.fps) + ' FPS';
     },
 };
-const app = {
+const app: any = {
     last_frame: 0,
     sample_time: 0,
     sample_frames: 0,

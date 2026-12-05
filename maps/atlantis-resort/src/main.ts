@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+
+declare global {
+  interface Window { __qaMoveCamera?: (position: any, target: any, options?: any) => void; }
+}
 import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -22,13 +26,13 @@ import { refineWallVines } from './WallVines';
 import stage5 from './config/stage5.json';
 import './style.css';
 
-const preview = document.querySelector('#preview');
-const canvas = document.querySelector('#viewport');
-const status = document.querySelector('#status');
+const preview = document.querySelector('#preview') as HTMLElement;
+const canvas = document.querySelector('#viewport') as HTMLCanvasElement;
+const status = document.querySelector('#status') as HTMLElement;
 const description = document.querySelector('#view-description');
-const hint = document.querySelector('#interaction-hint');
-const qualitySelect = document.querySelector('#render-quality');
-const buttons = [...document.querySelectorAll('[data-view]')];
+const hint = document.querySelector('#interaction-hint') as HTMLElement;
+const qualitySelect = document.querySelector('#render-quality') as HTMLSelectElement;
+const buttons = [...document.querySelectorAll('[data-view]')] as HTMLElement[];
 const { grading, lighting } = stage5;
 const waterColor = grading.waterColor;
 const staticCaster = 1;
@@ -160,12 +164,12 @@ const directions = new Map([
 const modifiers = new Set(['ShiftLeft', 'ShiftRight', 'Space', 'KeyE']);
 
 function bindInput(cameras) {
-  const keys = new Set();
+  const keys = new Set<string>();
   const input = { x: 0, z: 0, run: false, jump: false, interact: false };
   window.addEventListener('keydown', (event) => {
     const adjustingQuality = event.target === qualitySelect;
-    const editing = !adjustingQuality && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName);
-    if (event.ctrlKey || event.altKey || event.metaKey || event.target?.isContentEditable || editing) return;
+    const editing = !adjustingQuality && ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement)?.tagName);
+    if (event.ctrlKey || event.altKey || event.metaKey || (event.target as HTMLElement)?.isContentEditable || editing) return;
     if (!event.repeat && /^Digit[1-5]$/.test(event.code)) {
       if (adjustingQuality) qualitySelect.blur();
       cameras.setView(buttons[Number(event.code.slice(-1)) - 1].dataset.view);
@@ -189,7 +193,7 @@ function bindInput(cameras) {
       input.x = input.z = 0;
       if (cameras.roaming) {
         for (const key of keys) {
-          const dir = directions.get(key);
+          const dir = directions.get(key) as any;
           if (dir) {
             input.x += dir[0];
             input.z += dir[1];
@@ -357,7 +361,7 @@ async function start() {
   const actorShadow = new THREE.Sphere(new THREE.Vector3(), 2.1);
   const shadowPosition = new THREE.Vector3(Infinity, 0, 0);
   let dynamicShadow = false;
-  function frame(dt, render = true, overrideInput) {
+  function frame(dt, render = true, overrideInput = undefined) {
     time.value += dt;
     const action = overrideInput ?? input.read();
     player.update(dt, action, cameras.yaw);
@@ -410,13 +414,13 @@ async function start() {
   canvas.dataset.bakedSurfaces = String(townBake.patches);
   status.hidden = true;
   if (import.meta.env.DEV) {
-    window.__qaMoveCamera = (position, target, options = {}) => {
+    window.__qaMoveCamera = (position, target, options: any = {}) => {
       const valid = (point) => Array.isArray(point) && point.length === 3 && point.every(Number.isFinite);
       if (!valid(position) || !valid(target)) throw new TypeError('Camera requires two finite [x, y, z] points.');
       inspectSceneCamera(cameras, position, target, options);
       loop.visible = false;
       fogGoal = options.fog ?? (options.height ? grading.fogOverview : grading.fogStreet);
-      scene.fog.density = fogGoal;
+      (scene as any).fog.density = fogGoal;
       frame(0.001);
     };
     const qa = new URLSearchParams(location.search).get('qa');

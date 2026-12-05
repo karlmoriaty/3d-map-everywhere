@@ -1,5 +1,5 @@
 const canvas = document.getElementById('scene');
-const state = {
+const state: any = {
     speed: 1,
     speed_index: 2,
     day_cycle: false,
@@ -26,7 +26,7 @@ scene.background = new THREE.Color(0x141a26);
 scene.fog = new THREE.FogExp2(0x141a26, 0.0075);
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 220);
 const material_cache = new Map();
-const geo = {
+const geo: any = {
     cube: new THREE.BoxGeometry(1, 1, 1),
     cylinders: new Map(),
     records: [],
@@ -48,7 +48,7 @@ const geo = {
         parent.add(group);
         return group;
     },
-    box(parent, x, y, z, sx, sy, sz, color, opts = {}) {
+    box(parent, x, y, z, sx, sy, sz, color, opts: any = {}) {
         const object = new THREE.Object3D();
         object.position.set(x, y, z);
         object.scale.set(sx, sy, sz);
@@ -56,7 +56,7 @@ const geo = {
         object.updateMatrix();
         this.records.push({ parent, matrix: object.matrix.clone(), color, shadow: opts.shadow !== false });
     },
-    mesh_box(parent, x, y, z, sx, sy, sz, color, opts = {}) {
+    mesh_box(parent, x, y, z, sx, sy, sz, color, opts: any = {}) {
         const mesh = new THREE.Mesh(this.cube, this.get_material(color));
         mesh.position.set(x, y, z);
         mesh.scale.set(sx, sy, sz);
@@ -67,7 +67,7 @@ const geo = {
         parent.add(mesh);
         return mesh;
     },
-    cylinder(parent, x, y, z, radius, height, color, segments = 8, opts = {}) {
+    cylinder(parent, x, y, z, radius, height, color, segments = 8, opts: any = {}) {
         if (!this.cylinders.has(segments)) this.cylinders.set(segments, new THREE.CylinderGeometry(1, 1, 1, segments));
         const mesh = new THREE.Mesh(this.cylinders.get(segments), this.get_material(color));
         mesh.position.set(x, y, z);
@@ -90,7 +90,7 @@ const geo = {
         object.updateMatrix();
         this.records.push({ parent, matrix: object.matrix.clone(), color, shadow: true });
     },
-    label(parent, text, x, y, z, width, height, opts = {}) {
+    label(parent, text, x, y, z, width, height, opts: any = {}) {
         const label_canvas = document.createElement('canvas');
         label_canvas.width = Math.max(256, Math.min(1024, Math.round(width / height * 180)));
         label_canvas.height = 180;
@@ -167,14 +167,14 @@ const geo = {
         }
     },
 };
-const rng = {
+const rng: any = {
     seed: 907231,
     next() {
         this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
         return this.seed / 4294967296;
     },
 };
-const lighting = {
+const lighting: any = {
     lamps: [],
     point_lights: [],
     build() {
@@ -232,7 +232,7 @@ const lighting = {
         this.lamps.push(glow);
         return glow;
     },
-    add_point(x, y, z, color, night_power, opts = {}) {
+    add_point(x, y, z, color, night_power, opts: any = {}) {
         const light = new THREE.PointLight(color, 0, opts.range || 16, 2);
         light.position.set(x, y, z);
         light.userData.night_power = night_power;
@@ -275,4 +275,4 @@ const lighting = {
     },
 };
 lighting.build();
-const ctx = { THREE, scene, geo, add_lamp: lighting.add_lamp.bind(lighting), add_point: lighting.add_point.bind(lighting) };
+const ctx: any = { THREE, scene, geo, add_lamp: lighting.add_lamp.bind(lighting), add_point: lighting.add_point.bind(lighting) };

@@ -1,5 +1,5 @@
 let state_night_hint = 1;
-const machines = {
+const machines: any = {
     MOTO_PERIOD: 48,
     DRIVE_START: 14,
     DRIVE_END: 42,
@@ -332,7 +332,7 @@ const machines = {
         this.figure_root.scale.setScalar(scale);
         this.figure_root.updateMatrix();
     },
-    body(def, opts = {}) {
+    body(def, opts: any = {}) {
         const bob = opts.bob || 0;
         const leg_y = opts.legY === undefined ? 0.17 : opts.legY;
         this.set_part(def, 0, -0.09, leg_y, 0.02, opts.legL || 0, 0, 0);
@@ -480,7 +480,7 @@ const machines = {
         this.figure_mesh.instanceMatrix.needsUpdate = true;
     },
 
-    anim_chef(def, t) {
+    anim_chef(def: any, t) {
         const p = ((t % 8) + 8) % 8;
         this.figure_transform(def, def.x, 0.02, def.z, def.yaw);
         const BI = this.prop_index(def, 'board'), BA = this.prop_index(def, 'dough_ball'), BW = this.prop_index(def, 'dough_work');
@@ -531,7 +531,7 @@ const machines = {
         else this.set_part(def, BW, 0, -1, 0, 0, 0, 0, 0.001, 0.001, 0.001);
         // 两碗汤面：装碗、沿台面递出（与煮面篓浇注节奏同步，隔轮交替）
         const is_a_cycle = Math.floor(((t % 16) + 16) % 16 / 8) === 0;
-        for (const [tag, mtag, is_a, rest_x, rest_z] of [['bowl_a', 'mound_a', true, -3.4, 2.1], ['bowl_b', 'mound_b', false, -2.5, 2.2]]) {
+        for (const [tag, mtag, is_a, rest_x, rest_z] of ([['bowl_a', 'mound_a', true, -3.4, 2.1], ['bowl_b', 'mound_b', false, -2.5, 2.2]] as any[])) {
             const idx = this.prop_index(def, tag), midx = this.prop_index(def, mtag);
             const cp = ((t % 8) + 8) % 8;
             const active = is_a === is_a_cycle;
@@ -560,7 +560,7 @@ const machines = {
         });
         const KI = this.prop_index(def, 'knife');
         this.set_part(def, KI, 0.24, 1.26 - chop * 0.06, 0.62, 0, 0, 0.1);
-        for (const [tag, bx, bz, seed] of [['bit1', 0.34, 1.32, 1.3], ['bit2', 0.44, 1.0, 3.1]]) {
+        for (const [tag, bx, bz, seed] of ([['bit1', 0.34, 1.32, 1.3], ['bit2', 0.44, 1.0, 3.1]] as any[])) {
             const idx = this.prop_index(def, tag);
             const jump = Math.max(0, Math.sin(p * Math.PI * 3 + seed)) * 0.09;
             this.set_part(def, idx, bx - def.x + Math.sin(seed + t * 0.35) * 0.05, 1.19 + jump, bz - def.z, 0, seed + t, 0);
@@ -633,7 +633,7 @@ const machines = {
             return;
         }
         // 停业取餐窗口（纯 f(t) 分段，绕开摊位立柱）
-        const pts = [
+        const pts: any[] = [
             [0.5, 2.2, 4.42, 4.32, 'dismount'],
             [2.2, 4.2, 3.0, 2.75, 'walk'],
             [4.2, 5.8, 3.0, 2.75, 'grab'],
@@ -842,4 +842,4 @@ const machines = {
 function ease_step(k) {
     return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
 }
-const env_world = { street: null };
+const env_world: any = { street: null };

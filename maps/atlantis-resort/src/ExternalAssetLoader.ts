@@ -75,19 +75,19 @@ function disposeAsset(root) {
   if (!root) return;
   const geometries = new Set();
   const materials = new Set();
-  const textures = new Set();
+  const textures = new Set<any>();
   root.traverse((object) => {
     if (!object.isMesh) return;
     geometries.add(object.geometry);
     for (const material of [object.material].flat()) {
       materials.add(material);
-      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+      for (const value of Object.values(material) as any[]) if (value?.isTexture) textures.add(value);
     }
     object.skeleton?.dispose();
   });
-  geometries.forEach((geometry) => geometry.dispose());
-  materials.forEach((material) => material.dispose());
-  const images = new Set();
+  geometries.forEach((geometry: any) => geometry.dispose());
+  materials.forEach((material: any) => material.dispose());
+  const images = new Set<any>();
   textures.forEach((texture) => {
     images.add(texture.source?.data);
     texture.dispose();
@@ -154,12 +154,12 @@ export class ExternalAssetLoader {
       let model = file ? await this.load(file, files[file], spec) : null;
       const previous = this.active.get(key);
       try {
-        mount(model, spec);
+        (mount as any)(model, spec);
       } catch {
         model?.frame.removeFromParent();
         disposeAsset(model?.frame);
         model = null;
-        mount(null, spec);
+        (mount as any)(null, spec);
       }
       if (previous) {
         previous.frame.removeFromParent();

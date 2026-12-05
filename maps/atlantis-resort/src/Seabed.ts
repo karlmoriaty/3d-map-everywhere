@@ -57,7 +57,7 @@ function causticTexture() {
   return texture;
 }
 
-function litMaterial(original, strength, pattern, time, { distant = false, panorama, sand = false } = {}) {
+function litMaterial(original, strength, pattern, time, { distant = false, panorama, sand = false }: any = {}) {
   const material = original.clone();
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uCausticPattern = { value: pattern };

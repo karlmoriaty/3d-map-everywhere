@@ -7,7 +7,7 @@ const movingBranch = /^(ANCHOR_|COLLIDER|DOOR_|INTERACT_|SPAWN_)|clock.*(?:hand|
 function paintSignature(material) {
   if (!material.isMeshStandardMaterial || material.isMeshPhysicalMaterial || material.vertexColors
     || material.onBeforeCompile !== Material.prototype.onBeforeCompile || material.emissive.getHex() !== 0
-    || Object.values(material).some((value) => value?.isTexture)) return null;
+    || Object.values(material as any).some((value: any) => value?.isTexture)) return null;
   const { metadata, uuid, name, color, ...shading } = material.toJSON();
   return JSON.stringify(shading);
 }

@@ -1,8 +1,8 @@
-const street = {
+const street: any = {
     build(ctx) {
         const { THREE, scene, geo, add_lamp, add_point } = ctx;
         const group = geo.group(scene);
-        const C = {
+        const C: any = {
             asphalt: 0x43474c, curb: 0x8b8579, paving: 0x9a938a,
             concrete: 0x8f887e, wood: 0x8a6a4a, wood_dark: 0x5d4632,
             wood_red: 0x8a3a2e, post: 0x6b4f38, tin: 0x7a4a3a, tin_dark: 0x5d3a2e,

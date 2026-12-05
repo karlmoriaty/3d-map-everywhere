@@ -1,4 +1,4 @@
-const room = {
+const room: any = {
     knobs: [],
     build() {
         const wood_canvas = document.createElement('canvas');

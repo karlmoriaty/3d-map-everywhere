@@ -8,7 +8,7 @@ export const zones = Object.fromEntries(Object.entries(oldLayout.zones).map(([na
   center: scaledPoint(zone.center), baseRadius: zone.baseRadius * scale, domeRadius: zone.domeRadius * scale,
 }]));
 export const tunnels = oldLayout.tunnels.map((tunnel) => ({ ...tunnel, bow: (tunnel.bow ?? 0) * scale }));
-export const views = Object.fromEntries(Object.entries(oldLayout.views).map(([name, view]) => [name, view.position ? {
-  ...view, position: scaledPoint(view.position), target: scaledPoint(view.target), height: view.height && view.height * scale,
+export const views = Object.fromEntries(Object.entries(oldLayout.views).map(([name, view]) => [name, (view as any).position ? {
+  ...view, position: scaledPoint((view as any).position), target: scaledPoint((view as any).target), height: (view as any).height && (view as any).height * scale,
 } : view]));
 views.overview = { ...views.overview, ...stage5.overview };
