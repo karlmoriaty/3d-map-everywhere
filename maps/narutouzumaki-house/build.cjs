@@ -2,8 +2,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const base_path = __dirname;
-const source_names = ['core.js', 'room.js', 'street.js', 'machines.js', 'effects.js', 'main.js'];
-const app_code = source_names.map(name => fs.readFileSync(path.join(base_path, name), 'utf8')).join('\n');
+// 源码已迁移到 .ts（内容仍是可执行 JS，无类型标注），直接拼接后交给浏览器
+const source_names = ['core.ts', 'room.ts', 'street.ts', 'machines.ts', 'effects.ts', 'main.ts'];
+const app_code = source_names.map((name) => fs.readFileSync(path.join(base_path, name), 'utf8')).join('\n');
 new vm.Script(app_code, { filename: 'sandbox-app.js' });
 const three_code = fs.readFileSync(path.join(base_path, 'three-r160.min.js'), 'utf8');
 const shell = fs.readFileSync(path.join(base_path, 'shell.html'), 'utf8');
