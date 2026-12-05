@@ -84,8 +84,6 @@
 
 ![科隆大教堂全景](maps/colognecathedral-germanylegacy/images/cover.jpg)
 
-![科隆大教堂近景](maps/colognecathedral-germanylegacy/images/detail-view.jpg)
-
 **可以在里面做什么**
 
 - 日间与蓝调夜景切换，建筑投光、彩窗与广场照明一起变
@@ -103,8 +101,6 @@
 
 ![雨港霓虹夜](maps/futuredream-street/images/cover.jpg)
 
-![雨港近景](maps/futuredream-street/images/detail-view.jpg)
-
 **可以在里面做什么**
 
 - `F` 或全屏按钮切到全屏，专心看雨
@@ -121,8 +117,6 @@
 以巴塞罗那圣家堂为原型的程序化建筑。默认是蓝调夜景，可以沿 1882—2026 年的时间线看主要构件一层层长出来，也能切到包含 18 座塔楼的规划全貌。
 
 ![圣家堂](maps/great-miracle/images/cover.jpg)
-
-![圣家堂近景](maps/great-miracle/images/detail-view.jpg)
 
 **可以在里面做什么**
 
@@ -162,8 +156,6 @@
 
 ![重庆 8D 山城雨夜](maps/myhometown-chongqing/images/cover.jpg)
 
-![重庆沙盘近景](maps/myhometown-chongqing/images/detail-view.jpg)
-
 **可以在里面做什么**
 
 - 三档气候切换：晴天、下雨、夜雨
@@ -201,8 +193,6 @@
 基于真实 OpenStreetMap 街巷与建筑轮廓的福州三坊七巷三维导览。白墙瓦顶、窗棂山墙与树木为风格化建模，不是摄影全景，也不是测绘级实景。
 
 ![三坊七巷](maps/ordinary-alley/images/cover.jpg)
-
-![坊巷近景](maps/ordinary-alley/images/detail-view.jpg)
 
 **可以在里面做什么**
 
