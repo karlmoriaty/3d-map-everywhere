@@ -1,4 +1,4 @@
-# 重庆 8D 山城雨夜微缩沙盘 · CHONGQING 8D RAIN BOX
+# 山城重庆 · CHONGQING 8D RAIN BOX
 
 
 > 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
@@ -7,7 +7,7 @@
 
 [在线预览](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [主生成提示（原文）](#主生成提示原文) · [返回项目合集](../README.md)
 
-![重庆 8D 山城雨夜微缩沙盘实际运行画面](../assets/project-thumbnails/chongqing-8d-rain-box.webp)
+![山城重庆实际运行画面](../assets/project-thumbnails/chongqing-8d-rain-box.webp)
 
 ## 生成模型信息
 

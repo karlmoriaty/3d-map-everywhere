@@ -1,4 +1,4 @@
-# Late-Night Ramen Stall · Voxel Diorama
+# 一乐面馆 · Late-Night Ramen Stall (Voxel Diorama)
 
 > Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 

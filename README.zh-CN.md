@@ -14,7 +14,7 @@
 
 ## 🎄 圣诞快乐
 
-**Merry Christmas** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/) ｜ [源码](maps/merry-christmas-miss-ranran/)
+**圣诞快乐** · Merry Christmas ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/) ｜ [源码](maps/merry-christmas-miss-ranran/)
 
 宇宙警备队行星观测站的圣诞夜。舷窗外是发光的蓝色地球，舱里有一棵挂满彩球的圣诞树、六个能拆的礼盒，还有一台一直放着圣诞黑胶的唱机。
 
@@ -38,7 +38,7 @@
 
 ## 🏙 山城重庆
 
-**Chongqing 8D Rain Box** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [源码](maps/myhometown-chongqing/)
+**山城重庆** · Chongqing 8D Rain Box ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [源码](maps/myhometown-chongqing/)
 
 1:150 的重庆山城立体剖面。地下是穿山地铁和 1969 年的防空洞老火锅，地面是青石梯坎、吊脚楼与黄色出租车，空中是李子坝单轨穿楼和长江索道。
 
@@ -55,7 +55,7 @@
 
 ## 🍥 一乐面馆
 
-**Naruto Uzumaki House** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/) ｜ [源码](maps/narutouzumaki-house/)
+**一乐面馆** · Naruto Uzumaki House ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/) ｜ [源码](maps/narutouzumaki-house/)
 
 摆在旧木推车台面上的体素微缩拉面摊：外卖摩托循环取餐、煮面篓起落、师傅抻面、灯笼挂在竹竿吊臂上，食客与流浪猫往来。模型、纹理、粒子全部由代码生成。
 
@@ -76,7 +76,7 @@
 
 ## 🌸 樱花街角
 
-**Kyoto Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [源码](maps/kyoto-street/)
+**樱花街角** · Kyoto Street ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [源码](maps/kyoto-street/)
 
 日式街角微缩沙盘：樱花树下的电车轨道、亮着暖光的便利店、整齐的货架与街灯。画面里没有文字标注、水印或进度条，只有场景本身。
 
@@ -97,7 +97,7 @@
 
 ## 🕍 科隆教堂
 
-**Cologne Cathedral** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [源码](maps/colognecathedral-germanylegacy/)
+**科隆教堂** · Cologne Cathedral ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [源码](maps/colognecathedral-germanylegacy/)
 
 按真实尺寸（1 单位 = 1 米）建模的科隆大教堂，157.3 米双塔、飞扶壁与石构细节都在。周围是大教堂广场台地、莱茵河水景和霍亨索伦桥。
 
@@ -114,7 +114,7 @@
 
 ## ⛪ 奇迹再现
 
-**Great Miracle** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [源码](maps/great-miracle/)
+**奇迹再现** · Great Miracle ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [源码](maps/great-miracle/)
 
 以巴塞罗那圣家堂为原型的程序化建筑。默认是蓝调夜景，可以沿 1882—2026 年的时间线看主要构件一层层长出来，也能切到包含 18 座塔楼的规划全貌。
 
@@ -131,7 +131,7 @@
 
 ## 🍜 木叶祭典
 
-**Konoha Night Festival** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) ｜ [源码](maps/konoha-night-festival/)
+**木叶祭典** · Konoha Night Festival ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) ｜ [源码](maps/konoha-night-festival/)
 
 入夜后的忍者村。火影岩在村子上空俯瞰，主街挂满红灯笼，一乐拉面的暖光从门帘里透出来，樱花树下的秋千还在轻轻晃。
 
@@ -152,11 +152,11 @@
 
 ## 🌃 赛博朋克
 
-**Future Dream Street** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [源码](maps/futuredream-street/)
+**赛博朋克** · Future Dream Street ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [源码](maps/futuredream-street/)
 
 原生 WebGL 2 画的赛博雨夜街区：霓虹招牌、斜雨、薄雾、湿路面与玻璃倒影。几何、贴图和字形都在单个 HTML 里程序化生成，断网也能打开。
 
-![雨港霓虹夜](maps/futuredream-street/images/cover.jpg)
+![赛博朋克霓虹夜](maps/futuredream-street/images/cover.jpg)
 
 **可以在里面做什么**
 
@@ -169,7 +169,7 @@
 
 ## 🫧 海底世界
 
-**Atlantis Resort** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [源码](maps/atlantis-resort/)
+**海底世界** · Atlantis Resort ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [源码](maps/atlantis-resort/)
 
 三座玻璃穹顶浮在海底的彩色小镇，穹顶之间由金色拱廊连通。钟楼、暖黄吊灯、窗台上的花盆，水母从头顶缓缓漂过，鲸鱼在远处掠过礁石。
 
@@ -190,7 +190,7 @@
 
 ## 🏮 三坊七巷 · 坊巷漫游
 
-**Ordinary Alley** ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [源码](maps/ordinary-alley/)
+**三坊七巷** · Ordinary Alley ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [源码](maps/ordinary-alley/)
 
 基于真实 OpenStreetMap 街巷与建筑轮廓的福州三坊七巷三维导览。白墙瓦顶、窗棂山墙与树木为风格化建模，不是摄影全景，也不是测绘级实景。
 

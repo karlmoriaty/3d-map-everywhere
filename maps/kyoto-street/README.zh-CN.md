@@ -1,4 +1,4 @@
-# 樱花街角 · 电车与便利店（微缩三维沙盘）
+# 樱花街角 · Kyoto Street（微缩三维沙盘）
 
 
 > 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)

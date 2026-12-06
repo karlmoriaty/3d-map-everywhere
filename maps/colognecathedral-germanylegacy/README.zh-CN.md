@@ -1,4 +1,4 @@
-# 科隆大教堂 · Kölner Dom 3D 建筑艺术展示
+# 科隆教堂 · Cologne Cathedral (Kölner Dom)
 
 
 > 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)

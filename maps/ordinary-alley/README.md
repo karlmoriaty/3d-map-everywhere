@@ -1,4 +1,4 @@
-# Ordinary Alley · A Walk Through the Lanes
+# 三坊七巷 · Ordinary Alley — A Walk Through the Lanes
 
 > Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 

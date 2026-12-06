@@ -1,4 +1,4 @@
-# CHONGQING 8D RAIN BOX
+# 山城重庆 · CHONGQING 8D RAIN BOX
 
 > Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
@@ -105,7 +105,7 @@ Work exclusively inside the current working directory. Initialize a clean Vite +
 ---
 
 ## 2. Interactive Controls, Three Climates & Explode CAD View
-- **Top-left minimal museum header**: `CHONGQING 8D RAIN BOX · 1:150 ARCHITECTURAL DIORAMA` / `重庆 8D 山城雨夜沙盘` + live 3-tier status line (`+16m 单轨穿楼`, `0m 梯坎老街`, `-10m 穿山地铁`).
+- **Top-left minimal museum header**: `CHONGQING 8D RAIN BOX · 1:150 ARCHITECTURAL DIORAMA` / `山城重庆` + live 3-tier status line (`+16m 单轨穿楼`, `0m 梯坎老街`, `-10m 穿山地铁`).
 - **Top-right pills**: 3 Climates (`Key 3` / clickable):
   1. `巴山夜雨` (Rainy Neon Night — default)
   2. `江城晴午` (Warm Golden-Hour Mountain Sunlight — celadon-to-apricot sky & sunlit highlights)

@@ -1,4 +1,4 @@
-# Merry Christmas
+# 圣诞快乐 · Merry Christmas
 
 A **real-time, interactive 3D Christmas room** built with **Three.js + SparkJS (3D Gaussian splatting) + Web Audio API**. It renders at 60 FPS in the browser and supports 360° first-person roaming, click-to-open gift boxes with Gaussian particle bursts, and more.
 

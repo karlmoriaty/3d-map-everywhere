@@ -12,9 +12,9 @@ Ten walkable scenes that run directly in the browser. Click a link and you're in
 
 ---
 
-## 🎄 Merry Christmas
+## 🎄 圣诞快乐 · Merry Christmas
 
-**Merry Christmas** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/) ｜ [Source](maps/merry-christmas-miss-ranran/)
+**圣诞快乐** · Merry Christmas ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/) ｜ [Source](maps/merry-christmas-miss-ranran/)
 
 Christmas Eve aboard a planetary observation station. Outside the porthole, a glowing blue Earth; inside, a tree hung with ornaments, six gift boxes you can open, and a record player that never stops spinning Christmas vinyl.
 
@@ -36,9 +36,9 @@ Christmas Eve aboard a planetary observation station. Outside the porthole, a gl
 
 ---
 
-## 🏙 Chongqing 8D Rain Box
+## 🏙 山城重庆 · Chongqing 8D Rain Box
 
-**Chongqing 8D Rain Box** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [Source](maps/myhometown-chongqing/)
+**山城重庆** · Chongqing 8D Rain Box ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [Source](maps/myhometown-chongqing/)
 
 A 1:150 cutaway of Chongqing's mountain city. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: stone steps, stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car.
 
@@ -53,9 +53,9 @@ A 1:150 cutaway of Chongqing's mountain city. Below ground: a subway boring thro
 
 ---
 
-## 🍥 Naruto Uzumaki House
+## 🍥 一乐面馆 · Naruto Uzumaki House
 
-**Naruto Uzumaki House** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/) ｜ [Source](maps/narutouzumaki-house/)
+**一乐面馆** · Naruto Uzumaki House ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/) ｜ [Source](maps/narutouzumaki-house/)
 
 A voxel ramen stall on an old wooden cart: a delivery scooter loops in for pickup, the noodle basket rises and falls, the chef pulls dough, lanterns hang from bamboo arms, and customers and stray cats drift past. Every model, texture, and particle is generated in code.
 
@@ -74,9 +74,9 @@ A voxel ramen stall on an old wooden cart: a delivery scooter loops in for picku
 
 ---
 
-## 🌸 Kyoto Street
+## 🌸 樱花街角 · Kyoto Street
 
-**Kyoto Street** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [Source](maps/kyoto-street/)
+**樱花街角** · Kyoto Street ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) ｜ [Source](maps/kyoto-street/)
 
 A miniature Japanese street corner: tram tracks under cherry trees, a convenience store glowing warm, orderly shelves and street lamps. No labels, watermarks, or progress bars in frame — only the scene.
 
@@ -95,9 +95,9 @@ A miniature Japanese street corner: tram tracks under cherry trees, a convenienc
 
 ---
 
-## 🕍 Cologne Cathedral
+## 🕍 科隆教堂 · Cologne Cathedral
 
-**Cologne Cathedral** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [Source](maps/colognecathedral-germanylegacy/)
+**科隆教堂** · Cologne Cathedral ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/) ｜ [Source](maps/colognecathedral-germanylegacy/)
 
 Cologne Cathedral modelled at true scale (1 unit = 1 metre), complete with the 157.3-metre twin spires, flying buttresses, and stone detail. Around it: the cathedral plaza terrace, the Rhine waterfront, and the Hohenzollern Bridge.
 
@@ -112,9 +112,9 @@ Cologne Cathedral modelled at true scale (1 unit = 1 metre), complete with the 1
 
 ---
 
-## ⛪ Great Miracle
+## ⛪ 奇迹再现 · Great Miracle
 
-**Great Miracle** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [Source](maps/great-miracle/)
+**奇迹再现** · Great Miracle ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/) ｜ [Source](maps/great-miracle/)
 
 A procedural building based on the Sagrada Família in Barcelona. It opens in blue-hour night; you can watch the main elements grow year by year along an 1882–2026 timeline, or switch to the full plan with all 18 towers.
 
@@ -129,9 +129,9 @@ A procedural building based on the Sagrada Família in Barcelona. It opens in bl
 
 ---
 
-## 🍜 Konoha Night Festival
+## 🍜 木叶祭典 · Konoha Night Festival
 
-**Konoha Night Festival** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) ｜ [Source](maps/konoha-night-festival/)
+**木叶祭典** · Konoha Night Festival ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) ｜ [Source](maps/konoha-night-festival/)
 
 The ninja village after dark. The Hokage Rock watches over the rooftops, red lanterns line the main street, warm light spills through the Ichiraku noren, and a swing under the cherry tree still sways.
 
@@ -150,9 +150,9 @@ The ninja village after dark. The Hokage Rock watches over the rooftops, red lan
 
 ---
 
-## 🌃 Future Dream Street
+## 🌃 赛博朋克 · Future Dream Street
 
-**Future Dream Street** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [Source](maps/futuredream-street/)
+**赛博朋克** · Future Dream Street ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/) ｜ [Source](maps/futuredream-street/)
 
 A cyberpunk rain-soaked block drawn in raw WebGL 2: neon signs, slanting rain, thin fog, wet asphalt, and glass reflections. Geometry, textures, and glyphs are all generated procedurally inside a single HTML file — it opens offline.
 
@@ -167,9 +167,9 @@ A cyberpunk rain-soaked block drawn in raw WebGL 2: neon signs, slanting rain, t
 
 ---
 
-## 🫧 Atlantis Resort
+## 🫧 海底世界 · Atlantis Resort
 
-**Atlantis Resort** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [Source](maps/atlantis-resort/)
+**海底世界** · Atlantis Resort ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [Source](maps/atlantis-resort/)
 
 A colourful town of three glass domes resting on the seabed, linked by golden arcades. Clock tower, warm pendant lamps, flower pots on windowsills; jellyfish drift overhead while whales glide past the reef in the distance.
 
@@ -188,9 +188,9 @@ A colourful town of three glass domes resting on the seabed, linked by golden ar
 
 ---
 
-## 🏮 Ordinary Alley
+## 🏮 三坊七巷 · Ordinary Alley
 
-**Ordinary Alley** ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [Source](maps/ordinary-alley/)
+**三坊七巷** · Ordinary Alley ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [Source](maps/ordinary-alley/)
 
 A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenStreetMap street and building footprints. White walls, tiled roofs, latticed gables, and trees are stylised models — not photographic panoramas, and not survey-grade reconstruction.
 

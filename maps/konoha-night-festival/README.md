@@ -1,4 +1,4 @@
-# Konoha Village · Deep Blue Summer Night Festival
+# 木叶祭典 · Konoha Village, Deep Blue Summer Night Festival
 
 A playable fan map themed on the Hidden Leaf Village from *Naruto*.
 

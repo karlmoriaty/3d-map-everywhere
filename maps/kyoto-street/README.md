@@ -1,4 +1,4 @@
-# Kyoto Street · Tram and Convenience Store (Miniature Diorama)
+# 樱花街角 · Kyoto Street — Tram and Convenience Store (Miniature Diorama)
 
 > Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 

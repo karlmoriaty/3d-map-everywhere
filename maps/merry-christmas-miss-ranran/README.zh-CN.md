@@ -1,4 +1,4 @@
-# 圣诞快乐（Merry Christmas）
+# 圣诞快乐 · Merry Christmas
 
 一个 **实时 3D 可交互圣诞主题房间**，基于 **Three.js + SparkJS（3D 高斯泼溅） + Web Audio API** 构建，浏览器内 60 FPS 实时渲染，支持 360° 第一人称漫游、点击拆礼盒高斯粒子爆炸等操作。
 ---

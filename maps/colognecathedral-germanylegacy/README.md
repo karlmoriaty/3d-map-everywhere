@@ -1,4 +1,4 @@
-# Cologne Cathedral · Kölner Dom — 3D Architectural Showcase
+# 科隆教堂 · Cologne Cathedral (Kölner Dom) — 3D Architectural Showcase
 
 > Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 

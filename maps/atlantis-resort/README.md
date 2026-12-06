@@ -1,4 +1,4 @@
-# Atlantis Resort
+# 海底世界 · Atlantis Resort
 
 Wander the Atlantis Resort beneath glass domes. This undersea holiday town has coral, whales, schools of fish, an ice-cream parlour, a shell post office, and a bubble motorcycle.
 
