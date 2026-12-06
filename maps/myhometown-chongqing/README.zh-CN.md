@@ -5,9 +5,9 @@
 
 1:150 博物馆级重庆 8D 山城立体剖面微缩沙盘：从地下穿山地铁与 1969 人防防空洞老火锅，到地面青石板梯坎、巴渝吊脚楼与黄色出租车，再到空中李子坝单轨穿楼与长江索道，支持三档气候、三层剖面拆解与程序化原声。
 
-[在线预览](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [主生成提示（原文）](#主生成提示原文) · [返回项目合集](../README.md)
+[在线预览](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [主生成提示（原文）](#主生成提示原文) · [返回项目合集](../../README.md)
 
-![山城重庆实际运行画面](../assets/project-thumbnails/chongqing-8d-rain-box.webp)
+![山城重庆实际运行画面](./images/cover.jpg)
 
 ## 生成模型信息
 

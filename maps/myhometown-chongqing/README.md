@@ -4,9 +4,9 @@
 
 A museum-grade 1:150 cutaway diorama of Chongqing's 8D mountain city: below ground, a subway boring through the mountain and a 1969 air-raid-shelter hotpot cave; at street level, bluestone steps, Bayu stilt houses, and yellow taxis; overhead, the Liziba monorail running through a building and the Yangtze cableway. Three climates, a three-tier exploded view, and a procedural soundscape.
 
-[Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [Original prompt](#original-prompt) · [Back to the portfolio](../README.md)
+[Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [Original prompt](#original-prompt) · [Back to the portfolio](../../README.md)
 
-![The diorama running](../assets/project-thumbnails/chongqing-8d-rain-box.webp)
+![The diorama running](./images/cover.jpg)
 
 ## Generation notes
 

@@ -22,7 +22,7 @@ Double-click `index.html` to open it offline, in any modern browser that support
 - Animation runs at up to 60 fps; pausing and background states stop continuous animation scheduling, the render pixel budget is capped, and a failed allocation retries at a lower resolution.
 - Verified in an isolated offline Chrome process across widescreen, high-DPI narrow screens, pause, reduced-motion mode, zoom while paused, and PNG export; no script or WebGL errors, and the standalone page made no external resource requests. Performance on other devices still depends on GPU and browser.
 
-This directory contains only `index.html` and this document; the source HTML is byte-identical to the delivered standalone file. The portfolio's publish script adds a unified source entry, sharing, and visit-statistics layer to the `_site` copy — see [repository maintenance notes](../docs/maintaining.md#预览页统一-github-入口与自动发布).
+This directory contains only `index.html` and this document; the source HTML is byte-identical to the delivered standalone file. The portfolio's publish script adds a unified source entry, sharing, and visit-statistics layer to the `_site` copy — see [repository maintenance notes](https://github.com/karlmoriaty/3d-map-everywhere).
 
 ## Original prompt (Chinese)
 
