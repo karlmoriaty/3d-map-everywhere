@@ -66,6 +66,10 @@ export function makeDeckReflection(parent, mobile) {
   deck.material.transparent = true;
   deck.material.blending = T.AdditiveBlending;
   deck.material.depthWrite = false;
+  // Reflector 在构造函数里建了虚拟相机，但有的打包器版本会把那次赋值当成死代码删掉
+  // （副作用分析不认 `this.camera = new PerspectiveCamera()`），运行时就变成 undefined。
+  // 这里兜底补一个，避免 deck.camera.layers 抛 TypeError 让整页启动失败。
+  if (!deck.camera) deck.camera = new T.PerspectiveCamera();
   deck.camera.layers.set(1);
   parent.add(deck);
   return deck;
