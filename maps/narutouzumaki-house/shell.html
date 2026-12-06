@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
     <meta name="color-scheme" content="dark">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; base-uri 'none'">
-    <title>深夜拉面摊 · 体素微缩沙盘</title>
+    <title>一乐面馆 · 体素微缩沙盘</title>
     <style>
         :root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#f0e9dd;background:#171214;font-synthesis:none}
         *{box-sizing:border-box}body{margin:0;overflow:hidden}canvas#scene{display:block;width:100vw;height:100vh;touch-action:none;outline:none}
@@ -27,7 +27,7 @@
     <canvas id="scene" aria-label="可拖拽环视的体素深夜拉面摊沙盘，点击桌面旋钮改变模拟参数" tabindex="0"></canvas>
     <div id="overlay">
         <header>
-            <div><div class="eyebrow">微缩世界研究所 / 作品 002</div><h1>深夜拉面摊</h1><div class="sub">一盏灯，一口锅，巷口的热气到天亮。</div></div>
+            <div><div class="eyebrow">微缩世界研究所 / 作品 002</div><h1>一乐面馆</h1><div class="sub">一盏灯，一口锅，巷口的热气到天亮。</div></div>
             <div class="status"><div class="live"><span class="dot"></span><span id="live-status">摊位营业中</span></div><div class="time"><span id="clock">23:30</span><small id="phase">晴朗 · 夜晚灯火</small></div><button class="top-action" id="help-button" aria-label="操作说明">?</button><button class="top-action" id="home-button" aria-label="重置视角">⌖</button></div>
         </header>
         <aside class="left-note"><div class="num">01 / 巷口食摊</div><h2>抻面下锅<br>灯影与人声</h2><p>汤锅 · 暖帘 · 灯笼串<br>每一碗，都冒着热气。</p></aside>
@@ -36,7 +36,7 @@
         <div id="toast" role="status"></div>
         <footer><div class="legend"><span><kbd>拖拽</kbd>环视</span><span><kbd>滚轮</kbd>缩放</span><button class="weather-button" id="rain-button"><span style="display:inline">☂</span> 空格 · 模拟夜雨</button></div><div class="metrics"><strong id="fps">— FPS</strong> <span id="quality">自适应画质</span><br>体素构造 / WebGL / Three.js r160 / 完全离线</div></footer>
     </div>
-    <div id="loader"><div class="loader-mark"></div><div class="loader-title">深夜拉面摊</div><div class="loader-sub" id="loader-status">正在点亮一盏深夜的灯</div></div>
+    <div id="loader"><div class="loader-mark"></div><div class="loader-title">一乐面馆</div><div class="loader-sub" id="loader-status">正在点亮一盏深夜的灯</div></div>
     <div id="help" role="dialog" aria-modal="true" aria-labelledby="help-title"><div class="help-card"><h2 id="help-title">巷口的那盏灯</h2><p><strong>拖拽</strong> 环视沙盘，<strong>滚轮 / 双指</strong> 缩放。闲置片刻后相机将缓缓环绕，右上角 <strong>⌖</strong> 返回初始视角。</p><p>点击推车台面前的三个<strong>实体控制旋钮</strong>，或下方对应按钮：调节摊位运转速度与甩面节奏、开关昼夜循环、切换汤锅蒸汽强度。</p><p><strong>空格</strong> 切换模拟夜雨。雨丝斜落，地面湿滑反光，水洼泛起涟漪，摊位灯火愈加明亮。再按一次，雨夜放晴。</p><p class="fine">所有模型、纹理与粒子均由代码生成，固定种子每次打开完全一致。Three.js r160 已内嵌，无需网络。外卖摩托沿固定路线穿行后巷并在街口掉头，竹竿吊运灯笼在独立高度与扇区作业；全部运动物体经过全时段碰撞自查。帧率由硬件决定，画质将自动调节。</p><button id="close-help">继续观察</button></div></div>
     <script>/*THREE_LIBRARY*/</script>
     <script>
