@@ -24,7 +24,7 @@ The tables below list map-specific controls only.
 | `F` | Lock crosshair and enter free-roam FPS (`Esc` to exit) |
 | `WASD` | Roam; hold `Shift` to accelerate |
 
-## Chongqing 8D Rain Box
+## Chongqing My Hometown
 
 | Key | Action |
 | :--- | :--- |

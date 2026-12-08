@@ -777,7 +777,7 @@ function createBrassPlaqueTexture() {
 
   ctx.font = '600 22px "SF Mono", "Consolas", monospace';
   ctx.fillStyle = '#34230e';
-  ctx.fillText('CHONGQING 8D RAIN BOX  ·  1:150 ARCHITECTURAL CUTAWAY DIORAMA', 512, 132);
+  ctx.fillText('CHONGQING MY HOMETOWN  ·  1:150 ARCHITECTURAL CUTAWAY DIORAMA', 512, 132);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

@@ -16,7 +16,7 @@ The root script `scripts/build.mjs` collects ten independent projects into one s
 | Map | Build dependencies |
 | :--- | :--- |
 | Kyoto Street | three, vite |
-| Chongqing 8D Rain Box | three, typescript, vite, vite-plugin-singlefile |
+| Chongqing My Hometown | three, typescript, vite, vite-plugin-singlefile |
 | Naruto Uzumaki House | none — Node built-ins |
 | Merry Christmas | three, spark, gltf-transform, meshoptimizer, sharp, playwright-core, vite |
 | Atlantis Resort | three, three-mesh-bvh, vite |

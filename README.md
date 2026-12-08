@@ -2,7 +2,7 @@
 
 Ten walkable scenes that run directly in the browser. Click a link and you're inside — no downloads, no installs.
 
-**[🎄 Merry Christmas](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)　·　[🏙 Chongqing 8D Rain Box](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/)　·　[🍥 Naruto Uzumaki House](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/)**
+**[🎄 Merry Christmas](https://karlmoriaty.github.io/3d-map-everywhere/play/merry-christmas-miss-ranran/)　·　[🏙 Chongqing My Hometown](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/)　·　[🍥 Naruto Uzumaki House](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/)**
 
 **[🌸 Kyoto Street](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/)　·　[🕍 Cologne Cathedral](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/)　·　[⛪ Great Miracle](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/)**
 
@@ -36,9 +36,9 @@ Christmas Eve aboard a planetary observation station. Outside the porthole, a gl
 
 ---
 
-## 🏙 山城重庆 · Chongqing 8D Rain Box
+## 🏙 山城重庆 · Chongqing My Hometown
 
-**山城重庆** · Chongqing 8D Rain Box ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [Source](maps/myhometown-chongqing/)
+**山城重庆** · Chongqing My Hometown ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [Source](maps/myhometown-chongqing/)
 
 A 1:150 cutaway of Chongqing's mountain city. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: stone steps, stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car.
 
@@ -217,7 +217,7 @@ A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenSt
 | Future Dream Street | Raw WebGL 2 | Procedural geometry, textures, and glyphs; single-file, offline |
 | Great Miracle | Three.js | 1882–2026 timeline growth animation |
 | Kyoto Street | Three.js | Modular assets loaded on demand, five lighting states |
-| Chongqing 8D Rain Box | Three.js | 1:150 cutaway section, three weather states, procedural ambience |
+| Chongqing My Hometown | Three.js | 1:150 cutaway section, three weather states, procedural ambience |
 | Naruto Uzumaki House | Three.js r160 (embedded) | Voxel modelling; models, textures, and particles all generated in code |
 | Ordinary Alley | Three.js | OpenStreetMap-driven, with real photographs and attribution |
 

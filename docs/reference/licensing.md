@@ -38,7 +38,7 @@ Photographs are only resized and JPEG-compressed, and are **not** covered by the
 
 ## Procedurally generated parts
 
-Neon After Hours, Chongqing 8D Rain Box, Kyoto Street, Naruto Uzumaki House, and Merry Christmas generate their geometry, textures, shaders, and audio in code with no external asset files.
+Neon After Hours, Chongqing My Hometown, Kyoto Street, Naruto Uzumaki House, and Merry Christmas generate their geometry, textures, shaders, and audio in code with no external asset files.
 
 ## Boundaries
 

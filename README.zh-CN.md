@@ -38,7 +38,7 @@
 
 ## 🏙 山城重庆
 
-**山城重庆** · Chongqing 8D Rain Box ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [源码](maps/myhometown-chongqing/)
+**山城重庆** · Chongqing My Hometown ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [源码](maps/myhometown-chongqing/)
 
 1:150 的重庆山城立体剖面。地下是穿山地铁和 1969 年的防空洞老火锅，地面是青石梯坎、吊脚楼与黄色出租车，空中是李子坝单轨穿楼和长江索道。
 

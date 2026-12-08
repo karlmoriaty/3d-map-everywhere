@@ -23,7 +23,7 @@ Kyoto Street's measured figures: about 7.2–7.5 s over the public network, 6.15
 
 ## Do they work on mobile?
 
-Most support one-finger rotate and two-finger zoom. Kyoto Street, Great Miracle, Chongqing 8D Rain Box, and Ordinary Alley explicitly support touch. Merry Christmas and Neon After Hours are desktop-oriented.
+Most support one-finger rotate and two-finger zoom. Kyoto Street, Great Miracle, Chongqing My Hometown, and Ordinary Alley explicitly support touch. Merry Christmas and Neon After Hours are desktop-oriented.
 
 ## Why does one map use different fonts?
 
