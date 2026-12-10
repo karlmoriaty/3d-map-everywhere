@@ -195,6 +195,13 @@ export function buildTierStreet(
   const apartmentPlantMat = new THREE.MeshStandardMaterial({ color: 0x3b7a3c, roughness: 0.76 });
   const apartmentLaundry = [0xd64a42, 0x4688c2, 0xe8d068, 0xe6e2da];
 
+  const tiledRoofDeps = {
+    tileMat: roofTileMat,
+    timberMat,
+    snowMat: snowBlanketMat,
+    snowCaps,
+  };
+
   const apartmentShared = {
     wallMat: apartmentWallMat,
     concreteMat: apartmentConcreteMat,
@@ -238,6 +245,7 @@ export function buildTierStreet(
       depth: 3.9,
       floors: 5,
       floorHeight: 1.68,
+      tiledRoof: tiledRoofDeps,
       faces: ['front', 'back', 'left', 'right'],
       cageDensity: 0.8,
       acDensity: 0.3,
@@ -256,6 +264,7 @@ export function buildTierStreet(
       depth: 3.0,
       floors: 4,
       floorHeight: 1.62,
+      tiledRoof: tiledRoofDeps,
       faces: ['front', 'back', 'left', 'right'],
       cageDensity: 0.9,
       acDensity: 0.4,
@@ -316,6 +325,7 @@ export function buildTierStreet(
       depth: 3.4,
       floors: 2,
       floorHeight: 1.6,
+      tiledRoof: tiledRoofDeps,
       faces: ['front', 'left'],
       cageDensity: 0.85,
       acDensity: 0.3,
@@ -2095,6 +2105,19 @@ export interface ApartmentBlockOptions {
   acDensity?: number;
   /** Add parapet, stair penthouse and water tanks on the roof. */
   rooftop?: boolean;
+  /**
+   * Swap the flat parapet roof for a pitched 小青瓦 roof. Old Chongqing housing
+   * along the lanes is tiled; the newer slabs are flat. Mixing the two is what
+   * gives the skyline a period-accurate silhouette instead of a row of boxes.
+   */
+  tiledRoof?: {
+    tileMat: THREE.Material;
+    timberMat: THREE.Material;
+    snowMat: THREE.Material;
+    snowCaps: THREE.Object3D[];
+    /** Ridge height above the eave. Defaults to 0.34 × depth. */
+    ridgeHeight?: number;
+  };
   /** Deterministic per-block seed so layouts stay stable between builds. */
   seed?: number;
 }
@@ -2230,6 +2253,33 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
 
   if (rooftop) {
     const roofY = baseY + bodyH;
+
+    if (opts.tiledRoof) {
+      const { tileMat, timberMat, snowMat, snowCaps } = opts.tiledRoof;
+      // Thin eave slab so the tiled roof does not appear to float on the mass
+      const eaveSlab = new THREE.Mesh(
+        new THREE.BoxGeometry(width + 0.28, 0.16, depth + 0.28),
+        concreteMat
+      );
+      eaveSlab.position.set(x, roofY + 0.08, z);
+      g.add(eaveSlab);
+
+      const roof = buildChineseTiledRoof({
+        width: width + 0.36,
+        depth: depth + 0.36,
+        ridgeHeight: opts.tiledRoof.ridgeHeight ?? depth * 0.34,
+        tileMat,
+        timberMat,
+        snowMat,
+        snowCaps,
+        addDougong: false,
+        addUnderEaveGlow: false,
+      });
+      roof.position.set(x, roofY + 0.16, z);
+      g.add(roof);
+
+      return g;
+    }
 
     // Parapet
     const paraTh = 0.2;

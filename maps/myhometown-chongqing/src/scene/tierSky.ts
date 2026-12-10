@@ -263,7 +263,10 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
   const rearWinXs = [4.2, 6.6, 9.0];
   for (const fy of rearWinYs) {
     for (const wx of rearWinXs) {
-      const dim = (Math.round(fy) + Math.round(wx * 10)) % 3 === 0;
+      // Half the rear windows are lit: from the hillside the block should read as
+      // occupied, not as a black slab. Dim ones keep the wall from looking like
+      // a light box.
+      const dim = (Math.round(fy) + Math.round(wx * 10)) % 2 === 0;
       const mat = winMaterials[dim ? 3 : (Math.round(fy + wx) % 2)];
       const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.18), mat);
       win.rotation.y = Math.PI;
@@ -303,6 +306,12 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
       towerGroup.add(clamp);
     }
   }
+
+  // Rear ambient bounce: the hillside behind the tower reflects the streets'
+  // warm light back onto the wall. One low-intensity light, no shadows.
+  const rearBounce = new THREE.PointLight(0xffb266, 3.2, 18, 2);
+  rearBounce.position.set(6.2, 12.0, -10.4);
+  towerGroup.add(rearBounce);
 
   // ---- ROOFTOP ARCHITECTURE: Parapet, Stair Penthouse, Water Tanks, Solar Heater & Neon Signs ----
   const roofY = 19.8;
