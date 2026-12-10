@@ -928,12 +928,21 @@ export function buildTierStreet(
     emissiveIntensity: 0.68,
     roughness: 0.35,
   });
+  // The old flat dark-frame + plane read as a sticker on the plaster. These are
+  // the most exposed windows in the hero framing, so they get real timber
+  // reveals: a sunken pane with a carved mullion, which casts the horizontal
+  // shadow that sells the wall as solid.
   for (const wx of [-9.4, -7.2, -5.0, -2.9]) {
-    const winFrame = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.56, 0.14), darkLacquerMat);
-    winFrame.position.set(wx, 5.95, 0.72);
-    const winPane = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 1.36), warmWinMat);
-    winPane.position.set(wx, 5.95, 0.8);
-    diaoGroup.add(winFrame, winPane);
+    const win = buildRecessedWindow(1.3, 1.42, 0.13, warmWinMat, darkLacquerMat);
+    win.position.set(wx, 5.95, 0.72);
+    diaoGroup.add(win);
+
+    // Carved lattice bars across the upper third (木格花窗)
+    for (const ly of [0.42, 0.16]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.035, 0.05), darkLacquerMat);
+      bar.position.set(wx, 5.95 + ly, 0.7);
+      diaoGroup.add(bar);
+    }
   }
 
   // Level 3 stepped attic pavilion (x in [-10.0, -3.2], y = 7.4 to 9.7)
@@ -941,11 +950,9 @@ export function buildTierStreet(
   lv3Core.position.set(-6.6, 8.55, -2.2);
   diaoGroup.add(lv3Core);
   for (const wx of [-8.8, -6.6, -4.4]) {
-    const winFrame = new THREE.Mesh(new THREE.BoxGeometry(1.28, 1.24, 0.14), darkLacquerMat);
-    winFrame.position.set(wx, 8.55, -0.14);
-    const winPane = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.04), warmWinMat);
-    winPane.position.set(wx, 8.55, -0.06);
-    diaoGroup.add(winFrame, winPane);
+    const win = buildRecessedWindow(1.12, 1.1, 0.11, warmWinMat, darkLacquerMat);
+    win.position.set(wx, 8.55, -0.13);
+    diaoGroup.add(win);
   }
 
   // Build authentic pitched roofs with 3D INSTANCED 小青瓦 TILES + Upturned Curved Eaves (飞檐翘角) + 斗拱 brackets!
