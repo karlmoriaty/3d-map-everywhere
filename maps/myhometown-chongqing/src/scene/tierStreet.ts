@@ -13,6 +13,7 @@ import {
   createHotpotTableSet,
   createMiniaturePerson,
   createRisingSteamSystem,
+  buildRecessedWindow,
 } from './tierSubway';
 import { buildSecurityWindowCage } from './tierSky';
 
@@ -170,6 +171,13 @@ export function buildTierStreet(
     roughness: 0.9,
     metalness: 0.02,
   });
+  // Window reveals read as shadow, not as white frames, so they get their own
+  // darker material rather than borrowing the slab concrete.
+  const apartmentRevealMat = new THREE.MeshStandardMaterial({
+    color: 0x5f5a52,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
   const apartmentWindowMats = textures.windowVariants.map((tex, i) => {
     const isDim = i === 3;
     return new THREE.MeshStandardMaterial({
@@ -212,6 +220,7 @@ export function buildTierStreet(
     acMat: apartmentAcMat,
     darkSteelMat: apartmentDarkSteel,
     laundryColors: apartmentLaundry,
+    revealMat: apartmentRevealMat,
     rooftop: true,
   };
 
@@ -2097,6 +2106,8 @@ export interface ApartmentBlockOptions {
   acMat: THREE.Material;
   darkSteelMat: THREE.Material;
   laundryColors: number[];
+  /** Material for window jambs/reveals. Defaults to concreteMat. */
+  revealMat?: THREE.Material;
   /** Facades that receive windows: any combination of 'front' (+Z), 'back' (-Z), 'left' (-X), 'right' (+X). */
   faces?: Array<'front' | 'back' | 'left' | 'right'>;
   /** 0-1, how often a window gets a security cage. */
@@ -2128,6 +2139,10 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
     wallMat, concreteMat, windowMaterials, cageBarMat, potMat, plantMat,
     acMat, darkSteelMat, laundryColors, rooftop = true, seed = 1,
   } = opts;
+
+  // Window reveals use a dedicated darker tone so openings read as shadow
+  // rather than as bright frames around a dark rectangle.
+  const revealMat = opts.revealMat ?? concreteMat;
   const faces = opts.faces ?? ['front'];
   const cageDensity = opts.cageDensity ?? 0.7;
   const acDensity = opts.acDensity ?? 0.34;
@@ -2177,13 +2192,13 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
       for (let b = 0; b < bays; b++) {
         const along = -span * 0.5 + bayW * (b + 0.5);
 
-        // ---- Window glass, recessed 4 cm into the wall
+        // ---- Recessed window: real jamb shadow line, not a flat decal
         const winMat = windowMaterials[Math.floor(rnd() * windowMaterials.length) % windowMaterials.length];
-        const win = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 1.1), winMat);
+        const win = buildRecessedWindow(1.02, 1.1, 0.13, winMat, revealMat);
         win.position.set(
-          axis === 'x' ? x + along : plane + out * 0.04,
+          axis === 'x' ? x + along : plane + out * 0.01,
           fy,
-          axis === 'x' ? plane + out * 0.04 : z + along
+          axis === 'x' ? plane + out * 0.01 : z + along
         );
         win.rotation.y = axis === 'x'
           ? (out > 0 ? 0 : Math.PI)
@@ -2249,6 +2264,56 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
     if (face === 'back') placeFacade('x', width - 0.5, z - depth * 0.5, -1);
     if (face === 'left') placeFacade('z', depth - 0.5, x - width * 0.5, -1);
     if (face === 'right') placeFacade('z', depth - 0.5, x + width * 0.5, 1);
+  }
+
+  // ---- Cantilevered balconies on alternating upper floors, front facade only.
+  // The slab projecting past the wall is the single strongest depth cue on a
+  // residential block: it casts the horizontal shadow the flat facade lacks.
+  if (faces.includes('front') && floors >= 3) {
+    const bw = Math.min(width * 0.54, 2.4);
+    const bd = 0.58;
+    const railMat = darkSteelMat;
+
+    for (let f = 1; f < floors; f += 2) {
+      const fz = baseY + f * floorHeight;
+      const by = z + depth * 0.5 + bd * 0.5;
+
+      // Slab
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.09, bd), concreteMat);
+      slab.position.set(x, fz + 0.06, by);
+      g.add(slab);
+
+      // Rails
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.035, 0.035), railMat);
+      topRail.position.set(x, fz + 0.55, by + bd * 0.5 - 0.04);
+      const midRail = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.028, 0.028), railMat);
+      midRail.position.set(x, fz + 0.3, by + bd * 0.5 - 0.04);
+      g.add(topRail, midRail);
+
+      // Vertical balusters
+      const posts = Math.max(4, Math.round(bw / 0.24));
+      for (let p = 0; p < posts; p++) {
+        const px = x - bw * 0.5 + (bw / (posts - 1)) * p;
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.5, 0.022), railMat);
+        bar.position.set(px, fz + 0.3, by + bd * 0.5 - 0.04);
+        g.add(bar);
+      }
+
+      // Side returns
+      for (const sx of [-1, 1]) {
+        const side = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.5, bd), railMat);
+        side.position.set(x + sx * (bw * 0.5 - 0.015), fz + 0.3, by);
+        g.add(side);
+      }
+
+      // A hanging laundry pole under half the balconies — ubiquitous here
+      if (f % 4 === 1) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, bw * 0.8, 6), railMat);
+        pole.rotation.z = Math.PI * 0.5;
+        pole.position.set(x, fz + 0.62, by + bd * 0.5 - 0.08);
+        g.add(pole);
+      }
+    }
   }
 
   if (rooftop) {
@@ -2328,3 +2393,4 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
 
   return g;
 }
+

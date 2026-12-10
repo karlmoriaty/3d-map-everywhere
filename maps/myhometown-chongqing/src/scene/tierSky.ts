@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TextureBundle, createSignTexture } from '../textures';
 import { createVolumetricHaloMaterial } from '../shaders';
 import { AnimatedEntity, DynamicUpdateContext } from '../types';
+import { buildRecessedWindow } from './tierSubway';
 
 export interface TierSkyResult {
   group: THREE.Group;
@@ -188,6 +189,8 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
     });
   });
 
+  // Darker reveal tone so the openings read as shadowed holes, not bright frames
+  const revealMat = new THREE.MeshStandardMaterial({ color: 0x5f5a52, roughness: 0.95 });
   const acMat = new THREE.MeshStandardMaterial({ color: 0xc8c5bc, roughness: 0.65 });
   const potMat = new THREE.MeshStandardMaterial({ color: 0xa45232, roughness: 0.8 });
   const plantMat = new THREE.MeshStandardMaterial({ color: 0x3b7a3c, roughness: 0.75 });
@@ -201,7 +204,7 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
     frontWinXs.forEach((wx, wi) => {
       const hash = (fi * 7 + wi * 13) % 11;
       const matIdx = hash % 4;
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 1.24), winMaterials[matIdx]);
+      const win = buildRecessedWindow(1.16, 1.24, 0.11, winMaterials[matIdx], revealMat);
       win.position.set(wx, fy, -1.66);
       towerGroup.add(win);
 
@@ -238,7 +241,7 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
   for (const fy of [6.3, 8.35, 10.35, 17.0, 18.8]) {
     for (const wz of [-3.4, -6.5]) {
       const matIdx = Math.abs(Math.round(fy + wz)) % 4;
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.2), winMaterials[matIdx]);
+      const win = buildRecessedWindow(1.12, 1.2, 0.1, winMaterials[matIdx], revealMat);
       win.rotation.y = -Math.PI * 0.5;
       win.position.set(2.77, fy, wz);
       towerGroup.add(win);
@@ -268,7 +271,7 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
       // a light box.
       const dim = (Math.round(fy) + Math.round(wx * 10)) % 2 === 0;
       const mat = winMaterials[dim ? 3 : (Math.round(fy + wx) % 2)];
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.18), mat);
+      const win = buildRecessedWindow(1.1, 1.18, 0.1, mat, revealMat);
       win.rotation.y = Math.PI;
       win.position.set(wx, fy, -8.28);
       towerGroup.add(win);

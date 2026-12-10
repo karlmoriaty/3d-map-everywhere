@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TextureBundle, createSignTexture } from '../textures';
 import { createVolumetricHaloMaterial } from '../shaders';
 import { AnimatedEntity, DynamicUpdateContext } from '../types';
@@ -1128,4 +1129,48 @@ export function createRisingSteamSystem(
   };
 
   return { group, animated };
+}
+
+/**
+ * Recessed window unit: glass sunk behind the facade with four jamb reveals.
+ *
+ * A flat plane on the wall reads as a sticker at any oblique angle — the eye
+ * needs the shadow line around a real opening. Blender can model this trivially
+ * but a GLB costs ~160 KB per block, which this single-file build cannot absorb,
+ * so the same silhouette is assembled from five thin slabs instead.
+ *
+ * Returns a group whose local +Z is the outward normal, sitting on the wall
+ * plane at the origin.
+ */
+export function buildRecessedWindow(
+  width: number,
+  height: number,
+  depth: number,
+  glassMat: THREE.Material,
+  revealMat: THREE.Material
+): THREE.Group {
+  const g = new THREE.Group();
+  const t = 0.045;
+
+  // Glass, sunk to the back of the reveal
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(width, height), glassMat);
+  glass.position.z = -depth;
+  g.add(glass);
+
+  // Bake head, sill, both jambs and the mullion into one geometry. Six separate
+  // meshes per window would have tripled the draw call count across ~60 windows.
+  const parts: THREE.BufferGeometry[] = [];
+  const push = (geo: THREE.BufferGeometry, px: number, py: number, pz: number) => {
+    geo.translate(px, py, pz);
+    parts.push(geo);
+  };
+
+  push(new THREE.BoxGeometry(width, t, depth), 0, height * 0.5, -depth * 0.5);
+  push(new THREE.BoxGeometry(width, t, depth), 0, -height * 0.5, -depth * 0.5);
+  push(new THREE.BoxGeometry(t, height, depth), -width * 0.5, 0, -depth * 0.5);
+  push(new THREE.BoxGeometry(t, height, depth), width * 0.5, 0, -depth * 0.5);
+  push(new THREE.BoxGeometry(0.028, height, 0.02), 0, 0, -depth + 0.01);
+
+  g.add(new THREE.Mesh(mergeGeometries(parts, false), revealMat));
+  return g;
 }
