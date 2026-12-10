@@ -255,6 +255,55 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
     }
   }
 
+  // ---- REAR (+Z is front, so rear is z = -8.28) facade, upper floors only.
+  // The rear wall faces the hillside and was a blank 8 × 14.6 m brick slab in
+  // every orbit angle. Windows here are mostly dim: nobody lights a room that
+  // looks into a retaining wall, and the contrast makes the block read deeper.
+  const rearWinYs = [6.3, 8.35, 10.35, 17.0, 18.8];
+  const rearWinXs = [4.2, 6.6, 9.0];
+  for (const fy of rearWinYs) {
+    for (const wx of rearWinXs) {
+      const dim = (Math.round(fy) + Math.round(wx * 10)) % 3 === 0;
+      const mat = winMaterials[dim ? 3 : (Math.round(fy + wx) % 2)];
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.18), mat);
+      win.rotation.y = Math.PI;
+      win.position.set(wx, fy, -8.28);
+      towerGroup.add(win);
+
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.09, 0.2), concreteMat);
+      sill.position.set(wx, fy - 0.62, -8.3);
+      towerGroup.add(sill);
+
+      // Half the rear windows carry a security cage — the hillside units are
+      // the ones residents actually protect.
+      if ((Math.round(fy) + Math.round(wx)) % 2 === 0) {
+        const cage = buildSecurityWindowCage(1.16, 1.2, 0.3, ironCageMat, {
+          hasPlant: false,
+          laundryColor: null,
+          potMat,
+          plantMat,
+        });
+        cage.rotation.y = Math.PI;
+        cage.position.set(wx, fy, -8.3);
+        towerGroup.add(cage);
+      }
+    }
+  }
+
+  // Rear service risers: soil stack and a gas line running the full height,
+  // the cheapest way to kill the "bare wall" impression at any zoom.
+  const riserMat = new THREE.MeshStandardMaterial({ color: 0x9c968a, roughness: 0.8 });
+  for (const rx of [3.3, 9.7]) {
+    const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 14.4, 7), riserMat);
+    riser.position.set(rx, 12.4, -8.34);
+    towerGroup.add(riser);
+    for (const clampY of [7.2, 10.4, 13.6, 16.8]) {
+      const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.1), darkSteelMat);
+      clamp.position.set(rx, clampY, -8.32);
+      towerGroup.add(clamp);
+    }
+  }
+
   // ---- ROOFTOP ARCHITECTURE: Parapet, Stair Penthouse, Water Tanks, Solar Heater & Neon Signs ----
   const roofY = 19.8;
   // Parapet walls around rooftop edge
@@ -504,7 +553,7 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
 /**
  * 3D Protruding Wrought-Iron Security Window Cage (凸出式防盗网) + tiny potted plant + drying laundry
  */
-function buildSecurityWindowCage(
+export function buildSecurityWindowCage(
   w: number,
   h: number,
   depth: number,

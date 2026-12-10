@@ -30,8 +30,8 @@ import { CadCalloutOverlay } from './callouts';
 // - explode: Elevated wide cutaway angle giving crisp separation for all 3 vertical tiers + 8 CAD callout cards!
 const CAMERA_PRESETS: Record<ViewMode, { pos: THREE.Vector3; target: THREE.Vector3 }> = {
   hero: {
-    pos: new THREE.Vector3(30.2, 16.2, 51.8),
-    target: new THREE.Vector3(0.0, 3.8, -0.8),
+    pos: new THREE.Vector3(26.8, 15.4, 46.0),
+    target: new THREE.Vector3(-0.4, 4.6, -2.0),
   },
   street: {
     pos: new THREE.Vector3(-14.6, 3.8, 17.8),

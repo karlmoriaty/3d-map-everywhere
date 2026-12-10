@@ -14,6 +14,7 @@ import {
   createMiniaturePerson,
   createRisingSteamSystem,
 } from './tierSubway';
+import { buildSecurityWindowCage } from './tierSky';
 
 export interface TierStreetResult {
   group: THREE.Group;
@@ -145,6 +146,182 @@ export function buildTierStreet(
   const upperDeckMid = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.16, 4.0), wetBluestoneMat);
   upperDeckMid.position.set(0.7, 4.86, -6.9);
   group.add(upperDeckLeft, upperDeckRight, upperDeckMid);
+
+  // =========================================================================
+  // 2b. BACK-ROW HILLSIDE APARTMENT STACK
+  // The left half of the upper terrace (x in [-11.9, 1.9]) was left empty while
+  // the Liziba tower occupied the right. Filling it with staggered blocks is what
+  // makes the diorama read as a hillside city instead of a few isolated models.
+  // Heights step down toward the stair gap so the skyline stays legible.
+  // =========================================================================
+  const apartmentWallMat = new THREE.MeshStandardMaterial({
+    map: textures.mosaicAlbedo,
+    bumpMap: textures.mosaicBump,
+    bumpScale: 0.1,
+    roughness: 0.86,
+    metalness: 0.03,
+  });
+  const apartmentPlasterMat = new THREE.MeshStandardMaterial({
+    color: 0xcfc4ad,
+    roughness: 0.88,
+  });
+  const apartmentConcreteMat = new THREE.MeshStandardMaterial({
+    color: 0x8e8b82,
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+  const apartmentWindowMats = textures.windowVariants.map((tex, i) => {
+    const isDim = i === 3;
+    return new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
+      emissiveIntensity: isDim ? 0.1 : 0.56,
+      roughness: 0.32,
+    });
+  });
+  const apartmentCageMat = new THREE.MeshStandardMaterial({
+    color: 0x2b2f36,
+    roughness: 0.46,
+    metalness: 0.7,
+  });
+  const apartmentAcMat = new THREE.MeshStandardMaterial({ color: 0xc4c1b8, roughness: 0.68 });
+  const apartmentDarkSteel = new THREE.MeshStandardMaterial({
+    color: 0x1d2126,
+    roughness: 0.5,
+    metalness: 0.74,
+  });
+  const apartmentPotMat = new THREE.MeshStandardMaterial({ color: 0xa45232, roughness: 0.82 });
+  const apartmentPlantMat = new THREE.MeshStandardMaterial({ color: 0x3b7a3c, roughness: 0.76 });
+  const apartmentLaundry = [0xd64a42, 0x4688c2, 0xe8d068, 0xe6e2da];
+
+  const apartmentShared = {
+    wallMat: apartmentWallMat,
+    concreteMat: apartmentConcreteMat,
+    windowMaterials: apartmentWindowMats,
+    cageBarMat: apartmentCageMat,
+    potMat: apartmentPotMat,
+    plantMat: apartmentPlantMat,
+    acMat: apartmentAcMat,
+    darkSteelMat: apartmentDarkSteel,
+    laundryColors: apartmentLaundry,
+    rooftop: true,
+  };
+
+  // West block: tallest of the back row, sits against the cliff
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      x: -9.05,
+      z: -6.15,
+      baseY: 4.94,
+      width: 4.1,
+      depth: 3.4,
+      floors: 6,
+      floorHeight: 1.72,
+      faces: ['front', 'back', 'right', 'left'],
+      cageDensity: 0.72,
+      acDensity: 0.36,
+      seed: 7,
+    })
+  );
+
+  // Centre-west block: shorter, plaster-faced, steps down toward the stairs
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      wallMat: apartmentPlasterMat,
+      x: -4.35,
+      z: -6.55,
+      baseY: 4.94,
+      width: 3.7,
+      depth: 3.9,
+      floors: 5,
+      floorHeight: 1.68,
+      faces: ['front', 'back', 'left', 'right'],
+      cageDensity: 0.8,
+      acDensity: 0.3,
+      seed: 23,
+    })
+  );
+
+  // Narrow infill block beside the stair landing, closes the gap at x ~ -0.6
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      x: -0.55,
+      z: -7.15,
+      baseY: 4.94,
+      width: 2.0,
+      depth: 3.0,
+      floors: 4,
+      floorHeight: 1.62,
+      faces: ['front', 'back', 'left', 'right'],
+      cageDensity: 0.9,
+      acDensity: 0.4,
+      seed: 41,
+    })
+  );
+
+  // Forward-set block between the two rows: its roof clears the Diaojiaolou
+  // parapet, so the hero framing finally shows depth behind the shopfronts
+  // instead of a single silhouette.
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      x: -6.6,
+      z: -3.75,
+      baseY: 4.94,
+      width: 3.6,
+      depth: 2.6,
+      floors: 5,
+      floorHeight: 1.7,
+      faces: ['front', 'back', 'left'],
+      cageDensity: 0.85,
+      acDensity: 0.36,
+      seed: 13,
+    })
+  );
+
+  // =========================================================================
+  // 2c. EAST TERRACE INFILL — the strip east of the teahouse (x in [8.4, 12])
+  // was bare plinth in the hero framing. Two lower blocks close the skyline so
+  // the right-hand side no longer reads as an empty shelf.
+  // =========================================================================
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      x: 9.85,
+      z: -1.35,
+      baseY: 0.22,
+      width: 3.5,
+      depth: 3.6,
+      floors: 3,
+      floorHeight: 1.66,
+      faces: ['front', 'back', 'left'],
+      cageDensity: 0.78,
+      acDensity: 0.34,
+      seed: 59,
+    })
+  );
+
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      wallMat: apartmentPlasterMat,
+      x: 10.15,
+      z: -5.6,
+      baseY: 0.22,
+      width: 2.9,
+      depth: 3.4,
+      floors: 2,
+      floorHeight: 1.6,
+      faces: ['front', 'left'],
+      cageDensity: 0.85,
+      acDensity: 0.3,
+      seed: 67,
+    })
+  );
 
   // Weathered sandstone retaining wall cheek walls flanking the bluestone staircase (x = -1.25 and x = +2.35)
   const cheekLeft = new THREE.Mesh(new THREE.BoxGeometry(0.46, 3.8, 4.2), sandstoneMat);
@@ -1882,6 +2059,222 @@ function buildDeliveryScooter(boxColorHex: number): THREE.Group {
   );
   tail.position.set(-0.8, 0.48, 0);
   g.add(tail);
+
+  return g;
+}
+
+// =============================================================================
+// PARAMETRIC BACK-ROW APARTMENT BLOCK
+// Chongqing hillside housing is a stack of narrow towers climbing the slope, not
+// a few freestanding boxes. This builder produces one slab-block with real floor
+// ledges, recessed windows, security cages, AC units and a lived-in roof, so the
+// back terrace can be filled without hand-placing hundreds of primitives.
+// =============================================================================
+export interface ApartmentBlockOptions {
+  x: number;
+  z: number;
+  baseY: number;
+  width: number;
+  depth: number;
+  floors: number;
+  floorHeight: number;
+  wallMat: THREE.Material;
+  concreteMat: THREE.Material;
+  windowMaterials: THREE.Material[];
+  cageBarMat: THREE.Material;
+  potMat: THREE.Material;
+  plantMat: THREE.Material;
+  acMat: THREE.Material;
+  darkSteelMat: THREE.Material;
+  laundryColors: number[];
+  /** Facades that receive windows: any combination of 'front' (+Z), 'back' (-Z), 'left' (-X), 'right' (+X). */
+  faces?: Array<'front' | 'back' | 'left' | 'right'>;
+  /** 0-1, how often a window gets a security cage. */
+  cageDensity?: number;
+  /** 0-1, how often a window gets an AC unit. */
+  acDensity?: number;
+  /** Add parapet, stair penthouse and water tanks on the roof. */
+  rooftop?: boolean;
+  /** Deterministic per-block seed so layouts stay stable between builds. */
+  seed?: number;
+}
+
+export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
+  const {
+    x, z, baseY, width, depth, floors, floorHeight,
+    wallMat, concreteMat, windowMaterials, cageBarMat, potMat, plantMat,
+    acMat, darkSteelMat, laundryColors, rooftop = true, seed = 1,
+  } = opts;
+  const faces = opts.faces ?? ['front'];
+  const cageDensity = opts.cageDensity ?? 0.7;
+  const acDensity = opts.acDensity ?? 0.34;
+
+  const g = new THREE.Group();
+  g.name = 'ApartmentBlock';
+  const bodyH = floors * floorHeight;
+
+  // Main mass
+  const body = new THREE.Mesh(new THREE.BoxGeometry(width, bodyH, depth), wallMat);
+  body.position.set(x, baseY + bodyH * 0.5, z);
+  body.castShadow = true;
+  body.receiveShadow = true;
+  g.add(body);
+
+  // Horizontal floor ledges (drip lines) — the single strongest cue that a
+  // building has real storeys rather than a painted texture.
+  for (let f = 1; f <= floors; f++) {
+    const ledge = new THREE.Mesh(
+      new THREE.BoxGeometry(width + 0.16, 0.1, depth + 0.16),
+      concreteMat
+    );
+    ledge.position.set(x, baseY + f * floorHeight, z);
+    g.add(ledge);
+  }
+
+  // Deterministic pseudo-random so the layout is stable across rebuilds
+  let s = seed * 9301 + 49297;
+  const rnd = () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+
+  // Facade placer. Two parameters fully describe a wall:
+  //   axis 'x' → bays run along X, the wall faces ±Z at `planeZ`
+  //   axis 'z' → bays run along Z, the wall faces ±X at `planeX`
+  // `out` is the outward normal (+1 away from the body). Every attachment
+  // (glass, sill, cage, AC) is offset along that normal, so nothing can end up
+  // buried inside the mass.
+  const placeFacade = (axis: 'x' | 'z', span: number, plane: number, out: 1 | -1) => {
+    const bays = Math.max(1, Math.round(span / 1.85));
+    const bayW = span / bays;
+
+    for (let f = 1; f <= floors; f++) {
+      const fy = baseY + (f - 0.5) * floorHeight;
+
+      for (let b = 0; b < bays; b++) {
+        const along = -span * 0.5 + bayW * (b + 0.5);
+
+        // ---- Window glass, recessed 4 cm into the wall
+        const winMat = windowMaterials[Math.floor(rnd() * windowMaterials.length) % windowMaterials.length];
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 1.1), winMat);
+        win.position.set(
+          axis === 'x' ? x + along : plane + out * 0.04,
+          fy,
+          axis === 'x' ? plane + out * 0.04 : z + along
+        );
+        win.rotation.y = axis === 'x'
+          ? (out > 0 ? 0 : Math.PI)
+          : (out > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+        g.add(win);
+
+        // ---- Sill slab projecting below the opening
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 0.2), concreteMat);
+        sill.position.set(
+          axis === 'x' ? x + along : plane + out * 0.1,
+          fy - 0.6,
+          axis === 'x' ? plane + out * 0.1 : z + along
+        );
+        if (axis === 'z') sill.rotation.y = Math.PI * 0.5;
+        g.add(sill);
+
+        // ---- Protruding security cage
+        if (rnd() < cageDensity) {
+          const cage = buildSecurityWindowCage(1.1, 1.12, 0.3, cageBarMat, {
+            hasPlant: rnd() < 0.45,
+            laundryColor: rnd() < 0.3
+              ? laundryColors[Math.floor(rnd() * laundryColors.length) % laundryColors.length]
+              : null,
+            potMat,
+            plantMat,
+          });
+          cage.position.set(
+            axis === 'x' ? x + along : plane + out * 0.02,
+            fy,
+            axis === 'x' ? plane + out * 0.02 : z + along
+          );
+          cage.rotation.y = axis === 'x'
+            ? (out > 0 ? 0 : Math.PI)
+            : (out > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          g.add(cage);
+        }
+
+        // ---- Wall-mounted AC unit, hung beside the opening
+        if (rnd() < acDensity) {
+          const side = rnd() < 0.5 ? -1 : 1;
+          const acX = axis === 'x' ? x + along + side * 0.62 : plane + out * 0.22;
+          const acZ = axis === 'x' ? plane + out * 0.22 : z + along + side * 0.62;
+          const ac = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.24), acMat);
+          ac.position.set(acX, fy - 0.52, acZ);
+          if (axis === 'z') ac.rotation.y = Math.PI * 0.5;
+
+          const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.035, 9), darkSteelMat);
+          if (axis === 'x') {
+            fan.rotation.x = Math.PI * 0.5;
+            fan.position.set(acX, fy - 0.52, acZ + out * 0.14);
+          } else {
+            fan.rotation.z = Math.PI * 0.5;
+            fan.position.set(acX + out * 0.14, fy - 0.52, acZ);
+          }
+          g.add(ac, fan);
+        }
+      }
+    }
+  };
+
+  for (const face of faces) {
+    if (face === 'front') placeFacade('x', width - 0.5, z + depth * 0.5, 1);
+    if (face === 'back') placeFacade('x', width - 0.5, z - depth * 0.5, -1);
+    if (face === 'left') placeFacade('z', depth - 0.5, x - width * 0.5, -1);
+    if (face === 'right') placeFacade('z', depth - 0.5, x + width * 0.5, 1);
+  }
+
+  if (rooftop) {
+    const roofY = baseY + bodyH;
+
+    // Parapet
+    const paraTh = 0.2;
+    const paraH = 0.5;
+    const pf = new THREE.Mesh(new THREE.BoxGeometry(width + 0.1, paraH, paraTh), wallMat);
+    pf.position.set(x, roofY + paraH * 0.5, z + depth * 0.5 - paraTh * 0.5);
+    const pb = pf.clone();
+    pb.position.z = z - depth * 0.5 + paraTh * 0.5;
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(paraTh, paraH, depth + 0.1), wallMat);
+    pl.position.set(x - width * 0.5 + paraTh * 0.5, roofY + paraH * 0.5, z);
+    const pr = pl.clone();
+    pr.position.x = x + width * 0.5 - paraTh * 0.5;
+    g.add(pf, pb, pl, pr);
+
+    // Stair penthouse — every Chongqing roof has one
+    const penW = Math.min(1.9, width * 0.36);
+    const penD = Math.min(1.7, depth * 0.36);
+    const penthouse = new THREE.Mesh(
+      new THREE.BoxGeometry(penW, 1.6, penD),
+      concreteMat
+    );
+    penthouse.position.set(x + width * 0.18, roofY + 0.8, z - depth * 0.16);
+    g.add(penthouse);
+
+    // Stainless water tanks on legs
+    const tankMat = new THREE.MeshStandardMaterial({ color: 0xbac4ce, roughness: 0.34, metalness: 0.72 });
+    const tankCount = width > 5 ? 2 : 1;
+    for (let t = 0; t < tankCount; t++) {
+      const tx = x - width * 0.28 + t * 0.95;
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 1.0, 12), tankMat);
+      tank.position.set(tx, roofY + 0.86, z - depth * 0.22);
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.36, 6), darkSteelMat);
+      stand.position.set(tx, roofY + 0.18, z - depth * 0.22);
+      g.add(tank, stand);
+    }
+
+    // Clothesline pole strung across the roof
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.022, width * 0.7, 6),
+      darkSteelMat
+    );
+    pole.rotation.z = Math.PI * 0.5;
+    pole.position.set(x, roofY + 1.52, z + depth * 0.18);
+    g.add(pole);
+  }
 
   return g;
 }
