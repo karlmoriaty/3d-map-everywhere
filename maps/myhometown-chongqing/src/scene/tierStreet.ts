@@ -163,8 +163,10 @@ export function buildTierStreet(
     metalness: 0.03,
   });
   const apartmentPlasterMat = new THREE.MeshStandardMaterial({
-    color: 0xcfc4ad,
-    roughness: 0.88,
+    // Kept deliberately muted: at 0xcfc4ad the plaster slabs blew out under the
+    // street lamps and read as blank white boxes next to the brick blocks.
+    color: 0x9d9080,
+    roughness: 0.94,
   });
   const apartmentConcreteMat = new THREE.MeshStandardMaterial({
     color: 0x8e8b82,
@@ -174,7 +176,7 @@ export function buildTierStreet(
   // Window reveals read as shadow, not as white frames, so they get their own
   // darker material rather than borrowing the slab concrete.
   const apartmentRevealMat = new THREE.MeshStandardMaterial({
-    color: 0x5f5a52,
+    color: 0x776e62,
     roughness: 0.95,
     metalness: 0.0,
   });
@@ -184,7 +186,10 @@ export function buildTierStreet(
       map: tex,
       emissiveMap: tex,
       emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
-      emissiveIntensity: isDim ? 0.1 : 0.56,
+      // Rear blocks sit far from the street lamps; without a stronger emissive
+      // they collapse into black silhouettes from the hero angle and all the
+      // added geometry reads as nothing.
+      emissiveIntensity: isDim ? 0.16 : 0.86,
       roughness: 0.32,
     });
   });
@@ -298,6 +303,91 @@ export function buildTierStreet(
       cageDensity: 0.85,
       acDensity: 0.36,
       seed: 13,
+    })
+  );
+
+  // =========================================================================
+  // 2d. LANE INFILL — Chongqing old town has no gaps. Every slot wide enough to
+  // stand a wall in between the existing blocks gets one, at 0.1-0.3 m spacing,
+  // which is what produces the "holding hands" skyline instead of a row of
+  // freestanding models. These are deliberately narrow (2-3 m real scale) and
+  // mostly single-bay, so the added draw calls stay modest.
+  // =========================================================================
+
+  // Front-left slot (x in [-11.9, -8.4], z in [-5.0, -2.5]) - the most visible
+  // of the four from the hero angle, plaster-faced to break the brick rhythm.
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      wallMat: apartmentPlasterMat,
+      x: -10.35,
+      z: -3.5,
+      baseY: 4.94,
+      width: 2.7,
+      depth: 1.75,
+      floors: 3,
+      floorHeight: 1.66,
+      faces: ['front', 'back', 'right'],
+      cageDensity: 0.9,
+      acDensity: 0.4,
+      seed: 71,
+    })
+  );
+
+  // East of the stair landing (x in [0.45, 2.8]) - closes the last big gap
+  // between the narrow block and the Liziba tower.
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      x: 1.7,
+      z: -6.9,
+      baseY: 4.94,
+      width: 1.95,
+      depth: 2.9,
+      floors: 5,
+      floorHeight: 1.64,
+      faces: ['front', 'back', 'left'],
+      cageDensity: 0.92,
+      acDensity: 0.35,
+      seed: 79,
+    })
+  );
+
+  // Squeezed between the centre block and the narrow one (x ~ -2.05), tall and
+  // thin - the classic 一线天 slot.
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      x: -2.05,
+      z: -7.1,
+      baseY: 4.94,
+      width: 1.0,
+      depth: 2.6,
+      floors: 6,
+      floorHeight: 1.6,
+      faces: ['front', 'back'],
+      cageDensity: 0.95,
+      acDensity: 0.3,
+      seed: 83,
+    })
+  );
+
+  // West edge buttress building, hard against the plinth rim
+  group.add(
+    buildApartmentBlock({
+      ...apartmentShared,
+      wallMat: apartmentPlasterMat,
+      x: -11.6,
+      z: -6.3,
+      baseY: 4.94,
+      width: 1.0,
+      depth: 3.2,
+      floors: 4,
+      floorHeight: 1.62,
+      faces: ['front', 'back', 'right'],
+      cageDensity: 0.95,
+      acDensity: 0.3,
+      seed: 89,
     })
   );
 
@@ -2199,9 +2289,13 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
       for (let b = 0; b < bays; b++) {
         const along = -span * 0.5 + bayW * (b + 0.5);
 
-        // ---- Recessed window: real jamb shadow line, not a flat decal
+        // ---- Recessed window: real jamb shadow line, not a flat decal.
+        // Size follows the bay so the 1 m-wide lane blocks do not end up with
+        // windows wider than the wall they sit in.
         const winMat = windowMaterials[Math.floor(rnd() * windowMaterials.length) % windowMaterials.length];
-        const win = buildRecessedWindow(1.02, 1.1, 0.13, winMat, revealMat);
+        const winW = Math.min(1.02, bayW * 0.68);
+        const winH = Math.min(1.1, floorHeight * 0.62);
+        const win = buildRecessedWindow(winW, winH, 0.13, winMat, revealMat);
         win.position.set(
           axis === 'x' ? x + along : plane + out * 0.01,
           fy,
@@ -2213,10 +2307,10 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
         g.add(win);
 
         // ---- Sill slab projecting below the opening
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 0.2), concreteMat);
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.14, 0.08, 0.2), concreteMat);
         sill.position.set(
           axis === 'x' ? x + along : plane + out * 0.1,
-          fy - 0.6,
+          fy - winH * 0.5 - 0.05,
           axis === 'x' ? plane + out * 0.1 : z + along
         );
         if (axis === 'z') sill.rotation.y = Math.PI * 0.5;
@@ -2224,7 +2318,7 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
 
         // ---- Protruding security cage
         if (rnd() < cageDensity) {
-          const cage = buildSecurityWindowCage(1.1, 1.12, 0.3, cageBarMat, {
+          const cage = buildSecurityWindowCage(winW + 0.06, winH + 0.04, 0.3, cageBarMat, {
             hasPlant: rnd() < 0.45,
             laundryColor: rnd() < 0.3
               ? laundryColors[Math.floor(rnd() * laundryColors.length) % laundryColors.length]
@@ -2396,6 +2490,26 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
     pole.rotation.z = Math.PI * 0.5;
     pole.position.set(x, roofY + 1.52, z + depth * 0.18);
     g.add(pole);
+
+    // Rooftop aviation beacon. Every tall Chongqing block has one, and it is
+    // the cheapest way to keep a rear building legible from the front: a pin of
+    // red light clears the roofscape even when the mass itself is in shadow.
+    const beaconMast = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.6, 5),
+      darkSteelMat
+    );
+    beaconMast.position.set(x - width * 0.22, roofY + 1.1, z - depth * 0.18);
+    const beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 7, 6),
+      new THREE.MeshStandardMaterial({
+        color: 0xff3b30,
+        emissive: 0xff2a20,
+        emissiveIntensity: 2.2,
+        roughness: 0.3,
+      })
+    );
+    beacon.position.set(x - width * 0.22, roofY + 1.42, z - depth * 0.18);
+    g.add(beaconMast, beacon);
   }
 
   return g;
