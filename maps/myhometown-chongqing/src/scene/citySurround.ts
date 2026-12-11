@@ -140,6 +140,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 
+  const SIGN_KEYS: PartKey[] = ['sign0', 'sign1', 'sign2', 'sign3', 'sign4', 'sign5'];
+
   let total = 0;
   let detailed = 0;
 
@@ -160,6 +162,9 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   for (const band of bands) {
     const mesh = new THREE.InstancedMesh(blockGeo, band.mat, band.count);
     mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    // Per-instance tint: one material, three wall families (mosaic tile, cement
+    // render, blue-grey brick) so a street does not read as one extruded blob.
+    const tints = new THREE.InstancedBufferAttribute(new Float32Array(band.count * 3), 3);
     let placed = 0;
     let guard = 0;
 
@@ -213,6 +218,35 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
         worldVec.set((rnd() - 0.5) * w * 0.5, h, (rnd() - 0.5) * d * 0.5).applyMatrix4(anchor);
         partMatrix.compose(worldVec, bodyQuat, new THREE.Vector3(1.7, 1.9, 1.7));
         collector.add('tank', partMatrix);
+      }
+
+      // Wall tint families
+      const tintRoll = rnd();
+      const tint = tintRoll < 0.42
+        ? [0.72, 0.66, 0.58]   // mosaic tile, warm
+        : tintRoll < 0.74
+          ? [0.58, 0.58, 0.60] // cement render, neutral
+          : [0.46, 0.50, 0.58]; // blue-grey brick
+      tints.setXYZ(placed - 1, tint[0], tint[1], tint[2]);
+
+      // ---- Shopfront sign + lanterns -------------------------------------
+      if (rnd() < 0.7) {
+        const signKey = SIGN_KEYS[Math.floor(rnd() * SIGN_KEYS.length)];
+        const signW = Math.min(5.6, w * 0.8);
+        // Keep the sign band just above the ground floor; on a 3-storey block a
+        // fixed 3 m would sit halfway up the wall.
+        const signY = Math.min(3.4, h * 0.3);
+        worldVec.set(0, signY, d * 0.5 + 0.08).applyMatrix4(anchor);
+        partQuat.setFromEuler(euler.set(0, yaw, 0));
+        partMatrix.compose(worldVec, partQuat, partScale.set(signW, signW * 0.32, 1));
+        collector.add(signKey, partMatrix);
+
+        // A pair of lanterns flanking the shopfront
+        for (const sx of [-1, 1]) {
+          worldVec.set(sx * signW * 0.6, signY - 0.35, d * 0.5 + 0.34).applyMatrix4(anchor);
+          partMatrix.compose(worldVec, partQuat, partScale.set(0.85, 0.85, 0.85));
+          collector.add('lantern', partMatrix);
+        }
       }
 
       if (!isDetailed) continue;
@@ -283,6 +317,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
 
     mesh.count = placed;
     mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor = tints;
+    mesh.instanceColor.needsUpdate = true;
     mesh.castShadow = false;
     mesh.receiveShadow = false;
     mesh.frustumCulled = true;

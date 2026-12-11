@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createSignTexture } from '../textures';
 
 /**
  * Facade kit — the parts a Chongqing residential block is assembled from.
@@ -13,6 +14,8 @@ import * as THREE from 'three';
  * city at a handful of draw calls no matter how many blocks exist.
  */
 
+export type SignKey = 'sign0' | 'sign1' | 'sign2' | 'sign3' | 'sign4' | 'sign5';
+
 export type PartKey =
   | 'glassLit0' | 'glassLit1' | 'glassDim'
   | 'reveal'
@@ -23,7 +26,9 @@ export type PartKey =
   | 'roof'
   | 'tank'
   | 'awningRed'
-  | 'awningBlue';
+  | 'awningBlue'
+  | 'lantern'
+  | SignKey;
 
 export interface PartSpec {
   geo: THREE.BufferGeometry;
@@ -138,6 +143,13 @@ function makeAwningGeo(): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(1, 0.05, 1);
   g.rotateX(-0.34);
   g.translate(0, 0, 0.5);
+  return g;
+}
+
+/** Unit red silk lantern: an oblate sphere. Scale sets size. */
+function makeLanternGeo(): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(0.5, 10, 8);
+  g.scale(1, 1.3, 1);
   return g;
 }
 
@@ -267,6 +279,54 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
   kit.set('tank', {
     geo: makeTankGeo(),
     mat: new THREE.MeshStandardMaterial({ color: 0xaeb6c0, roughness: 0.35, metalness: 0.7 }),
+  });
+
+  kit.set('lantern', {
+    geo: makeLanternGeo(),
+    mat: new THREE.MeshStandardMaterial({
+      color: 0xc4231c,
+      emissive: 0xff4a2a,
+      emissiveIntensity: 1.5,
+      roughness: 0.55,
+    }),
+  });
+
+  // Shopfront signs. Real names from the Chongqing street, so the far blocks
+  // read as a working neighbourhood rather than generic light boxes.
+  const signSpecs: Array<{ text: string; bg: string; fg: string; glow: string }> = [
+    { text: '重庆老火锅', bg: '#8e1a14', fg: '#ffd45e', glow: '#ff8a5c' },
+    { text: '山城小面', bg: '#c8981f', fg: '#5a1a0e', glow: '#ffd98a' },
+    { text: '冰粉凉虾', bg: '#1f4a6b', fg: '#e8f2ff', glow: '#8cc6ff' },
+    { text: '老 茶 馆', bg: '#2f2418', fg: '#e0bb72', glow: '#ffcb7a' },
+    { text: '串串香', bg: '#a8241c', fg: '#ffe08a', glow: '#ff9a5e' },
+    { text: '江湖菜', bg: '#24502f', fg: '#e8f0d8', glow: '#9cd48a' },
+  ];
+
+  // One material per sign so each keeps its own words. Six extra draw calls is
+  // the price of readable text; a single atlas texture would blur them.
+  const signGeo = new THREE.PlaneGeometry(1, 1);
+  signSpecs.forEach((spec, i) => {
+    const tex = createSignTexture({
+      text: spec.text,
+      width: 256,
+      height: 96,
+      bg: spec.bg,
+      fg: spec.fg,
+      glow: spec.glow,
+      border: spec.fg,
+      fontSize: 54,
+    });
+    kit.set(`sign${i}` as PartKey, {
+      geo: signGeo,
+      mat: new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 0.85,
+        roughness: 0.5,
+        side: THREE.DoubleSide,
+      }),
+    });
   });
 
   const awningGeo = makeAwningGeo();
