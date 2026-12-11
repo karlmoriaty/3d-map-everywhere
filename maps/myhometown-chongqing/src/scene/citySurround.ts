@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import { TextureBundle } from '../textures';
-import { AnimatedEntity, DynamicUpdateContext } from '../types';
+import { AnimatedEntity } from '../types';
+import { buildFacadeKit, InstanceCollector } from './facadeKit';
+import type { PartKey } from './facadeKit';
 
 export interface CitySurroundResult {
   group: THREE.Group;
   animated: AnimatedEntity[];
-  /** How many instances were dropped, for the diagnostics panel. */
   buildingCount: number;
+  detailedCount: number;
+  partCount: number;
+  drawCalls: number;
 }
 
 /**
@@ -16,47 +20,23 @@ export interface CitySurroundResult {
  * height as street level, so the diorama block becomes a raised terrace in a
  * real city — which is exactly how Chongqing is built.
  *
- * Everything here is instanced. The core diorama costs ~300k triangles and
- * cannot be duplicated, but 150 surround blocks collapse into three draw calls
- * because they share geometry and vary only by matrix.
+ * Near blocks are assembled from the full facade kit (recessed window, security
+ * cage, AC unit, balcony, awning, tiled roof) instead of being textured boxes.
+ * Far blocks stay simple: at 100 m a cage is sub-pixel and the triangle budget
+ * belongs to the ring the camera actually reads.
  */
-/**
- * Unit悬山 gable roof: 1×1 footprint, ridge at y=1 running along Z, both slopes
- * pitched front-to-back. Chongqing's old stock is 小青瓦悬山式 with deep
- * overhanging eaves, per the municipal roofscape guideline, so instances are
- * scaled with an overhang factor rather than flush to the wall.
- */
-function makeGableRoofGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.BufferGeometry();
-  const v = new Float32Array([
-    // left slope (x < 0)
-    -0.5, 0, 0.5, -0.5, 0, -0.5, 0, 1, -0.5,
-    -0.5, 0, 0.5, 0, 1, -0.5, 0, 1, 0.5,
-    // right slope (x > 0)
-    0.5, 0, -0.5, 0.5, 0, 0.5, 0, 1, 0.5,
-    0.5, 0, -0.5, 0, 1, 0.5, 0, 1, -0.5,
-    // gable end, -Z
-    -0.5, 0, -0.5, 0.5, 0, -0.5, 0, 1, -0.5,
-    // gable end, +Z
-    0.5, 0, 0.5, -0.5, 0, 0.5, 0, 1, 0.5,
-  ]);
-  geo.setAttribute('position', new THREE.BufferAttribute(v, 3));
-  geo.computeVertexNormals();
-  return geo;
-}
-
 export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const group = new THREE.Group();
   group.name = 'CitySurround';
   const animated: AnimatedEntity[] = [];
 
   const GROUND_Y = -13.02;
-  const KEEP_OUT_X = 17.5;   // do not build inside the diorama footprint
+  const KEEP_OUT_X = 17.5;
   const KEEP_OUT_Z = 15.0;
+  /** Blocks inside this radius get the full facade kit. */
+  const DETAIL_RADIUS = 84;
 
   // ---- Street level slab -------------------------------------------------
-  // Far plane fades into fog; the near ring stays slightly darker so the
-  // diorama terrace reads as lit ground above shadowed streets.
   const groundMat = new THREE.MeshStandardMaterial({
     color: 0x1b1f25,
     roughness: 0.88,
@@ -65,10 +45,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat);
   ground.rotation.x = -Math.PI * 0.5;
   ground.position.y = GROUND_Y;
-  ground.receiveShadow = false;
   group.add(ground);
 
-  // A grid of faint street reflector strips so the ground is not a black void
   const stripMat = new THREE.MeshBasicMaterial({
     color: 0x2a3138,
     transparent: true,
@@ -86,48 +64,42 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     group.add(strip2);
   }
 
-  // ---- Shared block geometry --------------------------------------------
-  // One unit box, scaled per instance. Three height bands use separate meshes
-  // so the window grid stretches into a plausible density instead of a smear.
+  // ---- Simple block shell (used by far blocks and as the mass for near ones)
   const blockGeo = new THREE.BoxGeometry(1, 1, 1);
-  // Shift the origin to the base so instances sit on the ground
   blockGeo.translate(0, 0.5, 0);
-
-  // Tile the facade UV. A plain box maps 0-1 per face, so a 0-1 window texture
-  // ends up as a single smear blown across the whole wall — the surround read as
-  // coloured cartons until this was fixed.
-  const uv = blockGeo.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < uv.count; i++) {
-    uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * 5);
+  const uvAttr = blockGeo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uvAttr.count; i++) {
+    uvAttr.setXY(i, uvAttr.getX(i) * 2, uvAttr.getY(i) * 5);
   }
-  uv.needsUpdate = true;
+  uvAttr.needsUpdate = true;
 
-  const makeBlockMaterial = (windowTex: THREE.Texture, tint: number, emissive: number) => {
-    return new THREE.MeshStandardMaterial({
-      map: windowTex,
-      emissiveMap: windowTex,
+  const farWinTex = (textures.windowVariants[3] ?? textures.windowVariants[0]).clone();
+  farWinTex.wrapS = THREE.RepeatWrapping;
+  farWinTex.wrapT = THREE.RepeatWrapping;
+  farWinTex.needsUpdate = true;
+
+  const makeBlockMaterial = (tint: number, emissive: number) =>
+    new THREE.MeshStandardMaterial({
+      map: farWinTex,
+      emissiveMap: farWinTex,
       emissive: new THREE.Color(emissive),
       emissiveIntensity: 0.55,
       color: tint,
       roughness: 0.82,
       metalness: 0.04,
     });
-  };
 
-  // UV tiling only works with RepeatWrapping. Cloning keeps the shared diorama
-  // texture untouched while letting the surround sample it repeatedly.
-  // Use the dim window variant: the bright ones are painted for hero close-ups,
-  // and tiled across a 150 m skyline they turn every block into a honeycomb of
-  // identical lit cells. Distant stock should be mostly dark with sparse light.
-  const winTex = (textures.windowVariants[3] ?? textures.windowVariants[0]).clone();
-  winTex.wrapS = THREE.RepeatWrapping;
-  winTex.wrapT = THREE.RepeatWrapping;
-  winTex.needsUpdate = true;
-  // Three concentric bands pushed well clear of the terrace, so the surround
-  // reads as a distant skyline rather than a wall of cartons crowding the
-  // diorama out of frame.
+  // ---- Facade kit for the near blocks ------------------------------------
+  const kitWinTex = (textures.windowVariants[3] ?? textures.windowVariants[0]).clone();
+  kitWinTex.wrapS = THREE.RepeatWrapping;
+  kitWinTex.wrapT = THREE.RepeatWrapping;
+  kitWinTex.needsUpdate = true;
+
+  const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
+  const collector = new InstanceCollector();
+
   const bands = [
-    { // low-rise: old stock, deep warm plaster
+    {
       heightRange: [4.5, 10] as [number, number],
       widthRange: [4, 7] as [number, number],
       depthRange: [4, 7] as [number, number],
@@ -135,9 +107,9 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       roofRatio: 0.78,
       minDist: 40,
       maxDist: 78,
-      mat: makeBlockMaterial(winTex, 0x2a2724, 0xc07d42),
+      mat: makeBlockMaterial(0x2a2724, 0xc07d42),
     },
-    { // mid-rise: brick apartments
+    {
       heightRange: [10, 22] as [number, number],
       widthRange: [5, 8] as [number, number],
       depthRange: [5, 8] as [number, number],
@@ -145,9 +117,9 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       roofRatio: 0.34,
       minDist: 52,
       maxDist: 110,
-      mat: makeBlockMaterial(winTex, 0x242326, 0xa8693a),
+      mat: makeBlockMaterial(0x242326, 0xa8693a),
     },
-    { // towers: distant skyline
+    {
       heightRange: [22, 44] as [number, number],
       widthRange: [6, 10] as [number, number],
       depthRange: [6, 10] as [number, number],
@@ -155,21 +127,35 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       roofRatio: 0,
       minDist: 68,
       maxDist: 150,
-      mat: makeBlockMaterial(winTex, 0x202329, 0x6f88b8),
+      mat: makeBlockMaterial(0x202329, 0x6f88b8),
     },
   ];
 
-  // Deterministic RNG so the skyline is identical on every build
+  // mulberry32 — deterministic so the skyline is identical on every build
   let seed = 20261211;
   const rnd = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 
   let total = 0;
-  const dummy = new THREE.Object3D();
-  const roofDummy = new THREE.Object3D();
-  const roofMatrices: THREE.Matrix4[] = [];
+  let detailed = 0;
+
+  // Body matrix carries scale; the anchor carries translation + yaw only, so
+  // local facade coordinates are not scaled twice.
+  const bodyMatrix = new THREE.Matrix4();
+  const anchor = new THREE.Matrix4();
+  const bodyPos = new THREE.Vector3();
+  const bodyQuat = new THREE.Quaternion();
+  const bodyScale = new THREE.Vector3();
+  const euler = new THREE.Euler();
+
+  const worldVec = new THREE.Vector3();
+  const partQuat = new THREE.Quaternion();
+  const partScale = new THREE.Vector3();
+  const partMatrix = new THREE.Matrix4();
 
   for (const band of bands) {
     const mesh = new THREE.InstancedMesh(blockGeo, band.mat, band.count);
@@ -180,9 +166,6 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     while (placed < band.count && guard < band.count * 40) {
       guard += 1;
 
-      // Grid placement on a polar lattice with jitter. Pure random angle+radius
-      // clumps buildings into knots; a lattice reads as city blocks with lanes
-      // between them, and the jitter stops it looking like graph paper.
       const ringSpan = band.maxDist - band.minDist;
       const ringCount = 4;
       const ringIdx = Math.floor(rnd() * ringCount);
@@ -193,7 +176,6 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       const px = Math.cos(angle) * radius;
       const pz = Math.sin(angle) * radius;
 
-      // Skip anything overlapping the diorama footprint
       if (Math.abs(px) < KEEP_OUT_X + band.widthRange[0] * 0.5 &&
           Math.abs(pz) < KEEP_OUT_Z + band.depthRange[0] * 0.5) {
         continue;
@@ -202,24 +184,100 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       const w = band.widthRange[0] + rnd() * (band.widthRange[1] - band.widthRange[0]);
       const d = band.depthRange[0] + rnd() * (band.depthRange[1] - band.depthRange[0]);
       const h = band.heightRange[0] + rnd() * (band.heightRange[1] - band.heightRange[0]);
-
       const yaw = rnd() * Math.PI * 0.5;
-      dummy.position.set(px, GROUND_Y, pz);
-      dummy.rotation.set(0, yaw, 0);
-      dummy.scale.set(w, h, d);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(placed, dummy.matrix);
-      placed += 1;
 
-      // 平坡结合: tiled roof on the older stock, flat on the newer towers.
-      // Eaves overhang 10% on each side, matching the deep 悬山 eave line.
+      bodyPos.set(px, GROUND_Y, pz);
+      bodyQuat.setFromEuler(new THREE.Euler(0, yaw, 0));
+      bodyScale.set(w, h, d);
+      bodyMatrix.compose(bodyPos, bodyQuat, bodyScale);
+      mesh.setMatrixAt(placed, bodyMatrix);
+      placed += 1;
+      total += 1;
+
+      // Anchor: same placement, no scale
+      anchor.compose(bodyPos, bodyQuat, new THREE.Vector3(1, 1, 1));
+
+      const isDetailed = radius < DETAIL_RADIUS;
+      if (isDetailed) detailed += 1;
+
+      // ---- Roof -----------------------------------------------------------
       if (rnd() < band.roofRatio) {
-        const ridge = Math.min(w, d) * 0.38;
-        roofDummy.position.set(px, GROUND_Y + h - 0.15, pz);
-        roofDummy.rotation.set(0, yaw, 0);
-        roofDummy.scale.set(w * 1.22, ridge, d * 1.22);
-        roofDummy.updateMatrix();
-        roofMatrices.push(roofDummy.matrix.clone());
+        partQuat.copy(bodyQuat);
+        partMatrix.compose(
+          new THREE.Vector3(px, GROUND_Y + h - 0.15, pz),
+          partQuat,
+          new THREE.Vector3(w * 1.22, Math.min(w, d) * 0.38, d * 1.22)
+        );
+        collector.add('roof', partMatrix);
+      } else if (isDetailed) {
+        worldVec.set((rnd() - 0.5) * w * 0.5, h, (rnd() - 0.5) * d * 0.5).applyMatrix4(anchor);
+        partMatrix.compose(worldVec, bodyQuat, new THREE.Vector3(1.7, 1.9, 1.7));
+        collector.add('tank', partMatrix);
+      }
+
+      if (!isDetailed) continue;
+
+      // ---- Facade kit -----------------------------------------------------
+      const floorH = 2.7;
+      const floors = Math.max(1, Math.floor((h - 0.8) / floorH));
+      const bays = Math.max(1, Math.round(w / 2.2));
+      const winW = Math.min(1.5, (w / bays) * 0.56);
+      const winH = Math.min(1.7, floorH * 0.56);
+
+      for (let f = 0; f < floors; f++) {
+        const fy = 0.8 + f * floorH + floorH * 0.5;
+
+        for (const sideSign of [-1, 1] as const) {
+          const faceZ = sideSign * (d * 0.5);
+          const faceYaw = yaw + (sideSign > 0 ? 0 : Math.PI);
+          partQuat.setFromEuler(euler.set(0, faceYaw, 0));
+
+          for (let b = 0; b < bays; b++) {
+            const bx = -w * 0.5 + (w / bays) * (b + 0.5);
+
+            // Reveal
+            worldVec.set(bx, fy, faceZ).applyMatrix4(anchor);
+            partMatrix.compose(worldVec, partQuat, partScale.set(winW, winH, 0.3));
+            collector.add('reveal', partMatrix);
+
+            // Glass, pushed back inside the reveal
+            worldVec.set(bx, fy, faceZ - sideSign * 0.27).applyMatrix4(anchor);
+            partMatrix.compose(worldVec, partQuat, partScale.set(winW * 0.92, winH * 0.92, 1));
+            const roll = rnd();
+            const glassKey: PartKey = roll < 0.32 ? 'glassLit0' : roll < 0.56 ? 'glassLit1' : 'glassDim';
+            collector.add(glassKey, partMatrix);
+
+            // Security cage
+            if (rnd() < 0.62) {
+              worldVec.set(bx, fy, faceZ).applyMatrix4(anchor);
+              partMatrix.compose(worldVec, partQuat, partScale.set(winW * 1.08, winH * 1.04, 0.55));
+              collector.add('cage', partMatrix);
+            }
+
+            // AC unit
+            if (rnd() < 0.32) {
+              worldVec.set(bx + winW * 0.78, fy - winH * 0.6, faceZ + sideSign * 0.2).applyMatrix4(anchor);
+              partMatrix.compose(worldVec, partQuat, partScale.set(0.95, 1.15, 1.15));
+              collector.add('ac', partMatrix);
+            }
+          }
+        }
+
+        // Balcony on alternate floors
+        if (f % 2 === 1) {
+          worldVec.set(0, fy - floorH * 0.42, d * 0.5 + 0.4).applyMatrix4(anchor);
+          partQuat.setFromEuler(euler.set(0, yaw, 0));
+          partMatrix.compose(worldVec, partQuat, partScale.set(w * 0.5, 1, 1));
+          collector.add('balcony', partMatrix);
+        }
+      }
+
+      // Shopfront awning
+      if (rnd() < 0.5) {
+        worldVec.set(0, 3.1, d * 0.5).applyMatrix4(anchor);
+        partQuat.setFromEuler(euler.set(0, yaw, 0));
+        partMatrix.compose(worldVec, partQuat, partScale.set(w * 0.78, 1, 1.5));
+        collector.add(rnd() < 0.5 ? 'awningRed' : 'awningBlue', partMatrix);
       }
     }
 
@@ -229,30 +287,16 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     mesh.receiveShadow = false;
     mesh.frustumCulled = true;
     group.add(mesh);
-    total += placed;
   }
 
-  // One instanced mesh for every pitched roof in the city: 1 draw call.
-  if (roofMatrices.length > 0) {
-    const roofMat = new THREE.MeshStandardMaterial({
-      // 小青瓦: the dark blue-grey that defines the Bayu ridge line.
-      color: 0x4c5866,
-      roughness: 0.62,
-      metalness: 0.12,
-      side: THREE.DoubleSide,
-    });
-    const roofMesh = new THREE.InstancedMesh(
-      makeGableRoofGeometry(),
-      roofMat,
-      roofMatrices.length
-    );
-    roofMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    roofMatrices.forEach((m, i) => roofMesh.setMatrixAt(i, m));
-    roofMesh.instanceMatrix.needsUpdate = true;
-    roofMesh.castShadow = false;
-    roofMesh.receiveShadow = false;
-    group.add(roofMesh);
-  }
+  const built = collector.build(kit, group);
 
-  return { group, animated, buildingCount: total };
+  return {
+    group,
+    animated,
+    buildingCount: total,
+    detailedCount: detailed,
+    partCount: built.instances,
+    drawCalls: built.meshes,
+  };
 }
