@@ -20,6 +20,7 @@ import { buildExhibitionPlinth } from './scene/plinth';
 import { buildTierSubway } from './scene/tierSubway';
 import { buildTierStreet } from './scene/tierStreet';
 import { buildTierSky } from './scene/tierSky';
+import { buildCitySurround } from './scene/citySurround';
 import { buildWeatherSystem } from './weather';
 import { ChongqingSoundscape } from './audio';
 import { CadCalloutOverlay } from './callouts';
@@ -61,6 +62,7 @@ class ChongqingDioramaApp {
   private tierStreetGroup!: THREE.Group;
   private tierSkyGroup!: THREE.Group;
   private skySnowCaps: THREE.Object3D[] = [];
+  private cityBuildingCount = 0;
 
   // Runtime state
   private view: ViewMode = 'hero';
@@ -181,6 +183,13 @@ class ChongqingDioramaApp {
     this.skySnowCaps = tierSky.snowCaps;
     this.scene.add(this.tierSkyGroup);
     this.animated.push(...tierSky.animated);
+
+    // Surrounding city: instanced blocks around the diorama so the plinth reads
+    // as a raised terrace in a real city rather than an object in a void.
+    const city = buildCitySurround(textures);
+    this.scene.add(city.group);
+    this.animated.push(...city.animated);
+    this.cityBuildingCount = city.buildingCount;
 
     const allWarmLights = [...tierSubway.warmLights, ...tierStreet.warmLights];
     const weatherSys = buildWeatherSystem(this.scene, allWarmLights);
