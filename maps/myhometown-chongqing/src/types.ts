@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 export type WeatherMode = 'rain' | 'sun' | 'snow';
-export type ViewMode = 'hero' | 'street' | 'explode';
+export type ViewMode = 'hero' | 'street' | 'explode' | 'city';
 
 export interface DioramaStateOptions {
   view?: ViewMode;

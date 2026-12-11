@@ -42,6 +42,12 @@ const CAMERA_PRESETS: Record<ViewMode, { pos: THREE.Vector3; target: THREE.Vecto
     pos: new THREE.Vector3(35.8, 19.6, 61.5),
     target: new THREE.Vector3(0.0, 8.2, -1.0),
   },
+  // Pulled far back and up: shows the diorama as one lit terrace inside the
+  // instanced city instead of an isolated object.
+  city: {
+    pos: new THREE.Vector3(152, 74, 208),
+    target: new THREE.Vector3(-2, -8.0, -4),
+  },
 };
 
 class ChongqingDioramaApp {
@@ -240,6 +246,8 @@ class ChongqingDioramaApp {
         this.setWeather(next, false);
       } else if (e.key === '4') {
         this.setView(this.view === 'explode' ? 'hero' : 'explode', false);
+      } else if (e.key === '5') {
+        this.setView('city', false);
       } else if (e.code === 'Space') {
         e.preventDefault();
         this.toggleConvergence();

@@ -20,6 +20,31 @@ export interface CitySurroundResult {
  * cannot be duplicated, but 150 surround blocks collapse into three draw calls
  * because they share geometry and vary only by matrix.
  */
+/**
+ * Unit悬山 gable roof: 1×1 footprint, ridge at y=1 running along Z, both slopes
+ * pitched front-to-back. Chongqing's old stock is 小青瓦悬山式 with deep
+ * overhanging eaves, per the municipal roofscape guideline, so instances are
+ * scaled with an overhang factor rather than flush to the wall.
+ */
+function makeGableRoofGeometry(): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  const v = new Float32Array([
+    // left slope (x < 0)
+    -0.5, 0, 0.5, -0.5, 0, -0.5, 0, 1, -0.5,
+    -0.5, 0, 0.5, 0, 1, -0.5, 0, 1, 0.5,
+    // right slope (x > 0)
+    0.5, 0, -0.5, 0.5, 0, 0.5, 0, 1, 0.5,
+    0.5, 0, -0.5, 0, 1, 0.5, 0, 1, -0.5,
+    // gable end, -Z
+    -0.5, 0, -0.5, 0.5, 0, -0.5, 0, 1, -0.5,
+    // gable end, +Z
+    0.5, 0, 0.5, -0.5, 0, 0.5, 0, 1, 0.5,
+  ]);
+  geo.setAttribute('position', new THREE.BufferAttribute(v, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const group = new THREE.Group();
   group.name = 'CitySurround';
@@ -107,6 +132,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       widthRange: [4, 7] as [number, number],
       depthRange: [4, 7] as [number, number],
       count: 62,
+      roofRatio: 0.78,
       minDist: 40,
       maxDist: 78,
       mat: makeBlockMaterial(winTex, 0x2a2724, 0xc07d42),
@@ -116,6 +142,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       widthRange: [5, 8] as [number, number],
       depthRange: [5, 8] as [number, number],
       count: 72,
+      roofRatio: 0.34,
       minDist: 52,
       maxDist: 110,
       mat: makeBlockMaterial(winTex, 0x242326, 0xa8693a),
@@ -125,6 +152,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       widthRange: [6, 10] as [number, number],
       depthRange: [6, 10] as [number, number],
       count: 38,
+      roofRatio: 0,
       minDist: 68,
       maxDist: 150,
       mat: makeBlockMaterial(winTex, 0x202329, 0x6f88b8),
@@ -140,6 +168,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
 
   let total = 0;
   const dummy = new THREE.Object3D();
+  const roofDummy = new THREE.Object3D();
+  const roofMatrices: THREE.Matrix4[] = [];
 
   for (const band of bands) {
     const mesh = new THREE.InstancedMesh(blockGeo, band.mat, band.count);
@@ -173,12 +203,24 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       const d = band.depthRange[0] + rnd() * (band.depthRange[1] - band.depthRange[0]);
       const h = band.heightRange[0] + rnd() * (band.heightRange[1] - band.heightRange[0]);
 
+      const yaw = rnd() * Math.PI * 0.5;
       dummy.position.set(px, GROUND_Y, pz);
-      dummy.rotation.set(0, rnd() * Math.PI * 0.5, 0);
+      dummy.rotation.set(0, yaw, 0);
       dummy.scale.set(w, h, d);
       dummy.updateMatrix();
       mesh.setMatrixAt(placed, dummy.matrix);
       placed += 1;
+
+      // 平坡结合: tiled roof on the older stock, flat on the newer towers.
+      // Eaves overhang 10% on each side, matching the deep 悬山 eave line.
+      if (rnd() < band.roofRatio) {
+        const ridge = Math.min(w, d) * 0.38;
+        roofDummy.position.set(px, GROUND_Y + h - 0.15, pz);
+        roofDummy.rotation.set(0, yaw, 0);
+        roofDummy.scale.set(w * 1.22, ridge, d * 1.22);
+        roofDummy.updateMatrix();
+        roofMatrices.push(roofDummy.matrix.clone());
+      }
     }
 
     mesh.count = placed;
@@ -188,6 +230,28 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     mesh.frustumCulled = true;
     group.add(mesh);
     total += placed;
+  }
+
+  // One instanced mesh for every pitched roof in the city: 1 draw call.
+  if (roofMatrices.length > 0) {
+    const roofMat = new THREE.MeshStandardMaterial({
+      // 小青瓦: the dark blue-grey that defines the Bayu ridge line.
+      color: 0x4c5866,
+      roughness: 0.62,
+      metalness: 0.12,
+      side: THREE.DoubleSide,
+    });
+    const roofMesh = new THREE.InstancedMesh(
+      makeGableRoofGeometry(),
+      roofMat,
+      roofMatrices.length
+    );
+    roofMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    roofMatrices.forEach((m, i) => roofMesh.setMatrixAt(i, m));
+    roofMesh.instanceMatrix.needsUpdate = true;
+    roofMesh.castShadow = false;
+    roofMesh.receiveShadow = false;
+    group.add(roofMesh);
   }
 
   return { group, animated, buildingCount: total };
