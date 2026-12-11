@@ -47,13 +47,17 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   ground.position.y = GROUND_Y;
   group.add(ground);
 
-  const stripMat = new THREE.MeshBasicMaterial({
-    color: 0x2a3138,
-    transparent: true,
-    opacity: 0.55,
+  // Paved streets, not decorative lines: the traffic needs something to run on.
+  const stripMat = new THREE.MeshStandardMaterial({
+    color: 0x171a1e,
+    roughness: 0.95,
+    metalness: 0.02,
   });
-  const stripGeo = new THREE.PlaneGeometry(180, 0.5);
+  const stripGeo = new THREE.PlaneGeometry(180, 7);
   stripGeo.rotateX(-Math.PI * 0.5);
+  const laneMat = new THREE.MeshBasicMaterial({ color: 0x555b61, transparent: true, opacity: 0.18 });
+  const laneGeo = new THREE.PlaneGeometry(180, 0.28);
+  laneGeo.rotateX(-Math.PI * 0.5);
   for (let i = -4; i <= 4; i++) {
     const strip = new THREE.Mesh(stripGeo, stripMat);
     strip.position.set(0, GROUND_Y + 0.01, i * 34);
@@ -62,6 +66,15 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     strip2.rotation.y = Math.PI * 0.5;
     strip2.position.set(i * 34, GROUND_Y + 0.01, 0);
     group.add(strip2);
+
+    // Centre lane line
+    const lane = new THREE.Mesh(laneGeo, laneMat);
+    lane.position.set(0, GROUND_Y + 0.03, i * 34);
+    group.add(lane);
+    const lane2 = new THREE.Mesh(laneGeo, laneMat);
+    lane2.rotation.y = Math.PI * 0.5;
+    lane2.position.set(i * 34, GROUND_Y + 0.03, 0);
+    group.add(lane2);
   }
 
   // ---- Simple block shell (used by far blocks and as the mass for near ones)
@@ -323,6 +336,84 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     mesh.receiveShadow = false;
     mesh.frustumCulled = true;
     group.add(mesh);
+  }
+
+  // ---- Street traffic and pedestrians ------------------------------------
+  // The surround had buildings and signs but nobody on the street, which is what
+  // made it read as a model rather than a place. Both are instanced, so a few
+  // hundred actors cost three draw calls.
+  {
+    const coatColors = [
+      new THREE.Color(0x2c3340), new THREE.Color(0x1d2a3a), new THREE.Color(0x5a2f2a),
+      new THREE.Color(0x3d4a3a), new THREE.Color(0x6b5d4a), new THREE.Color(0x8a8f96),
+    ];
+    const streetLines = [-3, -1, 1, 3].map((i) => i * 34);
+    const inTerrace = (x: number, z: number) => Math.abs(x) < 21 && Math.abs(z) < 19;
+
+    for (const line of streetLines) {
+      for (let t = -112; t <= 112; t += 42) {
+        // Cars along the X-running street (lane offset toward +Z)
+        const jitterA = (rnd() - 0.5) * 5;
+        const cx = t + jitterA;
+        const cz = line + 1.7;
+        if (!inTerrace(cx, cz)) {
+          const mat = new THREE.Matrix4().compose(
+            new THREE.Vector3(cx, GROUND_Y, cz),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0)),
+            new THREE.Vector3(2.6, 2.6, 2.6)
+          );
+          collector.add('taxiBody', mat);
+          collector.add('taxiGlass', mat);
+          collector.add('taxiWheel', mat);
+        }
+
+        // Cars along the Z-running street
+        const jitterB = (rnd() - 0.5) * 5;
+        const zx = line - 1.7;
+        const zz = t + jitterB;
+        if (!inTerrace(zx, zz)) {
+          const mat = new THREE.Matrix4().compose(
+            new THREE.Vector3(zx, GROUND_Y, zz),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI * 0.5, 0)),
+            new THREE.Vector3(2.6, 2.6, 2.6)
+          );
+          collector.add('taxiBody', mat);
+          collector.add('taxiGlass', mat);
+          collector.add('taxiWheel', mat);
+        }
+
+        // Pedestrians on the pavement either side
+        for (const sideSign of [-1, 1]) {
+          if (rnd() > 0.55) continue;
+          const ppx = t + (rnd() - 0.5) * 8;
+          const ppz = line + sideSign * 3.4 + (rnd() - 0.5) * 1.4;
+          if (inTerrace(ppx, ppz)) continue;
+          const scale = 1.85 + rnd() * 0.3;
+          const bodyMat = new THREE.Matrix4().compose(
+            new THREE.Vector3(ppx, GROUND_Y, ppz),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd() * Math.PI * 2, 0)),
+            new THREE.Vector3(scale, scale, scale)
+          );
+          const coat = coatColors[Math.floor(rnd() * coatColors.length)];
+          collector.add('personBody', bodyMat, coat);
+          collector.add('personHead', bodyMat);
+
+          // Straight-running street pedestrians
+          const pzx = line + sideSign * 3.4 + (rnd() - 0.5) * 1.4;
+          const pzz = t + (rnd() - 0.5) * 8;
+          if (inTerrace(pzx, pzz)) continue;
+          const scale2 = 1.85 + rnd() * 0.3;
+          const bodyMat2 = new THREE.Matrix4().compose(
+            new THREE.Vector3(pzx, GROUND_Y, pzz),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd() * Math.PI * 2, 0)),
+            new THREE.Vector3(scale2, scale2, scale2)
+          );
+          const coat2 = coatColors[Math.floor(rnd() * coatColors.length)];
+          collector.add('personBody', bodyMat2, coat2);
+          collector.add('personHead', bodyMat2);
+        }
+      }
+    }
   }
 
   const built = collector.build(kit, group);

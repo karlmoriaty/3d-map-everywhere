@@ -28,6 +28,8 @@ export type PartKey =
   | 'awningRed'
   | 'awningBlue'
   | 'lantern'
+  | 'taxiBody' | 'taxiGlass' | 'taxiWheel'
+  | 'personBody' | 'personHead'
   | SignKey;
 
 export interface PartSpec {
@@ -143,6 +145,65 @@ function makeAwningGeo(): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(1, 0.05, 1);
   g.rotateX(-0.34);
   g.translate(0, 0, 0.5);
+  return g;
+}
+
+/** Unit taxi shell: lower body, cabin and roof sign, merged. Length = 1. */
+function makeTaxiBodyGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const lower = new THREE.BoxGeometry(1, 0.26, 0.46);
+  lower.translate(0, 0.16, 0);
+  parts.push(lower);
+  const cabin = new THREE.BoxGeometry(0.56, 0.24, 0.44);
+  cabin.translate(-0.02, 0.4, 0);
+  parts.push(cabin);
+  const roofSign = new THREE.BoxGeometry(0.16, 0.09, 0.12);
+  roofSign.translate(-0.02, 0.56, 0);
+  parts.push(roofSign);
+  return mergeAll(parts);
+}
+
+/** Unit taxi glazing, slightly inset from the cabin shell. */
+function makeTaxiGlassGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const side = new THREE.BoxGeometry(0.5, 0.18, 0.46);
+  side.translate(-0.02, 0.4, 0);
+  parts.push(side);
+  return mergeAll(parts);
+}
+
+/** Unit taxi wheels: four discs. */
+function makeTaxiWheelGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  for (const sx of [-0.3, 0.3]) {
+    for (const sz of [-0.22, 0.22]) {
+      const w = new THREE.CylinderGeometry(0.11, 0.11, 0.06, 8);
+      w.rotateX(Math.PI * 0.5);
+      w.translate(sx, 0.11, sz);
+      parts.push(w);
+    }
+  }
+  return mergeAll(parts);
+}
+
+/** Unit pedestrian body (coat), height 1 with the head supplied separately. */
+function makePersonBodyGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const torso = new THREE.CylinderGeometry(0.085, 0.125, 0.56, 7);
+  torso.translate(0, 0.36, 0);
+  parts.push(torso);
+  for (const sx of [-0.055, 0.055]) {
+    const leg = new THREE.CylinderGeometry(0.042, 0.038, 0.34, 6);
+    leg.translate(sx, 0.17, 0);
+    parts.push(leg);
+  }
+  return mergeAll(parts);
+}
+
+/** Unit pedestrian head. */
+function makePersonHeadGeo(): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(0.095, 8, 6);
+  g.translate(0, 0.74, 0);
   return g;
 }
 
@@ -281,6 +342,33 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
     mat: new THREE.MeshStandardMaterial({ color: 0xaeb6c0, roughness: 0.35, metalness: 0.7 }),
   });
 
+  kit.set('taxiBody', {
+    geo: makeTaxiBodyGeo(),
+    mat: new THREE.MeshStandardMaterial({
+      color: 0xd8b332,
+      emissive: 0x6b4a10,
+      emissiveIntensity: 0.4,
+      roughness: 0.5,
+      metalness: 0.15,
+    }),
+  });
+  kit.set('taxiGlass', {
+    geo: makeTaxiGlassGeo(),
+    mat: new THREE.MeshStandardMaterial({ color: 0x18222e, roughness: 0.2, metalness: 0.5 }),
+  });
+  kit.set('taxiWheel', {
+    geo: makeTaxiWheelGeo(),
+    mat: new THREE.MeshStandardMaterial({ color: 0x0f1116, roughness: 0.9 }),
+  });
+  kit.set('personBody', {
+    geo: makePersonBodyGeo(),
+    mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }),
+  });
+  kit.set('personHead', {
+    geo: makePersonHeadGeo(),
+    mat: new THREE.MeshStandardMaterial({ color: 0xe0b491, roughness: 0.75 }),
+  });
+
   kit.set('lantern', {
     geo: makeLanternGeo(),
     mat: new THREE.MeshStandardMaterial({
@@ -347,39 +435,54 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
  * Two passes are required because InstancedMesh needs its count up front.
  */
 export class InstanceCollector {
-  private buckets = new Map<string, THREE.Matrix4[]>();
+  private buckets = new Map<string, { matrices: THREE.Matrix4[]; colors: (THREE.Color | null)[] }>();
 
-  add(key: string, matrix: THREE.Matrix4): void {
-    let arr = this.buckets.get(key);
-    if (!arr) {
-      arr = [];
-      this.buckets.set(key, arr);
+  add(key: string, matrix: THREE.Matrix4, color?: THREE.Color): void {
+    let bucket = this.buckets.get(key);
+    if (!bucket) {
+      bucket = { matrices: [], colors: [] };
+      this.buckets.set(key, bucket);
     }
-    arr.push(matrix.clone());
+    bucket.matrices.push(matrix.clone());
+    bucket.colors.push(color ? color.clone() : null);
   }
 
   build(kit: Map<PartKey, PartSpec>, group: THREE.Group): { meshes: number; instances: number } {
     let meshes = 0;
     let instances = 0;
-    for (const [key, matrices] of this.buckets) {
+    for (const [key, bucket] of this.buckets) {
       const spec = kit.get(key as PartKey);
-      if (!spec || matrices.length === 0) continue;
-      const mesh = new THREE.InstancedMesh(spec.geo, spec.mat, matrices.length);
+      const count = bucket.matrices.length;
+      if (!spec || count === 0) continue;
+
+      const mesh = new THREE.InstancedMesh(spec.geo, spec.mat, count);
       mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-      for (let i = 0; i < matrices.length; i++) mesh.setMatrixAt(i, matrices[i]);
+      for (let i = 0; i < count; i++) mesh.setMatrixAt(i, bucket.matrices[i]);
       mesh.instanceMatrix.needsUpdate = true;
+
+      // Per-instance tint when any instance asked for one (pedestrian coats)
+      if (bucket.colors.some((c) => c !== null)) {
+        const attr = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
+        for (let i = 0; i < count; i++) {
+          const c = bucket.colors[i] ?? new THREE.Color(1, 1, 1);
+          attr.setXYZ(i, c.r, c.g, c.b);
+        }
+        mesh.instanceColor = attr;
+        mesh.instanceColor.needsUpdate = true;
+      }
+
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       group.add(mesh);
       meshes += 1;
-      instances += matrices.length;
+      instances += count;
     }
     return { meshes, instances };
   }
 
   partCount(): number {
     let n = 0;
-    for (const arr of this.buckets.values()) n += arr.length;
+    for (const bucket of this.buckets.values()) n += bucket.matrices.length;
     return n;
   }
 }
