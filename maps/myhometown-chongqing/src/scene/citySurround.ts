@@ -80,21 +80,74 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   // ---- Simple block shell (used by far blocks and as the mass for near ones)
   const blockGeo = new THREE.BoxGeometry(1, 1, 1);
   blockGeo.translate(0, 0.5, 0);
-  const uvAttr = blockGeo.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < uvAttr.count; i++) {
-    uvAttr.setXY(i, uvAttr.getX(i) * 2, uvAttr.getY(i) * 5);
-  }
-  uvAttr.needsUpdate = true;
-
   const farWinTex = (textures.windowVariants[3] ?? textures.windowVariants[0]).clone();
   farWinTex.wrapS = THREE.RepeatWrapping;
   farWinTex.wrapT = THREE.RepeatWrapping;
   farWinTex.needsUpdate = true;
 
-  const makeBlockMaterial = (tint: number, emissive: number) =>
+  /** Clone a shared texture into a tiling copy at the requested density. */
+  const tiled = (src: THREE.Texture, rx: number, ry: number) => {
+    const t = src.clone();
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.needsUpdate = true;
+    return t;
+  };
+
+  // Wall families taken straight from the diorama's own texture set. Near
+  // blocks must be plastered/tiled/bricked exactly like the hero tower — if they
+  // carry a window-grid texture *and* geometric windows they read as double glazed.
+  const WALL_FAMILIES = [
+    {
+      map: tiled(textures.mosaicAlbedo, 3, 6),
+      bumpMap: tiled(textures.mosaicBump, 3, 6),
+      bumpScale: 0.012,
+      color: 0x9a9791,
+      roughness: 0.9,
+      metalness: 0.02,
+    },
+    {
+      map: tiled(textures.concreteAlbedo, 3, 5),
+      bumpMap: tiled(textures.concreteBump, 3, 5),
+      bumpScale: 0.01,
+      color: 0x8f9195,
+      roughness: 0.94,
+      metalness: 0.02,
+    },
+    {
+      map: tiled(textures.vaultBrickAlbedo, 3, 7),
+      bumpMap: tiled(textures.vaultBrickBump, 3, 7),
+      bumpScale: 0.014,
+      color: 0x87817a,
+      roughness: 0.92,
+      metalness: 0.02,
+    },
+  ];
+
+  const wallMats = WALL_FAMILIES.map(
+    (f) =>
+      new THREE.MeshStandardMaterial({
+        map: f.map,
+        bumpMap: f.bumpMap,
+        bumpScale: f.bumpScale,
+        color: f.color,
+        roughness: f.roughness,
+        metalness: f.metalness,
+        // Faint self-illumination: a real night skyline never goes fully black
+        // (skyglow keeps the masonry legible). Without this the surround read as
+        // flat silhouettes and the new wall textures were invisible.
+        emissive: 0xffffff,
+        emissiveMap: f.map,
+        emissiveIntensity: 0.12,
+      })
+  );
+
+  // Far blocks have no geometric windows, so they keep the window-grid texture
+  const makeFarMaterial = (tint: number, emissive: number) =>
     new THREE.MeshStandardMaterial({
-      map: farWinTex,
-      emissiveMap: farWinTex,
+      map: tiled(farWinTex, 2, 5),
+      emissiveMap: tiled(farWinTex, 2, 5),
       emissive: new THREE.Color(emissive),
       emissiveIntensity: 0.55,
       color: tint,
@@ -120,7 +173,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       roofRatio: 0.78,
       minDist: 40,
       maxDist: 78,
-      mat: makeBlockMaterial(0x2a2724, 0xc07d42),
+      tint: 0x2a2724,
+      emissive: 0xc07d42,
     },
     {
       heightRange: [10, 22] as [number, number],
@@ -130,7 +184,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       roofRatio: 0.34,
       minDist: 52,
       maxDist: 110,
-      mat: makeBlockMaterial(0x242326, 0xa8693a),
+      tint: 0x242326,
+      emissive: 0xa8693a,
     },
     {
       heightRange: [22, 44] as [number, number],
@@ -140,7 +195,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       roofRatio: 0,
       minDist: 68,
       maxDist: 150,
-      mat: makeBlockMaterial(0x202329, 0x6f88b8),
+      tint: 0x202329,
+      emissive: 0x6f88b8,
     },
   ];
 
@@ -172,12 +228,13 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const partScale = new THREE.Vector3();
   const partMatrix = new THREE.Matrix4();
 
-  for (const band of bands) {
-    const mesh = new THREE.InstancedMesh(blockGeo, band.mat, band.count);
-    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    // Per-instance tint: one material, three wall families (mosaic tile, cement
-    // render, blue-grey brick) so a street does not read as one extruded blob.
-    const tints = new THREE.InstancedBufferAttribute(new Float32Array(band.count * 3), 3);
+  // Near blocks are bucketed by wall family so each family becomes one
+  // InstancedMesh; far blocks stay bucketed by height band.
+  const detailBuckets: THREE.Matrix4[][] = [[], [], []];
+  const simpleBuckets: THREE.Matrix4[][] = [[], [], []];
+
+  for (let bandIdx = 0; bandIdx < bands.length; bandIdx++) {
+    const band = bands[bandIdx];
     let placed = 0;
     let guard = 0;
 
@@ -208,15 +265,17 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       bodyQuat.setFromEuler(new THREE.Euler(0, yaw, 0));
       bodyScale.set(w, h, d);
       bodyMatrix.compose(bodyPos, bodyQuat, bodyScale);
-      mesh.setMatrixAt(placed, bodyMatrix);
-      placed += 1;
-      total += 1;
-
-      // Anchor: same placement, no scale
       anchor.compose(bodyPos, bodyQuat, new THREE.Vector3(1, 1, 1));
 
       const isDetailed = radius < DETAIL_RADIUS;
-      if (isDetailed) detailed += 1;
+      if (isDetailed) {
+        detailBuckets[Math.floor(rnd() * 3)].push(bodyMatrix.clone());
+        detailed += 1;
+      } else {
+        simpleBuckets[bandIdx].push(bodyMatrix.clone());
+      }
+      placed += 1;
+      total += 1;
 
       // ---- Roof -----------------------------------------------------------
       if (rnd() < band.roofRatio) {
@@ -233,28 +292,16 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
         collector.add('tank', partMatrix);
       }
 
-      // Wall tint families
-      const tintRoll = rnd();
-      const tint = tintRoll < 0.42
-        ? [0.72, 0.66, 0.58]   // mosaic tile, warm
-        : tintRoll < 0.74
-          ? [0.58, 0.58, 0.60] // cement render, neutral
-          : [0.46, 0.50, 0.58]; // blue-grey brick
-      tints.setXYZ(placed - 1, tint[0], tint[1], tint[2]);
-
       // ---- Shopfront sign + lanterns -------------------------------------
       if (rnd() < 0.7) {
         const signKey = SIGN_KEYS[Math.floor(rnd() * SIGN_KEYS.length)];
         const signW = Math.min(5.6, w * 0.8);
-        // Keep the sign band just above the ground floor; on a 3-storey block a
-        // fixed 3 m would sit halfway up the wall.
         const signY = Math.min(3.4, h * 0.3);
         worldVec.set(0, signY, d * 0.5 + 0.08).applyMatrix4(anchor);
         partQuat.setFromEuler(euler.set(0, yaw, 0));
         partMatrix.compose(worldVec, partQuat, partScale.set(signW, signW * 0.32, 1));
         collector.add(signKey, partMatrix);
 
-        // A pair of lanterns flanking the shopfront
         for (const sx of [-1, 1]) {
           worldVec.set(sx * signW * 0.6, signY - 0.35, d * 0.5 + 0.34).applyMatrix4(anchor);
           partMatrix.compose(worldVec, partQuat, partScale.set(0.85, 0.85, 0.85));
@@ -282,26 +329,22 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
           for (let b = 0; b < bays; b++) {
             const bx = -w * 0.5 + (w / bays) * (b + 0.5);
 
-            // Reveal
             worldVec.set(bx, fy, faceZ).applyMatrix4(anchor);
             partMatrix.compose(worldVec, partQuat, partScale.set(winW, winH, 0.3));
             collector.add('reveal', partMatrix);
 
-            // Glass, pushed back inside the reveal
             worldVec.set(bx, fy, faceZ - sideSign * 0.27).applyMatrix4(anchor);
             partMatrix.compose(worldVec, partQuat, partScale.set(winW * 0.92, winH * 0.92, 1));
             const roll = rnd();
             const glassKey: PartKey = roll < 0.32 ? 'glassLit0' : roll < 0.56 ? 'glassLit1' : 'glassDim';
             collector.add(glassKey, partMatrix);
 
-            // Security cage
             if (rnd() < 0.62) {
               worldVec.set(bx, fy, faceZ).applyMatrix4(anchor);
               partMatrix.compose(worldVec, partQuat, partScale.set(winW * 1.08, winH * 1.04, 0.55));
               collector.add('cage', partMatrix);
             }
 
-            // AC unit
             if (rnd() < 0.32) {
               worldVec.set(bx + winW * 0.78, fy - winH * 0.6, faceZ + sideSign * 0.2).applyMatrix4(anchor);
               partMatrix.compose(worldVec, partQuat, partScale.set(0.95, 1.15, 1.15));
@@ -310,7 +353,6 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
           }
         }
 
-        // Balcony on alternate floors
         if (f % 2 === 1) {
           worldVec.set(0, fy - floorH * 0.42, d * 0.5 + 0.4).applyMatrix4(anchor);
           partQuat.setFromEuler(euler.set(0, yaw, 0));
@@ -319,7 +361,6 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
         }
       }
 
-      // Shopfront awning
       if (rnd() < 0.5) {
         worldVec.set(0, 3.1, d * 0.5).applyMatrix4(anchor);
         partQuat.setFromEuler(euler.set(0, yaw, 0));
@@ -327,94 +368,31 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
         collector.add(rnd() < 0.5 ? 'awningRed' : 'awningBlue', partMatrix);
       }
     }
+  }
 
-    mesh.count = placed;
+  // ---- Emit body meshes --------------------------------------------------
+  detailBuckets.forEach((mats, i) => {
+    if (mats.length === 0) return;
+    const mesh = new THREE.InstancedMesh(blockGeo, wallMats[i], mats.length);
+    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    mats.forEach((m, k) => mesh.setMatrixAt(k, m));
     mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor = tints;
-    mesh.instanceColor.needsUpdate = true;
     mesh.castShadow = false;
     mesh.receiveShadow = false;
-    mesh.frustumCulled = true;
     group.add(mesh);
-  }
+  });
 
-  // ---- Street traffic and pedestrians ------------------------------------
-  // The surround had buildings and signs but nobody on the street, which is what
-  // made it read as a model rather than a place. Both are instanced, so a few
-  // hundred actors cost three draw calls.
-  {
-    const coatColors = [
-      new THREE.Color(0x2c3340), new THREE.Color(0x1d2a3a), new THREE.Color(0x5a2f2a),
-      new THREE.Color(0x3d4a3a), new THREE.Color(0x6b5d4a), new THREE.Color(0x8a8f96),
-    ];
-    const streetLines = [-3, -1, 1, 3].map((i) => i * 34);
-    const inTerrace = (x: number, z: number) => Math.abs(x) < 21 && Math.abs(z) < 19;
-
-    for (const line of streetLines) {
-      for (let t = -112; t <= 112; t += 42) {
-        // Cars along the X-running street (lane offset toward +Z)
-        const jitterA = (rnd() - 0.5) * 5;
-        const cx = t + jitterA;
-        const cz = line + 1.7;
-        if (!inTerrace(cx, cz)) {
-          const mat = new THREE.Matrix4().compose(
-            new THREE.Vector3(cx, GROUND_Y, cz),
-            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0)),
-            new THREE.Vector3(2.6, 2.6, 2.6)
-          );
-          collector.add('taxiBody', mat);
-          collector.add('taxiGlass', mat);
-          collector.add('taxiWheel', mat);
-        }
-
-        // Cars along the Z-running street
-        const jitterB = (rnd() - 0.5) * 5;
-        const zx = line - 1.7;
-        const zz = t + jitterB;
-        if (!inTerrace(zx, zz)) {
-          const mat = new THREE.Matrix4().compose(
-            new THREE.Vector3(zx, GROUND_Y, zz),
-            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI * 0.5, 0)),
-            new THREE.Vector3(2.6, 2.6, 2.6)
-          );
-          collector.add('taxiBody', mat);
-          collector.add('taxiGlass', mat);
-          collector.add('taxiWheel', mat);
-        }
-
-        // Pedestrians on the pavement either side
-        for (const sideSign of [-1, 1]) {
-          if (rnd() > 0.55) continue;
-          const ppx = t + (rnd() - 0.5) * 8;
-          const ppz = line + sideSign * 3.4 + (rnd() - 0.5) * 1.4;
-          if (inTerrace(ppx, ppz)) continue;
-          const scale = 1.85 + rnd() * 0.3;
-          const bodyMat = new THREE.Matrix4().compose(
-            new THREE.Vector3(ppx, GROUND_Y, ppz),
-            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd() * Math.PI * 2, 0)),
-            new THREE.Vector3(scale, scale, scale)
-          );
-          const coat = coatColors[Math.floor(rnd() * coatColors.length)];
-          collector.add('personBody', bodyMat, coat);
-          collector.add('personHead', bodyMat);
-
-          // Straight-running street pedestrians
-          const pzx = line + sideSign * 3.4 + (rnd() - 0.5) * 1.4;
-          const pzz = t + (rnd() - 0.5) * 8;
-          if (inTerrace(pzx, pzz)) continue;
-          const scale2 = 1.85 + rnd() * 0.3;
-          const bodyMat2 = new THREE.Matrix4().compose(
-            new THREE.Vector3(pzx, GROUND_Y, pzz),
-            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd() * Math.PI * 2, 0)),
-            new THREE.Vector3(scale2, scale2, scale2)
-          );
-          const coat2 = coatColors[Math.floor(rnd() * coatColors.length)];
-          collector.add('personBody', bodyMat2, coat2);
-          collector.add('personHead', bodyMat2);
-        }
-      }
-    }
-  }
+  simpleBuckets.forEach((mats, i) => {
+    if (mats.length === 0) return;
+    const band = bands[i];
+    const mesh = new THREE.InstancedMesh(blockGeo, makeFarMaterial(band.tint, band.emissive), mats.length);
+    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    mats.forEach((m, k) => mesh.setMatrixAt(k, m));
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    group.add(mesh);
+  });
 
   const built = collector.build(kit, group);
 
