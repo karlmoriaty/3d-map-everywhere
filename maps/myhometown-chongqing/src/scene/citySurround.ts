@@ -43,7 +43,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
    * same materials, real balcony slabs and window reveals — at the cost of a
    * per-block merge, which is why only the nearest ring qualifies.
    */
-  const FINE_RADIUS = 56;
+  const FINE_RADIUS = 60;
 
   // ---- Street level slab -------------------------------------------------
   const groundMat = new THREE.MeshStandardMaterial({
@@ -281,37 +281,40 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
   const collector = new InstanceCollector();
 
+  // Radii pulled in hard and counts raised: Chongqing old town has no lawns
+  // between blocks. The rings now overlap so the front row and the back row
+  // interlock instead of standing in tidy concentric parade lines.
   const bands = [
     {
-      heightRange: [4.5, 10] as [number, number],
+      heightRange: [5, 11] as [number, number],
       widthRange: [4, 7] as [number, number],
       depthRange: [4, 7] as [number, number],
-      count: 62,
+      count: 96,
       roofRatio: 0.78,
-      minDist: 40,
-      maxDist: 78,
+      minDist: 28,
+      maxDist: 58,
       tint: 0x2a2724,
       emissive: 0xc07d42,
     },
     {
-      heightRange: [10, 22] as [number, number],
+      heightRange: [11, 24] as [number, number],
       widthRange: [5, 8] as [number, number],
       depthRange: [5, 8] as [number, number],
-      count: 72,
+      count: 104,
       roofRatio: 0.34,
-      minDist: 52,
-      maxDist: 110,
+      minDist: 38,
+      maxDist: 82,
       tint: 0x242326,
       emissive: 0xa8693a,
     },
     {
-      heightRange: [22, 44] as [number, number],
+      heightRange: [24, 46] as [number, number],
       widthRange: [6, 10] as [number, number],
       depthRange: [6, 10] as [number, number],
       count: 38,
       roofRatio: 0,
-      minDist: 68,
-      maxDist: 150,
+      minDist: 52,
+      maxDist: 118,
       tint: 0x202329,
       emissive: 0x6f88b8,
     },
@@ -327,6 +330,9 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   };
 
   const SIGN_KEYS: PartKey[] = ['sign0', 'sign1', 'sign2', 'sign3', 'sign4', 'sign5'];
+
+  interface BoxRecord { x: number; z: number; hw: number; hd: number; h: number }
+  const placedBoxes: BoxRecord[] = [];
 
   let total = 0;
   let detailed = 0;
@@ -359,12 +365,13 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       guard += 1;
 
       const ringSpan = band.maxDist - band.minDist;
-      const ringCount = 4;
+      const ringCount = 6;
       const ringIdx = Math.floor(rnd() * ringCount);
-      const radius = band.minDist + (ringIdx + 0.5) * (ringSpan / ringCount) + (rnd() - 0.5) * 6;
-      const slots = Math.max(8, Math.round((Math.PI * 2 * radius) / 14));
+      const radius = band.minDist + (ringIdx + 0.35) * (ringSpan / ringCount) + (rnd() - 0.5) * 4;
+      // Slot pitch ~ one block wide, so neighbours nearly touch
+      const slots = Math.max(10, Math.round((Math.PI * 2 * radius) / 8.5));
       const slot = Math.floor(rnd() * slots);
-      const angle = ((slot + (rnd() - 0.5) * 0.6) / slots) * Math.PI * 2;
+      const angle = ((slot + (rnd() - 0.5) * 0.5) / slots) * Math.PI * 2;
       const px = Math.cos(angle) * radius;
       const pz = Math.sin(angle) * radius;
 
@@ -377,6 +384,24 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       const d = band.depthRange[0] + rnd() * (band.depthRange[1] - band.depthRange[0]);
       const h = band.heightRange[0] + rnd() * (band.heightRange[1] - band.heightRange[0]);
       const yaw = rnd() * Math.PI * 0.5;
+
+      // Reject overlaps with a small tolerance. Axis-aligned test is
+      // conservative (ignores yaw) but that only ever adds clearance, and it is
+      // what stops the dense packing from turning into interpenetrating boxes.
+      const gap = 0.5;
+      let blocked = false;
+      for (let bi = 0; bi < placedBoxes.length; bi++) {
+        const b = placedBoxes[bi];
+        // Footprint overlap only: two blocks of different height must not share
+        // ground either. An earlier version gated this on height similarity,
+        // which let short and tall blocks interpenetrate.
+        if (Math.abs(b.x - px) < b.hw + w * 0.5 + gap &&
+            Math.abs(b.z - pz) < b.hd + d * 0.5 + gap) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) continue;
 
       bodyPos.set(px, GROUND_Y, pz);
       bodyQuat.setFromEuler(new THREE.Euler(0, yaw, 0));
@@ -427,6 +452,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       } else {
         simpleBuckets[bandIdx].push(bodyMatrix.clone());
       }
+      placedBoxes.push({ x: px, z: pz, hw: w * 0.5, hd: d * 0.5, h });
       placed += 1;
       total += 1;
 
@@ -550,9 +576,14 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     group.add(mesh);
   });
 
-  // Merge each fine block down to one mesh per material, then hand it over
-  for (const fine of fineGroups) {
-    group.add(mergeStaticGroup(fine));
+  // Merge ALL fine blocks into one batch, not one batch per block. They share
+  // the same handful of materials, so per-block merging left ~400 draw calls on
+  // the table; batching them together collapses the whole inner ring to roughly
+  // the material count.
+  if (fineGroups.length > 0) {
+    const allFine = new THREE.Group();
+    for (const fine of fineGroups) allFine.add(fine);
+    group.add(mergeStaticGroup(allFine));
   }
 
   const built = collector.build(kit, group);
