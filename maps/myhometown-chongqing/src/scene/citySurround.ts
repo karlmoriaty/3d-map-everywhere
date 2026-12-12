@@ -77,9 +77,79 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     group.add(lane2);
   }
 
-  // ---- Simple block shell (used by far blocks and as the mass for near ones)
-  const blockGeo = new THREE.BoxGeometry(1, 1, 1);
-  blockGeo.translate(0, 0.5, 0);
+  // ---- Block shell --------------------------------------------------------
+  // Not a bare box: a plinth at the base, a projecting cornice at the top and
+  // three string courses. All details are expressed as a fraction of the unit
+  // height, so when an instance is scaled to 8 m or 40 m the plinth still reads
+  // as a plinth instead of turning into a 5-storey band.
+  const makeShellGeo = (): THREE.BufferGeometry => {
+    const parts: THREE.BufferGeometry[] = [];
+
+    const addBox = (
+      w: number, h: number, d: number, y: number,
+      uScale: [number, number], vScale: [number, number]
+    ) => {
+      const g = new THREE.BoxGeometry(w, h, d);
+      g.translate(0, y + h * 0.5, 0);
+      // Per-part UV scaling keeps brick courses the same physical size across
+      // the mass, the plinth and the cornice.
+      const uvAttr = g.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uvAttr.count; i++) {
+        // BoxGeometry face order: +X, -X, +Y, -Y, +Z, -Z (4 verts each)
+        const face = Math.floor(i / 4);
+        const horiz = face < 2 ? d : w;
+        const vert = face === 2 || face === 3 ? d : h;
+        uvAttr.setXY(i, uvAttr.getX(i) * horiz * uScale[0], uvAttr.getY(i) * vert * vScale[0]);
+      }
+      uvAttr.needsUpdate = true;
+      g.clearGroups();
+      parts.push(g);
+    };
+
+    // Mass (slightly inset so the plinth and cornice project past it)
+    addBox(0.94, 0.94, 0.94, 0.03, [1, 1], [1, 1]);
+    // Plinth
+    addBox(1, 0.06, 1, 0, [1, 1], [1, 1]);
+    // Cornice
+    addBox(1.04, 0.045, 1.04, 0.955, [1, 1], [1, 1]);
+    // String courses
+    for (const t of [0.25, 0.5, 0.75]) {
+      addBox(0.995, 0.008, 0.995, t, [1, 1], [1, 1]);
+    }
+
+    // Merge
+    let vCount = 0;
+    let iCount = 0;
+    for (const g of parts) {
+      vCount += g.getAttribute('position').count;
+      iCount += g.getIndex() ? g.getIndex()!.count : 0;
+    }
+    const pos = new Float32Array(vCount * 3);
+    const nrm = new Float32Array(vCount * 3);
+    const uv = new Float32Array(vCount * 2);
+    const idx = new Uint32Array(iCount);
+    let vOff = 0;
+    let iOff = 0;
+    for (const g of parts) {
+      const p = g.getAttribute('position');
+      pos.set(p.array as Float32Array, vOff * 3);
+      nrm.set(g.getAttribute('normal').array as Float32Array, vOff * 3);
+      uv.set(g.getAttribute('uv').array as Float32Array, vOff * 2);
+      const ind = g.getIndex()!;
+      for (let i = 0; i < ind.count; i++) idx[iOff + i] = ind.array[i] + vOff;
+      vOff += p.count;
+      iOff += ind.count;
+      g.dispose();
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    out.setIndex(new THREE.BufferAttribute(idx, 1));
+    return out;
+  };
+
+  const blockGeo = makeShellGeo();
   const farWinTex = (textures.windowVariants[3] ?? textures.windowVariants[0]).clone();
   farWinTex.wrapS = THREE.RepeatWrapping;
   farWinTex.wrapT = THREE.RepeatWrapping;
@@ -119,7 +189,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       map: tiled(textures.vaultBrickAlbedo, 3, 7),
       bumpMap: tiled(textures.vaultBrickBump, 3, 7),
       bumpScale: 0.014,
-      color: 0x87817a,
+      color: 0x9a9a96,
       roughness: 0.92,
       metalness: 0.02,
     },
