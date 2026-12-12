@@ -502,9 +502,22 @@ export function mergeStaticGroup(root: THREE.Group): THREE.Group {
 
   const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
 
+  /** A node is only baked if it and every ancestor are visible. */
+  const effectivelyVisible = (node: THREE.Object3D): boolean => {
+    let cur: THREE.Object3D | null = node;
+    while (cur) {
+      if (!cur.visible) return false;
+      cur = cur.parent;
+    }
+    return true;
+  };
+
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh || !mesh.geometry) return;
+    // Snow caps and other toggled-off props live in hidden groups; baking them
+    // in would freeze them visible forever.
+    if (!effectivelyVisible(mesh)) return;
 
     const src = mesh.geometry as THREE.BufferGeometry;
     const posAttr = src.getAttribute('position');
@@ -527,8 +540,17 @@ export function mergeStaticGroup(root: THREE.Group): THREE.Group {
       'uv',
       uv ? (uv as THREE.BufferAttribute) : new THREE.BufferAttribute(new Float32Array(posAttr.count * 2), 2)
     );
+    // mergeGeometries requires the index attribute to be present on EVERY input
+    // or on none. Plane/ExtrudeGeometry are indexed, hand-built buffers are not,
+    // so synthesise a sequential index for the unindexed ones.
     const index = baked.getIndex();
-    if (index) norm.setIndex(index as THREE.BufferAttribute);
+    if (index) {
+      norm.setIndex(index as THREE.BufferAttribute);
+    } else {
+      const seq = new Uint32Array(posAttr.count);
+      for (let i = 0; i < posAttr.count; i++) seq[i] = i;
+      norm.setIndex(new THREE.BufferAttribute(seq, 1));
+    }
 
     const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     let bucket = byMaterial.get(mat);

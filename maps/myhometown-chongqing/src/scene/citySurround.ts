@@ -43,7 +43,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
    * same materials, real balcony slabs and window reveals — at the cost of a
    * per-block merge, which is why only the nearest ring qualifies.
    */
-  const FINE_RADIUS = 60;
+  const FINE_RADIUS = 95;
 
   // ---- Street level slab -------------------------------------------------
   const groundMat = new THREE.MeshStandardMaterial({
@@ -256,6 +256,41 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     color: 0x8f9195,
     roughness: 0.94,
   });
+  const fineBrickMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.vaultBrickAlbedo, 2.4, 5.5),
+    bumpMap: tiled(textures.vaultBrickBump, 2.4, 5.5),
+    bumpScale: 0.014,
+    color: 0x9c948a,
+    roughness: 0.93,
+  });
+  const finePlasterMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.sandstoneAlbedo, 2, 4),
+    bumpMap: tiled(textures.sandstoneBump, 2, 4),
+    bumpScale: 0.008,
+    color: 0xa8a094,
+    roughness: 0.96,
+  });
+  const fineBluestoneMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.bluestoneAlbedo, 2.2, 5),
+    bumpMap: tiled(textures.bluestoneBump, 2.2, 5),
+    bumpScale: 0.01,
+    color: 0x8e9298,
+    roughness: 0.94,
+  });
+  const wallPalette = [
+    fineWallMat,
+    fineWallMat,
+    fineConcreteMat,
+    fineBrickMat,
+    finePlasterMat,
+    fineBluestoneMat,
+  ];
+
+  // Tiled roof material set for the blocks that get a pitched roof
+  const roofTileMat = new THREE.MeshStandardMaterial({ color: 0x454f5c, roughness: 0.72, metalness: 0.06 });
+  const roofTimberMat = new THREE.MeshStandardMaterial({ color: 0x2e241c, roughness: 0.88 });
+  const roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xe8eef4, roughness: 0.7 });
+
   const fineCageMat = new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.55, metalness: 0.6 });
   const fineAcMat = new THREE.MeshStandardMaterial({ color: 0xb8b4aa, roughness: 0.72 });
   const fineSteelMat = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.6, metalness: 0.45 });
@@ -281,40 +316,60 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
   const collector = new InstanceCollector();
 
-  // Radii pulled in hard and counts raised: Chongqing old town has no lawns
-  // between blocks. The rings now overlap so the front row and the back row
-  // interlock instead of standing in tidy concentric parade lines.
+  // Fewer, better blocks. 238 repeated shells read as a container yard; 72
+  // hand-built blocks packed shoulder to shoulder read as a neighbourhood, and
+  // every one of them gets its own footprint, storey count, wall family and roof.
   const bands = [
     {
-      heightRange: [5, 11] as [number, number],
-      widthRange: [4, 7] as [number, number],
-      depthRange: [4, 7] as [number, number],
-      count: 96,
-      roofRatio: 0.78,
-      minDist: 28,
-      maxDist: 58,
+      label: 'low',
+      heightRange: [9, 16] as [number, number],
+      widthRange: [4.2, 7.2] as [number, number],
+      depthRange: [4.2, 7.2] as [number, number],
+      count: 26,
+      roofRatio: 0.62,
+      minDist: 24,
+      maxDist: 44,
+      fine: true,
       tint: 0x2a2724,
       emissive: 0xc07d42,
     },
     {
-      heightRange: [11, 24] as [number, number],
-      widthRange: [5, 8] as [number, number],
-      depthRange: [5, 8] as [number, number],
-      count: 104,
-      roofRatio: 0.34,
-      minDist: 38,
-      maxDist: 82,
+      label: 'mid',
+      heightRange: [15, 27] as [number, number],
+      widthRange: [5, 8.4] as [number, number],
+      depthRange: [5, 8.4] as [number, number],
+      count: 30,
+      roofRatio: 0.28,
+      minDist: 32,
+      maxDist: 64,
+      fine: true,
       tint: 0x242326,
       emissive: 0xa8693a,
     },
     {
-      heightRange: [24, 46] as [number, number],
-      widthRange: [6, 10] as [number, number],
-      depthRange: [6, 10] as [number, number],
-      count: 38,
+      label: 'tall',
+      heightRange: [26, 44] as [number, number],
+      widthRange: [6, 9.5] as [number, number],
+      depthRange: [6, 9.5] as [number, number],
+      count: 16,
       roofRatio: 0,
-      minDist: 52,
-      maxDist: 118,
+      minDist: 50,
+      maxDist: 88,
+      fine: true,
+      tint: 0x202329,
+      emissive: 0x6f88b8,
+    },
+    {
+      // Distant skyline: silhouettes only, out where a window cage is sub-pixel
+      label: 'far',
+      heightRange: [18, 52] as [number, number],
+      widthRange: [7, 12] as [number, number],
+      depthRange: [7, 12] as [number, number],
+      count: 34,
+      roofRatio: 0,
+      minDist: 84,
+      maxDist: 142,
+      fine: false,
       tint: 0x202329,
       emissive: 0x6f88b8,
     },
@@ -353,8 +408,10 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
 
   // Near blocks are bucketed by wall family so each family becomes one
   // InstancedMesh; far blocks stay bucketed by height band.
+  // Sized from the data, not hard-coded: the band list grew from 3 to 4 entries
+  // and a literal [[],[],[]] silently left simpleBuckets[3] undefined.
   const detailBuckets: THREE.Matrix4[][] = [[], [], []];
-  const simpleBuckets: THREE.Matrix4[][] = [[], [], []];
+  const simpleBuckets: THREE.Matrix4[][] = bands.map(() => []);
 
   for (let bandIdx = 0; bandIdx < bands.length; bandIdx++) {
     const band = bands[bandIdx];
@@ -409,8 +466,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       bodyMatrix.compose(bodyPos, bodyQuat, bodyScale);
       anchor.compose(bodyPos, bodyQuat, new THREE.Vector3(1, 1, 1));
 
-      const isDetailed = radius < DETAIL_RADIUS;
-      const isFine = radius < FINE_RADIUS;
+      const isDetailed = band.fine;
+      const isFine = band.fine;
 
       if (isFine) {
         // Full generative block, merged later
@@ -419,6 +476,7 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
         const maxFloors = Math.max(2, Math.round(Math.max(w, d) * 0.95));
         const floors = Math.max(2, Math.min(Math.round(h / 2.9), maxFloors));
         const floorH = h / floors;
+        const usePitched = rnd() < band.roofRatio;
         const block = buildApartmentBlock({
           x: px,
           z: pz,
@@ -427,7 +485,16 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
           depth: Math.max(2.6, d * 0.94),
           floors,
           floorHeight: floorH,
-          wallMat: rnd() < 0.5 ? fineWallMat : fineConcreteMat,
+          wallMat: wallPalette[Math.floor(rnd() * wallPalette.length)],
+          tiledRoof: usePitched
+            ? {
+                tileMat: roofTileMat,
+                timberMat: roofTimberMat,
+                snowMat: roofSnowMat,
+                snowCaps: [],
+                ridgeHeight: Math.max(0.9, Math.min(w, d) * 0.34),
+              }
+            : undefined,
           concreteMat: fineConcreteMat,
           windowMaterials: fineWindowMats,
           cageBarMat: fineCageMat,
@@ -459,8 +526,8 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       // Fine blocks already own their roof, facade and signage: skip the kit
       if (isFine) continue;
 
-      // ---- Roof -----------------------------------------------------------
-      if (rnd() < band.roofRatio) {
+      // ---- Roof (only for the instanced bands; fine blocks own their roof) --
+      if (!isFine && rnd() < band.roofRatio) {
         partQuat.copy(bodyQuat);
         partMatrix.compose(
           new THREE.Vector3(px, GROUND_Y + h - 0.15, pz),
