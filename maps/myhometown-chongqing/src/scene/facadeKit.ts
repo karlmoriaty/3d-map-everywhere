@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createSignTexture } from '../textures';
 
 /**
@@ -485,4 +486,70 @@ export class InstanceCollector {
     for (const bucket of this.buckets.values()) n += bucket.matrices.length;
     return n;
   }
+}
+
+/**
+ * Merge every mesh in a group into one mesh per material.
+ *
+ * A hand-built block like `buildApartmentBlock` is ~150 separate meshes (window
+ * panes, cage bars, AC shelves, floor ledges). Twenty of those would be 3000
+ * draw calls. Merging by material collapses each block to roughly the number of
+ * materials it uses, which is what makes fine-grained blocks affordable at
+ * street scale at all.
+ */
+export function mergeStaticGroup(root: THREE.Group): THREE.Group {
+  root.updateMatrixWorld(true);
+
+  const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
+
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+
+    const src = mesh.geometry as THREE.BufferGeometry;
+    const posAttr = src.getAttribute('position');
+    if (!posAttr) return;
+
+    // Bake the world transform into the vertices
+    const baked = src.clone();
+    baked.applyMatrix4(mesh.matrixWorld);
+
+    // Normalise attribute sets: mergeGeometries refuses mismatched attributes
+    const norm = new THREE.BufferGeometry();
+    norm.setAttribute('position', baked.getAttribute('position') as THREE.BufferAttribute);
+    const nrm = baked.getAttribute('normal');
+    norm.setAttribute(
+      'normal',
+      nrm ? (nrm as THREE.BufferAttribute) : new THREE.BufferAttribute(new Float32Array(posAttr.count * 3), 3)
+    );
+    const uv = baked.getAttribute('uv');
+    norm.setAttribute(
+      'uv',
+      uv ? (uv as THREE.BufferAttribute) : new THREE.BufferAttribute(new Float32Array(posAttr.count * 2), 2)
+    );
+    const index = baked.getIndex();
+    if (index) norm.setIndex(index as THREE.BufferAttribute);
+
+    const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    let bucket = byMaterial.get(mat);
+    if (!bucket) {
+      bucket = [];
+      byMaterial.set(mat, bucket);
+    }
+    bucket.push(norm);
+    baked.dispose();
+  });
+
+  const out = new THREE.Group();
+  for (const [material, geos] of byMaterial) {
+    if (geos.length === 0) continue;
+    const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(merged, material);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.frustumCulled = true;
+    out.add(mesh);
+  }
+  return out;
 }

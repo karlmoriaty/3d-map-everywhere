@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { TextureBundle } from '../textures';
 import { AnimatedEntity } from '../types';
-import { buildFacadeKit, InstanceCollector } from './facadeKit';
+import { buildFacadeKit, InstanceCollector, mergeStaticGroup } from './facadeKit';
+import { buildApartmentBlock } from './tierStreet';
 import type { PartKey } from './facadeKit';
 
 export interface CitySurroundResult {
@@ -35,6 +36,14 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const KEEP_OUT_Z = 15.0;
   /** Blocks inside this radius get the full facade kit. */
   const DETAIL_RADIUS = 84;
+  /**
+   * Blocks inside this radius are built by the diorama's own hand-written block
+   * generator and merged per material, instead of being instanced primitives.
+   * This is the closest the surround can get to the hero tower: same generator,
+   * same materials, real balcony slabs and window reveals — at the cost of a
+   * per-block merge, which is why only the nearest ring qualifies.
+   */
+  const FINE_RADIUS = 56;
 
   // ---- Street level slab -------------------------------------------------
   const groundMat = new THREE.MeshStandardMaterial({
@@ -231,6 +240,44 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   kitWinTex.wrapT = THREE.RepeatWrapping;
   kitWinTex.needsUpdate = true;
 
+  // Materials shared by every fine block, mirroring the diorama's own palette
+  const wallBrickTex = tiled(textures.mosaicAlbedo, 2.2, 5);
+  const fineWallMat = new THREE.MeshStandardMaterial({
+    map: wallBrickTex,
+    bumpMap: tiled(textures.mosaicBump, 2.2, 5),
+    bumpScale: 0.012,
+    color: 0x9c9891,
+    roughness: 0.9,
+  });
+  const fineConcreteMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.concreteAlbedo, 2.2, 4),
+    bumpMap: tiled(textures.concreteBump, 2.2, 4),
+    bumpScale: 0.01,
+    color: 0x8f9195,
+    roughness: 0.94,
+  });
+  const fineCageMat = new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.55, metalness: 0.6 });
+  const fineAcMat = new THREE.MeshStandardMaterial({ color: 0xb8b4aa, roughness: 0.72 });
+  const fineSteelMat = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.6, metalness: 0.45 });
+  const finePotMat = new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: 0.9 });
+  const finePlantMat = new THREE.MeshStandardMaterial({ color: 0x3f6b3a, roughness: 0.85 });
+  const fineRevealMat = new THREE.MeshStandardMaterial({ color: 0x776e62, roughness: 0.95 });
+  const LAUNDRY_COLORS = [0xd8d2c4, 0xc4553f, 0x4a6f9c, 0xd8b04a, 0xe8e2d6, 0x7a8f6a];
+
+  // Window panes wrapped as materials for the fine-block generator
+  const fineWindowMats = textures.windowVariants.map(
+    (tex, i) =>
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
+        emissiveIntensity: i === 3 ? 0.16 : 0.86,
+        roughness: 0.32,
+      })
+  );
+
+  const fineGroups: THREE.Group[] = [];
+
   const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
   const collector = new InstanceCollector();
 
@@ -338,7 +385,43 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       anchor.compose(bodyPos, bodyQuat, new THREE.Vector3(1, 1, 1));
 
       const isDetailed = radius < DETAIL_RADIUS;
-      if (isDetailed) {
+      const isFine = radius < FINE_RADIUS;
+
+      if (isFine) {
+        // Full generative block, merged later
+        // Cap the aspect ratio: a 5 m footprint with 22 m of height reads as a
+        // chopstick, which real residential stock never does.
+        const maxFloors = Math.max(2, Math.round(Math.max(w, d) * 0.95));
+        const floors = Math.max(2, Math.min(Math.round(h / 2.9), maxFloors));
+        const floorH = h / floors;
+        const block = buildApartmentBlock({
+          x: px,
+          z: pz,
+          baseY: GROUND_Y,
+          width: Math.max(2.6, w * 0.94),
+          depth: Math.max(2.6, d * 0.94),
+          floors,
+          floorHeight: floorH,
+          wallMat: rnd() < 0.5 ? fineWallMat : fineConcreteMat,
+          concreteMat: fineConcreteMat,
+          windowMaterials: fineWindowMats,
+          cageBarMat: fineCageMat,
+          potMat: finePotMat,
+          plantMat: finePlantMat,
+          acMat: fineAcMat,
+          darkSteelMat: fineSteelMat,
+          laundryColors: LAUNDRY_COLORS,
+          revealMat: fineRevealMat,
+          faces: ['front', 'back', 'left', 'right'],
+          cageDensity: 0.7,
+          acDensity: 0.32,
+          rooftop: true,
+          seed: Math.floor(rnd() * 9999),
+        });
+        block.rotation.y = yaw;
+        fineGroups.push(block);
+        detailed += 1;
+      } else if (isDetailed) {
         detailBuckets[Math.floor(rnd() * 3)].push(bodyMatrix.clone());
         detailed += 1;
       } else {
@@ -346,6 +429,9 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       }
       placed += 1;
       total += 1;
+
+      // Fine blocks already own their roof, facade and signage: skip the kit
+      if (isFine) continue;
 
       // ---- Roof -----------------------------------------------------------
       if (rnd() < band.roofRatio) {
@@ -463,6 +549,11 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     mesh.receiveShadow = false;
     group.add(mesh);
   });
+
+  // Merge each fine block down to one mesh per material, then hand it over
+  for (const fine of fineGroups) {
+    group.add(mergeStaticGroup(fine));
+  }
 
   const built = collector.build(kit, group);
 
