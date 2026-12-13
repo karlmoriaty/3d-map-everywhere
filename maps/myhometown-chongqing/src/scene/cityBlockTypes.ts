@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeAll } from './facadeKit';
+import { decorateRooftop } from './rooftopClutter';
 
 /**
  * Named block archetypes for the city around the diorama.
@@ -29,6 +30,10 @@ export interface BlockMaterialSet {
   roof: THREE.Material;
   tank: THREE.Material;
   cloth: THREE.Material[];
+  /** Rooftop clutter: corrugated sheet, rust, laundry */
+  sheet: THREE.Material;
+  rust: THREE.Material;
+  laundry: THREE.Material;
 }
 
 export interface BlockPlacement {
@@ -185,6 +190,24 @@ export function buildCorridorBlock(
   if (cageParts.length) g.add(new THREE.Mesh(mergeAll(cageParts), mats.cage));
   if (acParts.length) g.add(new THREE.Mesh(mergeAll(acParts), mats.ac));
 
+
+  // Rooftop clutter — what actually makes a skyline look inhabited
+  decorateRooftop(g, {
+    width: L,
+    depth: D,
+    roofY: bodyH,
+    seed: place.seed + 17,
+    density: 0.85,
+    mats: {
+      sheet: mats.sheet,
+      rust: mats.rust,
+      tank: mats.tank,
+      wood: mats.wood,
+      cloth: mats.laundry,
+      steel: mats.steel,
+    },
+  });
+
   g.position.set(place.x, place.baseY, place.z);
   g.rotation.y = place.yaw;
   return g;
@@ -300,6 +323,23 @@ export function buildShopHouse(
   awningGeo.translate(-W * 0.25, shopH - 0.95, D * 0.5 + 0.7);
   g.add(new THREE.Mesh(awningGeo, mats.ac));
 
+
+  decorateRooftop(g, {
+    width: W,
+    depth: D,
+    roofY: bodyH,
+    seed: place.seed + 23,
+    density: 0.5,
+    mats: {
+      sheet: mats.sheet,
+      rust: mats.rust,
+      tank: mats.tank,
+      wood: mats.wood,
+      cloth: mats.laundry,
+      steel: mats.steel,
+    },
+  });
+
   g.position.set(place.x, place.baseY, place.z);
   g.rotation.y = place.yaw;
   return g;
@@ -384,6 +424,23 @@ export function buildStairCoreBlock(
   g.add(new THREE.Mesh(mergeAll(litParts), mats.glass[0]));
   if (cageParts.length) g.add(new THREE.Mesh(mergeAll(cageParts), mats.cage));
   if (acParts.length) g.add(new THREE.Mesh(mergeAll(acParts), mats.ac));
+
+
+  decorateRooftop(g, {
+    width: W,
+    depth: D,
+    roofY: bodyH,
+    seed: place.seed + 23,
+    density: 0.5,
+    mats: {
+      sheet: mats.sheet,
+      rust: mats.rust,
+      tank: mats.tank,
+      wood: mats.wood,
+      cloth: mats.laundry,
+      steel: mats.steel,
+    },
+  });
 
   g.position.set(place.x, place.baseY, place.z);
   g.rotation.y = place.yaw;

@@ -355,6 +355,25 @@ export function buildCitySurround(
   const fineGroups: THREE.Group[] = [];
 
   // Shared material set handed to every archetype
+  // Rooftop clutter materials: corrugated tin (blue-grey and rusted variants
+  // share this slot; the rust comes from the frame parts), rusted angle iron,
+  // and a laundry cloth.
+  const sheetMat = new THREE.MeshStandardMaterial({
+    color: 0x525b66,
+    roughness: 0.7,
+    metalness: 0.32,
+  });
+  const rustMat = new THREE.MeshStandardMaterial({
+    color: 0x6b3a24,
+    roughness: 0.88,
+    metalness: 0.18,
+  });
+  const laundryMat = new THREE.MeshStandardMaterial({
+    color: 0xd8d2c4,
+    roughness: 0.85,
+    side: THREE.DoubleSide,
+  });
+
   const blockMats: BlockMaterialSet = {
     wall: fineWallMat,
     wallAlt: finePlasterMat,
@@ -367,7 +386,10 @@ export function buildCitySurround(
     sign: [],
     roof: roofTileMat,
     tank: fineSteelMat,
-    cloth: [],
+    cloth: [laundryMat],
+    sheet: sheetMat,
+    rust: rustMat,
+    laundry: laundryMat,
   };
 
   const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
