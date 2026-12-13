@@ -926,30 +926,54 @@ export function createOfflineEnvMap(renderer: THREE.WebGLRenderer): THREE.Textur
  *
  * 程序化 Canvas 贴图能给出正确的"颜色和结构"，但给不出真实砖墙的色差、
  * 风化斑和灰缝厚度——那正是"像真的"和"像画的"之间的差别。这里异步加载
- * 三张 1K 照片贴图，加载失败时返回 null，调用方自动退回程序化贴图。
+ * 六套完整 PBR（颜色 + 法线 + 粗糙度），加载失败时返回 null，调用方自动
+ * 退回程序化贴图。
+ *
+ * 注意：法线和粗糙度是线性数据，绝不能标成 sRGB，否则明暗全错。
  */
+export interface PhotoMaterialSet {
+  diff: THREE.Texture;
+  normal: THREE.Texture;
+  rough: THREE.Texture;
+}
+
 export interface PhotoTextures {
-  brick: THREE.Texture;
-  plaster: THREE.Texture;
-  concrete: THREE.Texture;
+  brick: PhotoMaterialSet;
+  plaster: PhotoMaterialSet;
+  concrete: PhotoMaterialSet;
+  roof: PhotoMaterialSet;
+  asphalt: PhotoMaterialSet;
+  wood: PhotoMaterialSet;
 }
 
 export async function loadPhotoTextures(base = './tex/'): Promise<PhotoTextures | null> {
   const loader = new THREE.TextureLoader();
-  try {
-    const [brick, plaster, concrete] = await Promise.all([
-      loader.loadAsync(`${base}red_brick_03_diff_1k.jpg`),
-      loader.loadAsync(`${base}blue_plaster_weathered_diff_1k.jpg`),
-      loader.loadAsync(`${base}concrete_wall_008_diff_1k.jpg`),
+
+  const loadSet = async (slug: string): Promise<PhotoMaterialSet> => {
+    const [diff, normal, rough] = await Promise.all([
+      loader.loadAsync(`${base}${slug}_diff_1k.jpg`),
+      loader.loadAsync(`${base}${slug}_nor_gl_1k.jpg`),
+      loader.loadAsync(`${base}${slug}_rough_1k.jpg`),
     ]);
-    for (const t of [brick, plaster, concrete]) {
+    for (const t of [diff, normal, rough]) {
       t.wrapS = THREE.RepeatWrapping;
       t.wrapT = THREE.RepeatWrapping;
-      t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
-      t.needsUpdate = true;
     }
-    return { brick, plaster, concrete };
+    diff.colorSpace = THREE.SRGBColorSpace;
+    return { diff, normal, rough };
+  };
+
+  try {
+    const [brick, plaster, concrete, roof, asphalt, wood] = await Promise.all([
+      loadSet('red_brick_03'),
+      loadSet('blue_plaster_weathered'),
+      loadSet('concrete_wall_008'),
+      loadSet('grey_roof_tiles'),
+      loadSet('asphalt_03'),
+      loadSet('beam_wall_01'),
+    ]);
+    return { brick, plaster, concrete, roof, asphalt, wood };
   } catch {
     return null;
   }

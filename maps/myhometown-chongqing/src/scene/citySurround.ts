@@ -38,6 +38,38 @@ export function buildCitySurround(
   const animated: AnimatedEntity[] = [];
 
   const GROUND_Y = -13.02;
+
+  /** Clone a shared texture into a tiling copy at the requested density. */
+  const tiled = (src: THREE.Texture, rx: number, ry: number) => {
+    const t = src.clone();
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.needsUpdate = true;
+    return t;
+  };
+
+  // Wall families. When the scanned CC0 photos loaded, they replace the
+  // procedural canvas maps outright — real mortar joints, weathering patches and
+  // tone drift are exactly what "photo-real" buys and code cannot fake.
+  // Full PBR from the scanned set: colour + normal + roughness. The normal map
+  // is what makes a flat wall read as brick instead of wallpaper.
+  const pbr = (
+    set: { diff: THREE.Texture; normal: THREE.Texture; rough: THREE.Texture },
+    rx: number,
+    ry: number,
+    color: number,
+    rough: number
+  ) =>
+    new THREE.MeshStandardMaterial({
+      map: tiled(set.diff, rx, ry),
+      normalMap: tiled(set.normal, rx, ry),
+      roughnessMap: tiled(set.rough, rx, ry),
+      color,
+      roughness: rough,
+      metalness: 0.02,
+    });
+
   const KEEP_OUT_X = 17.5;
   const KEEP_OUT_Z = 15.0;
   /** Blocks inside this radius get the full facade kit. */
@@ -52,11 +84,13 @@ export function buildCitySurround(
   const FINE_RADIUS = 95;
 
   // ---- Street level slab -------------------------------------------------
-  const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x1b1f25,
-    roughness: 0.88,
-    metalness: 0.06,
-  });
+  const groundMat = photo
+    ? pbr(photo.asphalt, 9, 9, 0xffffff, 0.86)
+    : new THREE.MeshStandardMaterial({
+        color: 0x1b1f25,
+        roughness: 0.88,
+        metalness: 0.06,
+      });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat);
   ground.rotation.x = -Math.PI * 0.5;
   ground.position.y = GROUND_Y;
@@ -170,45 +204,11 @@ export function buildCitySurround(
   farWinTex.wrapT = THREE.RepeatWrapping;
   farWinTex.needsUpdate = true;
 
-  /** Clone a shared texture into a tiling copy at the requested density. */
-  const tiled = (src: THREE.Texture, rx: number, ry: number) => {
-    const t = src.clone();
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(rx, ry);
-    t.needsUpdate = true;
-    return t;
-  };
-
-  // Wall families. When the scanned CC0 photos loaded, they replace the
-  // procedural canvas maps outright — real mortar joints, weathering patches and
-  // tone drift are exactly what "photo-real" buys and code cannot fake.
   const WALL_FAMILIES = photo
     ? [
-        {
-          map: tiled(photo.brick, 1.6, 2.6),
-          bumpMap: null as THREE.Texture | null,
-          bumpScale: 0,
-          color: 0x9a9791,
-          roughness: 0.9,
-          metalness: 0.02,
-        },
-        {
-          map: tiled(photo.plaster, 1.4, 2.2),
-          bumpMap: null,
-          bumpScale: 0,
-          color: 0x9295a0,
-          roughness: 0.94,
-          metalness: 0.02,
-        },
-        {
-          map: tiled(photo.concrete, 1.5, 2.4),
-          bumpMap: null,
-          bumpScale: 0,
-          color: 0x93938d,
-          roughness: 0.92,
-          metalness: 0.02,
-        },
+        pbr(photo.brick, 1.6, 2.6, 0xffffff, 0.92),
+        pbr(photo.plaster, 1.4, 2.2, 0xf0f2f6, 0.95),
+        pbr(photo.concrete, 1.5, 2.4, 0xf2f2ee, 0.93),
       ]
     : [
         {
@@ -237,23 +237,20 @@ export function buildCitySurround(
         },
       ];
 
-  const wallMats = WALL_FAMILIES.map(
-    (f) =>
-      new THREE.MeshStandardMaterial({
-        map: f.map,
-        bumpMap: f.bumpMap,
-        bumpScale: f.bumpScale,
-        color: f.color,
-        roughness: f.roughness,
-        metalness: f.metalness,
-        // Faint self-illumination: a real night skyline never goes fully black
-        // (skyglow keeps the masonry legible). Without this the surround read as
-        // flat silhouettes and the new wall textures were invisible.
-        emissive: 0xffffff,
-        emissiveMap: f.map,
-        emissiveIntensity: 0.12,
-      })
-  );
+  const wallMats = WALL_FAMILIES.map((f) => {
+    // `f` is already a material when the photo set loaded; otherwise it is a
+    // descriptor and needs wrapping.
+    const mat = (f as THREE.MeshStandardMaterial).isMaterial
+      ? (f as THREE.MeshStandardMaterial)
+      : new THREE.MeshStandardMaterial(f as THREE.MeshStandardMaterialParameters);
+
+    // Faint self-illumination: a real night skyline never goes fully black
+    // (skyglow keeps the masonry legible).
+    mat.emissive = new THREE.Color(0xffffff);
+    mat.emissiveMap = mat.map;
+    mat.emissiveIntensity = 0.1;
+    return mat;
+  });
 
   // Far blocks have no geometric windows, so they keep the window-grid texture
   const makeFarMaterial = (tint: number, emissive: number) =>
@@ -274,35 +271,42 @@ export function buildCitySurround(
   kitWinTex.needsUpdate = true;
 
   // Materials shared by every fine block, mirroring the diorama's own palette
-  const wallBrickTex = photo ? tiled(photo.brick, 1.5, 2.8) : tiled(textures.mosaicAlbedo, 2.2, 5);
-  const fineWallMat = new THREE.MeshStandardMaterial({
-    map: wallBrickTex,
-    bumpMap: photo ? null : tiled(textures.mosaicBump, 2.2, 5),
-    bumpScale: 0.012,
-    color: 0x9c9891,
-    roughness: 0.9,
-  });
-  const fineConcreteMat = new THREE.MeshStandardMaterial({
-    map: photo ? tiled(photo.concrete, 1.4, 2.4) : tiled(textures.concreteAlbedo, 2.2, 4),
-    bumpMap: photo ? null : tiled(textures.concreteBump, 2.2, 4),
-    bumpScale: 0.01,
-    color: 0x8f9195,
-    roughness: 0.94,
-  });
-  const fineBrickMat = new THREE.MeshStandardMaterial({
-    map: photo ? tiled(photo.brick, 1.6, 2.9) : tiled(textures.vaultBrickAlbedo, 2.4, 5.5),
-    bumpMap: photo ? null : tiled(textures.vaultBrickBump, 2.4, 5.5),
-    bumpScale: 0.014,
-    color: 0x9c948a,
-    roughness: 0.93,
-  });
-  const finePlasterMat = new THREE.MeshStandardMaterial({
-    map: photo ? tiled(photo.plaster, 1.3, 2.3) : tiled(textures.sandstoneAlbedo, 2, 4),
-    bumpMap: photo ? null : tiled(textures.sandstoneBump, 2, 4),
-    bumpScale: 0.008,
-    color: 0xa8a094,
-    roughness: 0.96,
-  });
+  const fineWallMat = photo
+    ? pbr(photo.brick, 1.5, 2.8, 0xffffff, 0.92)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.mosaicAlbedo, 2.2, 5),
+        bumpMap: tiled(textures.mosaicBump, 2.2, 5),
+        bumpScale: 0.012,
+        color: 0x9c9891,
+        roughness: 0.9,
+      });
+  const fineConcreteMat = photo
+    ? pbr(photo.concrete, 1.4, 2.4, 0xf2f2ee, 0.93)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.concreteAlbedo, 2.2, 4),
+        bumpMap: tiled(textures.concreteBump, 2.2, 4),
+        bumpScale: 0.01,
+        color: 0x8f9195,
+        roughness: 0.94,
+      });
+  const fineBrickMat = photo
+    ? pbr(photo.brick, 1.7, 3.1, 0xfff4ec, 0.9)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.vaultBrickAlbedo, 2.4, 5.5),
+        bumpMap: tiled(textures.vaultBrickBump, 2.4, 5.5),
+        bumpScale: 0.014,
+        color: 0x9c948a,
+        roughness: 0.93,
+      });
+  const finePlasterMat = photo
+    ? pbr(photo.plaster, 1.3, 2.3, 0xf4f4f0, 0.95)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.sandstoneAlbedo, 2, 4),
+        bumpMap: tiled(textures.sandstoneBump, 2, 4),
+        bumpScale: 0.008,
+        color: 0xa8a094,
+        roughness: 0.96,
+      });
   const fineBluestoneMat = new THREE.MeshStandardMaterial({
     map: tiled(textures.bluestoneAlbedo, 2.2, 5),
     bumpMap: tiled(textures.bluestoneBump, 2.2, 5),
@@ -320,8 +324,12 @@ export function buildCitySurround(
   ];
 
   // Tiled roof material set for the blocks that get a pitched roof
-  const roofTileMat = new THREE.MeshStandardMaterial({ color: 0x454f5c, roughness: 0.72, metalness: 0.06 });
-  const roofTimberMat = new THREE.MeshStandardMaterial({ color: 0x2e241c, roughness: 0.88 });
+  const roofTileMat = photo
+    ? pbr(photo.roof, 3.4, 3.4, 0xffffff, 0.82)
+    : new THREE.MeshStandardMaterial({ color: 0x454f5c, roughness: 0.72, metalness: 0.06 });
+  const roofTimberMat = photo
+    ? pbr(photo.wood, 2.4, 1.6, 0xffffff, 0.9)
+    : new THREE.MeshStandardMaterial({ color: 0x2e241c, roughness: 0.88 });
   const roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xe8eef4, roughness: 0.7 });
 
   const fineCageMat = new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.55, metalness: 0.6 });
