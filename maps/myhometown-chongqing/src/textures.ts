@@ -920,3 +920,37 @@ export function createOfflineEnvMap(renderer: THREE.WebGLRenderer): THREE.Textur
   pmrem.dispose();
   return envRT.texture;
 }
+
+/**
+ * 真实扫描贴图（CC0，来自 Poly Haven）。
+ *
+ * 程序化 Canvas 贴图能给出正确的"颜色和结构"，但给不出真实砖墙的色差、
+ * 风化斑和灰缝厚度——那正是"像真的"和"像画的"之间的差别。这里异步加载
+ * 三张 1K 照片贴图，加载失败时返回 null，调用方自动退回程序化贴图。
+ */
+export interface PhotoTextures {
+  brick: THREE.Texture;
+  plaster: THREE.Texture;
+  concrete: THREE.Texture;
+}
+
+export async function loadPhotoTextures(base = './tex/'): Promise<PhotoTextures | null> {
+  const loader = new THREE.TextureLoader();
+  try {
+    const [brick, plaster, concrete] = await Promise.all([
+      loader.loadAsync(`${base}red_brick_03_diff_1k.jpg`),
+      loader.loadAsync(`${base}blue_plaster_weathered_diff_1k.jpg`),
+      loader.loadAsync(`${base}concrete_wall_008_diff_1k.jpg`),
+    ]);
+    for (const t of [brick, plaster, concrete]) {
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      t.needsUpdate = true;
+    }
+    return { brick, plaster, concrete };
+  } catch {
+    return null;
+  }
+}

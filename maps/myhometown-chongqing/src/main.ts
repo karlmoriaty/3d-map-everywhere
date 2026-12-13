@@ -21,6 +21,8 @@ import { buildTierSubway } from './scene/tierSubway';
 import { buildTierStreet } from './scene/tierStreet';
 import { buildTierSky } from './scene/tierSky';
 import { buildCitySurround } from './scene/citySurround';
+import { loadPhotoTextures } from './textures';
+import type { PhotoTextures } from './textures';
 import { buildWeatherSystem } from './weather';
 import { ChongqingSoundscape } from './audio';
 import { CadCalloutOverlay } from './callouts';
@@ -69,6 +71,7 @@ class ChongqingDioramaApp {
   private tierSkyGroup!: THREE.Group;
   private skySnowCaps: THREE.Object3D[] = [];
   private cityBuildingCount = 0;
+  private photoTextures: PhotoTextures | null = null;
 
   // Runtime state
   private view: ViewMode = 'hero';
@@ -153,18 +156,29 @@ class ChongqingDioramaApp {
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
 
-    // 5. Build Procedural Assets & 3-Tier 8D Chongqing Diorama
-    this.buildScene();
+    // 5. Load the scanned CC0 wall textures first — the diorama's wall materials
+    //    are built from them. If the fetch fails (offline, CDN blocked) the loader
+    //    returns null and every material falls back to the procedural canvas maps.
+    void loadPhotoTextures().then((photo) => {
+      this.photoTextures = photo;
 
-    // 6. Bind UI Controls, Hotkeys & Deterministic Automation Hooks
-    this.bindUI();
-    this.registerAutomationHooks();
+      // 6. Build Procedural Assets & 3-Tier 8D Chongqing Diorama
+      this.buildScene();
 
-    window.addEventListener('resize', () => this.onResize());
+      // 7. Bind UI Controls, Hotkeys & Deterministic Automation Hooks
+      this.bindUI();
+      this.registerAutomationHooks();
 
-    // Render initial deterministic frame & kick off loop
-    this.stepSimulation(0.016);
-    this.startLoop();
+      window.addEventListener('resize', () => this.onResize());
+
+      // Render initial deterministic frame & kick off loop
+      this.stepSimulation(0.016);
+      this.startLoop();
+
+      // Hide the boot veil once the first frame is on screen
+      const veil = document.getElementById('boot-veil');
+      if (veil) veil.classList.add('is-hidden');
+    });
   }
 
   private buildScene(): void {
@@ -192,7 +206,7 @@ class ChongqingDioramaApp {
 
     // Surrounding city: instanced blocks around the diorama so the plinth reads
     // as a raised terrace in a real city rather than an object in a void.
-    const city = buildCitySurround(textures);
+    const city = buildCitySurround(textures, this.photoTextures);
     this.scene.add(city.group);
     this.animated.push(...city.animated);
     this.cityBuildingCount = city.buildingCount;

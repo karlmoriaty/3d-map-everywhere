@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TextureBundle } from '../textures';
+import type { PhotoTextures } from '../textures';
 import { AnimatedEntity } from '../types';
 import { buildFacadeKit, InstanceCollector, mergeStaticGroup } from './facadeKit';
 import { buildApartmentBlock } from './tierStreet';
@@ -28,7 +29,10 @@ export interface CitySurroundResult {
  * Far blocks stay simple: at 100 m a cage is sub-pixel and the triangle budget
  * belongs to the ring the camera actually reads.
  */
-export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
+export function buildCitySurround(
+  textures: TextureBundle,
+  photo: PhotoTextures | null = null
+): CitySurroundResult {
   const group = new THREE.Group();
   group.name = 'CitySurround';
   const animated: AnimatedEntity[] = [];
@@ -176,35 +180,62 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
     return t;
   };
 
-  // Wall families taken straight from the diorama's own texture set. Near
-  // blocks must be plastered/tiled/bricked exactly like the hero tower — if they
-  // carry a window-grid texture *and* geometric windows they read as double glazed.
-  const WALL_FAMILIES = [
-    {
-      map: tiled(textures.mosaicAlbedo, 3, 6),
-      bumpMap: tiled(textures.mosaicBump, 3, 6),
-      bumpScale: 0.012,
-      color: 0x9a9791,
-      roughness: 0.9,
-      metalness: 0.02,
-    },
-    {
-      map: tiled(textures.concreteAlbedo, 3, 5),
-      bumpMap: tiled(textures.concreteBump, 3, 5),
-      bumpScale: 0.01,
-      color: 0x8f9195,
-      roughness: 0.94,
-      metalness: 0.02,
-    },
-    {
-      map: tiled(textures.vaultBrickAlbedo, 3, 7),
-      bumpMap: tiled(textures.vaultBrickBump, 3, 7),
-      bumpScale: 0.014,
-      color: 0x9a9a96,
-      roughness: 0.92,
-      metalness: 0.02,
-    },
-  ];
+  // Wall families. When the scanned CC0 photos loaded, they replace the
+  // procedural canvas maps outright — real mortar joints, weathering patches and
+  // tone drift are exactly what "photo-real" buys and code cannot fake.
+  const WALL_FAMILIES = photo
+    ? [
+        {
+          map: tiled(photo.brick, 1.6, 2.6),
+          bumpMap: null as THREE.Texture | null,
+          bumpScale: 0,
+          color: 0x9a9791,
+          roughness: 0.9,
+          metalness: 0.02,
+        },
+        {
+          map: tiled(photo.plaster, 1.4, 2.2),
+          bumpMap: null,
+          bumpScale: 0,
+          color: 0x9295a0,
+          roughness: 0.94,
+          metalness: 0.02,
+        },
+        {
+          map: tiled(photo.concrete, 1.5, 2.4),
+          bumpMap: null,
+          bumpScale: 0,
+          color: 0x93938d,
+          roughness: 0.92,
+          metalness: 0.02,
+        },
+      ]
+    : [
+        {
+          map: tiled(textures.mosaicAlbedo, 3, 6),
+          bumpMap: tiled(textures.mosaicBump, 3, 6),
+          bumpScale: 0.012,
+          color: 0x9a9791,
+          roughness: 0.9,
+          metalness: 0.02,
+        },
+        {
+          map: tiled(textures.concreteAlbedo, 3, 5),
+          bumpMap: tiled(textures.concreteBump, 3, 5),
+          bumpScale: 0.01,
+          color: 0x8f9195,
+          roughness: 0.94,
+          metalness: 0.02,
+        },
+        {
+          map: tiled(textures.vaultBrickAlbedo, 3, 7),
+          bumpMap: tiled(textures.vaultBrickBump, 3, 7),
+          bumpScale: 0.014,
+          color: 0x9a9a96,
+          roughness: 0.92,
+          metalness: 0.02,
+        },
+      ];
 
   const wallMats = WALL_FAMILIES.map(
     (f) =>
@@ -243,31 +274,31 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   kitWinTex.needsUpdate = true;
 
   // Materials shared by every fine block, mirroring the diorama's own palette
-  const wallBrickTex = tiled(textures.mosaicAlbedo, 2.2, 5);
+  const wallBrickTex = photo ? tiled(photo.brick, 1.5, 2.8) : tiled(textures.mosaicAlbedo, 2.2, 5);
   const fineWallMat = new THREE.MeshStandardMaterial({
     map: wallBrickTex,
-    bumpMap: tiled(textures.mosaicBump, 2.2, 5),
+    bumpMap: photo ? null : tiled(textures.mosaicBump, 2.2, 5),
     bumpScale: 0.012,
     color: 0x9c9891,
     roughness: 0.9,
   });
   const fineConcreteMat = new THREE.MeshStandardMaterial({
-    map: tiled(textures.concreteAlbedo, 2.2, 4),
-    bumpMap: tiled(textures.concreteBump, 2.2, 4),
+    map: photo ? tiled(photo.concrete, 1.4, 2.4) : tiled(textures.concreteAlbedo, 2.2, 4),
+    bumpMap: photo ? null : tiled(textures.concreteBump, 2.2, 4),
     bumpScale: 0.01,
     color: 0x8f9195,
     roughness: 0.94,
   });
   const fineBrickMat = new THREE.MeshStandardMaterial({
-    map: tiled(textures.vaultBrickAlbedo, 2.4, 5.5),
-    bumpMap: tiled(textures.vaultBrickBump, 2.4, 5.5),
+    map: photo ? tiled(photo.brick, 1.6, 2.9) : tiled(textures.vaultBrickAlbedo, 2.4, 5.5),
+    bumpMap: photo ? null : tiled(textures.vaultBrickBump, 2.4, 5.5),
     bumpScale: 0.014,
     color: 0x9c948a,
     roughness: 0.93,
   });
   const finePlasterMat = new THREE.MeshStandardMaterial({
-    map: tiled(textures.sandstoneAlbedo, 2, 4),
-    bumpMap: tiled(textures.sandstoneBump, 2, 4),
+    map: photo ? tiled(photo.plaster, 1.3, 2.3) : tiled(textures.sandstoneAlbedo, 2, 4),
+    bumpMap: photo ? null : tiled(textures.sandstoneBump, 2, 4),
     bumpScale: 0.008,
     color: 0xa8a094,
     roughness: 0.96,

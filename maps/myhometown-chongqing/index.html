@@ -4,8 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CHONGQING MY HOMETOWN · 山城重庆</title>
-  </head>
+    <style>
+    /* Boot veil: the scene now waits for the scanned wall photos, so a blank
+       canvas for two or three seconds would look broken. */
+    #boot-veil {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0c1016; color: #8d97a6;
+      font: 13px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: 0.14em; transition: opacity 0.55s ease;
+    }
+    #boot-veil.is-hidden { opacity: 0; pointer-events: none; }
+    #boot-veil span::after {
+      content: '···'; animation: veilDots 1.4s steps(4, end) infinite;
+    }
+    @keyframes veilDots {
+      0% { content: '·  '; } 33% { content: '·· '; } 66% { content: '···'; }
+    }
+  </style>
+</head>
   <body>
+    <div id="boot-veil"><span>正在装配山城</span></div>
     <div id="canvas-root"></div>
 
     <!-- CAD Callout Layer (visible in Explode mode) -->
