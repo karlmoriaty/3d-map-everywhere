@@ -232,7 +232,7 @@ function makeGableRoofGeo(): THREE.BufferGeometry {
 }
 
 /** Minimal geometry merge (avoids pulling in BufferGeometryUtils per part). */
-function mergeAll(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
+export function mergeAll(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
   let vertexCount = 0;
   let indexCount = 0;
   for (const g of geos) {

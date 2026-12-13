@@ -3,6 +3,8 @@ import { TextureBundle } from '../textures';
 import { AnimatedEntity } from '../types';
 import { buildFacadeKit, InstanceCollector, mergeStaticGroup } from './facadeKit';
 import { buildApartmentBlock } from './tierStreet';
+import { buildCorridorBlock, buildShopHouse, buildStairCoreBlock } from './cityBlockTypes';
+import type { BlockMaterialSet } from './cityBlockTypes';
 import type { PartKey } from './facadeKit';
 
 export interface CitySurroundResult {
@@ -313,8 +315,27 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
 
   const fineGroups: THREE.Group[] = [];
 
+  // Shared material set handed to every archetype
+  const blockMats: BlockMaterialSet = {
+    wall: fineWallMat,
+    wallAlt: finePlasterMat,
+    concrete: fineConcreteMat,
+    glass: fineWindowMats,
+    cage: fineCageMat,
+    ac: fineAcMat,
+    steel: fineSteelMat,
+    wood: roofTimberMat,
+    sign: [],
+    roof: roofTileMat,
+    tank: fineSteelMat,
+    cloth: [],
+  };
+
   const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
   const collector = new InstanceCollector();
+  blockMats.sign = (['sign0', 'sign1', 'sign2', 'sign3', 'sign4', 'sign5'] as const)
+    .map((k) => kit.get(k)?.mat)
+    .filter((m): m is THREE.Material => !!m);
 
   // Fewer, better blocks. 238 repeated shells read as a container yard; 72
   // hand-built blocks packed shoulder to shoulder read as a neighbourhood, and
@@ -406,6 +427,71 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
   const partScale = new THREE.Vector3();
   const partMatrix = new THREE.Matrix4();
 
+  // ---- Corridor-block streets -------------------------------------------
+  // Long open-corridor blocks are laid along the tangent of each ring, so they
+  // form continuous street walls instead of standing as separate towers. This
+  // is what turns a scatter of buildings into a street.
+  {
+    const streetRings = [30, 42, 55, 70, 86];
+    for (let ri = 0; ri < streetRings.length; ri++) {
+      const ringR = streetRings[ri];
+      const circumference = Math.PI * 2 * ringR;
+      // Each block is ~16-22 m long plus a 2-4 m gap
+      const blockLen = 15 + rnd() * 6;
+      const slotCount = Math.max(6, Math.round(circumference / (blockLen + 3.2)));
+
+      for (let i = 0; i < slotCount; i++) {
+        const baseAngle = (i / slotCount) * Math.PI * 2;
+        const angle = baseAngle + (rnd() - 0.5) * 0.06;
+        const px = Math.cos(angle) * ringR;
+        const pz = Math.sin(angle) * ringR;
+
+        // Keep the diorama terrace clear
+        if (Math.abs(px) < KEEP_OUT_X + blockLen * 0.42 &&
+            Math.abs(pz) < KEEP_OUT_Z + blockLen * 0.42) {
+          continue;
+        }
+
+        const len = blockLen + (rnd() - 0.5) * 4;
+        const dep = 7 + rnd() * 1.8;
+        const floors = 4 + Math.floor(rnd() * 4);
+        const fh = 2.7;
+
+        // Overlap test against everything already placed
+        const halfAlong = Math.abs(Math.cos(angle)) * len * 0.5 + Math.abs(Math.sin(angle)) * dep * 0.5;
+        const halfAcross = Math.abs(Math.sin(angle)) * len * 0.5 + Math.abs(Math.cos(angle)) * dep * 0.5;
+        let blocked = false;
+        for (let bi = 0; bi < placedBoxes.length; bi++) {
+          const b = placedBoxes[bi];
+          if (Math.abs(b.x - px) < b.hw + halfAlong + 0.6 &&
+              Math.abs(b.z - pz) < b.hd + halfAcross + 0.6) {
+            blocked = true;
+            break;
+          }
+        }
+        if (blocked) continue;
+
+        const block = buildCorridorBlock(
+          {
+            x: px,
+            z: pz,
+            baseY: GROUND_Y,
+            // Facade (corridor side) turned inward, long axis along the tangent.
+            // Local +Z is the facade, so it must point at the origin.
+            yaw: Math.atan2(-px, -pz),
+            seed: Math.floor(rnd() * 99999),
+            mats: blockMats,
+          },
+          { length: len, depth: dep, floors, floorHeight: fh }
+        );
+        fineGroups.push(block);
+        placedBoxes.push({ x: px, z: pz, hw: halfAlong, hd: halfAcross, h: floors * fh });
+        total += 1;
+        detailed += 1;
+      }
+    }
+  }
+
   // Near blocks are bucketed by wall family so each family becomes one
   // InstancedMesh; far blocks stay bucketed by height band.
   // Sized from the data, not hard-coded: the band list grew from 3 to 4 entries
@@ -440,7 +526,9 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
       const w = band.widthRange[0] + rnd() * (band.widthRange[1] - band.widthRange[0]);
       const d = band.depthRange[0] + rnd() * (band.depthRange[1] - band.depthRange[0]);
       const h = band.heightRange[0] + rnd() * (band.heightRange[1] - band.heightRange[0]);
-      const yaw = rnd() * Math.PI * 0.5;
+      // Face the diorama: arcade, balcony and shopfront all live on local +Z, and
+      // from the hero camera you only ever see the inward-facing side.
+      const yaw = Math.atan2(-px, -pz) + (rnd() - 0.5) * 0.12;
 
       // Reject overlaps with a small tolerance. Axis-aligned test is
       // conservative (ignores yaw) but that only ever adds clearance, and it is
@@ -477,40 +565,62 @@ export function buildCitySurround(textures: TextureBundle): CitySurroundResult {
         const floors = Math.max(2, Math.min(Math.round(h / 2.9), maxFloors));
         const floorH = h / floors;
         const usePitched = rnd() < band.roofRatio;
-        const block = buildApartmentBlock({
+        const place = {
           x: px,
           z: pz,
           baseY: GROUND_Y,
-          width: Math.max(2.6, w * 0.94),
-          depth: Math.max(2.6, d * 0.94),
-          floors,
-          floorHeight: floorH,
-          wallMat: wallPalette[Math.floor(rnd() * wallPalette.length)],
-          tiledRoof: usePitched
-            ? {
-                tileMat: roofTileMat,
-                timberMat: roofTimberMat,
-                snowMat: roofSnowMat,
-                snowCaps: [],
-                ridgeHeight: Math.max(0.9, Math.min(w, d) * 0.34),
-              }
-            : undefined,
-          concreteMat: fineConcreteMat,
-          windowMaterials: fineWindowMats,
-          cageBarMat: fineCageMat,
-          potMat: finePotMat,
-          plantMat: finePlantMat,
-          acMat: fineAcMat,
-          darkSteelMat: fineSteelMat,
-          laundryColors: LAUNDRY_COLORS,
-          revealMat: fineRevealMat,
-          faces: ['front', 'back', 'left', 'right'],
-          cageDensity: 0.7,
-          acDensity: 0.32,
-          rooftop: true,
-          seed: Math.floor(rnd() * 9999),
-        });
-        block.rotation.y = yaw;
+          yaw,
+          seed: Math.floor(rnd() * 99999),
+          mats: blockMats,
+        };
+        const bw = Math.max(3.2, w * 0.94);
+        const bd = Math.max(3.2, d * 0.94);
+        const kind = rnd();
+
+        // Named archetypes first: a street of shop-houses and stair-core
+        // walk-ups reads as a neighbourhood, while a uniform generated grid
+        // reads as scenery no matter how detailed each cell is.
+        let block: THREE.Group;
+        if (kind < 0.38 && floors >= 2) {
+          block = buildShopHouse(place, { width: bw, depth: bd, floors, floorHeight: floorH });
+        } else if (kind < 0.76 && floors >= 3) {
+          block = buildStairCoreBlock(place, { width: bw, depth: bd, floors, floorHeight: floorH });
+        } else {
+          block = buildApartmentBlock({
+            x: px,
+            z: pz,
+            baseY: GROUND_Y,
+            width: bw,
+            depth: bd,
+            floors,
+            floorHeight: floorH,
+            wallMat: wallPalette[Math.floor(rnd() * wallPalette.length)],
+            tiledRoof: usePitched
+              ? {
+                  tileMat: roofTileMat,
+                  timberMat: roofTimberMat,
+                  snowMat: roofSnowMat,
+                  snowCaps: [],
+                  ridgeHeight: Math.max(0.9, Math.min(w, d) * 0.34),
+                }
+              : undefined,
+            concreteMat: fineConcreteMat,
+            windowMaterials: fineWindowMats,
+            cageBarMat: fineCageMat,
+            potMat: finePotMat,
+            plantMat: finePlantMat,
+            acMat: fineAcMat,
+            darkSteelMat: fineSteelMat,
+            laundryColors: LAUNDRY_COLORS,
+            revealMat: fineRevealMat,
+            faces: ['front', 'back', 'left', 'right'],
+            cageDensity: 0.7,
+            acDensity: 0.32,
+            rooftop: true,
+            seed: Math.floor(rnd() * 9999),
+          });
+          block.rotation.y = yaw;
+        }
         fineGroups.push(block);
         detailed += 1;
       } else if (isDetailed) {
