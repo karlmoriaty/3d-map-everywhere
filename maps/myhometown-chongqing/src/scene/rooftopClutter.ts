@@ -23,6 +23,7 @@ export interface RooftopMaterials {
   cloth: THREE.Material;   // laundry
   steel: THREE.Material;   // aerial / frame
   concrete: THREE.Material; // penthouse mass
+  lit: THREE.Material;      // lit pane inside the penthouse/stair window
 }
 
 /** Deterministic RNG shared with the block generator. */
@@ -58,6 +59,7 @@ export function decorateRooftop(
   const clothParts: THREE.BufferGeometry[] = [];
   const steelParts: THREE.BufferGeometry[] = [];
   const concreteParts: THREE.BufferGeometry[] = [];
+  const litParts: THREE.BufferGeometry[] = [];
 
   const margin = 0.9;
   // Keep props inside the parapet
@@ -126,9 +128,70 @@ export function decorateRooftop(
     const doorH = ph * 0.56;
     box(rustParts, doorW + 0.14, doorH + 0.1, 0.08, px, Y + 0.1, pz + pd * 0.5 + 0.02);
     box(steelParts, doorW, doorH, 0.1, px, Y + 0.12, pz + pd * 0.5 + 0.05);
-    // Small high window with a sill on the +X face
-    box(rustParts, 0.08, 0.62, pd * 0.42, px + pw * 0.5 + 0.02, Y + ph * 0.6, pz);
-    box(steelParts, 0.1, 0.46, pd * 0.34, px + pw * 0.5 + 0.06, Y + ph * 0.62, pz);
+    // Lit landing windows on BOTH street-facing faces.
+    //
+    // The first pass put a single pane on +X only. The block's own random yaw
+    // means the hero camera often looks at +Z instead, so the penthouse still
+    // showed one grey slab — the detail existed but faced the wrong way. Every
+    // penthouse now gets a lit window on +X and one beside the door on +Z, so
+    // whichever side faces the city reads as a stair core at night.
+    //
+    // This pane used to be `steelParts` — a dark solid box, so the penthouse
+    // showed one black rectangle and read as a featureless pillar.
+    box(rustParts, 0.09, 0.7, pd * 0.46, px + pw * 0.5 + 0.02, Y + ph * 0.58, pz);
+    box(litParts, 0.05, 0.5, pd * 0.32, px + pw * 0.5 + 0.07, Y + ph * 0.6, pz);
+    box(steelParts, 0.03, 0.5, 0.03, px + pw * 0.5 + 0.095, Y + ph * 0.6, pz);
+
+    // +Z face pane, offset to the side of the door
+    const zPaneX = px + pw * 0.24;
+    box(rustParts, 0.52, 0.74, 0.09, zPaneX, Y + ph * 0.56, pz + pd * 0.5 + 0.02);
+    box(litParts, 0.4, 0.56, 0.05, zPaneX, Y + ph * 0.58, pz + pd * 0.5 + 0.07);
+    box(steelParts, 0.03, 0.56, 0.03, zPaneX, Y + ph * 0.58, pz + pd * 0.5 + 0.095);
+    // Cross mullion
+    box(steelParts, 0.4, 0.03, 0.03, zPaneX, Y + ph * 0.58 + 0.1, pz + pd * 0.5 + 0.095);
+
+    // ---- Door details: threshold step, canopy, and a hand rail ----------
+    // A door flush with the wall reads as a dark sticker. Real ones have a
+    // step worn into the roof, a little tin canopy, and a rail.
+    box(concreteParts, doorW + 0.34, 0.14, 0.34, px, Y, pz + pd * 0.5 + 0.16);
+    // Tin canopy over the doorway, tilted
+    const canopy = new THREE.BoxGeometry(doorW + 0.42, 0.05, 0.42);
+    canopy.rotateX(-0.16);
+    canopy.translate(px, Y + doorH + 0.3, pz + pd * 0.5 + 0.2);
+    sheetParts.push(canopy);
+    // Two thin struts
+    for (const sx of [-1, 1]) {
+      box(steelParts, 0.035, 0.34, 0.035, px + sx * (doorW * 0.5 + 0.14), Y + doorH + 0.02, pz + pd * 0.5 + 0.34);
+    }
+
+    // ---- Roof access ladder on the -Z face ------------------------------
+    // The ladder is the one roof element that reads at silhouette distance:
+    // two rails and rungs against the sky, 3 m tall.
+    if (rnd() < 0.75) {
+      const lw = 0.42;
+      const lh = ph + 0.55;
+      const lz = pz + pd * 0.5 + 0.09;
+      for (const sx of [-1, 1]) {
+        box(steelParts, 0.045, lh, 0.045, px + sx * lw * 0.5, Y + 0.05, lz);
+      }
+      const rungs = Math.max(4, Math.floor(lh / 0.32));
+      for (let r = 0; r < rungs; r++) {
+        box(steelParts, lw + 0.05, 0.035, 0.035, px, Y + 0.24 + r * 0.32, lz);
+      }
+      // Safety hoop at the top
+      box(steelParts, 0.04, 0.5, 0.04, px - lw * 0.5, Y + lh - 0.5, lz - 0.12);
+      box(steelParts, 0.04, 0.5, 0.04, px + lw * 0.5, Y + lh - 0.5, lz - 0.12);
+      box(steelParts, lw + 0.08, 0.04, 0.04, px, Y + lh - 0.02, lz + 0.12);
+    }
+
+    // ---- Water staining down the wall -----------------------------------
+    // Vertical dark streaks under the cap lip. Zero geometry cost, and they
+    // kill the "clean extruded box" read instantly.
+    for (let wsi = 0; wsi < 3; wsi++) {
+      const wx = px - pw * 0.5 + (wsi + 0.6 + rnd() * 0.5) * (pw / 3.6);
+      const wh = ph * (0.35 + rnd() * 0.4);
+      box(rustParts, 0.05 + rnd() * 0.07, wh, 0.015, wx, Y + ph - wh, pz + pd * 0.5 + 0.008);
+    }
 
     // Overhanging cap slab — the classic Chinese rooftop penthouse crown
     box(concreteParts, pw + 0.34, 0.14, pd + 0.34, px, Y + ph, pz);
@@ -250,4 +313,5 @@ export function decorateRooftop(
   if (clothParts.length) group.add(new THREE.Mesh(mergeAll(clothParts), mats.cloth));
   if (steelParts.length) group.add(new THREE.Mesh(mergeAll(steelParts), mats.steel));
   if (concreteParts.length) group.add(new THREE.Mesh(mergeAll(concreteParts), mats.concrete));
+  if (litParts.length) group.add(new THREE.Mesh(mergeAll(litParts), mats.lit));
 }

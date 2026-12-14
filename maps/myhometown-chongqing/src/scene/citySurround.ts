@@ -716,6 +716,7 @@ export function buildCitySurround(
               cloth: laundryMat,
               steel: fineSteelMat,
               concrete: fineConcreteMat,
+              lit: fineWindowMats[0],
             },
           });
           // buildApartmentBlock bakes world coordinates into its meshes and the
