@@ -16,6 +16,7 @@ import {
   buildRecessedWindow,
 } from './tierSubway';
 import { buildSecurityWindowCage } from './tierSky';
+import { irregularBays } from './cityBlockTypes';
 
 export interface TierStreetResult {
   group: THREE.Group;
@@ -2352,20 +2353,22 @@ export function buildApartmentBlock(opts: ApartmentBlockOptions): THREE.Group {
   // (glass, sill, cage, AC) is offset along that normal, so nothing can end up
   // buried inside the mass.
   const placeFacade = (axis: 'x' | 'z', span: number, plane: number, out: 1 | -1) => {
-    const bays = Math.max(1, Math.round(span / 1.85));
-    const bayW = span / bays;
+    // Unequal bays — an even 1.85 m pitch on every facade was the clearest
+    // tell that these blocks were generated rather than built.
+    const bays = irregularBays(span, 1.85, rnd);
 
     for (let f = 1; f <= floors; f++) {
       const fy = baseY + (f - 0.5) * floorHeight;
 
-      for (let b = 0; b < bays; b++) {
-        const along = -span * 0.5 + bayW * (b + 0.5);
+      for (let b = 0; b < bays.length; b++) {
+        const bay = bays[b];
+        const along = bay.cx + (rnd() - 0.5) * bay.w * 0.1;
 
         // ---- Recessed window: real jamb shadow line, not a flat decal.
         // Size follows the bay so the 1 m-wide lane blocks do not end up with
         // windows wider than the wall they sit in.
         const winMat = windowMaterials[Math.floor(rnd() * windowMaterials.length) % windowMaterials.length];
-        const winW = Math.min(1.02, bayW * 0.68);
+        const winW = Math.min(1.06, bay.w * (0.58 + rnd() * 0.2));
         const winH = Math.min(1.1, floorHeight * 0.62);
         const win = buildRecessedWindow(winW, winH, 0.13, winMat, revealMat);
         win.position.set(

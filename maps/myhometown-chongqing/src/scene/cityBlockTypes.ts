@@ -26,6 +26,11 @@ export interface BlockMaterialSet {
   ac: THREE.Material;
   steel: THREE.Material;
   wood: THREE.Material;
+  /**
+   * Optional alternate wall sheets. Each block picks one by its own seed, so a
+   * row of blocks no longer shares a single repeating brick texture.
+   */
+  wallSheets?: THREE.Material[];
   sign: THREE.Material[];
   roof: THREE.Material;
   tank: THREE.Material;
@@ -56,6 +61,41 @@ function makeRnd(seed: number) {
   };
 }
 
+/**
+ * Divides a facade into bays of UNEQUAL width.
+ *
+ * Every archetype used `Math.round(span / targetW)` identical bays, so windows
+ * landed on a perfectly even grid — at three blocks distance that regularity is
+ * the single strongest "this is generated" cue, stronger than any missing
+ * detail. Real bays vary because the lots did: a 2.6 m shopfront next to a
+ * 4.1 m one, a stair core squeezed in where a wall used to be.
+ *
+ * Weights are drawn 0.62x-1.38x of the target and normalised back to the span,
+ * so the block still fills its footprint exactly.
+ */
+export function irregularBays(
+  span: number,
+  targetW: number,
+  rnd: () => number
+): Array<{ cx: number; w: number }> {
+  const count = Math.max(2, Math.round(span / targetW));
+  const weights: number[] = [];
+  let sum = 0;
+  for (let i = 0; i < count; i += 1) {
+    const w = 0.62 + rnd() * 0.76;
+    weights.push(w);
+    sum += w;
+  }
+  const bays: Array<{ cx: number; w: number }> = [];
+  let cursor = -span * 0.5;
+  for (let i = 0; i < count; i += 1) {
+    const w = (weights[i] / sum) * span;
+    bays.push({ cx: cursor + w * 0.5, w });
+    cursor += w;
+  }
+  return bays;
+}
+
 /** Box helper that pushes geometry straight into a merge list. */
 function box(
   parts: THREE.BufferGeometry[],
@@ -65,6 +105,49 @@ function box(
   const g = new THREE.BoxGeometry(w, h, d);
   g.translate(x, y + h * 0.5, z);
   parts.push(g);
+}
+
+/**
+ * Security cage built from thin bars, NOT a solid slab.
+ *
+ * These were `box(cageParts, winW + 0.16, 1.46, 0.4, ...)` — a solid dark plate
+ * the size of the window, sitting 0.22 m proud of it. With 62% of windows
+ * caged, most of the facade read as a grid of black rectangles: the "black
+ * hole windows" were never the glass, they were the cages in front of it.
+ * Real cages are 4 mm bar at ~12 cm pitch and transmit most of the light.
+ */
+function cageBars(
+  parts: THREE.BufferGeometry[],
+  w: number,
+  h: number,
+  d: number,
+  cx: number,
+  cy: number,
+  cz: number
+): void {
+  const bar = 0.045;
+  const push = (bw: number, bh: number, bd: number, px: number, py: number, pz: number) => {
+    const g = new THREE.BoxGeometry(bw, bh, bd);
+    g.translate(px, py, pz);
+    parts.push(g);
+  };
+  const front = cz + d * 0.5;
+  // Outer frame
+  push(w, bar, bar, cx, cy + h * 0.5, front);
+  push(w, bar, bar, cx, cy - h * 0.5, front);
+  push(bar, h, bar, cx - w * 0.5, cy, front);
+  push(bar, h, bar, cx + w * 0.5, cy, front);
+  // Vertical bars at ~1/6 pitch
+  for (let i = 1; i <= 5; i += 1) {
+    push(bar, h, bar, cx - w * 0.5 + (i / 6) * w, cy, front);
+  }
+  // One horizontal belt bar
+  push(w, bar * 0.8, bar * 0.8, cx, cy, front);
+  // Side returns back to the wall
+  for (const sx of [-1, 1]) {
+    push(bar, bar, d, cx + sx * w * 0.5, cy + h * 0.5, cz);
+    push(bar, bar, d, cx + sx * w * 0.5, cy - h * 0.5, cz);
+  }
 }
 
 /**
@@ -82,6 +165,10 @@ export function buildCorridorBlock(
 ): THREE.Group {
   const { mats } = place;
   const rnd = makeRnd(place.seed);
+  /** Per-block brick sheet — alternates break the tiling repetition. */
+  const wallMat = mats.wallSheets && mats.wallSheets.length
+    ? mats.wallSheets[Math.floor(rnd() * mats.wallSheets.length)]
+    : mats.wall;
   const g = new THREE.Group();
   const { length: L, depth: D, floors, floorHeight: FH } = opts;
   const bodyH = floors * FH;
@@ -117,12 +204,15 @@ export function buildCorridorBlock(
   }
 
   // ---- Per-unit doors, windows and cooking counters ----
-  const units = Math.max(2, Math.round(L / 3.3));
-  const unitW = L / units;
+  // Unequal units: a corridor block's flats are whatever the original lots
+  // were, never an even 3.3 m pitch.
+  const bays = irregularBays(L, 3.3, rnd);
   for (let f = 0; f < floors; f++) {
     const y = f * FH;
-    for (let u = 0; u < units; u++) {
-      const ux = -L * 0.5 + unitW * (u + 0.5);
+    for (let u = 0; u < bays.length; u++) {
+      const bay = bays[u];
+      const unitW = bay.w;
+      const ux = bay.cx + (rnd() - 0.5) * bay.w * 0.12;
       const wallZ = D * 0.5 - corridor * 0.5 + 0.02;
 
       // Door (dark timber) on the corridor wall
@@ -136,9 +226,14 @@ export function buildCorridorBlock(
       // painted where glass should be, which is why these blocks had no lit
       // windows at all while the shop-houses next door glowed. Glass goes in
       // its own bucket so it can carry the window material and emissive.
-      const winW = Math.min(1.5, unitW * 0.42);
+      const winW = Math.min(1.55, unitW * (0.36 + rnd() * 0.16));
       box(steelParts, winW + 0.12, 1.42, 0.07, ux + unitW * 0.18, y + FH * 0.42, wallZ + 0.01);
       box(litParts, winW, 1.3, 0.05, ux + unitW * 0.18, y + FH * 0.42 + 0.06, wallZ + 0.075);
+      // Some families brick the window up for storage — blank patches are as
+      // much a part of these facades as the glass is.
+      if (rnd() < 0.16) {
+        box(concreteParts, winW + 0.04, 1.36, 0.04, ux + unitW * 0.18, y + FH * 0.42, wallZ + 0.065);
+      }
 
       // Cooking counter tucked by the door
       if (rnd() < 0.55) {
@@ -159,7 +254,8 @@ export function buildCorridorBlock(
 
       // Security cage on some windows
       if (rnd() < 0.62) {
-        box(cageParts, winW + 0.16, 1.46, 0.4, ux + unitW * 0.18, y + FH * 0.42, D * 0.5 - corridor * 0.5 + 0.22);
+        cageBars(cageParts, winW + 0.10, 1.4, 0.38, ux + unitW * 0.18,
+          y + FH * 0.42 + 0.65, D * 0.5 - corridor * 0.5 + 0.22);
       }
 
       // AC hung under the slab
@@ -192,7 +288,7 @@ export function buildCorridorBlock(
   }
 
   // ---- Assemble ----------------------------------------------------------
-  g.add(new THREE.Mesh(mergeAll(bodyParts), mats.wall));
+  g.add(new THREE.Mesh(mergeAll(bodyParts), wallMat));
   g.add(new THREE.Mesh(mergeAll(concreteParts), mats.concrete));
   g.add(new THREE.Mesh(mergeAll(steelParts), mats.steel));
   // Glass panes were missing entirely from this archetype — assemble them or
@@ -241,6 +337,10 @@ export function buildShopHouse(
 ): THREE.Group {
   const { mats } = place;
   const rnd = makeRnd(place.seed);
+  /** Per-block brick sheet — alternates break the tiling repetition. */
+  const wallMat = mats.wallSheets && mats.wallSheets.length
+    ? mats.wallSheets[Math.floor(rnd() * mats.wallSheets.length)]
+    : mats.wall;
   const g = new THREE.Group();
   const { width: W, depth: D, floors, floorHeight: FH } = opts;
   const shopH = 3.6;
@@ -278,30 +378,42 @@ export function buildShopHouse(
   }
 
   // ---- Upper storeys: balconies, windows, AC ----
-  const units = Math.max(2, Math.round(W / 3.6));
-  const unitW = W / units;
+  // Bays are unequal (see irregularBays): equal spacing is the loudest
+  // generated-looking cue at this distance.
+  const bays = irregularBays(W, 3.6, rnd);
   for (let f = 1; f < floors; f++) {
     const y = shopH + (f - 1) * FH;
-    for (let u = 0; u < units; u++) {
-      const ux = -W * 0.5 + unitW * (u + 0.5);
+    for (let u = 0; u < bays.length; u++) {
+      const bay = bays[u];
+      // Nudge the opening off the bay centre and vary its width — even a bay
+      // grid looks organic once the pane inside it is not centred.
+      const ux = bay.cx + (rnd() - 0.5) * bay.w * 0.14;
+      const winW = Math.min(1.7, bay.w * (0.38 + rnd() * 0.2));
 
       // Window
-      const winW = Math.min(1.6, unitW * 0.46);
       box(steelParts, winW + 0.14, 1.5, 0.08, ux, y + FH * 0.4, D * 0.5 + 0.02);
       box(litParts, winW, 1.34, 0.06, ux, y + FH * 0.4 + 0.08, D * 0.5 + 0.05);
 
+      // Occasionally the opening is bricked up or boarded — real streets have
+      // far more blank wall than a generator ever draws.
+      if (rnd() < 0.14) {
+        box(concreteParts, winW + 0.06, 1.42, 0.05, ux, y + FH * 0.4, D * 0.5 + 0.04);
+      }
+
       // Enclosed balcony every other storey
       if (f % 2 === 1) {
-        box(concreteParts, unitW * 0.8, 0.14, 0.9, ux, y + 0.1, D * 0.5 + 0.45);
-        box(litParts, unitW * 0.76, 1.15, 0.06, ux, y + 0.24, D * 0.5 + 0.86);
-        box(steelParts, unitW * 0.8, 0.08, 0.08, ux, y + 1.42, D * 0.5 + 0.86);
+        const bw = bay.w * (0.72 + rnd() * 0.14);
+        box(concreteParts, bw, 0.14, 0.9, ux, y + 0.1, D * 0.5 + 0.45);
+        box(litParts, bw * 0.94, 1.15, 0.06, ux, y + 0.24, D * 0.5 + 0.86);
+        box(steelParts, bw, 0.08, 0.08, ux, y + 1.42, D * 0.5 + 0.86);
       }
 
       if (rnd() < 0.55) {
-        box(cageParts, winW + 0.2, 1.56, 0.42, ux, y + FH * 0.4, D * 0.5 + 0.24);
+        cageBars(cageParts, winW + 0.10, 1.44, 0.4, ux,
+          y + FH * 0.4 + 0.75, D * 0.5 + 0.24);
       }
       if (rnd() < 0.38) {
-        box(acParts, 0.9, 0.6, 0.48, ux + unitW * 0.34, y + 0.6, D * 0.5 + 0.2);
+        box(acParts, 0.9, 0.6, 0.48, ux + bay.w * 0.34, y + 0.6, D * 0.5 + 0.2);
       }
     }
   }
@@ -315,7 +427,7 @@ export function buildShopHouse(
   tank.translate(W * 0.2, roofY + 0.7, -D * 0.2);
   concreteParts.push(tank);
 
-  g.add(new THREE.Mesh(mergeAll(bodyParts), mats.wall));
+  g.add(new THREE.Mesh(mergeAll(bodyParts), wallMat));
   g.add(new THREE.Mesh(mergeAll(concreteParts), mats.concrete));
   g.add(new THREE.Mesh(mergeAll(steelParts), mats.steel));
   g.add(new THREE.Mesh(mergeAll(litParts), mats.glass[0]));
@@ -371,6 +483,10 @@ export function buildStairCoreBlock(
 ): THREE.Group {
   const { mats } = place;
   const rnd = makeRnd(place.seed);
+  /** Per-block brick sheet — alternates break the tiling repetition. */
+  const wallMat = mats.wallSheets && mats.wallSheets.length
+    ? mats.wallSheets[Math.floor(rnd() * mats.wallSheets.length)]
+    : mats.wall;
   const g = new THREE.Group();
   const { width: W, depth: D, floors, floorHeight: FH } = opts;
   const bodyH = floors * FH;
@@ -393,20 +509,29 @@ export function buildStairCoreBlock(
     box(steelParts, coreW * 0.5, 1.2, 0.06, 0, f * FH + 0.9, D * 0.5 + coreD - 0.06);
   }
 
-  // Two flats per storey, flanking the core
+  // Two flats per storey, flanking the core.
+  //
+  // These used to be exactly symmetrical (`fx = side * fixed`) with identical
+  // balcony widths, which reads as a stamped unit the moment you see two
+  // buildings together. Each side now draws its own width and offset, and one
+  // side may skip the balcony entirely (a flat that was never glazed in).
   for (let f = 0; f < floors; f++) {
     const y = f * FH;
     for (const side of [-1, 1]) {
-      const fx = side * (coreW * 0.5 + (W * 0.5 - coreW * 0.5) * 0.5);
+      const flank = W * 0.5 - coreW * 0.5;
+      const fx = side * (coreW * 0.5 + flank * (0.38 + rnd() * 0.26));
 
       // Enclosed balcony (glazed), the signature of a lived-in walk-up
-      const bw = Math.min(2.6, (W - coreW) * 0.42);
-      box(concreteParts, bw, 0.14, 0.95, fx, y + 0.1, D * 0.5 + 0.42);
-      box(litParts, bw * 0.94, 1.25, 0.06, fx, y + 0.24, D * 0.5 + 0.82);
-      box(steelParts, bw, 0.06, 0.06, fx, y + 1.48, D * 0.5 + 0.82);
-      // Side cheeks
-      box(concreteParts, 0.08, 1.4, 0.95, fx - bw * 0.5, y + 0.1, D * 0.5 + 0.42);
-      box(concreteParts, 0.08, 1.4, 0.95, fx + bw * 0.5, y + 0.1, D * 0.5 + 0.42);
+      const bw = Math.min(2.7, (W - coreW) * (0.34 + rnd() * 0.16));
+      const hasBalcony = rnd() < 0.86;
+      if (hasBalcony) {
+        box(concreteParts, bw, 0.14, 0.95, fx, y + 0.1, D * 0.5 + 0.42);
+        box(litParts, bw * 0.94, 1.25, 0.06, fx, y + 0.24, D * 0.5 + 0.82);
+        box(steelParts, bw, 0.06, 0.06, fx, y + 1.48, D * 0.5 + 0.82);
+        // Side cheeks
+        box(concreteParts, 0.08, 1.4, 0.95, fx - bw * 0.5, y + 0.1, D * 0.5 + 0.42);
+        box(concreteParts, 0.08, 1.4, 0.95, fx + bw * 0.5, y + 0.1, D * 0.5 + 0.42);
+      }
 
       // Rear/side windows
       const winW = Math.min(1.5, bw * 0.8);
@@ -414,7 +539,8 @@ export function buildStairCoreBlock(
       box(litParts, winW, 1.26, 0.06, fx, y + FH * 0.55 + 0.07, D * 0.5 + 0.05);
 
       if (rnd() < 0.6) {
-        box(cageParts, winW + 0.18, 1.46, 0.4, fx, y + FH * 0.55, D * 0.5 + 0.22);
+        cageBars(cageParts, winW + 0.10, 1.34, 0.38, fx,
+          y + FH * 0.55 + 0.63, D * 0.5 + 0.22);
       }
       if (rnd() < 0.45) {
         box(acParts, 0.88, 0.58, 0.46, fx + side * bw * 0.62, y + 0.5, D * 0.5 + 0.18);
@@ -431,7 +557,7 @@ export function buildStairCoreBlock(
   tank.translate(-W * 0.22, roofY + 0.68, -D * 0.15);
   concreteParts.push(tank);
 
-  g.add(new THREE.Mesh(mergeAll(bodyParts), mats.wall));
+  g.add(new THREE.Mesh(mergeAll(bodyParts), wallMat));
   g.add(new THREE.Mesh(mergeAll(concreteParts), mats.concrete));
   g.add(new THREE.Mesh(mergeAll(steelParts), mats.steel));
   g.add(new THREE.Mesh(mergeAll(litParts), mats.glass[0]));

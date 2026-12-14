@@ -939,6 +939,12 @@ export interface PhotoMaterialSet {
 
 export interface PhotoTextures {
   brick: PhotoMaterialSet;
+  /**
+   * Alternate brick sheets. A single tiled sheet repeats every 2-3 m and the
+   * eye locks onto the repetition immediately; four variants assigned per block
+   * break it without adding a single triangle of geometry.
+   */
+  brickVariants: PhotoMaterialSet[];
   plaster: PhotoMaterialSet;
   concrete: PhotoMaterialSet;
   roof: PhotoMaterialSet;
@@ -964,6 +970,15 @@ export async function loadPhotoTextures(base = './tex/'): Promise<PhotoTextures 
     return { diff, normal, rough };
   };
 
+  const loadDiffOnly = async (slug: string): Promise<THREE.Texture> => {
+    const t = await loader.loadAsync(`${base}${slug}_diff_1k.jpg`);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+
   try {
     const [brick, plaster, concrete, roof, asphalt, wood] = await Promise.all([
       loadSet('red_brick_03'),
@@ -973,7 +988,21 @@ export async function loadPhotoTextures(base = './tex/'): Promise<PhotoTextures 
       loadSet('asphalt_03'),
       loadSet('beam_wall_01'),
     ]);
-    return { brick, plaster, concrete, roof, asphalt, wood };
+    // Four real brick sheets: the primary plus three alternates. Normal and
+    // roughness are shared — the silhouette of the brick relief is close enough
+    // between sheets and keeps the payload down.
+    const altDiffs = await Promise.all([
+      loadDiffOnly('worn_brick_wall'),
+      loadDiffOnly('dark_brick_wall'),
+      loadDiffOnly('brick_wall_04'),
+      loadDiffOnly('brick_wall_07'),
+    ]);
+    const brickVariants: PhotoMaterialSet[] = [
+      brick,
+      ...altDiffs.map((diff) => ({ diff, normal: brick.normal, rough: brick.rough })),
+    ];
+
+    return { brick, brickVariants, plaster, concrete, roof, asphalt, wood };
   } catch {
     return null;
   }

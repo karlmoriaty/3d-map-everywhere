@@ -383,9 +383,16 @@ export function buildCitySurround(
     side: THREE.DoubleSide,
   });
 
+  // Four brick sheets so neighbouring blocks never share the same repeating
+  // tiling. Each generator picks one per block by its own seed.
+  const wallSheets: THREE.Material[] = photo
+    ? photo.brickVariants.map((set) => pbr(set, 1.7, 3.1, 0xffffff, 0.92))
+    : [fineWallMat, finePlasterMat, fineConcreteMat];
+
   const blockMats: BlockMaterialSet = {
     wall: fineWallMat,
     wallAlt: finePlasterMat,
+    wallSheets,
     concrete: fineConcreteMat,
     glass: fineWindowMats,
     cage: fineCageMat,
