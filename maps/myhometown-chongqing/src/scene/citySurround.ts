@@ -199,7 +199,9 @@ export function buildCitySurround(
   };
 
   const blockGeo = makeShellGeo();
-  const farWinTex = (textures.windowVariants[3] ?? textures.windowVariants[0]).clone();
+  // Far shells used variant[3], the "unlit room" texture — which made every
+  // distant window black. Use a lit variant so the skyline reads as inhabited.
+  const farWinTex = (textures.windowVariants[0] ?? textures.windowVariants[3]).clone();
   farWinTex.wrapS = THREE.RepeatWrapping;
   farWinTex.wrapT = THREE.RepeatWrapping;
   farWinTex.needsUpdate = true;
@@ -347,7 +349,7 @@ export function buildCitySurround(
         map: tex,
         emissiveMap: tex,
         emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
-        emissiveIntensity: i === 3 ? 0.16 : 0.86,
+        emissiveIntensity: i === 3 ? 0.12 : 0.52,
         roughness: 0.32,
       })
   );
@@ -756,7 +758,7 @@ export function buildCitySurround(
             worldVec.set(bx, fy, faceZ - sideSign * 0.27).applyMatrix4(anchor);
             partMatrix.compose(worldVec, partQuat, partScale.set(winW * 0.92, winH * 0.92, 1));
             const roll = rnd();
-            const glassKey: PartKey = roll < 0.32 ? 'glassLit0' : roll < 0.56 ? 'glassLit1' : 'glassDim';
+            const glassKey: PartKey = roll < 0.4 ? 'glassLit0' : roll < 0.8 ? 'glassLit1' : 'glassDim';
             collector.add(glassKey, partMatrix);
 
             if (rnd() < 0.62) {

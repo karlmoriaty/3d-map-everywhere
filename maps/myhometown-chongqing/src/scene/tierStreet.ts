@@ -68,9 +68,57 @@ export function buildTierStreet(
     metalness: 0.1,
   });
 
+  // 木板夹泥墙: a real wall surface instead of flat cream. Vertical plank
+  // joints + horizontal 穿枋 rails + faint bamboo-daub weave. Generated once as
+  // a canvas texture, so this costs no extra geometry or draw calls.
+  const plasterCanvas = document.createElement('canvas');
+  plasterCanvas.width = 512;
+  plasterCanvas.height = 512;
+  const pctx = plasterCanvas.getContext('2d')!;
+  pctx.fillStyle = '#d6c6a8';
+  pctx.fillRect(0, 0, 512, 512);
+  // bamboo/clay mottling
+  for (let i = 0; i < 900; i++) {
+    const gx = (i * 137) % 512;
+    const gy = (i * 271) % 512;
+    pctx.fillStyle = i % 3 === 0 ? 'rgba(120,96,64,0.07)' : 'rgba(255,244,218,0.06)';
+    pctx.fillRect(gx, gy, 3 + (i % 5), 2);
+  }
+  // vertical plank joints
+  pctx.strokeStyle = 'rgba(72,52,34,0.42)';
+  pctx.lineWidth = 3;
+  for (let px = 0; px <= 512; px += 64) {
+    pctx.beginPath();
+    pctx.moveTo(px, 0);
+    pctx.lineTo(px, 512);
+    pctx.stroke();
+  }
+  // horizontal through-beams (穿枋)
+  pctx.fillStyle = 'rgba(58,40,26,0.55)';
+  pctx.fillRect(0, 92, 512, 10);
+  pctx.fillRect(0, 300, 512, 10);
+  pctx.fillStyle = 'rgba(255,238,206,0.18)';
+  pctx.fillRect(0, 102, 512, 3);
+  pctx.fillRect(0, 310, 512, 3);
+  // plank grain
+  pctx.strokeStyle = 'rgba(96,72,48,0.16)';
+  pctx.lineWidth = 1;
+  for (let gy = 20; gy < 512; gy += 17) {
+    pctx.beginPath();
+    pctx.moveTo(0, gy);
+    pctx.lineTo(512, gy + (gy % 3));
+    pctx.stroke();
+  }
+  const plankWallTex = new THREE.CanvasTexture(plasterCanvas);
+  plankWallTex.colorSpace = THREE.SRGBColorSpace;
+  plankWallTex.wrapS = THREE.RepeatWrapping;
+  plankWallTex.wrapT = THREE.RepeatWrapping;
+  plankWallTex.repeat.set(1.6, 1.1);
+
   const plasterWallMat = new THREE.MeshStandardMaterial({
-    color: 0xd9cdb8,
-    roughness: 0.85,
+    map: plankWallTex,
+    color: 0xf0e8d8,
+    roughness: 0.88,
   });
 
   const roofTileMat = new THREE.MeshStandardMaterial({
@@ -189,7 +237,7 @@ export function buildTierStreet(
       // Rear blocks sit far from the street lamps; without a stronger emissive
       // they collapse into black silhouettes from the hero angle and all the
       // added geometry reads as nothing.
-      emissiveIntensity: isDim ? 0.16 : 0.86,
+      emissiveIntensity: isDim ? 0.12 : 0.5,
       roughness: 0.32,
     });
   });
@@ -1041,7 +1089,7 @@ export function buildTierStreet(
   diaoGroup.add(lv3Core);
   for (const wx of [-8.8, -6.6, -4.4]) {
     const win = buildRecessedWindow(1.12, 1.1, 0.11, warmWinMat, darkLacquerMat);
-    win.position.set(wx, 8.55, -0.13);
+    win.position.set(wx, 8.55, -0.02); // clear of the plaster face (z=-0.15) to avoid z-fighting
     diaoGroup.add(win);
   }
 
@@ -1293,6 +1341,10 @@ export function buildTierStreet(
 
   for (const spec of pedSpecs) {
     const ped = createMiniaturePerson(spec.coat, false);
+    // Diorama-scale exaggeration: at 1:1 a 1.7 m figure is a few pixels from
+    // the hero camera and the street reads as empty. Slightly oversized
+    // figures are a convention of miniatures, not a physics error.
+    ped.scale.setScalar(1.34);
     const umb = createEightRibUmbrella(spec.umbrellaColor, spec.translucent);
     umb.position.set(0.14, 1.16, 0.1);
     umb.rotation.z = -0.14;
@@ -1852,6 +1904,23 @@ function buildChongqingYellowTaxi(
   const roof = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.1, 1.32), yellowPaint);
   roof.position.set(-0.12, 1.34, 0);
   car.add(roof);
+
+  // Panel gaps on the horizontal surfaces. From the hero's high camera the
+  // roof and bonnet are almost all you see — without these seams a fully
+  // detailed cab still reads as a yellow brick.
+  const seamMat = new THREE.MeshStandardMaterial({ color: 0x9a7410, roughness: 0.7 });
+  const seam = (w: number, d: number, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.012, d), seamMat);
+    m.position.set(x, y, z);
+    car.add(m);
+  };
+  // bonnet centre line + side seams
+  seam(0.018, 1.38, 1.18, 0.927, 0);
+  for (const sz of [-0.55, 0.55]) seam(1.0, 0.016, 1.18, 0.927, sz);
+  // roof seams along the roof cap edges
+  for (const sz of [-0.52, 0.52]) seam(1.38, 0.016, -0.12, 1.396, sz);
+  // boot lid line
+  seam(0.016, 1.36, -1.32, 0.947, 0);
 
   for (const sz of [-0.63, 0.63]) {
     const aPillar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.08), yellowPaint);

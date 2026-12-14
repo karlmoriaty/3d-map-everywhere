@@ -184,7 +184,7 @@ export function buildTierSky(textures: TextureBundle): TierSkyResult {
       map: tex,
       emissiveMap: tex,
       emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
-      emissiveIntensity: isDim ? 0.12 : 0.62,
+      emissiveIntensity: isDim ? 0.1 : 0.46,
       roughness: 0.3,
     });
   });
@@ -613,15 +613,48 @@ export function buildSecurityWindowCage(
     g.add(pot, bush);
   }
 
-  // Colorful tiny drying laundry hint hanging from top rail
+  // Real T-shirt silhouette hanging from the top rail: body + sleeves + a
+  // narrower neck and two pegs. A flat box reads as a coloured rectangle, which
+  // is exactly the "no detail" look the cage had before.
   if (extras.laundryColor !== null) {
-    const cloth = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.36, 0.04),
-      new THREE.MeshStandardMaterial({ color: extras.laundryColor, roughness: 0.85 })
-    );
-    cloth.position.set(w * 0.22, h * 0.22, depth + 0.04);
-    cloth.rotation.z = 0.06;
-    g.add(cloth);
+    const clothMat = new THREE.MeshStandardMaterial({
+      color: extras.laundryColor,
+      roughness: 0.88,
+      side: THREE.DoubleSide,
+    });
+    const cx = w * 0.2;
+    const cy = h * 0.16;
+    const cz = depth + 0.03;
+
+    // Main body: wider at the hem, slight sway
+    const bodyShape = new THREE.Shape();
+    bodyShape.moveTo(-0.12, 0.2);
+    bodyShape.lineTo(0.12, 0.2);
+    bodyShape.lineTo(0.16, -0.18);
+    bodyShape.lineTo(-0.16, -0.18);
+    bodyShape.closePath();
+    const body = new THREE.Mesh(new THREE.ShapeGeometry(bodyShape), clothMat);
+    body.position.set(cx, cy, cz);
+    body.rotation.y = 0.12;
+    g.add(body);
+
+    // Short sleeves
+    for (const sx of [-1, 1]) {
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.02), clothMat);
+      sleeve.position.set(cx + sx * 0.14, cy + 0.14, cz);
+      sleeve.rotation.z = sx * 0.28;
+      g.add(sleeve);
+    }
+    // Neck notch
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.02), barMat);
+    neck.position.set(cx, cy + 0.19, cz + 0.005);
+    g.add(neck);
+    // Two clothes pegs on the rail
+    for (const sx of [-1, 1]) {
+      const peg = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.06, 0.025), barMat);
+      peg.position.set(cx + sx * 0.1, h * 0.5 - 0.01, depth + 0.02);
+      g.add(peg);
+    }
   }
 
   return g;
@@ -652,9 +685,17 @@ function buildCRTLine2Monorail(): THREE.Group {
   const skirtMat = new THREE.MeshStandardMaterial({ color: 0x222830, roughness: 0.65 });
   const visorMat = new THREE.MeshStandardMaterial({ color: 0x101822, roughness: 0.12, metalness: 0.85 });
   const cabinLightMat = new THREE.MeshStandardMaterial({
-    color: 0xfff0cf,
+    color: 0xe8dcc0,
     emissive: 0xffd996,
-    emissiveIntensity: 0.78,
+    emissiveIntensity: 0.42,
+  });
+  // Dark silhouettes read against the lit cabin interior — without these a
+  // lit window is just a white rectangle, no matter how bright it is.
+  const passengerMat = new THREE.MeshStandardMaterial({
+    color: 0x2a2e33,
+    roughness: 0.95,
+    emissive: 0x0a0c10,
+    emissiveIntensity: 0.2,
   });
   const seatMat = new THREE.MeshStandardMaterial({ color: 0x1e8a62, roughness: 0.6 });
   const headMat = new THREE.MeshStandardMaterial({
@@ -702,8 +743,9 @@ function buildCRTLine2Monorail(): THREE.Group {
       car.add(skirt);
     }
 
-    // Recessed lit passenger cabin interior + seats + 扶手吊环 handstraps
-    const cabinInner = new THREE.Mesh(new THREE.BoxGeometry(carLen - 0.14, 1.38, carW - 0.24), cabinLightMat);
+    // Recessed lit passenger cabin interior, narrowed so the window plane has
+    // room for silhouettes in front of it.
+    const cabinInner = new THREE.Mesh(new THREE.BoxGeometry(carLen - 0.14, 1.38, carW - 0.52), cabinLightMat);
     cabinInner.position.y = 1.65;
     car.add(cabinInner);
 
@@ -715,6 +757,22 @@ function buildCRTLine2Monorail(): THREE.Group {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 10), seatMat);
       ring.position.set(hx, 2.12, 0.2);
       car.add(ring);
+    }
+
+    // Passenger silhouettes behind the windows, both sides. Head + shoulders
+    // against the glowing interior is enough to read as "people inside".
+    for (const side of [-1, 1]) {
+      const zWin = side * (carW * 0.5 - 0.18);
+      for (let k = 0; k < 2; k++) {
+        // Irregular spacing so silhouettes don't read as a picket fence
+        const px = [-0.86, 0.62][k] + ((i + k) % 2) * 0.18;
+        if (k === 1 && i === 2) continue; // one empty seat for variation
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.16), passengerMat);
+        torso.position.set(px, 1.62, zWin);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), passengerMat);
+        head.position.set(px, 2.04, zWin);
+        car.add(torso, head);
+      }
     }
 
     // Lower silver & emerald-green livery body panels

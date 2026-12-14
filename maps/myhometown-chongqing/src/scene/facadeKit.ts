@@ -98,6 +98,18 @@ function makeAcGeo(): THREE.BufferGeometry {
   grille.rotateX(Math.PI * 0.5);
   grille.translate(0, 0, 0.27);
   parts.push(grille);
+
+  // Pair of copper lines + drain hose dropping down the wall behind the unit.
+  // An AC unit with no conduit always reads as a floating box.
+  for (const sx of [-0.3, -0.22]) {
+    const pipe = new THREE.CylinderGeometry(0.022, 0.022, 0.62, 5);
+    pipe.translate(sx, -0.55, -0.24);
+    parts.push(pipe);
+  }
+  const drain = new THREE.CylinderGeometry(0.032, 0.032, 0.78, 6);
+  drain.rotateZ(0.12);
+  drain.translate(0.34, -0.68, -0.24);
+  parts.push(drain);
   return mergeAll(parts);
 }
 

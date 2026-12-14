@@ -924,6 +924,21 @@ export function createRedSilkLantern(scale = 0.36): THREE.Group {
   body.scale.set(1.0, 1.12, 1.0);
   g.add(body);
 
+  // Longitudinal ribs: thin dark bamboo strips over the silk. Without these
+  // the halo washes the lantern into a featureless orange ball.
+  const ribMat = new THREE.MeshStandardMaterial({
+    color: 0x7a1610,
+    roughness: 0.7,
+  });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(scale * 0.652, 0.008, 4, 12, Math.PI), ribMat);
+    rib.rotation.y = a;
+    rib.rotation.x = Math.PI * 0.5;
+    rib.scale.y = 1.12;
+    g.add(rib);
+  }
+
   // Top & bottom gold caps
   const capGeo = new THREE.CylinderGeometry(scale * 0.32, scale * 0.32, scale * 0.14, 10);
   const topCap = new THREE.Mesh(capGeo, goldMat);
@@ -940,7 +955,7 @@ export function createRedSilkLantern(scale = 0.36): THREE.Group {
   // Soft warm volumetric glow halo around lantern (Metal safe)
   const halo = new THREE.Mesh(
     new THREE.SphereGeometry(scale * 1.25, 12, 10),
-    createVolumetricHaloMaterial(0xff6b35, 0.24, 2.2)
+    createVolumetricHaloMaterial(0xff6b35, 0.13, 2.0)
   );
   g.add(halo);
 
