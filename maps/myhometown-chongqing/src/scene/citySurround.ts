@@ -350,8 +350,14 @@ export function buildCitySurround(
         map: i === 3 ? textures.windowVariants[0] : tex,
         emissiveMap: i === 3 ? textures.windowVariants[0] : tex,
         emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
-        emissiveIntensity: i === 3 ? 0.34 : 0.52,
+        emissiveIntensity: i === 3 ? 0.46 : 0.72,
         roughness: 0.32,
+        // The pane is a single-sided PlaneGeometry. Walls on the 'z' axis
+        // rotate their window group by ±90°, which flips the plane's normal
+        // away from the camera on roughly half of all facades — those windows
+        // were being back-face culled and rendered as pure black holes. Glass
+        // has no meaningful "back", so render both faces.
+        side: THREE.DoubleSide,
       })
   );
 

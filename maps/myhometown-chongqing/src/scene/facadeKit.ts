@@ -375,6 +375,7 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
       emissive: new THREE.Color(0xffb870),
       emissiveIntensity: 0.7,
       roughness: 0.35,
+      side: THREE.DoubleSide,
     }),
     new THREE.MeshStandardMaterial({
       map: windowTextures[1] ?? windowTextures[0],
@@ -382,12 +383,13 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
       emissive: new THREE.Color(0xbcd8ff),
       emissiveIntensity: 0.6,
       roughness: 0.3,
+      side: THREE.DoubleSide,
     }),
     new THREE.MeshStandardMaterial({
       map: dimTex,
       emissiveMap: dimTex,
-      emissive: new THREE.Color(0x6b7890),
-      emissiveIntensity: 0.3,
+      emissive: new THREE.Color(0x7f8ea8),
+      emissiveIntensity: 0.38,
       roughness: 0.4,
     }),
   ];

@@ -238,8 +238,11 @@ export function buildTierStreet(
       map: shown,
       emissiveMap: shown,
       emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
-      emissiveIntensity: isDim ? 0.32 : 0.5,
+      emissiveIntensity: isDim ? 0.46 : 0.72,
       roughness: 0.32,
+      // Single-sided plane panes get back-face culled when a facade rotates
+      // them away from the camera; glass renders both faces.
+      side: THREE.DoubleSide,
     });
   });
   const apartmentCageMat = new THREE.MeshStandardMaterial({

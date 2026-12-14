@@ -91,6 +91,7 @@ export function buildCorridorBlock(
   const steelParts: THREE.BufferGeometry[] = [];
   const cageParts: THREE.BufferGeometry[] = [];
   const acParts: THREE.BufferGeometry[] = [];
+  const litParts: THREE.BufferGeometry[] = [];
 
   // ---- Main mass, set back to leave room for the corridor ----
   const corridor = 1.35;
@@ -128,10 +129,16 @@ export function buildCorridorBlock(
       box(steelParts, 0.16, 2.05, 0.06, ux - unitW * 0.28, y + 0.14, wallZ);
       box(bodyParts, 0.86, 2.05, 0.04, ux - unitW * 0.28, y + 0.14, wallZ + 0.02);
 
-      // Window beside the door — this is the lit element at night
+      // Window beside the door — the lit element at night.
+      //
+      // The pane used to be a box in `bodyParts`, i.e. filled with the *wall*
+      // material: every corridor-block window was literally a brick rectangle
+      // painted where glass should be, which is why these blocks had no lit
+      // windows at all while the shop-houses next door glowed. Glass goes in
+      // its own bucket so it can carry the window material and emissive.
       const winW = Math.min(1.5, unitW * 0.42);
       box(steelParts, winW + 0.12, 1.42, 0.07, ux + unitW * 0.18, y + FH * 0.42, wallZ + 0.01);
-      box(bodyParts, winW, 1.3, 0.05, ux + unitW * 0.18, y + FH * 0.42 + 0.06, wallZ + 0.035);
+      box(litParts, winW, 1.3, 0.05, ux + unitW * 0.18, y + FH * 0.42 + 0.06, wallZ + 0.075);
 
       // Cooking counter tucked by the door
       if (rnd() < 0.55) {
@@ -170,6 +177,7 @@ export function buildCorridorBlock(
   // Vertical slot window on the stair core
   for (let f = 0; f < floors; f++) {
     box(steelParts, coreW * 0.34, 1.1, 0.06, coreX, f * FH + 0.8, coreD * 0.5 + 0.22 - D * 0.5 + 0.2);
+    box(litParts, coreW * 0.26, 0.98, 0.05, coreX, f * FH + 0.86, coreD * 0.5 + 0.26 - D * 0.5 + 0.2);
   }
 
   // ---- Roof: parapet, two tanks, stair penthouse ----
@@ -187,6 +195,9 @@ export function buildCorridorBlock(
   g.add(new THREE.Mesh(mergeAll(bodyParts), mats.wall));
   g.add(new THREE.Mesh(mergeAll(concreteParts), mats.concrete));
   g.add(new THREE.Mesh(mergeAll(steelParts), mats.steel));
+  // Glass panes were missing entirely from this archetype — assemble them or
+  // the corridor blocks stay dark while every neighbouring block is lit.
+  if (litParts.length) g.add(new THREE.Mesh(mergeAll(litParts), mats.glass[0]));
   if (cageParts.length) g.add(new THREE.Mesh(mergeAll(cageParts), mats.cage));
   if (acParts.length) g.add(new THREE.Mesh(mergeAll(acParts), mats.ac));
 

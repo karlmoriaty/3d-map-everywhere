@@ -87,14 +87,19 @@ export function buildExhibitionPlinth(textures: TextureBundle): PlinthBuildResul
   plaqueGroup.add(plaqueFace);
   group.add(plaqueGroup);
 
-  // Subtle dark exhibition floor shadow-catcher pad beneath plinth
+  // Shadow-catcher pad beneath the plinth.
+  // It used to sit at y = -13.1 with height 0.16, so its TOP face landed at
+  // exactly -13.02 — the same plane as the city ground at GROUND_Y. Two coplanar
+  // surfaces at that scale z-fight: that was the flickering dark wedge and the
+  // hard diagonal edge at the base. Drop it well below the ground and shrink it
+  // so it only ever sits under the plinth, never pokes past the city slab.
   const padMat = new THREE.MeshStandardMaterial({
     color: 0x090b11,
     roughness: 0.92,
     metalness: 0.05,
   });
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(28, 29, 0.16, 48), padMat);
-  pad.position.set(0, -13.1, 0);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(16, 16.8, 0.3, 48), padMat);
+  pad.position.set(0, -13.42, 0);
   pad.receiveShadow = true;
   group.add(pad);
 

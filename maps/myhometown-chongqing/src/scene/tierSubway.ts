@@ -1167,9 +1167,17 @@ export function buildRecessedWindow(
   const g = new THREE.Group();
   const t = 0.045;
 
-  // Glass, sunk to the back of the reveal
+  // Glass MUST sit on the outside face of the reveal.
+  //
+  // It used to be placed at z = -depth, i.e. 0.13 m *behind* the window group
+  // origin. The window group is itself parked on the wall plane, and the wall
+  // is a solid box — so every pane was physically inside the wall mass and the
+  // renderer only ever showed the wall's own surface through the reveal frame.
+  // That is what produced the hard black rectangles everywhere: not unlit
+  // glass, but no glass at all. Push it just proud of the opening (a hair in
+  // front of the frame lip) so it is actually visible.
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(width, height), glassMat);
-  glass.position.z = -depth;
+  glass.position.z = 0.022;
   g.add(glass);
 
   // Bake head, sill, both jambs and the mullion into one geometry. Six separate

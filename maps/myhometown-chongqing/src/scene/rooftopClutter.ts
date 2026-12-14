@@ -69,6 +69,15 @@ export function decorateRooftop(
     z: -spanZ * 0.5 + rnd() * spanZ,
   });
 
+  /**
+   * Box with UVs scaled to world size.
+   *
+   * BoxGeometry ships 0-1 UVs per face, so a 2.5 m penthouse and a 0.05 m vent
+   * both receive one full copy of the wall texture. On the penthouse that
+   * stretches a whole masonry sheet across four metres and the result reads as
+   * a flat grey block — which is exactly what the penthouses looked like. This
+   * rescales each face by its physical size so brick courses stay brick-sized.
+   */
   const box = (
     arr: THREE.BufferGeometry[],
     w: number, h: number, d: number,
@@ -78,6 +87,17 @@ export function decorateRooftop(
     const g = new THREE.BoxGeometry(w, h, d);
     if (ry) g.rotateY(ry);
     g.translate(x, y + h * 0.5, z);
+
+    const uvAttr = g.attributes.uv as THREE.BufferAttribute;
+    // BoxGeometry face order: +X, -X, +Y, -Y, +Z, -Z (4 verts each)
+    for (let i = 0; i < uvAttr.count; i++) {
+      const face = Math.floor(i / 4);
+      const horiz = face < 2 ? d : w;
+      const vert = face === 2 || face === 3 ? d : h;
+      uvAttr.setXY(i, uvAttr.getX(i) * horiz, uvAttr.getY(i) * vert);
+    }
+    uvAttr.needsUpdate = true;
+    g.clearGroups();
     arr.push(g);
   };
 
