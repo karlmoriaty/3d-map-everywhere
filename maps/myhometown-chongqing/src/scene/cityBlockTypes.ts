@@ -205,6 +205,7 @@ export function buildCorridorBlock(
       wood: mats.wood,
       cloth: mats.laundry,
       steel: mats.steel,
+      concrete: mats.concrete,
     },
   });
 
@@ -337,6 +338,7 @@ export function buildShopHouse(
       wood: mats.wood,
       cloth: mats.laundry,
       steel: mats.steel,
+      concrete: mats.concrete,
     },
   });
 
@@ -439,6 +441,7 @@ export function buildStairCoreBlock(
       wood: mats.wood,
       cloth: mats.laundry,
       steel: mats.steel,
+      concrete: mats.concrete,
     },
   });
 

@@ -22,6 +22,7 @@ export interface RooftopMaterials {
   wood: THREE.Material;    // scrap timber
   cloth: THREE.Material;   // laundry
   steel: THREE.Material;   // aerial / frame
+  concrete: THREE.Material; // penthouse mass
 }
 
 /** Deterministic RNG shared with the block generator. */
@@ -56,6 +57,7 @@ export function decorateRooftop(
   const woodParts: THREE.BufferGeometry[] = [];
   const clothParts: THREE.BufferGeometry[] = [];
   const steelParts: THREE.BufferGeometry[] = [];
+  const concreteParts: THREE.BufferGeometry[] = [];
 
   const margin = 0.9;
   // Keep props inside the parapet
@@ -78,6 +80,46 @@ export function decorateRooftop(
     g.translate(x, y + h * 0.5, z);
     arr.push(g);
   };
+
+  // ---- Roof stair penthouse (屋顶楼梯间) ---------------------------------
+  // A 0.5 m parapet is sub-pixel from the hero camera. A 3 m penthouse with a
+  // door, a window and an overhanging cap is not — it is the single object that
+  // makes a flat roof read as a lived-in building at this distance.
+  if (rnd() < 0.88) {
+    const pw = 2.0 + rnd() * 0.9;
+    const pd = 1.8 + rnd() * 0.7;
+    const ph = 2.5 + rnd() * 0.7;
+    // Tucked to one corner, never dead centre
+    const px = (rnd() < 0.5 ? -1 : 1) * (spanX * 0.5 - pw * 0.5 - 0.2);
+    const pz = (rnd() < 0.5 ? -1 : 1) * (spanZ * 0.5 - pd * 0.5 - 0.2);
+
+    // Solid mass
+    box(concreteParts, pw, ph, pd, px, Y, pz);
+
+    // Exposed brick band around the lower third — breaks up the flat grey and
+    // reads as a later addition built with cheaper materials.
+    const bandY = Y + ph * 0.12;
+    box(rustParts, pw + 0.04, ph * 0.24, pd + 0.04, px, bandY, pz);
+
+    // Door with a frame and a lintel on the +Z face
+    const doorW = pw * 0.32;
+    const doorH = ph * 0.56;
+    box(rustParts, doorW + 0.14, doorH + 0.1, 0.08, px, Y + 0.1, pz + pd * 0.5 + 0.02);
+    box(steelParts, doorW, doorH, 0.1, px, Y + 0.12, pz + pd * 0.5 + 0.05);
+    // Small high window with a sill on the +X face
+    box(rustParts, 0.08, 0.62, pd * 0.42, px + pw * 0.5 + 0.02, Y + ph * 0.6, pz);
+    box(steelParts, 0.1, 0.46, pd * 0.34, px + pw * 0.5 + 0.06, Y + ph * 0.62, pz);
+
+    // Overhanging cap slab — the classic Chinese rooftop penthouse crown
+    box(concreteParts, pw + 0.34, 0.14, pd + 0.34, px, Y + ph, pz);
+    // Vent pipe + a little water tank on the cap
+    box(rustParts, 0.08, 0.5, 0.08, px + pw * 0.28, Y + ph + 0.14, pz);
+    if (rnd() < 0.5) {
+      const miniTank = new THREE.CylinderGeometry(0.3, 0.3, 0.5, 8);
+      miniTank.translate(px - pw * 0.22, Y + ph + 0.39, pz);
+      tankParts.push(miniTank);
+    }
+  }
 
   // ---- Tin shed (铁皮房): the single most Chongqing rooftop object ----
   if (rnd() < density * 0.85) {
@@ -187,4 +229,5 @@ export function decorateRooftop(
   if (woodParts.length) group.add(new THREE.Mesh(mergeAll(woodParts), mats.wood));
   if (clothParts.length) group.add(new THREE.Mesh(mergeAll(clothParts), mats.cloth));
   if (steelParts.length) group.add(new THREE.Mesh(mergeAll(steelParts), mats.steel));
+  if (concreteParts.length) group.add(new THREE.Mesh(mergeAll(concreteParts), mats.concrete));
 }

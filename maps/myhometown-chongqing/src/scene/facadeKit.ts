@@ -25,7 +25,10 @@ export type PartKey =
   | 'balcony'
   | 'railing'
   | 'roof'
+  | 'roofStair'
+  | 'roofParapet'
   | 'tank'
+  | 'conduit'
   | 'awningRed'
   | 'awningBlue'
   | 'lantern'
@@ -110,6 +113,70 @@ function makeAcGeo(): THREE.BufferGeometry {
   drain.rotateZ(0.12);
   drain.translate(0.34, -0.68, -0.24);
   parts.push(drain);
+  return mergeAll(parts);
+}
+
+/**
+ * Roof stair penthouse — a small box with a door opening and a cap. Built at
+ * real-world scale (2.5 x 2.2 x 2.4 units) and never scaled with storey count:
+ * a stairwell is a stairwell whether it sits on a 4-storey or a 12-storey block.
+ * This is what breaks the flat-roof silhouette.
+ */
+function makeRoofStairGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const push = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.translate(x, y + h * 0.5, z);
+    parts.push(g);
+  };
+  // Four walls with a front door gap (left jamb, right jamb, lintel)
+  push(0.18, 2.2, 2.4, -1.16, 0, 0);
+  push(0.18, 2.2, 2.4, 1.16, 0, 0);
+  push(2.32, 2.2, 0.18, 0, 0, -1.11);
+  // Front wall in two pieces + lintel above the door
+  push(0.76, 2.2, 0.18, -0.78, 0, 1.11);
+  push(0.76, 2.2, 0.18, 0.78, 0, 1.11);
+  push(0.8, 0.7, 0.18, 0, 1.5, 1.11);
+  // Cap slab overhanging slightly
+  push(2.62, 0.16, 2.7, 0, 2.2, 0);
+  return mergeAll(parts);
+}
+
+/**
+ * Parapet wall unit: a 1-unit-long low wall with a gap in the middle. Placed
+ * four times around a roof and stretched to the roof edge length; the gap
+ * reads as the access opening every real parapet has.
+ */
+function makeRoofParapetGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const push = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.translate(x, y + h * 0.5, z);
+    parts.push(g);
+  };
+  // Unit-length wall split into two halves with a central notch
+  push(0.42, 1, 0.14, -0.29, 0, 0);
+  push(0.42, 1, 0.14, 0.29, 0, 0);
+  // Coping cap along the top
+  push(0.44, 0.08, 0.2, -0.29, 1, 0);
+  push(0.44, 0.08, 0.2, 0.29, 1, 0);
+  return mergeAll(parts);
+}
+
+/**
+ * Wall conduit: a vertical downpipe with two elbow collars. Unit height, so a
+ * single geometry can be scaled to any storey count. Chongqing's wet climate
+ * means every old block has these running down its facade.
+ */
+function makeConduitGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const pipe = new THREE.CylinderGeometry(0.035, 0.035, 1, 7);
+  parts.push(pipe);
+  for (const y of [-0.42, 0, 0.42]) {
+    const collar = new THREE.CylinderGeometry(0.05, 0.05, 0.035, 7);
+    collar.translate(0, y, 0);
+    parts.push(collar);
+  }
   return mergeAll(parts);
 }
 
@@ -297,6 +364,10 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
   kit.set('reveal', { geo: makeRevealGeo(), mat: revealMat });
 
   // Three glass variants so a block does not read as one repeated cell
+  // `tiledWinTex` is the unlit variant[3]; using it for dim glass produced
+  // pure black rectangles that read as holes rather than windows. A dim room
+  // still shows its frame and a little furniture, so use a real window texture.
+  const dimTex = windowTextures[2] ?? windowTextures[0];
   const glassMats = [
     new THREE.MeshStandardMaterial({
       map: windowTextures[0],
@@ -313,10 +384,10 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
       roughness: 0.3,
     }),
     new THREE.MeshStandardMaterial({
-      map: tiledWinTex,
-      emissiveMap: tiledWinTex,
-      emissive: new THREE.Color(0x9aa8bc),
-      emissiveIntensity: 0.12,
+      map: dimTex,
+      emissiveMap: dimTex,
+      emissive: new THREE.Color(0x6b7890),
+      emissiveIntensity: 0.3,
       roughness: 0.4,
     }),
   ];
@@ -348,6 +419,15 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
       metalness: 0.12,
       side: THREE.DoubleSide,
     }),
+  });
+
+  const roofConcrete = new THREE.MeshStandardMaterial({ color: 0x8c8579, roughness: 0.92 });
+  kit.set('roofStair', { geo: makeRoofStairGeo(), mat: roofConcrete });
+  kit.set('roofParapet', { geo: makeRoofParapetGeo(), mat: roofConcrete });
+
+  kit.set('conduit', {
+    geo: makeConduitGeo(),
+    mat: new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.72, metalness: 0.35 }),
   });
 
   kit.set('tank', {

@@ -230,14 +230,15 @@ export function buildTierStreet(
   });
   const apartmentWindowMats = textures.windowVariants.map((tex, i) => {
     const isDim = i === 3;
+    // Variant 3 is the "unlit room" texture. With a 0.12 emissive it renders
+    // as a pure black hole from the hero camera — the rear blocks read as a
+    // row of empty boxes. Use a lit texture and keep it merely dimmer.
+    const shown = isDim ? (textures.windowVariants[2] ?? tex) : tex;
     return new THREE.MeshStandardMaterial({
-      map: tex,
-      emissiveMap: tex,
+      map: shown,
+      emissiveMap: shown,
       emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
-      // Rear blocks sit far from the street lamps; without a stronger emissive
-      // they collapse into black silhouettes from the hero angle and all the
-      // added geometry reads as nothing.
-      emissiveIntensity: isDim ? 0.12 : 0.5,
+      emissiveIntensity: isDim ? 0.32 : 0.5,
       roughness: 0.32,
     });
   });
@@ -276,7 +277,6 @@ export function buildTierStreet(
     revealMat: apartmentRevealMat,
     rooftop: true,
   };
-
   // West block: tallest of the back row, sits against the cliff
   group.add(
     buildApartmentBlock({

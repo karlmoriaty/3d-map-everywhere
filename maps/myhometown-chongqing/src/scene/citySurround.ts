@@ -7,6 +7,7 @@ import { buildApartmentBlock } from './tierStreet';
 import { buildCorridorBlock, buildShopHouse, buildStairCoreBlock } from './cityBlockTypes';
 import type { BlockMaterialSet } from './cityBlockTypes';
 import type { PartKey } from './facadeKit';
+import { decorateRooftop } from './rooftopClutter';
 
 export interface CitySurroundResult {
   group: THREE.Group;
@@ -346,10 +347,10 @@ export function buildCitySurround(
   const fineWindowMats = textures.windowVariants.map(
     (tex, i) =>
       new THREE.MeshStandardMaterial({
-        map: tex,
-        emissiveMap: tex,
+        map: i === 3 ? textures.windowVariants[0] : tex,
+        emissiveMap: i === 3 ? textures.windowVariants[0] : tex,
         emissive: new THREE.Color(i === 1 ? 0xd8ecff : 0xffc680),
-        emissiveIntensity: i === 3 ? 0.12 : 0.52,
+        emissiveIntensity: i === 3 ? 0.34 : 0.52,
         roughness: 0.32,
       })
   );
@@ -683,6 +684,33 @@ export function buildCitySurround(
             seed: Math.floor(rnd() * 9999),
           });
           block.rotation.y = yaw;
+
+          // buildApartmentBlock owns a parapet + tank but no clutter. The other
+          // two archetypes get rooftop props, so without this a quarter of the
+          // fine blocks had bare brown roofs next to busy ones.
+          const clutter = new THREE.Group();
+          decorateRooftop(clutter, {
+            width: bw,
+            depth: bd,
+            roofY: floors * floorH,
+            seed: place.seed + 41,
+            density: usePitched ? 0.35 : 0.8,
+            mats: {
+              sheet: sheetMat,
+              rust: rustMat,
+              tank: fineSteelMat,
+              wood: roofTimberMat,
+              cloth: laundryMat,
+              steel: fineSteelMat,
+              concrete: fineConcreteMat,
+            },
+          });
+          // buildApartmentBlock bakes world coordinates into its meshes and the
+          // caller only sets group.rotation — parenting to it would rotate the
+          // clutter twice. Push it as its own group with the same world frame.
+          clutter.rotation.y = yaw;
+          clutter.position.set(px, GROUND_Y, pz);
+          fineGroups.push(clutter);
         }
         fineGroups.push(block);
         detailed += 1;
@@ -699,8 +727,44 @@ export function buildCitySurround(
       // Fine blocks already own their roof, facade and signage: skip the kit
       if (isFine) continue;
 
+      // ---- Roof STRUCTURE (instanced bands) -------------------------------
+      // The shell geometry is unit-height, so a roof detail baked into it would
+      // scale with storey count. These are placed in world coordinates at real
+      // dimensions: a 2.5 m stairwell stays a 2.5 m stairwell on a 4- or 12-storey
+      // block. This is what turns a flat slab roof into a readable silhouette.
+      const pitched = rnd() < band.roofRatio;
+      if (!pitched) {
+        // Parapet on all four sides, stretched to each edge. The built-in notch
+        // gives the access gap a real parapet has.
+        const parapetH = 0.62 + rnd() * 0.22;
+        for (const side of [0, 1, 2, 3]) {
+          const edgeX = side === 0 ? w * 0.5 : side === 1 ? -w * 0.5 : 0;
+          const edgeZ = side === 2 ? d * 0.5 : side === 3 ? -d * 0.5 : 0;
+          const alongX = side < 2;
+          worldVec.set(px + edgeX, GROUND_Y + h, pz + edgeZ);
+          partQuat.setFromEuler(euler.set(0, alongX ? Math.PI * 0.5 : 0, 0));
+          const run = alongX ? d : w;
+          partMatrix.compose(worldVec, partQuat, partScale.set(run, parapetH, 1));
+          collector.add('roofParapet', partMatrix);
+        }
+
+        // Stair penthouse: one per block, offset from centre. Height fixed in
+        // world units — never scaled with the building.
+        if (rnd() < (isDetailed ? 0.85 : 0.5)) {
+          const sx = (rnd() - 0.5) * w * 0.35;
+          const sz = (rnd() - 0.5) * d * 0.35;
+          partQuat.copy(bodyQuat);
+          partMatrix.compose(
+            new THREE.Vector3(px + sx, GROUND_Y + h, pz + sz),
+            partQuat,
+            partScale.set(1, 0.85 + rnd() * 0.35, 1)
+          );
+          collector.add('roofStair', partMatrix);
+        }
+      }
+
       // ---- Roof (only for the instanced bands; fine blocks own their roof) --
-      if (!isFine && rnd() < band.roofRatio) {
+      if (pitched) {
         partQuat.copy(bodyQuat);
         partMatrix.compose(
           new THREE.Vector3(px, GROUND_Y + h - 0.15, pz),
@@ -708,10 +772,16 @@ export function buildCitySurround(
           new THREE.Vector3(w * 1.22, Math.min(w, d) * 0.38, d * 1.22)
         );
         collector.add('roof', partMatrix);
-      } else if (isDetailed) {
-        worldVec.set((rnd() - 0.5) * w * 0.5, h, (rnd() - 0.5) * d * 0.5).applyMatrix4(anchor);
-        partMatrix.compose(worldVec, bodyQuat, new THREE.Vector3(1.7, 1.9, 1.7));
-        collector.add('tank', partMatrix);
+      } else {
+        // Far blocks used to get nothing: roofRatio 0 and not detailed meant
+        // a bare box against the sky. Even a distant silhouette needs a tank or
+        // two to stop the skyline reading as a row of shipping containers.
+        const tankCount = isDetailed ? 1 : (rnd() < 0.65 ? 1 : 0);
+        for (let ti = 0; ti < tankCount; ti++) {
+          worldVec.set((rnd() - 0.5) * w * 0.5, h, (rnd() - 0.5) * d * 0.5).applyMatrix4(anchor);
+          partMatrix.compose(worldVec, bodyQuat, partScale.set(1.7, 1.9, 1.7));
+          collector.add('tank', partMatrix);
+        }
       }
 
       // ---- Shopfront sign + lanterns -------------------------------------
@@ -789,6 +859,18 @@ export function buildCitySurround(
         partMatrix.compose(worldVec, partQuat, partScale.set(w * 0.78, 1, 1.5));
         collector.add(rnd() < 0.5 ? 'awningRed' : 'awningBlue', partMatrix);
       }
+
+      // Downpipes running the full facade — the single strongest "this is a
+      // lived-in old building" cue from a distance. One per block, on a random
+      // edge, scaled to the building height.
+      if (rnd() < 0.72) {
+        const pipeSide = rnd() < 0.5 ? -1 : 1;
+        const pipeZ = pipeSide * (d * 0.5 + 0.07);
+        worldVec.set(w * 0.42, h * 0.5, pipeZ).applyMatrix4(anchor);
+        partQuat.setFromEuler(euler.set(0, yaw, 0));
+        partMatrix.compose(worldVec, partQuat, partScale.set(1, h, 1));
+        collector.add('conduit', partMatrix);
+      }
     }
   }
 
@@ -827,6 +909,7 @@ export function buildCitySurround(
   }
 
   const built = collector.build(kit, group);
+
 
   return {
     group,
