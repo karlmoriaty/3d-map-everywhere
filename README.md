@@ -40,16 +40,17 @@ Christmas Eve aboard a planetary observation station. Outside the porthole, a gl
 
 **山城重庆** · Chongqing My Hometown ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [Source](maps/myhometown-chongqing/)
 
-A 1:150 cutaway of Chongqing's mountain city. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: stone steps, stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car.
+A 1:150 cutaway of Chongqing's mountain city on a dark-walnut and brass plinth, set inside a living neighbourhood. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: bluestone steps, Bayu stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car. Around the terrace, 100+ procedural blocks — corridor dormitories, shop-houses, stair-core walk-ups and apartment blocks with rooftop penthouses, tin sheds, water tanks and lit landing windows — make the diorama one terrace among a city.
 
 ![Chongqing](maps/myhometown-chongqing/images/cover.jpg)
 
 **What you can do**
 
-- Three weather states: clear, rain, night rain
-- Explode the three-layer section to inspect underground, street, and air separately
+- Three climates: `巴山夜雨` (rainy neon night, the default), `江城晴午` (golden-hour sun) and `山城初雪` (first snow); press `3` to cycle
+- Four views: `1` wide diorama, `2` stepped street close-up, `4` three-tier exploded cutaway with CAD callouts, `5` city panorama
+- Press `Space` for 魔幻三层交汇 — a synchronised convergence of monorail, cable car, taxis and subway
+- Press `M` for the procedurally synthesised soundscape: rain, guqin, cableway bell, subway arrival chime
 - Drag to orbit, scroll to zoom, walk a full circle around the diorama
-- Procedurally generated ambience: rain, traffic, a train pulling into the station
 
 ---
 
@@ -217,7 +218,7 @@ A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenSt
 | Future Dream Street | Raw WebGL 2 | Procedural geometry, textures, and glyphs; single-file, offline |
 | Great Miracle | Three.js | 1882–2026 timeline growth animation |
 | Kyoto Street | Three.js | Modular assets loaded on demand, five lighting states |
-| Chongqing My Hometown | Three.js | 1:150 cutaway section, three weather states, procedural ambience |
+| Chongqing My Hometown | Three.js | 1:150 cutaway with a procedural city ring (corridor blocks, shop-houses, rooftop penthouses), three climates, four views, exploded cutaway, WebAudio soundscape |
 | Naruto Uzumaki House | Three.js r160 (embedded) | Voxel modelling; models, textures, and particles all generated in code |
 | Ordinary Alley | Three.js | OpenStreetMap-driven, with real photographs and attribution |
 

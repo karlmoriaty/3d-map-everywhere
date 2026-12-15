@@ -19,13 +19,15 @@ A museum-grade 1:150 cutaway diorama of Chongqing's 8D mountain city: below grou
   - **TIER +1 (+14 m to +18 m)**: a seven-storey mosaic-tiled apartment block (protruding security cages, AC units, rooftop water tanks, solar heater, neon signs), a three-to-five-floor hollowed tunnel with the "Liziba Station · LIZIBA" gantry, a four-car straddle monorail on Line 2, and the red-and-white Yangtze cableway cabin with its steel truss pylons gliding over the rooftops.
   - **TIER 0 (0 m to +7 m)**: moss-stained sandstone retaining walls, rain-slick bluestone steps, Bayu stilt houses (stilt columns, *meirenkao* balustrades, dougong brackets, 3D instanced small grey roof tiles, upturned eaves), three real recessed warm-lit shop interiors ("Chongqing Old Hotpot", "Mountain City Noodles · Bingfen", "Mountain City Teahouse"), 2,400+ GPU-instanced weeping banyan foliage clusters with fallen leaves, three yellow 渝A taxis, pedestrians with eight-rib umbrellas, utility poles with crisscrossing overhead wires, storm drains, manhole covers, and parked delivery e-scooters.
   - **TIER -1 (-10 m)**: an open brass-framed underground section (front glass removed) — on the left, the "Hongya Yuxiang Station" shield-tunnel platform with tactile paving and a three-car red-and-silver metro train; on the right, the "★ Air-Raid Shelter · 1969 ★" red-brick vaulted hotpot cave with Edison string lights, red lanterns, and four tables of boiling nine-grid hotpots.
+- **A city around the terrace**: 100+ procedural blocks on a ring around the diorama — open-corridor dormitories, shop-houses, stair-core walk-ups and apartment blocks — so the plinth reads as a raised terrace in a real city. Unequal bay spacing, bar-built security cages, AC units and downpipes; four scanned CC0 brick sheets assigned per block; rooftop penthouses with lit landing windows, access ladders, tin canopies and water staining, plus tin sheds, water tanks, aerials and laundry lines.
 - **Three climates and a convergence mode**: `巴山夜雨` (rainy neon night with GLSL wet puddles, neon reflections, and three-layer raindrop ripples), `江城晴午` (warm golden-hour sun, umbrellas automatically fold away), and `山城初雪` (matte snow on the tiles, fallen leaves hidden, zero bloom whiteout). Press `Space` to trigger a synchronised convergence of monorail, cableway, taxis, and subway.
+- **Four views**: `1` wide diorama, `2` stepped street close-up, `4` three-tier exploded cutaway, `5` city panorama that pulls far back to show the diorama as one lit terrace in the city.
 - **Three-tier exploded view with CAD callouts**: press `4` to split the three tiers vertically along a glowing ruler, projecting eight Chinese CAD callout cards with collision avoidance (zero overlap, zero out-of-bounds).
 - **Procedural mountain-city soundscape**: press `M` for WebAudio-synthesised rain on tiles, a pentatonic guqin/felt-piano melody, a bronze cableway bell, and a subway arrival chime.
 
 ## Stack
 
-TypeScript, Three.js 0.172, Vite 6, `vite-plugin-singlefile`, WebGL 2, and the WebAudio API. Every geometry, Canvas2D texture, GLSL shader, offscreen PMREM environment map, and sound effect is generated locally — zero external network requests, zero CDN dependencies.
+TypeScript, Three.js 0.172, Vite 6, `vite-plugin-singlefile`, WebGL 2, and the WebAudio API. All geometry, GLSL shaders, offscreen PMREM environment maps, procedural Canvas2D textures, and sound effects are generated locally; a handful of CC0 scanned PBR texture sets (brick, plaster, concrete, roof tile, asphalt, timber) are bundled in `public/tex/` — zero external network requests at runtime, zero CDN dependencies.
 
 ## Running and building
 
@@ -48,12 +50,16 @@ npm run build:wall   # offline single-file build -> dist-wall/index.html
 | `src/scene/tierSky.ts` | TIER +1: Liziba monorail through the building, Line 2 straddle monorail, Yangtze cableway |
 | `src/scene/tierStreet.ts` | TIER 0: bluestone steps, Bayu stilt houses, shop interiors, banyan trees, rainy street |
 | `src/scene/tierSubway.ts` | TIER -1: Hongya Yuxiang shield-tunnel station and the 1969 shelter hotpot cave |
+| `src/scene/citySurround.ts` | Surrounding city: ring layout, 100+ blocks, far skyline, traffic and street life |
+| `src/scene/cityBlockTypes.ts` | Named archetypes: corridor dormitory, shop-house, stair-core walk-up |
+| `src/scene/facadeKit.ts` | Merged facade kit: windows, security cages, AC units, balconies, awnings, downpipes |
+| `src/scene/rooftopClutter.ts` | Rooftop penthouses, tin sheds, water tanks, aerials, laundry lines |
 | `src/textures.ts`, `src/shaders.ts` | Procedural Canvas2D textures, wet-road and raindrop-ripple GLSL shaders |
 | `src/weather.ts`, `src/audio.ts`, `src/callouts.ts` | Three climates and particles, WebAudio soundscape, eight CAD callout layouts |
 
 ## Verification and limits
 
-- The offline build was tested in headless Chrome (1440×810) across six views — rainy-night panorama, stepped street, underground section, golden-hour, first snow, and the three-tier exploded view: **0 external network requests**, **0 console errors or warnings**, and **0 overlapping or out-of-bounds callout cards** in exploded mode.
+- The offline build was tested in headless Chrome (1440×810) across the main views — rainy-night panorama, stepped street, underground section, golden-hour, first snow, the three-tier exploded view, and the city panorama: **0 external network requests**, **0 console errors or warnings**, and **0 overlapping or out-of-bounds callout cards** in exploded mode.
 - The scene is a 1:150 artistic diorama combining the imagery of Liziba, Hongyadong/Shibati, the Yangtze cableway, and Chongqing's air-raid shelters. It is not a survey-grade engineering drawing.
 
 ## Original prompt
