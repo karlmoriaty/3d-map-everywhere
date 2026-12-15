@@ -89,7 +89,9 @@ const SURFACE_NOISE = new Set([
   // 名字必须与 pack(`xxx|`) 的实际 key 前缀一致：这里原本写着 'corrugated'，
   // 而 pack 用的是 'corru'，闸门从来没生效过（白画一张 512² + 一次 heightToNormal）。
   'asphalt', 'concrete', 'paving', 'tile', 'wood', 'bark', 'metal', 'ballast',
-  'grass', 'roofTile', 'corru', 'storeFloor', 'tactile', 'leafCluster',
+  'grass', 'roofTile', 'corru', 'storeFloor', 'tactile',
+  // leafCluster は除外：この 1 枚は「葉の形（alpha 抜き）」そのものが内容で、
+  // 平涂で剥がすと葉カードが無地の四角い紙片になり、生垣や街路樹が紙片の山になる。
 ]);
 // 不在此列的（lightPanel / frost / fabric / paper / petal / wear / gradient /
 // poster / signboard / drinkLabel / adStrip）都是**内容**或被 decal() 直接绑定，

@@ -154,10 +154,10 @@ export function build(options: any = {}) {
   const pTex = IS_FLAT ? [null, null, null] : [TEX.petal({ tone: 0 }), TEX.petal({ tone: 1 }), TEX.petal({ tone: 2 })];
   // 平涂で花弁が実形になると内層の掛け算色が枯れ色に見える → 明るい桜色に
   const MAT_P = [
-    MAT.petal({ map: pTex[0], tone: 0, glow: 0.3, rim: 0.62, rimPower: 1.6, alphaTest: 0.38, steps: 3, dither: 0.005 }),
-    MAT.petal({ map: pTex[1], tone: 1, glow: 0.16, rim: 0.48, alphaTest: 0.38, steps: 3 }),
-    MAT.petal({ map: pTex[2], tone: 2, glow: 0.05, rim: 0.3, alphaTest: 0.4, steps: 3, tint: IS_FLAT ? '#f2dce4' : '#dcc2cd' }),
-    MAT.petal({ map: pTex[2], tone: 2, glow: 0.0, rim: 0.16, alphaTest: 0.42, steps: 2, tint: IS_FLAT ? '#e7cdd9' : '#c39fb0' }),
+    MAT.petal({ map: pTex[0], tone: 0, glow: 0.3, rim: 0.62, rimPower: 1.6, alphaTest: 0.38, steps: 3, dither: 0.005, vertexColors: true }),
+    MAT.petal({ map: pTex[1], tone: 1, glow: 0.16, rim: 0.48, alphaTest: 0.38, steps: 3, vertexColors: true }),
+    MAT.petal({ map: pTex[2], tone: 2, glow: 0.05, rim: 0.3, alphaTest: 0.4, steps: 3, tint: IS_FLAT ? '#f2dce4' : '#dcc2cd', vertexColors: true }),
+    MAT.petal({ map: pTex[2], tone: 2, glow: 0.0, rim: 0.16, alphaTest: 0.42, steps: 2, tint: IS_FLAT ? '#e7cdd9' : '#c39fb0', vertexColors: true }),
   ];
   const MAT_P_BROWN = MAT.petal({
     map: pTex[2], tone: 2, glow: 0.0, rim: 0.2, alphaTest: 0.4, steps: 3,

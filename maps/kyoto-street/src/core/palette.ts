@@ -67,11 +67,11 @@ export const PAL = {
 
   // 樱花
   sakuraPetal: '#fbd9e4',
-  sakuraPetalDeep: '#f6b8cd',
+  sakuraPetalDeep: '#f8c5d6',
   sakuraPetalPale: '#fdeaf1',
   sakuraCenter: '#e88ea8',
-  yaePetal: '#ef8fb0',
-  yaePetalDeep: '#d9577f',
+  yaePetal: '#f3aac2',
+  yaePetalDeep: '#e085a2',
   trunk: '#6f5a4c',
   trunkDark: '#54443a',
   leafYoung: '#a9c47a',

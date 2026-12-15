@@ -343,6 +343,8 @@ export function build(options: any = {}) {
   const lenticel = lenticelTexture(seed, 1.25);
   if (lenticel) {
     const sleeve = mesh(trunkShell(Math.max(0.005, trunkTop * 0.009)), MAT.paint('#ffffff', {
+      // graphic keeps the alpha map in flat mode; without it the sleeve is opaque white.
+      graphic: true,
       map: lenticel, transparent: true, opacity: 0.92, depthWrite: false,
       spec: 0.05, sheen: 0, steps: 4, shadowAmt: 0.92, shadowTint: '#7d6a72', rim: 0.08, dither: 0.006,
     }), { name: 'trunk-lenticels', cast: false, receive: false });
@@ -486,17 +488,17 @@ export function build(options: any = {}) {
   // 平涂模式は card を几何輪郭に切り替えるので、これらの alpha 貼图は一度もサンプリングされない
   const yTex = IS_FLAT ? [null, null] : [TEX.petal({ tone: 1 }), TEX.petal({ tone: 2 })];
   const MAT_P = [
-    MAT.petal({ map: yTex[0], color: PAL.yaePetal, tone: 1, glow: 0.26, rim: 0.62, rimPower: 1.55, alphaTest: 0.38, steps: 3, sat: 1.12, dither: 0.005 }),
-    MAT.petal({ map: yTex[0], color: PAL.sakuraPetalDeep, tone: 1, glow: 0.16, rim: 0.48, alphaTest: 0.38, steps: 3, sat: 1.08, dither: 0.005 }),
-    MAT.petal({ map: yTex[1], color: PAL.yaePetalDeep, tone: 2, glow: 0.07, rim: 0.34, alphaTest: 0.38, steps: 3, sat: 1.14, tint: IS_FLAT ? '#f6e6ec' : '#f0dce4', dither: 0.005 }),
+    MAT.petal({ map: yTex[0], color: PAL.yaePetal, tone: 1, glow: 0.26, rim: 0.62, rimPower: 1.55, alphaTest: 0.38, steps: 3, sat: 1.08, dither: 0.005, vertexColors: true }),
+    MAT.petal({ map: yTex[0], color: PAL.sakuraPetalDeep, tone: 1, glow: 0.16, rim: 0.48, alphaTest: 0.38, steps: 3, sat: 1.04, dither: 0.005, vertexColors: true }),
+    MAT.petal({ map: yTex[1], color: PAL.yaePetalDeep, tone: 2, glow: 0.07, rim: 0.34, alphaTest: 0.38, steps: 3, sat: 1.06, tint: IS_FLAT ? '#f6e6ec' : '#f0dce4', dither: 0.005, vertexColors: true }),
     // 平涂で花弁が実形になると内層の濃さ（#b9a1ad）が枯れ色に見える → 明るい桜色に
-    MAT.petal({ map: yTex[1], color: '#c8607f', tone: 2, glow: 0.0, rim: 0.18, alphaTest: 0.42, steps: 2, tint: IS_FLAT ? '#e7cdd9' : '#b9a1ad' }),
+    MAT.petal({ map: yTex[1], color: '#d78ba4', tone: 2, glow: 0.0, rim: 0.18, alphaTest: 0.42, steps: 2, tint: IS_FLAT ? '#efd6e0' : '#b9a1ad', vertexColors: true }),
   ];
   const MAT_LEAF = MAT.leaf({ map: leafTexYoung, color: '#f6f8e8', alphaTest: 0.4, rim: 0.36 });
   const MAT_LEAF_MID = MAT.leaf({ map: leafTexMid, color: PAL.leafYoung, alphaTest: 0.42, rim: 0.24 });
   const MAT_PEDICEL = MAT.paint('#b4607a', { spec: 0.09, steps: 2, shadowAmt: 0.88, sheen: 0 });
   // 落花・漂花一弁用：輪郭は几何側（上の MAT_P は toon 側だけ貼图 alpha で抜くカード方式）
-  const MAT_P_SOLID = MAT.petal({ color: PAL.yaePetal, tone: 1, glow: 0.06, rim: 0.36, alphaTest: 0, steps: 3, sat: 1.1, dither: 0.006 });
+  const MAT_P_SOLID = MAT.petal({ color: PAL.yaePetal, tone: 1, glow: 0.06, rim: 0.36, alphaTest: 0, steps: 3, sat: 1.06, dither: 0.006, vertexColors: true });
 
   /* 基部の苔・草・落花（濃い粉） */
   {
@@ -550,7 +552,7 @@ export function build(options: any = {}) {
       d.rotateZ(range(ru, -1.0, 1.0));
       const s = range(ru, 0.82, 1.24);
       d.scale.set(s, s * range(ru, 0.92, 1.16), 1);
-      col.setHSL(0.928 + ru() * 0.045, 0.24 + ru() * 0.24, pale + ru() * (1 - pale));
+      col.setHSL(0.932 + ru() * 0.03, 0.16 + ru() * 0.14, pale + ru() * (0.97 - pale));
     }, { name: 'petals', cast: true, receive: false }));
   }
 
@@ -562,7 +564,7 @@ export function build(options: any = {}) {
     const cs = ((Math.round(p[0] * 397) + Math.round(p[1] * 941) + Math.round(p[2] * 1171) + seed * 6151) & 0x7fffffff) >>> 0;
     const cr = rand(cs);
     const spin = cr() * TAU;
-    const pale = tier === 0 ? 0.88 : tier === 1 ? 0.78 : 0.62;
+    const pale = tier === 0 ? 0.91 : tier === 1 ? 0.87 : 0.81;
     /* 長花梗：数本の梗が房になって下がる（八重桜の特徴） */
     const nStalk = opts.noStalk ? 0 : Math.round(range(cr, 2, 4.4));
     const L = (opts.stalk ?? 0.085) * (0.8 + 0.5 * girth);
@@ -588,9 +590,9 @@ export function build(options: any = {}) {
       const hr = r * range(cr, 0.46, 0.62);
       const hg = grp('blossom-sub', { pos: hd.at });
       hd.host.add(hg);
-      puff(hg, hr, Math.round(range(cr, 8, 12.4)), hr * range(cr, 0.5, 0.62), MAT_P[clamp(tier, 0, 3)], pale, 0.56, cr() * TAU);
+      puff(hg, hr, Math.round(range(cr, 14, 20)), hr * range(cr, 0.34, 0.46), MAT_P[clamp(tier, 0, 3)], pale, 0.56, cr() * TAU);
       /* 内層（瓣が重ね重なって丸く見える） */
-      puff(hg, hr * 0.62, Math.round(range(cr, 5, 8)), hr * range(cr, 0.44, 0.56), MAT_P[clamp(tier + 1, 0, 3)], pale - 0.1, 0.7, cr() * TAU);
+      puff(hg, hr * 0.62, Math.round(range(cr, 9, 13)), hr * range(cr, 0.3, 0.41), MAT_P[clamp(tier + 1, 0, 3)], pale - 0.1, 0.7, cr() * TAU);
       if (hr > 0.07) {
         hg.add(inst(petalCard(q(hr * 0.5), q(hr * 0.5), 0.8), MAT_P[3], 3, (i, d, ru, col) => {
           const a = (i / 3) * TAU + ru() * 1.6;
@@ -613,7 +615,7 @@ export function build(options: any = {}) {
       }, { name: 'young-leaves', cast: false }));
     }
     /* 主球（花房の芯） */
-    puff(bg, r, Math.round(range(cr, 7, 11)), r * range(cr, 0.52, 0.66), MAT_P[clamp(tier, 0, 3)], pale, 0.54, spin);
+    puff(bg, r, Math.round(range(cr, 13, 19)), r * range(cr, 0.35, 0.47), MAT_P[clamp(tier, 0, 3)], pale, 0.54, spin);
     const nSub = cr() > 0.34 ? (cr() > 0.7 ? 2 : 1) : 0;
     for (let i = 0; i < nSub; i++) {
       const a = cr() * TAU, el = range(cr, -0.8, 0.5);
@@ -621,7 +623,7 @@ export function build(options: any = {}) {
       const sub = grp('blossom-sub', { pos: [Math.cos(a) * off, Math.sin(el) * off * 0.8, Math.sin(a) * off] });
       bg.add(sub);
       const sr = r * range(cr, 0.48, 0.68);
-      puff(sub, sr, Math.round(range(cr, 6, 9.4)), sr * range(cr, 0.5, 0.64), MAT_P[clamp(tier + 1, 0, 3)], pale - 0.07, 0.58, cr() * TAU);
+      puff(sub, sr, Math.round(range(cr, 10, 15)), sr * range(cr, 0.34, 0.46), MAT_P[clamp(tier + 1, 0, 3)], pale - 0.07, 0.58, cr() * TAU);
     }
     /* 散瓣 */
     if (opts.loose) {

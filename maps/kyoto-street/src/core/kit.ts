@@ -73,6 +73,16 @@ function sakuraPetalRaw(w, h, curl = 0.5) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  // 瓣根染淡樱色、瓣尖提白：一枚花瓣自带浓淡渐变，平涂下也不至于是一块死粉。
+  // 与实例色（instanceColor）在着色器里相乘，所以这里只给相对倍率。
+  const tintAttr = new Float32Array(P.length * 3);
+  for (let i = 0; i < P.length; i++) {
+    const t = Math.min(1, P[i][1] / h);
+    tintAttr[i * 3] = 0.92 + 0.08 * t;
+    tintAttr[i * 3 + 1] = 0.74 + 0.26 * t;
+    tintAttr[i * 3 + 2] = 0.82 + 0.18 * t;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(tintAttr, 3));
   g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6, 5, 7, 9, 5, 9, 6, 9, 8, 6]);
   // 重心まわりに回す（基部原点のままだと旗のようにヒラヒラする）
   g.translate(0, -h * 0.5, 0);

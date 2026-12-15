@@ -365,10 +365,15 @@ export const MAT = {
       sat: 1.0,
       ...clean(o),
     }),
-  leaf: (o: any = {}) =>
-    toon({
+  leaf: (o: any = {}) => {
+    // 葉の map は「テクスチャ付きの板」ではなく葉の形そのもの（alphaTest で抜く輪郭）。
+    // 平涂の strip 対象にすると葉カードが四角い紙片になり、生垣・街路樹・地被が
+    // 白っぽい紙片の山になる（実際そうなっていた）。map を持つ葉は常に graphic 扱い。
+    const leafO = { ...o, graphic: o.graphic ?? (o.map ? true : undefined) };
+    return toon({
       color: o.color ?? PAL.leaf,
       map: o.map,
+      graphic: leafO.graphic,
       alphaMap: o.alphaMap,
       alphaTest: o.alphaTest ?? 0.42,
       side: THREE.DoubleSide,
@@ -381,7 +386,8 @@ export const MAT = {
       emissiveIntensity: 0.12,
       wind: o.wind,
       ...clean(o),
-    }),
+    });
+  },
 
   /* ---------- 发光 / 灯具 ---------- */
   bulb: (o: any = {}) =>

@@ -72,6 +72,7 @@ export function attach(engine, world, opts: any = {}) {
   // 平涂で map が剥がされて四角い紙片になるため、もう使わない）。
   const airMat = MAT.petal({
     tone: 1,
+    vertexColors: true,
     steps: 2,
     // 発光を強めると、遠景で 1px になった花びらが全部「白い点」として
     // ブルームに飛ぶ。空中の花びらは自己発光させず、透過だけで見せる。
@@ -83,6 +84,7 @@ export function attach(engine, world, opts: any = {}) {
   });
   const groundMat = MAT.petal({
     tone: 1,
+    vertexColors: true,
     steps: 3,
     glow: 0.1,
     rim: 0.42,

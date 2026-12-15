@@ -350,6 +350,10 @@ export function build(options: any = {}) {
   const lenticel = lenticelTexture(seed);
   if (lenticel) {
     const sleeve = mesh(trunkShell(Math.max(0.0045, trunkTop * 0.008)), MAT.paint('#ffffff', {
+      // graphic: the lenticel pattern is the *only* content of this overlay. Without
+      // the flag, flat mode strips the transparent map and the sleeve turns into a
+      // solid white shell — the whole trunk read as a white pipe in every flat shot.
+      graphic: true,
       map: lenticel, transparent: true, opacity: 0.9, depthWrite: false,
       spec: 0.05, sheen: 0, steps: 4, shadowAmt: 0.9, shadowTint: '#8f7480', rim: 0.1, dither: 0.006,
     }), { name: 'trunk-lenticels', cast: false, receive: false });
@@ -502,17 +506,17 @@ export function build(options: any = {}) {
   const pTex = IS_FLAT ? [null, null, null] : [TEX.petal({ tone: 0 }), TEX.petal({ tone: 1 }), TEX.petal({ tone: 2 })];
   // 内層の暗みは「掛け算の色」だが、平涂で花弁が実形になると一枚ずつ読めるので
   // 今の濃さ（#b9a1ad）は枯れ色に見える。平涂では明るく薄い桜色に寄せる。
-  const TINT_MID = IS_FLAT ? '#f2dce4' : '#dcc2cd';
-  const TINT_DEEP = IS_FLAT ? '#e7cdd9' : '#b9a1ad';
+  const TINT_MID = IS_FLAT ? '#f6dde6' : '#dcc2cd';
+  const TINT_DEEP = IS_FLAT ? '#efd3de' : '#b9a1ad';
   const MAT_P = [
-    MAT.petal({ map: pTex[0], tone: 0, glow: 0.28, rim: 0.6, rimPower: 1.6, alphaTest: 0.4, steps: 3, dither: 0.005 }),
-    MAT.petal({ map: pTex[1], tone: 1, glow: 0.15, rim: 0.46, alphaTest: 0.4, steps: 3, dither: 0.005 }),
-    MAT.petal({ map: pTex[2], tone: 2, glow: 0.05, rim: 0.3, alphaTest: 0.4, steps: 3, tint: TINT_MID, dither: 0.005 }),
-    MAT.petal({ map: pTex[2], tone: 2, glow: 0.0, rim: 0.18, alphaTest: 0.42, steps: 2, tint: TINT_DEEP }),
+    MAT.petal({ map: pTex[0], tone: 0, glow: 0.28, rim: 0.6, rimPower: 1.6, alphaTest: 0.4, steps: 3, dither: 0.005, vertexColors: true }),
+    MAT.petal({ map: pTex[1], tone: 1, glow: 0.15, rim: 0.46, alphaTest: 0.4, steps: 3, dither: 0.005, vertexColors: true }),
+    MAT.petal({ map: pTex[2], tone: 2, glow: 0.05, rim: 0.3, alphaTest: 0.4, steps: 3, tint: TINT_MID, dither: 0.005, vertexColors: true }),
+    MAT.petal({ map: pTex[2], tone: 2, glow: 0.0, rim: 0.18, alphaTest: 0.42, steps: 2, tint: TINT_DEEP, vertexColors: true }),
   ];
-  const MAT_P_HANG = MAT.petal({ map: IS_FLAT ? null : TEX.petal({ mode: 'cluster', tone: 1 }), tone: 1, glow: 0.22, rim: 0.52, alphaTest: 0.3, steps: 3 });
+  const MAT_P_HANG = MAT.petal({ map: IS_FLAT ? null : TEX.petal({ mode: 'cluster', tone: 1 }), tone: 1, glow: 0.22, rim: 0.52, alphaTest: 0.3, steps: 3, vertexColors: true });
   // 落花・漂花一弁用：輪郭は几何側（上の MAT_P は toon 側だけ貼图 alpha で抜くカード方式）
-  const MAT_P_SOLID = MAT.petal({ tone: 1, glow: 0.06, rim: 0.32, alphaTest: 0, steps: 3, dither: 0.006 });
+  const MAT_P_SOLID = MAT.petal({ tone: 1, glow: 0.06, rim: 0.32, alphaTest: 0, steps: 3, dither: 0.006, vertexColors: true });
   const MAT_LEAF = MAT.leaf({ map: leafTexYoung, color: '#f4f7e6', alphaTest: 0.4, rim: 0.34 });
   const MAT_LEAF_DEEP = MAT.leaf({ map: leafTexYoung, color: PAL.leaf, alphaTest: 0.42, rim: 0.2 });
   const MAT_PEDICEL = MAT.paint(PAL.sakuraCenter, { spec: 0.08, steps: 2, shadowAmt: 0.9, sheen: 0 });
@@ -555,12 +559,14 @@ export function build(options: any = {}) {
     const bg = grp('blossom', { pos: [p[0], p[1], p[2]] });
     const cs = ((Math.round(p[0] * 373) + Math.round(p[1] * 911) + Math.round(p[2] * 1117) + seed * 7919) & 0x7fffffff) >>> 0;
     const cr = rand(cs);
-    const n = Math.round(range(cr, 8, 14));
-    const cw = r * range(cr, 0.5, 0.68);
+    // 更多更小的花瓣：原来 8~14 片 9~22cm 的大卡片在平涂下像折纸片，
+    // 改成 15~23 片 6~12cm 后边缘碎成花簇的绒感，而不是硬边的纸片。
+    const n = Math.round(range(cr, 15, 23));
+    const cw = r * range(cr, 0.33, 0.47);
     const spin = cr() * TAU;
     const mat = opts.clusterCard ? MAT_P_HANG : MAT_P[clamp(tier, 0, 3)];
     // 内層でも「濃い赤」にはしない。染井吉野は影側も淡い桜色のまま沈む。
-    const paleBase = tier === 0 ? 0.93 : tier === 1 ? 0.88 : opts.clusterCard ? 0.9 : 0.82;
+    const paleBase = tier === 0 ? 0.93 : tier === 1 ? 0.89 : opts.clusterCard ? 0.92 : 0.87;
 
     /** 一球：n 枚の花弁カードを球面に错落配置（每片随机 tilt / roll） */
     const puff = (host, rr0, nn, cwv, matv, pale, curl, spin0) => {
@@ -584,7 +590,7 @@ export function build(options: any = {}) {
         d.rotateZ(range(ru, -0.95, 0.95));
         const s = range(ru, 0.82, 1.26);
         d.scale.set(s, s * range(ru, 0.9, 1.18), 1);
-        col.setHSL(0.93 + ru() * 0.045, 0.13 + ru() * 0.2, pale + ru() * (1 - pale));
+        col.setHSL(0.932 + ru() * 0.03, 0.10 + ru() * 0.12, pale + ru() * (0.98 - pale));
       }, { name: 'petals', cast: true, receive: false }));
     };
     puff(bg, r, n, cw, mat, paleBase, 0.52, spin);
@@ -596,7 +602,7 @@ export function build(options: any = {}) {
       const sub = grp('blossom-sub', { pos: [Math.cos(a) * off, Math.sin(el) * off * 0.85, Math.sin(a) * off] });
       bg.add(sub);
       const sr = r * range(cr, 0.5, 0.7);
-      puff(sub, sr, Math.round(range(cr, 5, 8.4)), sr * range(cr, 0.5, 0.66),
+      puff(sub, sr, Math.round(range(cr, 9, 14)), sr * range(cr, 0.33, 0.46),
         MAT_P[clamp(tier + ((i % 2) || (tier === 2 ? 0 : 1)), 0, 3)], paleBase - 0.06, 0.58, cr() * TAU);
     }
 
