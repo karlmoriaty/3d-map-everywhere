@@ -48,6 +48,8 @@ export function createEngine({ canvas, quality = {} }: any = {}) {
   renderer.setPixelRatio(dpr);
   renderer.setSize(vw, vh, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // 试过 ACESFilmic：会把饱和度压掉三成（chroma 39.7 → 26.6）、整体发灰，
+  // 与这套亮调粉彩不搭，维持 NeutralToneMapping。
   renderer.toneMapping = quality.toneMapping ?? THREE.NeutralToneMapping;
   renderer.toneMappingExposure = quality.exposure ?? 0.94;
   renderer.shadowMap.enabled = true;

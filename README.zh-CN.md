@@ -81,11 +81,11 @@
 
 日式街角微缩沙盘：樱花树下的电车轨道、亮着暖光的便利店、整齐的货架与街灯。画面里没有文字标注、水印或进度条，只有场景本身。
 
-![樱花街角](maps/kyoto-street/images/cover.jpg?v=2)
+![樱花街角](maps/kyoto-street/images/cover.jpg?vv=3)
 
 | 樱花特写 | 夜间街角 |
 | :---: | :---: |
-| ![樱花特写](maps/kyoto-street/images/detail-sakura.jpg?v=2) | ![夜间街角](maps/kyoto-street/images/detail-night.jpg?v=2) |
+| ![樱花特写](maps/kyoto-street/images/detail-sakura.jpg?vv=3) | ![夜间街角](maps/kyoto-street/images/detail-night.jpg?vv=3) |
 
 **可以在里面做什么**
 

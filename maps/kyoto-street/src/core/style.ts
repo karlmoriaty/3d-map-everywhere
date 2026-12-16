@@ -57,9 +57,10 @@ export function flatShading(o: any = {}) {
   // 标记可以来自材质（o.graphic），也可以贴在贴图上（TEX.signboard 等内容贴图自带
   // userData.graphic）—— 后者是必需的：全场景有十几处把看板贴图直接塞进
   // MAT.paint({map})，逐点补 o.graphic 迟早会漏，漏一处就是一块无字白牌。
-  const drop = !o.graphic && !(o.map && o.map.userData && o.map.userData.graphic);
+  const keepTex = !!o.keepTex && FLAT_TEX;
+  const drop = !keepTex && !o.graphic && !(o.map && o.map.userData && o.map.userData.graphic);
   const { map, normalMap, normalScaleX, normalScaleY, ...rest } = drop ? o : { ...o };
-  if (!drop) return { ...o, shadowTint: '#fff6ec', shadowAmt: 0.5, rim: 0, sheen: 0, sat: 1.0, contrast: 1.0, dither: 0, steps: 6 };
+  if (!drop) return { ...o, ...(keepTex ? { color: '#ffffff' } : {}), shadowTint: '#fff6ec', shadowAmt: 0.5, rim: 0, sheen: 0, sat: 1.0, contrast: 1.0, dither: 0, steps: 6 };
   return {
     ...rest,
     // 阴影几乎不压暗、且不带冷色：参考图是大面积明亮色块
@@ -80,11 +81,24 @@ export function flatShading(o: any = {}) {
 /** 描边：平涂模式整体关闭（反壳与屏幕空间描边都不画） */
 export const outlines = IS_FLAT ? false : true;
 
-/** 后期链：平涂只保留抗锯齿 + 输出 */
+/**
+ * 电影滤镜（默认开，?cine=0 可关）：平面风格原本为了「色块干净」把 grade / dof / bloom
+ * 全关了，但 2026-12-16 设计师要「更逼近真实生活、带电影滤镜」——把天气系统里早就调好的
+ * 调色（lift/gamma/gain、饱和、对比、暗角、颗粒、色散、薄雾）、移轴景深与柔光晕放回默认画面。
+ * 描边（edge）仍只属于三渲二风格，平涂不开。
+ */
+export const CINE = params?.get('cine') !== '0';
+/**
+ * 平涂模式下是否保留「表面贴图」（沥青/混凝土/木/树皮/屋瓦/金属…）。
+ * 这些材质在 flatShading 里默认被剥掉 map，只留平色 —— 画面干净但像塑料模型。
+ * ?tex=1 打开：贴图只提供细节，颜色仍由材质色决定（flatShading 会临时把 color 置白，
+ * 由 map 自己着色）。先做实验开关，看效果再决定是否默认。
+ */
+export const FLAT_TEX = params?.get('tex') !== '0';
 export const postChain = {
   edge: !IS_FLAT,
-  dof: !IS_FLAT,
-  bloom: !IS_FLAT,
-  grade: !IS_FLAT,
+  dof: !IS_FLAT || CINE,
+  bloom: !IS_FLAT || CINE,
+  grade: !IS_FLAT || CINE,
   smaa: true,
 };

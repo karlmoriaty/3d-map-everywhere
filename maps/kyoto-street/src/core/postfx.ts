@@ -6,7 +6,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { postChain } from './style';
+import { postChain, CINE, IS_FLAT } from './style';
 
 /* ---------------------- 漫描边（二）：屏幕空间边缘检测 ---------------------- */
 export const ToonEdgeShader = {
@@ -201,13 +201,20 @@ export const GradeShader = {
     uHaze: { value: new THREE.Color('#ffdfe6') },
     uHazeAmount: { value: 0.036 },
     uCA: { value: 0.00045 },
+    // 电影滤镜（?cine=0 关）：S 曲线 + 分离色调。天气只推上面那几个字段，
+    // 这三个是「调色之上」的镜头层，不随天气改变。
+    uCurve: { value: 0 },
+    uSplit: { value: 0 },
+    uShadowTint: { value: new THREE.Color('#2c4470') },
+    uHighlightTint: { value: new THREE.Color('#ffd49a') },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: /* glsl */`
     precision highp float;
     uniform sampler2D tDiffuse;
     uniform float uTime, uSaturation, uContrast, uVignette, uGrain, uHazeAmount, uCA;
-    uniform vec3 uLift, uGamma, uGain, uHaze;
+    uniform float uCurve, uSplit;
+    uniform vec3 uLift, uGamma, uGain, uHaze, uShadowTint, uHighlightTint;
     varying vec2 vUv;
     void main() {
       vec2 uv = vUv;
@@ -227,6 +234,21 @@ export const GradeShader = {
       float l = dot( col, vec3( 0.2126, 0.7152, 0.0722 ) );
       col = mix( vec3( l ), col, uSaturation );
       col = clamp( ( col - 0.5 ) * uContrast + 0.5, 0.0, 1.0 );
+
+      // 胶片 S 曲线：暗部微沉、亮部微提，中间调不被拉平
+      if ( uCurve > 0.001 ) {
+        vec3 sc = clamp( col, 0.0, 1.0 );
+        sc = sc * sc * ( 3.0 - 2.0 * sc );
+        col = mix( col, sc, uCurve );
+      }
+      // 分离色调：暗部偏冷蓝、高光偏暖金（电影调色的经典冷暖对比）
+      if ( uSplit > 0.001 ) {
+        float lum2 = dot( col, vec3( 0.2126, 0.7152, 0.0722 ) );
+        float sh = ( 1.0 - clamp( lum2, 0.0, 1.0 ) ); sh *= sh;
+        float hi = clamp( lum2, 0.0, 1.0 ); hi *= hi;
+        col += ( uShadowTint - vec3( 0.5 ) ) * sh * uSplit;
+        col += ( uHighlightTint - vec3( 0.5 ) ) * hi * uSplit;
+      }
 
       // 春日空气光晕：中心暖亮、四周柔粉雾
       float vig = smoothstep( 0.86, 0.12, r2 * 1.7 );
@@ -290,12 +312,30 @@ export function buildComposer(renderer, scene, camera, { size, dpr, quality = {}
   // 全部閾を越えて光り、花びらカードのような微小な明面が揺れる毎に画面が「ちかちか」した。
   // 閾値を日射拡散面より上（2.55）へ置き、本物の発光だけが太く咲くようにする。
   // 平涂模式不建 bloom（构造本身要分配一组 RT）
-  const bloom = postChain.bloom ? new UnrealBloomPass(new THREE.Vector2(w, h), quality.bloom ?? 0.42, 0.5, quality.bloomThreshold ?? 2.55) : null;
-  if (bloom) { bloom.name = 'bloom'; composer.addPass(bloom); }
+  // 平涂 + 电影滤镜：阈值压低、半径拉大、染暖色 —— 只让日光下的白亮面与发光件
+  // 泛出一点「halation」似的暖晕，不是霓虹式的强泛光。
+  const cine = CINE && IS_FLAT;
+  const bloomStrength = cine ? (quality.bloom ?? 0.34) : (quality.bloom ?? 0.42);
+  const bloomRadius = cine ? (quality.bloomRadius ?? 0.72) : (quality.bloomRadius ?? 0.5);
+  const bloomThreshold = cine ? (quality.bloomThreshold ?? 1.9) : (quality.bloomThreshold ?? 2.55);
+  const bloom = postChain.bloom ? new UnrealBloomPass(new THREE.Vector2(w, h), bloomStrength, bloomRadius, bloomThreshold) : null;
+  if (bloom) {
+    bloom.name = 'bloom';
+    if (cine) {
+      // 暖色光晕（偏红橙，胶片 halation 的方向）
+      const warm = [new THREE.Vector3(1.0, 0.84, 0.7), new THREE.Vector3(1.0, 0.86, 0.72), new THREE.Vector3(1.0, 0.9, 0.78), new THREE.Vector3(1.0, 0.94, 0.86), new THREE.Vector3(1.0, 1.0, 1.0)];
+      bloom.bloomTintColors = warm;
+    }
+    composer.addPass(bloom);
+  }
 
   const grade = new ShaderPass(GradeShader);
   grade.enabled = postChain.grade;
   grade.name = 'grade';
+  if (cine) {
+    grade.uniforms.uCurve.value = 0.30;
+    grade.uniforms.uSplit.value = 0.09;
+  }
   composer.addPass(grade);
 
   const smaa = new SMAAPass(w, h);

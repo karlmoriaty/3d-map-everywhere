@@ -1,7 +1,7 @@
 // 程序化纹理库 —— 全部用 Canvas2D 逐张手绘生成（无外部资源、无占位图）
 // 在 Node（离线 smoke test）环境下自动降级为 1x1 DataTexture，保证可 import。
 import * as THREE from 'three';
-import { IS_FLAT, TEXCAP, traceMark } from './style';
+import { IS_FLAT, FLAT_TEX, TEXCAP, traceMark } from './style';
 
 export const HAS_DOM = typeof document !== 'undefined' && !!document.createElement;
 const cache = new Map<any, any>();
@@ -327,7 +327,7 @@ export function jpText(g, text, { x, y, size = 40, color = '#222', weight = 700,
 function pack(key, draw, opts: any = {}) {
   return memo(key, () => {
     if (!HAS_DOM) return { map: blank(), normalMap: blank() };
-    if (IS_FLAT && SURFACE_NOISE.has(key.split('|')[0])) return noiselessPair();
+    if (IS_FLAT && !FLAT_TEX && SURFACE_NOISE.has(key.split('|')[0])) return noiselessPair();
     const size = opts.size || 512;
     const cv = makeCanvas(size, opts.h || size);
     draw(cv, opts);
@@ -335,7 +335,7 @@ function pack(key, draw, opts: any = {}) {
     // 平涂模式只有 graphic 材质保留贴图，而 graphic 材质（MAT.poster / MAT.glow）从不接收
     // pack() 的 normalMap —— 这一张 heightToNormal 做出来必定被 flatShading 丢掉，
     // 白付一次 512² 逐像素循环（≈ 20 ms）和一份位图上传。
-    const wantNormal = opts.normal !== false && !(IS_FLAT && !opts.graphic);
+    const wantNormal = opts.normal !== false && !(IS_FLAT && !FLAT_TEX && !opts.graphic);
     const normalMap = wantNormal ? heightToNormal(cv, { size: Math.min(size, 512), strength: opts.normalStrength ?? 1.2 }) : null;
     if (normalMap) {
       normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;

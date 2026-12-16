@@ -15,13 +15,13 @@
 
 A miniature diorama of a **sunny Japanese rural station corner**: a single-track tram and platform, a 24-hour convenience store facing the street (full glass frontage, with shelves / fridges / checkout / products all visible from outside), vending machines, a bicycle parking area, utility poles with span wires, and three cherry trees shedding petals continuously. Third-person free viewing. The frame **shows no text labels, watermarks, progress bars, or overlays**; only two permanent elements exist — a low-contrast weather bar at the bottom (clear / overcast / rain / dusk / night, dimmed to 0.42 opacity when the pointer leaves) and a one-line frame-rate readout at top right (`20 fps · 49.5 ms · 4.1k draw`, which never blocks dragging, is disabled by `?fps=0`, and is off by default for captures and pixel baselines).
 
-Three.js, fonts, and every texture live in the repository: textures are generated procedurally with Canvas2D at runtime, **with no external images and no CDN or remote model dependency**. The default look is **low-poly flat colour** (bright blocks, no outlines, no post-processing); `?style=toon` switches back to the cel-shaded + inverted-hull outline + depth-of-field/bloom look from the original brief. Both styles share the same geometry and material definitions.
+Three.js, fonts, and every texture live in the repository: textures are generated procedurally with Canvas2D at runtime, **with no external images and no CDN or remote model dependency**. The default look is **low-poly flat colour under a cinematic filter**: warm low-angle daylight, a film grade (lift/gamma/gain, S-curve, split toning, vignette, grain, chromatic aberration), tilt-shift depth of field, a restrained warm bloom, and the procedural surface textures (asphalt, concrete, timber, bark, roof tile, metal) kept on. `?cine=0` turns the film post chain off, `?tex=0` turns the surface textures off, and `?style=toon` switches to the cel-shaded + inverted-hull outline look from the original brief. All styles share the same geometry and material definitions.
 
-![Overview](./first-view.png?v=2)
-![Storefront](./storefront.png?v=2)
-![Cherry blossom close-up](./sakura-close.png?v=2)
-![Night (one of five weather states, press 5 or ?weather=night)](./weather-night.png?v=2)
-![Rain (wet ground, ground-level splashes, denser rain streaks toward the gaze point)](./weather-rain.png?v=2)
+![Overview](./first-view.png?v=3)
+![Storefront](./storefront.png?v=3)
+![Cherry blossom close-up](./sakura-close.png?v=3)
+![Night (one of five weather states, press 5 or ?weather=night)](./weather-night.png?v=3)
+![Rain (wet ground, ground-level splashes, denser rain streaks toward the gaze point)](./weather-rain.png?v=3)
 
 ## Original prompt (Chinese)
 
@@ -90,7 +90,7 @@ The `dist/` committed to this collection is **minified**; after changing source,
   and the target to a box of x/z ±24 m and y −0.5 to 8.5 m, so no drag can flip the diorama over.
 - Apart from the weather bar and the fps readout, **there are no other on-screen controls**: camera presets, style, timing traces, and ablation toggles are keyboard- or URL-only.
   `?style=toon` switches to cel shading, `?weather=rain` sets the starting weather, `?asm=full|slow|freeze` throttles assembly-time rendering,
-  `?trace=1` enables timing records.
+  `?cine=0` turns the cinematic post chain off, `?tex=0` turns off the flat-mode surface textures, `?trace=1` enables timing records.
 - No audio, no auto-tour; no people or animals in the scene. Day/night and weather are switched by the viewer, never flowing on their own.
 - **Weather is switchable**: tap the bottom control, or press `1`–`5` (clear / overcast / rain / dusk / night), `W` to cycle forward, `Shift+W` to cycle back;
   also via `?weather=rain` or `__DIORAMA__.setWeather('night')`.

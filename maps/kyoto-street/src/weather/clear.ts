@@ -12,7 +12,9 @@ export default {
   },
   fog: { color: '#e9eef2', density: 0.0041 },
   lights: {
-    sun: { color: '#fff6e4', intensity: 2.3, dir: [-0.52, 0.74, 0.58] },
+    // 2026-12-16：日光从 48° 降到约 31°、偏暖一点 —— 影子拉长、明暗面对比加强，
+    // 更像「春日傍晚前的斜阳」而不是正午平板光。
+    sun: { color: '#ffe9c4', intensity: 2.4, dir: [-0.60, 0.52, 0.62] },
     hemi: { sky: '#bcd8f7', ground: '#f2dfd0', intensity: 0.88 },
     fill: { color: '#cfe0ff', intensity: 0.5 },
     bounce: { color: '#ffd5e2', intensity: 0.42 },

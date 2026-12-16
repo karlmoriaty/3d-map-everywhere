@@ -44,6 +44,7 @@ export const MAT = {
         pulse: o.pulse,
         scroll: o.scroll,
         dither: o.dither,
+        keepTex: o.keepTex,
       }),
     ),
 
@@ -73,6 +74,7 @@ export const MAT = {
       specPower: 58,
       specCut: 0.22,
       sheen: 0.07,
+      keepTex: true,
       map: o.map || wear.map,
       normalMap: o.normalMap || wear.normalMap,
       normalScaleX: o.normalScaleX ?? 0.5,
@@ -94,6 +96,7 @@ export const MAT = {
       shadowAmt: 0.66,
       rim: 0.26,
       rimColor: '#e8f3ff',
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 0.55,
@@ -174,6 +177,7 @@ export const MAT = {
   wood: (o: any = {}) => {
     const t = TEX.wood({ light: o.light ?? '#c9a878', dark: o.dark ?? '#8b6a45', knots: o.knots, repeat: o.repeat ?? 1 });
     return MAT.paint(o.base ?? o.light ?? '#c9a878', {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 0.8,
@@ -189,6 +193,7 @@ export const MAT = {
     const base = o.base ?? PAL.trunk;
     const t = TEX.bark({ base, seed: o.seed ?? 1, repeat: o.repeat ?? 1 });
     return MAT.paint(base, {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 1.6,
@@ -208,6 +213,7 @@ export const MAT = {
   asphalt: (o: any = {}) => {
     const t = TEX.asphalt({ tone: o.tone ?? 2, repeat: o.repeat ?? 4 });
     return MAT.paint(o.base ?? ['#8b8880', '#83807a', '#7a7772'][o.tone ?? 2], {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 1.1,
@@ -226,6 +232,7 @@ export const MAT = {
     const base = o.base ?? PAL.concrete;
     const t = TEX.concrete({ base, repeat: o.repeat ?? 2, joints: o.joints, cracked: o.cracked });
     return MAT.paint(base, {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 0.9,
@@ -240,6 +247,7 @@ export const MAT = {
   paving: (o: any = {}) => {
     const t = TEX.paving({ color: o.color ?? PAL.sidewalk, mode: o.mode ?? 'block', cells: o.cells ?? 6, repeat: o.repeat ?? 2 });
     return MAT.paint(o.base ?? o.color ?? PAL.sidewalk, {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 1.3,
@@ -255,6 +263,7 @@ export const MAT = {
   tile: (o: any = {}) => {
     const t = TEX.tile({ color: o.color ?? '#eef2f0', n: o.n ?? 8, grout: o.grout, repeat: o.repeat ?? 1 });
     return MAT.paint(o.base ?? o.color ?? '#eef2f0', {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 0.55,
@@ -271,19 +280,20 @@ export const MAT = {
   stone: (o: any = {}) => MAT.paint(o.color ?? '#a8a29a', { map: TEX.concrete({ base: o.color ?? '#a8a29a', repeat: 1 }).map, spec: 0.08, shadowAmt: 0.9, ...o }),
   ballast: (o: any = {}) => {
     const t = TEX.ballast({ repeat: o.repeat ?? 8 });
-    return MAT.paint(o.base ?? PAL.ballast, { map: t.map, normalMap: t.normalMap, normalScaleX: 2.2, normalScaleY: 2.2, spec: 0.1, shadowAmt: 0.95, ...o });
+    return MAT.paint(o.base ?? PAL.ballast, { keepTex: true, map: t.map, normalMap: t.normalMap, normalScaleX: 2.2, normalScaleY: 2.2, spec: 0.1, shadowAmt: 0.95, ...o });
   },
   tactile: (o: any = {}) => {
     const t = TEX.tactile({ kind: o.kind ?? 'dot', base: PAL.tactile });
     // 決め色は PAL.tactile（黄色）側から寄越す。'#ffffff' を既定にすると、
     // flat モードは map を剥ぐので点字がただの白い四角になる
     // （`shots/y1/v-crossing.png` の踏切口の一列がそれだった）。
-    return MAT.paint(o.base ?? PAL.tactile, { map: t.map, normalMap: t.normalMap, normalScaleX: 2.4, normalScaleY: 2.4, spec: 0.16, ...o });
+    return MAT.paint(o.base ?? PAL.tactile, { keepTex: true, map: t.map, normalMap: t.normalMap, normalScaleX: 2.4, normalScaleY: 2.4, spec: 0.16, ...o });
   },
   grass: (o: any = {}) => {
     const base = o.base ?? PAL.grass;
     const t = TEX.grass({ base, repeat: o.repeat ?? 6 });
     return MAT.paint(base, {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 1.4,
@@ -299,11 +309,11 @@ export const MAT = {
   roofTile: (o: any = {}) => {
     const base = o.base ?? PAL.minkaRoof;
     const t = TEX.roofTile({ base, repeat: o.repeat ?? 1 });
-    return MAT.paint(base, { map: t.map, normalMap: t.normalMap, normalScaleX: 1.6, normalScaleY: 1.6, spec: 0.22, specPower: 70, ...o });
+    return MAT.paint(base, { keepTex: true, map: t.map, normalMap: t.normalMap, normalScaleX: 1.6, normalScaleY: 1.6, spec: 0.22, specPower: 70, ...o });
   },
   corrugated: (o: any = {}) => {
     const t = TEX.corrugated({ base: o.base ?? '#9fa7a4', repeat: o.repeat ?? 1 });
-    return MAT.paint(o.tintBase ?? o.base ?? '#9fa7a4', { map: t.map, normalMap: t.normalMap, normalScaleX: 1.2, normalScaleY: 1.2, spec: 0.3, ...o });
+    return MAT.paint(o.tintBase ?? o.base ?? '#9fa7a4', { keepTex: true, map: t.map, normalMap: t.normalMap, normalScaleX: 1.2, normalScaleY: 1.2, spec: 0.3, ...o });
   },
 
   /* ---------- 纸 / 海报 / 布 ---------- */
@@ -322,6 +332,7 @@ export const MAT = {
   fabric: (o: any = {}) => {
     const t = TEX.fabric({ base: o.color ?? '#5d6470', repeat: o.repeat ?? 8 });
     return MAT.paint(o.base ?? o.color ?? '#5d6470', {
+      keepTex: true,
       map: t.map,
       normalMap: t.normalMap,
       normalScaleX: 1.1,
