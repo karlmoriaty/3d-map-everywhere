@@ -17,11 +17,11 @@ A miniature diorama of a **sunny Japanese rural station corner**: a single-track
 
 Three.js, fonts, and every texture live in the repository: textures are generated procedurally with Canvas2D at runtime, **with no external images and no CDN or remote model dependency**. The default look is **low-poly flat colour** (bright blocks, no outlines, no post-processing); `?style=toon` switches back to the cel-shaded + inverted-hull outline + depth-of-field/bloom look from the original brief. Both styles share the same geometry and material definitions.
 
-![Overview](./first-view.png)
-![Storefront](./storefront.png)
-![Cherry blossom close-up](./sakura-close.png)
-![Night (one of five weather states, press 5 or ?weather=night)](./weather-night.png)
-![Rain (wet ground, ground-level splashes, denser rain streaks toward the gaze point)](./weather-rain.png)
+![Overview](./first-view.png?v=2)
+![Storefront](./storefront.png?v=2)
+![Cherry blossom close-up](./sakura-close.png?v=2)
+![Night (one of five weather states, press 5 or ?weather=night)](./weather-night.png?v=2)
+![Rain (wet ground, ground-level splashes, denser rain streaks toward the gaze point)](./weather-rain.png?v=2)
 
 ## Original prompt (Chinese)
 

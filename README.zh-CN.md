@@ -42,7 +42,7 @@
 
 1:150 的重庆山城立体剖面，摆在深胡桃木与拉丝黄铜展台上，四周是一整片活生生的重庆街区。地下是穿山地铁和 1969 年的防空洞老火锅，地面是青石梯坎、巴渝吊脚楼与黄色出租车，空中是李子坝单轨穿楼和长江索道。展台外一圈 100+ 栋程序化老楼——筒子楼、底商楼、单元楼与带屋顶楼梯间、铁皮房、水箱的居民楼——把沙盘围成一座城。
 
-![山城重庆](maps/myhometown-chongqing/images/cover.jpg)
+![山城重庆](maps/myhometown-chongqing/images/cover.jpg?v=2)
 
 **可以在里面做什么**
 
@@ -81,11 +81,11 @@
 
 日式街角微缩沙盘：樱花树下的电车轨道、亮着暖光的便利店、整齐的货架与街灯。画面里没有文字标注、水印或进度条，只有场景本身。
 
-![樱花街角](maps/kyoto-street/images/cover.jpg)
+![樱花街角](maps/kyoto-street/images/cover.jpg?v=2)
 
 | 樱花特写 | 夜间街角 |
 | :---: | :---: |
-| ![樱花特写](maps/kyoto-street/images/detail-sakura.jpg) | ![夜间街角](maps/kyoto-street/images/detail-night.jpg) |
+| ![樱花特写](maps/kyoto-street/images/detail-sakura.jpg?v=2) | ![夜间街角](maps/kyoto-street/images/detail-night.jpg?v=2) |
 
 **可以在里面做什么**
 

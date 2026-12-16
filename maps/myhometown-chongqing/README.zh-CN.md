@@ -7,7 +7,7 @@
 
 [在线预览](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [主生成提示（原文）](#主生成提示原文) · [返回项目合集](../../README.md)
 
-![山城重庆实际运行画面](./images/cover.jpg)
+![山城重庆实际运行画面](./images/cover.jpg?v=2)
 
 ## 生成模型信息
 

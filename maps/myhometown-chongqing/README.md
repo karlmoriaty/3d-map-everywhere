@@ -6,7 +6,7 @@ A museum-grade 1:150 cutaway diorama of Chongqing's 8D mountain city: below grou
 
 [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [Original prompt](#original-prompt) · [Back to the portfolio](../../README.md)
 
-![The diorama running](./images/cover.jpg)
+![The diorama running](./images/cover.jpg?v=2)
 
 ## Generation notes
 

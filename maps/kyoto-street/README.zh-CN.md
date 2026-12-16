@@ -22,11 +22,11 @@ Three.js、字体与全部贴图都在仓库内：纹理由 Canvas2D 在运行�
 也没有任何 CDN 或远程模型依赖**。默认是**低多边形平涂**方向（明亮色块、无描边、无后期）；
 `?style=toon` 可切回原需求里的三渲二 + 反壳描边 + 景深/Bloom 后期，两种风格共用同一套几何与材质定义。
 
-![全貌](./first-view.png)
-![店前](./storefront.png)
-![落樱近景](./sakura-close.png)
-![夜（五档天气之一，按 5 或 ?weather=night 进入）](./weather-night.png)
-![雨（地面变湿、贴地水花、雨丝随注视点密集）](./weather-rain.png)
+![全貌](./first-view.png?v=2)
+![店前](./storefront.png?v=2)
+![落樱近景](./sakura-close.png?v=2)
+![夜（五档天气之一，按 5 或 ?weather=night 进入）](./weather-night.png?v=2)
+![雨（地面变湿、贴地水花、雨丝随注视点密集）](./weather-rain.png?v=2)
 
 ## 主生成提示（原文）
 

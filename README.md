@@ -42,7 +42,7 @@ Christmas Eve aboard a planetary observation station. Outside the porthole, a gl
 
 A 1:150 cutaway of Chongqing's mountain city on a dark-walnut and brass plinth, set inside a living neighbourhood. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: bluestone steps, Bayu stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car. Around the terrace, 100+ procedural blocks — corridor dormitories, shop-houses, stair-core walk-ups and apartment blocks with rooftop penthouses, tin sheds, water tanks and lit landing windows — make the diorama one terrace among a city.
 
-![Chongqing](maps/myhometown-chongqing/images/cover.jpg)
+![Chongqing](maps/myhometown-chongqing/images/cover.jpg?v=2)
 
 **What you can do**
 
@@ -81,11 +81,11 @@ A voxel ramen stall on an old wooden cart: a delivery scooter loops in for picku
 
 A miniature Japanese street corner: tram tracks under cherry trees, a convenience store glowing warm, orderly shelves and street lamps. No labels, watermarks, or progress bars in frame — only the scene.
 
-![Kyoto Street](maps/kyoto-street/images/cover.jpg)
+![Kyoto Street](maps/kyoto-street/images/cover.jpg?v=2)
 
 | Cherry blossom close-up | Street at night |
 | :---: | :---: |
-| ![Cherry blossom close-up](maps/kyoto-street/images/detail-sakura.jpg) | ![Street at night](maps/kyoto-street/images/detail-night.jpg) |
+| ![Cherry blossom close-up](maps/kyoto-street/images/detail-sakura.jpg?v=2) | ![Street at night](maps/kyoto-street/images/detail-night.jpg?v=2) |
 
 **What you can do**
 
