@@ -293,6 +293,70 @@ const street: any = {
         geo.beam(group, [3.0, 8.1, -8.8], [3.9, 8.1, -8.8], 0.03, 0x3d4448);
         geo.beam(group, [-11.5, 7.62, -7.5], [12.5, 7.62, -7.5], 0.08, 0x6d655c);
 
+        /* ---- 公寓立面做满（第二轮）：窗帘剪影 · 阳台 · 晾衣 · 腰线 · 雨水管 · 壁灯 · 招牌 ---- */
+        this.curtain_material = new THREE.MeshBasicMaterial({ color: 0x5f3e20 });
+        const curtain_side = [0x8a6a44, 0x7d6148, 0x94604c];
+        // 窗帘剪影：亮窗里叠一条侧帘或整帘（Z 在玻璃与小竖棂之间）
+        for (let i = 0; i < win_x.length; i++) {
+            for (const wy of [2.6, 4.9]) {
+                const lit = (i * 2 + (wy > 3.7 ? 1 : 0)) % 3 !== 0;
+                if (!lit) continue;
+                const full = (i * 3 + Math.round(wy)) % 5 === 0;
+                const side = (i + Math.round(wy)) % 2 ? -1 : 1;
+                if (full) {
+                    geo.box(group, win_x[i] - 0.16, wy, -4.284, 0.92, 1.16, 0.008, curtain_side[i % 3], { shadow: false });
+                } else {
+                    geo.box(group, win_x[i] + side * 0.56, wy, -4.284, 0.5, 1.16, 0.008, curtain_side[i % 3], { shadow: false });
+                    if (i % 3 === 0) geo.box(group, win_x[i] - side * 0.62, wy, -4.284, 0.32, 1.16, 0.008, curtain_side[(i + 1) % 3], { shadow: false });
+                }
+            }
+        }
+        // 腰线（两道横缝，让立面不是一块平板）
+        for (const ly of [1.55, 3.75, 5.92]) geo.box(group, 0, ly, -4.5, 30.2, 0.1, 0.2, C.brick_dark, { shadow: false });
+        // 雨水管 ×4
+        for (const px of [-15.0, -4.7, 2.7, 13.9]) {
+            geo.cylinder(group, px, 3.8, -4.45, 0.06, 6.6, 0x4a4038, 8);
+            for (const py of [1.2, 3.1, 5.0, 6.8]) geo.cylinder(group, px, py, -4.47, 0.09, 0.08, 0x3a322a, 8, { shadow: false });
+        }
+        // 阳台：楼板 + 栏杆 + 晾衣（只放在没有空调外机的窗位）
+        const cloth_cols = [0xd8d2c4, 0xc4553f, 0x4a6f9c, 0xd8b04a, 0x6a8a6a];
+        for (let i = 0; i < win_x.length; i++) {
+            for (const wy of [2.6, 4.9]) {
+                if ((i * 2 + (wy > 3.7 ? 1 : 0)) % 4 !== 1) continue;
+                if ((i + Math.round(wy)) % 3 === 0) continue;
+                const bx = win_x[i];
+                geo.box(group, bx, wy - 0.78, -4.05, 2.2, 0.1, 0.46, 0x7a6a58);
+                geo.box(group, bx, wy + 0.27, -3.84, 2.24, 0.06, 0.06, 0x4a4038);
+                for (let k = 0; k < 5; k++) geo.box(group, bx - 0.96 + k * 0.48, wy - 0.245, -3.84, 0.045, 0.93, 0.045, 0x4a4038);
+                // 晾衣两件
+                for (let k = 0; k < 2; k++) {
+                    const ch = 0.34 + ((i + k + Math.round(wy)) % 3) * 0.1;
+                    geo.box(group, bx - 0.45 + k * 0.78, wy + 0.24 - ch / 2 - 0.06, -3.88, 0.34 + (k % 2) * 0.12, ch, 0.03, cloth_cols[(i + k + Math.round(wy)) % cloth_cols.length]);
+                }
+                // 一盆绿植
+                if (i % 2 === 0) {
+                    geo.box(group, bx + 0.82, wy - 0.66, -4.03, 0.16, 0.14, 0.14, 0x6a4a3a);
+                    geo.box(group, bx + 0.82, wy - 0.52, -4.03, 0.2, 0.16, 0.18, 0x4e6e42);
+                }
+            }
+        }
+        // 一层墙面小壁灯 ×3（暖光，照亮楼下与巷子）
+        for (const lx of [-10.6, -2.6, 8.6]) {
+            geo.box(group, lx, 1.72, -4.44, 0.18, 0.26, 0.12, 0x2e2620);
+            geo.box(group, lx, 1.7, -4.36, 0.1, 0.16, 0.06, this.bulb_material, { shadow: false });
+            add_lamp(lx, 1.68, -4.32, 0xffd9a0, 0.55);
+            add_point(lx, 1.7, -4.15, 0xffc890, 12, { range: 9 });
+        }
+        // 大招牌「一乐公寓」+ 竖招牌「一乐楼」
+        geo.box(group, 4.5, 3.78, -4.3, 3.8, 0.78, 0.08, 0x3a2418);
+        geo.label(group, '一 乐 公 寓', 4.5, 3.78, -4.25, 3.56, 0.66, { background: '#3a2418', color: '#ffd9a0', border: '#5d3a22', glow: '#ff9a40', emissive: 0.6 });
+        add_lamp(4.5, 3.78, -4.18, 0xffb060, 0.55);
+        geo.box(group, -13.3, 5.5, -4.2, 0.72, 2.7, 0.16, 0x6a2a22);
+        ['一', '乐', '楼'].forEach((ch, ci) => {
+            geo.label(group, ch, -13.3, 6.45 - ci * 0.95, -4.1, 0.5, 0.58, { background: '#6a2a22', color: '#ffe2b0', border: '#6a2a22', glow: '#ff9a40', emissive: 0.5 });
+        });
+        add_lamp(-13.3, 5.5, -4.0, 0xff9a50, 0.5);
+
         // —— 东侧楼与转角小店 ——（进深收至人行道以北，南脸朝向近人行道）
         geo.box(group, 11.2, 2.35, 2.8, 7.8, 4.5, 5.0, 0x6a5648);
         geo.box(group, 11.2, 4.7, 2.8, 7.9, 0.2, 5.1, 0x4a4038);
@@ -321,6 +385,38 @@ const street: any = {
         this.vend_material = new THREE.MeshBasicMaterial({ color: 0x9adfe8 });
         geo.box(vend, 0.35, 1.95, 0.41, 0.3, 0.12, 0.03, this.vend_material, { shadow: false });
         add_lamp(14.0, 1.7, 5.5, 0x9adfe8, 0.5);
+
+        /* ---- 东侧小楼做满：二层亮窗 + 檐下小红灯笼串 + 外墙海报 + 空调 ---- */
+        {
+            const east_win = [[9.3, true, 0], [11.9, false, 0], [14.2, true, 1]];
+            for (const [wx, lit, tone] of east_win) {
+                const mat = lit ? (tone ? this.window_cool_material : this.window_lit_material) : this.window_dark_material;
+                // 窗框在后（z=5.32），玻璃在前（5.35）—— 反过来会被实心窗框整块盖住
+                geo.box(group, wx, 3.5, 5.32, 1.34, 1.06, 0.05, 0x3d2c22, { shadow: false });
+                geo.box(group, wx, 3.5, 5.35, 1.22, 0.94, 0.04, mat, { shadow: false });
+                if (lit) geo.box(group, wx - 0.3, 3.5, 5.372, 0.44, 0.93, 0.015, 0x8a6a44, { shadow: false });
+            }
+            // 小檐口 + 一排小红灯笼
+            geo.box(group, 11.2, 3.02, 5.56, 7.8, 0.08, 0.52, 0x33261e, { shadow: false });
+            this.east_lantern_material = new THREE.MeshBasicMaterial({ color: 0xe04a2c });
+            for (const lx of [8.1, 8.75, 9.4, 12.9, 13.55, 14.2]) {
+                geo.cylinder(group, lx, 2.86, 5.58, 0.012, 0.14, 0x2e2a26, 6, { shadow: false });
+                geo.cylinder(group, lx, 2.7, 5.58, 0.145, 0.28, this.east_lantern_material, 10, { shadow: false });
+                geo.cylinder(group, lx, 2.83, 5.58, 0.07, 0.05, 0x7d2018, 8, { shadow: false });
+            }
+            add_lamp(8.75, 2.7, 5.62, 0xff9a50, 0.5);
+            add_lamp(13.55, 2.7, 5.62, 0xff9a50, 0.5);
+            add_point(9.2, 2.65, 5.8, 0xffb060, 15, { range: 9 });
+            add_point(13.4, 2.65, 5.8, 0xffb060, 15, { range: 9 });
+            // 外墙海报/贴纸 + 空调外机
+            const poster_cols = [0xd8c9a0, 0xbf9a6a, 0x9aa8b4];
+            for (let pi = 0; pi < 5; pi++) {
+                const px = 10.2 + (pi % 3) * 1.15 + (pi > 2 ? 1.4 : 0);
+                geo.box(group, px, 1.55 + (pi % 2) * 0.35, 5.315, 0.52, 0.68, 0.02, poster_cols[pi % 3], { shadow: false });
+            }
+            geo.box(group, 13.1, 3.5, 5.18, 0.82, 0.46, 0.3, 0x8d958f);
+            geo.box(group, 13.1, 3.28, 5.1, 0.5, 0.1, 0.12, 0x4a5250);
+        }
 
         // —— 街口：信号灯、消防栓、电线杆与架空线 ——
         geo.cylinder(group, 11.9, 2.2, 9.7, 0.09, 4.4, 0x4a5250, 8);

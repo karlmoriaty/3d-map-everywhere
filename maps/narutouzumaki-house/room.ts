@@ -65,15 +65,61 @@ const room: any = {
         geo.box(scene, 0, 8, -31, 105, 38, 0.7, 0x2d201a);
         geo.box(scene, 0, -8.7, -30.55, 105, 0.45, 0.3, 0x1c130f);
         geo.box(scene, 34, 8, 0, 0.7, 38, 62, 0x2b1f19);
-        this.window_material = new THREE.MeshBasicMaterial({ color: 0x13223a });
+        // 窗外夜景：程序化画布（夜空渐变 + 远处两层楼群剪影 + 几十个小暖窗 + 霓虹）
+        // 原来是 11 根竖色条 + 纯色底 —— 读成抽象色块而不是「窗外的城」。
+        const city_canvas = document.createElement('canvas');
+        city_canvas.width = 1024;
+        city_canvas.height = 684;
+        const cp = city_canvas.getContext('2d');
+        const sky_grad = cp.createLinearGradient(0, 0, 0, 684);
+        sky_grad.addColorStop(0, '#0a1024');
+        sky_grad.addColorStop(0.55, '#16213c');
+        sky_grad.addColorStop(1, '#27324c');
+        cp.fillStyle = sky_grad;
+        cp.fillRect(0, 0, 1024, 684);
+        // 月亮（用两枚错位的圆做月牙，避免径向渐变）
+        cp.fillStyle = '#e9e3c8';
+        cp.beginPath(); cp.arc(780, 118, 34, 0, Math.PI * 2); cp.fill();
+        cp.fillStyle = '#101a30';
+        cp.beginPath(); cp.arc(766, 108, 31, 0, Math.PI * 2); cp.fill();
+        // 远景两层楼群
+        const cr = { seed: 77123, next() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296; } };
+        for (let layer = 0; layer < 2; layer++) {
+            let x = -24;
+            while (x < 1044) {
+                const w = (layer === 0 ? 36 : 26) + cr.next() * (layer === 0 ? 60 : 54);
+                const h = (layer === 0 ? 86 : 140) + cr.next() * (layer === 0 ? 120 : 190);
+                const y0 = 684 - h;
+                cp.fillStyle = layer === 0 ? '#141d33' : '#0c1424';
+                cp.fillRect(x, y0, w, h);
+                // 楼上的小窗：暖黄为主，少量冷白
+                const lit = layer === 0 ? 0.26 : 0.34;
+                for (let wy = y0 + 12; wy < 672; wy += 13) {
+                    for (let wx = x + 7; wx < x + w - 7; wx += 11) {
+                        const q = cr.next();
+                        if (q < lit) { cp.fillStyle = layer === 0 ? '#d9a55a' : '#ffd08a'; cp.fillRect(wx, wy, 5, 6); }
+                        else if (q < lit + 0.05) { cp.fillStyle = '#a9c4dc'; cp.fillRect(wx, wy, 5, 6); }
+                    }
+                }
+                x += w + 3 + cr.next() * 14;
+            }
+        }
+        // 两处霓虹招牌（横粉 / 竖青）
+        cp.fillStyle = '#ff5f82';
+        cp.fillRect(168, 470, 74, 14);
+        cp.fillStyle = 'rgba(255,95,130,0.28)';
+        cp.fillRect(160, 462, 92, 30);
+        cp.fillStyle = '#54d2f2';
+        cp.fillRect(704, 430, 12, 78);
+        cp.fillStyle = 'rgba(84,210,242,0.25)';
+        cp.fillRect(696, 422, 28, 94);
+        const city_tex = new THREE.CanvasTexture(city_canvas);
+        city_tex.colorSpace = THREE.SRGBColorSpace;
+        this.window_material = new THREE.MeshBasicMaterial({ map: city_tex });
         geo.mesh_box(scene, -9, 11.5, -30.5, 30, 20, 0.18, this.window_material, { shadow: false });
         for (let i = 0; i < 6; i++) geo.box(scene, -24 + i * 6, 11.5, -30.2, 0.3, 20.6, 0.5, 0x1a1210);
         for (const height of [1.3, 11.5, 21.7]) geo.box(scene, -9, height, -30.2, 30.6, 0.3, 0.6, 0x1a1210);
         geo.box(scene, -9, 1, -29.8, 31, 0.5, 1.7, 0x3b2c22);
-        for (let i = 0; i < 11; i++) {
-            const height = 1 + rng.next() * 4;
-            geo.mesh_box(scene, -22 + i * 2.6, 1.5 + height / 2, -30.34, 1.8, height, 0.03, new THREE.MeshBasicMaterial({ color: [0x4a3826, 0x3a3040, 0x54402a, 0x2c3444][i % 4] }), { shadow: false });
-        }
         this.shade_material = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.6, emissive: 0xff9a40, emissiveIntensity: 0.25, side: THREE.DoubleSide });
         geo.beam(scene, [0, 13.4, 1], [0, 10.9, 1], 0.07, 0x241a14);
         geo.cylinder(scene, 0, 10.72, 1, 2.0, 0.8, this.shade_material, 20);

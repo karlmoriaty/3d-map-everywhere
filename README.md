@@ -60,11 +60,11 @@ A 1:150 cutaway of Chongqing's mountain city on a dark-walnut and brass plinth, 
 
 A voxel ramen stall on an old wooden cart: a delivery scooter loops in for pickup, the noodle basket rises and falls, the chef pulls dough, lanterns hang from bamboo arms, and customers and stray cats drift past. Every model, texture, and particle is generated in code.
 
-![Naruto Uzumaki House](maps/narutouzumaki-house/images/cover.jpg?v=2)
+![Naruto Uzumaki House](maps/narutouzumaki-house/images/cover.jpg?v=3)
 
 | Stall close-up | Simulated night rain |
 | :---: | :---: |
-| ![Stall close-up](maps/narutouzumaki-house/images/detail-closeup.jpg?v=2) | ![Simulated night rain](maps/narutouzumaki-house/images/detail-rain.jpg?v=2) |
+| ![Stall close-up](maps/narutouzumaki-house/images/detail-closeup.jpg?v=3) | ![Simulated night rain](maps/narutouzumaki-house/images/detail-rain.jpg?v=3) |
 
 **What you can do**
 

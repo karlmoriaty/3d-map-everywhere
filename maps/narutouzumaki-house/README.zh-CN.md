@@ -7,10 +7,10 @@
 
 > 在线演示：<https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/>
 
-![夜景全景](./night-view.png?v=2)
-![摊位特写](./stall-closeup.png?v=2)
-![模拟夜雨](./rain-view.png?v=2)
-![白天状态](./day-view.png?v=2)
+![夜景全景](./night-view.png?v=3)
+![摊位特写](./stall-closeup.png?v=3)
+![模拟夜雨](./rain-view.png?v=3)
+![白天状态](./day-view.png?v=3)
 
 ## 主生成提示（原文）
 

@@ -208,6 +208,7 @@ const app: any = {
         }
         orbit.build();
         ui.build();
+        this.build_film_layer();
         orbit.update(1);
         lighting.update();
         effects.update();
@@ -240,6 +241,31 @@ const app: any = {
         }) });
         window.ramen_selfcheck = steps => this.self_check(steps || 1600);
         requestAnimationFrame(this.frame.bind(this));
+    },
+    // 电影滤镜外层：暗角 + 细颗粒（CSS 叠层，不动 WebGL 管线；UI 提到 canvas 之上）
+    build_film_layer() {
+        const overlay = document.getElementById('overlay');
+        const vg = document.createElement('div');
+        vg.id = 'vignette';
+        vg.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 46%, rgba(4,3,7,.5) 100%);';
+        document.body.insertBefore(vg, overlay);
+        if (overlay) overlay.style.zIndex = '2';
+        const gc = document.createElement('canvas');
+        gc.width = gc.height = 128;
+        const gg = gc.getContext('2d');
+        if (gg) {
+            const img = gg.createImageData(128, 128);
+            for (let i = 0; i < img.data.length; i += 4) {
+                const v = (Math.random() * 255) | 0;
+                img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+                img.data[i + 3] = 255;
+            }
+            gg.putImageData(img, 0, 0);
+            const gr = document.createElement('div');
+            gr.id = 'grain';
+            gr.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.055;mix-blend-mode:overlay;background-image:url(' + gc.toDataURL('image/png') + ');background-size:150px 150px;';
+            document.body.insertBefore(gr, overlay);
+        }
     },
     // 轻量在页自查：越界 + 动静/动动包围盒抽查
     self_check(steps) {

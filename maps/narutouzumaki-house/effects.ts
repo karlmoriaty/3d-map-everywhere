@@ -89,7 +89,7 @@ const effects: any = {
         rain_geometry.setAttribute('a_seed', new THREE.BufferAttribute(rain_seeds, 2));
         this.rain_material = new THREE.ShaderMaterial({
             uniforms: { u_time: { value: 0 }, u_rain: { value: 0 } },
-            vertexShader: `attribute vec2 a_seed; uniform float u_time; varying float v_fade;
+            vertexShader: `attribute vec2 a_seed; uniform float u_time; varying float v_fade; varying vec3 v_world;
                 void main(){
                     vec3 point=position;
                     float floor_y=.05;
@@ -104,9 +104,18 @@ const effects: any = {
                     point.x+=drop*.16;
                     point.y=floor_y+(1.-life)*(14.-floor_y)+a_seed.y*.42;
                     v_fade=smoothstep(0.,.1,life)*(1.-smoothstep(.86,1.,life));
+                    v_world=point;
                     gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);
                 }`,
-            fragmentShader: `uniform float u_rain; varying float v_fade; void main(){gl_FragColor=vec4(.6,.72,.82,u_rain*v_fade*.4);}`,
+            // 雨丝按灯下的光池加权：摊前/西侧灯笼/后巷门灯/东侧檐灯下面雨水更亮更密，
+            // 远离光源的远景雨丝压到 28% —— 原来 2300 根等亮铺满全屏，像噪点。
+            fragmentShader: `uniform float u_rain; varying float v_fade; varying vec3 v_world;
+                float pool(vec2 p, vec2 c, float r){ vec2 d=p-c; return exp(-dot(d,d)/(r*r)); }
+                void main(){
+                    float lit=0.28+0.95*pool(v_world.xz,vec2(-1.7,3.0),5.6)+0.5*pool(v_world.xz,vec2(-11.0,3.2),2.6)
+                        +0.42*pool(v_world.xz,vec2(4.3,-3.8),2.4)+0.36*pool(v_world.xz,vec2(11.0,4.6),3.2);
+                    gl_FragColor=vec4(.6,.72,.82,u_rain*v_fade*.4*min(1.7,lit));
+                }`,
             transparent: true,
             depthWrite: false,
             toneMapped: false,
