@@ -310,20 +310,21 @@ const lighting = {
         state.dusk = dusk;
         state.dawn = dawn;
         this.sun.color.set(0xffe3b7).lerp(new THREE.Color(0xff8b49), dusk * 0.7);
-        this.sun.intensity = Math.max(0.12, sun_height * 4.1) * (1 - state.rain * 0.8);
+        // 夜：原来太阳光下限 0.12、半球光 0.95 —— 屋顶/后巷/西侧压成死黑。抬一点让暗部可读（不是点亮成白天）
+        this.sun.intensity = Math.max(0.17, sun_height * 4.1) * (1 - state.rain * 0.8);
         this.sun.position.set(-18 + state.day * 25, 24 + sun_height * 7, 17);
-        this.hemisphere.intensity = THREE.MathUtils.lerp(2.15, 0.95, state.night) * (1 - state.rain * 0.25);
+        this.hemisphere.intensity = THREE.MathUtils.lerp(2.15, 1.18, state.night) * (1 - state.rain * 0.25);
         this.hemisphere.color.set(0xc9dcea).lerp(new THREE.Color(0x5d84bd), state.night);
-        this.fill.intensity = 0.85 - state.night * 0.45;
-        this.room_light.intensity = 42 + state.night * 46;
-        const sky = new THREE.Color(0x39434c).lerp(new THREE.Color(0x101a2a), state.night).lerp(new THREE.Color(0x2f3844), state.rain * 0.6);
+        this.fill.intensity = 0.85 - state.night * 0.36;
+        this.room_light.intensity = 44 + state.night * 50;
+        const sky = new THREE.Color(0x39434c).lerp(new THREE.Color(0x121c2e), state.night).lerp(new THREE.Color(0x2f3844), state.rain * 0.6);
         if (dawn > 0)
             sky.lerp(new THREE.Color(0x8c7d90), dawn * 0.55);
         if (dusk > 0)
             sky.lerp(new THREE.Color(0x54382e), dusk * 0.4);
         scene.background.copy(sky);
         scene.fog.color.copy(sky);
-        scene.fog.density = 0.0072 + dawn * 0.009 + state.night * 0.0012 + state.rain * 0.004;
+        scene.fog.density = 0.0068 + dawn * 0.009 + state.night * 0.0004 + state.rain * 0.004;
         for (const lamp of this.lamps) {
             let alpha = (0.06 + state.night * 0.78 + state.rain * 0.4) * lamp.userData.intensity;
             if (lamp.userData.pulse)
@@ -408,7 +409,7 @@ const room = {
         geo.box(scene, 0, 8, -31, 105, 38, 0.7, 0x2d201a);
         geo.box(scene, 0, -8.7, -30.55, 105, 0.45, 0.3, 0x1c130f);
         geo.box(scene, 34, 8, 0, 0.7, 38, 62, 0x2b1f19);
-        this.window_material = new THREE.MeshBasicMaterial({ color: 0x0e1826 });
+        this.window_material = new THREE.MeshBasicMaterial({ color: 0x13223a });
         geo.mesh_box(scene, -9, 11.5, -30.5, 30, 20, 0.18, this.window_material, { shadow: false });
         for (let i = 0; i < 6; i++)
             geo.box(scene, -24 + i * 6, 11.5, -30.2, 0.3, 20.6, 0.5, 0x1a1210);
@@ -425,12 +426,28 @@ const room = {
         geo.cylinder(scene, 0, 10.28, 1, 1.15, 0.22, 0xf7dfa8, 12);
         const bulb_material = new THREE.MeshBasicMaterial({ color: 0xffe2ae });
         geo.cylinder(scene, 0, 10.05, 1, 0.2, 0.34, bulb_material, 8);
+        // 灯泡光晕（原来吊灯只是一段无光的橙色圆柱，像悬着的色块）
+        ctx.add_lamp(0, 10.0, 1, 0xffe2b0, 1.05);
+        // 极淡的锥形体积光：从灯罩口落到台面，给「房间」一点空气
+        const lamp_cone = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 5.8, 11.6, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0.038, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        lamp_cone.position.set(0, 4.5, 1);
+        scene.add(lamp_cone);
+        // 吊链一环扣一环（原来只有一根细线）
+        for (let ci = 0; ci < 6; ci++) {
+            geo.box(scene, (ci % 2 ? 0.045 : 0), 11.05 + ci * 0.38, 1, 0.11, 0.24, 0.035, 0x2a2019, { rz: ci % 2 ? 0.5 : -0.5, shadow: false });
+        }
         for (const shelf_y of [-0.2, 7]) {
             geo.box(scene, 24.5, shelf_y, -27, 14, 0.5, 2.8, 0x453228);
             for (let i = 0; i < 9; i++) {
                 geo.box(scene, 18.5 + i * 1.4, shelf_y + 1.8, -27, 0.8, 3.1 + rng.next(), 1.7, [0x5d4a3a, 0x7d6a4c, 0x46403a, 0x6a4438][i % 4]);
             }
         }
+        // 书架小壁灯：让右侧背景不再是一块黑
+        geo.box(scene, 20.2, 8.6, -26.5, 0.18, 0.18, 0.2, 0x3a2c20);
+        geo.box(scene, 20.2, 8.95, -26.5, 0.85, 0.36, 0.6, 0x8a5a34);
+        geo.box(scene, 20.2, 8.95, -26.25, 0.7, 0.24, 0.08, 0xffe2ae, { shadow: false });
+        ctx.add_lamp(20.2, 8.75, -26.1, 0xffd9a0, 0.75);
+        ctx.add_point(20.2, 8.7, -25.8, 0xffc890, 20, { range: 17 });
         const scroll_canvas = document.createElement('canvas');
         scroll_canvas.width = 220;
         scroll_canvas.height = 560;
@@ -485,6 +502,29 @@ const room = {
         geo.box(spoon, 0.14, 0.12, 0, 0.42, 0.03, 0.26, 0xd8d2c4);
         geo.cylinder(scene, -16.9, -1.84, 13.6, 0.5, 0.06, 0xcbb89a, 14);
         geo.cylinder(scene, 16.7, -1.84, 11.9, 0.44, 0.06, 0xcbb89a, 14);
+        /* ---- 前景生活小物（台面前沿，给画面下方一点人气） ---- */
+        // 小纸灯笼（放在台面角落，带一点暖光）
+        const tl = geo.group(scene, -8.6, -1.87, 12.35);
+        geo.cylinder(tl, 0, 0.03, 0, 0.26, 0.06, 0x3d2a1c, 10);
+        const tbl_material = new THREE.MeshBasicMaterial({ color: 0xe04a2c });
+        geo.cylinder(tl, 0, 0.47, 0, 0.34, 0.6, tbl_material, 12, { shadow: false });
+        geo.cylinder(tl, 0, 0.12, 0, 0.24, 0.06, 0x7d2018, 10, { shadow: false });
+        geo.cylinder(tl, 0, 0.82, 0, 0.24, 0.08, 0x7d2018, 10, { shadow: false });
+        ctx.add_lamp(-8.6, 0.35, 12.35, 0xffb46a, 0.9);
+        ctx.add_point(-8.6, 0.3, 12.35, 0xffb46a, 15, { range: 10 });
+        // 一摞碗 + 架在碗上的筷子 + 酱油碟
+        const bc = geo.group(scene, 9.3, -1.87, 11.7);
+        for (let bi = 0; bi < 3; bi++) {
+            geo.cylinder(bc, 0, 0.09 + bi * 0.115, 0, 0.36 - bi * 0.015, 0.11, bi === 2 ? 0xe8e2d4 : 0xd8d2c2, 14);
+            if (bi === 2)
+                geo.cylinder(bc, 0, 0.145, 0, 0.37, 0.02, 0x3d6a8a, 14, { shadow: false });
+        }
+        geo.beam(bc, [-0.46, 0.42, 0.05], [0.5, 0.46, -0.08], 0.032, 0xd8b98a);
+        geo.beam(bc, [-0.47, 0.4, -0.06], [0.49, 0.43, 0.07], 0.03, 0xc9a878);
+        geo.cylinder(bc, 0.62, 0.05, 0.16, 0.16, 0.05, 0xece7da, 12);
+        // 揉成一团的抹布
+        geo.box(scene, 12.4, -1.8, 12.8, 0.52, 0.14, 0.4, 0x6a4a3a, { ry: 0.4 });
+        geo.box(scene, 12.55, -1.74, 12.72, 0.3, 0.1, 0.26, 0x7d5c48, { ry: -0.2 });
     },
     build_controls() {
         geo.box(scene, 0, -1.77, 12.9, 10.8, 0.15, 2.9, 0x2c2019);
@@ -533,7 +573,8 @@ const street = {
         this.pave_material = new THREE.MeshStandardMaterial({ color: C.paving, roughness: 0.93, metalness: 0.02 });
         this.alley_material = new THREE.MeshStandardMaterial({ color: 0x777068, roughness: 0.96, metalness: 0.02 });
         this.bulb_material = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
-        this.window_lit_material = new THREE.MeshBasicMaterial({ color: 0x4d3418 });
+        this.window_lit_material = new THREE.MeshBasicMaterial({ color: 0x8a5a2c });
+        this.window_cool_material = new THREE.MeshBasicMaterial({ color: 0x6a7f9a });
         this.window_dark_material = new THREE.MeshStandardMaterial({ color: 0x1c2430, roughness: 0.3, metalness: 0.4 });
         this.traffic_red = new THREE.MeshBasicMaterial({ color: 0xff3b2a });
         this.traffic_green = new THREE.MeshStandardMaterial({ color: 0x143a28, roughness: 0.4 });
@@ -795,9 +836,12 @@ const street = {
         for (let i = 0; i < win_x.length; i++) {
             for (const wy of [2.6, 4.9]) {
                 const lit = (i * 2 + (wy > 3.7 ? 1 : 0)) % 3 !== 0;
-                geo.box(group, win_x[i], wy, -4.33, 1.7, 1.3, 0.06, lit ? this.window_lit_material : this.window_dark_material, { shadow: false });
+                const win_mat = lit
+                    ? ((i + Math.round(wy)) % 5 === 0 ? this.window_cool_material : this.window_lit_material)
+                    : this.window_dark_material;
+                geo.box(group, win_x[i], wy, -4.33, 1.7, 1.3, 0.06, win_mat, { shadow: false });
                 geo.box(group, win_x[i], wy, -4.3, 1.86, 1.46, 0.05, C.brick_dark, { shadow: false });
-                geo.box(group, win_x[i], wy, -4.3, 1.74, 1.34, 0.02, lit ? this.window_lit_material : this.window_dark_material, { shadow: false });
+                geo.box(group, win_x[i], wy, -4.3, 1.74, 1.34, 0.02, win_mat, { shadow: false });
                 for (const bar of [-0.42, 0.42])
                     geo.box(group, win_x[i] + bar, wy, -4.29, 0.06, 1.36, 0.03, 0x3a322c, { shadow: false });
                 if ((i + Math.round(wy)) % 3 === 0) {
@@ -811,6 +855,7 @@ const street = {
         geo.box(group, 4.5, 1.2, -4.24, 0.7, 1.3, 0.04, 0x2a2018);
         geo.box(group, 4.28, 2.5, -4.24, 0.16, 0.24, 0.14, 0x3d4448);
         add_lamp(4.3, 2.42, -4.15, 0xffd9a0, 0.55);
+        add_point(4.3, 2.35, -4.0, 0xffc890, 16, { range: 11 });
         geo.beam(group, [-9.5, 0.1, -4.25], [-9.5, 5.6, -4.25], 0.14, 0x6d655c);
         for (const py of [1.6, 3.4])
             geo.box(group, -9.5, py, -4.18, 0.3, 0.08, 0.2, 0x6d655c);
@@ -897,14 +942,60 @@ const street = {
         };
         for (const off of [-0.08, 0.08])
             wire([14.1, 6.28, -2.3 + off], [8.6, 6.18, 9.55 + off], 0.45);
-        wire([14.1, 6.28, -2.3], [2.0, 5.95, -4.38], 0.5);
-        wire([8.6, 6.18, 9.55], [11.2, 5.55, 5.4], 0.2);
+        wire([14.1, 6.28, -2.3], [2.0, 5.95, -4.34], 0.5);
+        geo.box(group, 2.0, 5.95, -4.32, 0.16, 0.22, 0.12, 0x3d4448, { shadow: false });
+        wire([8.6, 6.18, 9.55], [11.2, 4.86, 5.34], 0.2);
+        geo.box(group, 11.2, 4.8, 5.32, 0.3, 0.14, 0.12, 0x3d4448, { shadow: false });
         // —— 西侧空坪杂物 ——
         crate(-12.85, 0.02, 5.85, 0.3);
         crate(-12.0, 0.02, 5.55, -0.15);
         geo.box(group, -12.4, 0.3, 6.3, 0.9, 0.6, 0.75, 0x3a4148, { ry: 0.4 });
         geo.cylinder(group, -9.2, 0.32, 4.6, 0.32, 0.6, 0x5d6560, 10);
         geo.box(group, -9.2, 0.66, 4.6, 0.5, 0.08, 0.36, 0x4a5250);
+        /* ---- 西侧空地：内用灯牌 + 备货角 + 送面自行车（夜里补第二、第三光点） ---- */
+        // 立式灯笼牌（木柱 + 横臂 + 红灯笼 + 布招牌）
+        geo.cylinder(group, -11.55, 1.37, 3.15, 0.07, 2.74, C.post, 8);
+        geo.cylinder(group, -11.55, 0.1, 3.15, 0.22, 0.16, C.wood_dark, 8);
+        geo.beam(group, [-11.55, 2.66, 3.15], [-10.96, 2.66, 3.15], 0.06, C.post);
+        geo.beam(group, [-11.55, 2.28, 3.15], [-10.96, 2.62, 3.15], 0.035, C.post);
+        geo.cylinder(group, -10.96, 2.46, 3.15, 0.025, 0.3, 0x2e2a26, 6, { shadow: false });
+        this.west_lantern_material = new THREE.MeshBasicMaterial({ color: 0xe04a2c });
+        geo.cylinder(group, -10.96, 1.98, 3.15, 0.27, 0.5, this.west_lantern_material, 12, { shadow: false });
+        geo.cylinder(group, -10.96, 2.245, 3.15, 0.1, 0.09, 0x7d2018, 8, { shadow: false });
+        geo.cylinder(group, -10.96, 1.72, 3.15, 0.1, 0.08, 0x7d2018, 8, { shadow: false });
+        add_lamp(-10.96, 2.0, 3.15, 0xffb46a, 0.95);
+        add_point(-10.96, 2.1, 3.2, 0xffb46a, 26);
+        geo.box(group, -11.55, 1.72, 3.22, 1.0, 0.52, 0.05, 0x3d2c20, nc);
+        geo.label(group, '夜 食 堂', -11.55, 1.72, 3.25, 0.92, 0.44, { background: '#2a1810', color: '#ffd9a0', border: '#5d3a22', glow: '#ff9a40', emissive: 0.55 });
+        // 备货角：啤酒箱堆 + 酒桶 + 扫帚
+        crate(-12.85, 0.02, 1.95, 0.12);
+        crate(-12.85, 0.56, 1.95, -0.06);
+        crate(-12.05, 0.02, 2.2, -0.1);
+        for (const [bx, bz, br, bh] of [[-13.65, 2.75, 0.42, 1.0], [-14.35, 2.15, 0.34, 0.82]]) {
+            geo.cylinder(group, bx, 0.04 + bh / 2, bz, br, bh, 0x7a5836, 12);
+            geo.cylinder(group, bx, 0.04 + bh * 0.22, bz, br * 1.04, 0.06, 0x5d4026, 12, { shadow: false });
+            geo.cylinder(group, bx, 0.04 + bh * 0.78, bz, br * 1.04, 0.06, 0x5d4026, 12, { shadow: false });
+            geo.cylinder(group, bx, 0.05 + bh + 0.015, bz, br * 0.9, 0.04, 0x8a6a44, 12, { shadow: false });
+        }
+        geo.beam(group, [-12.1, 0.06, 1.55], [-12.46, 1.28, 1.62], 0.035, 0x8a6a44);
+        geo.box(group, -12.5, 1.34, 1.63, 0.34, 0.3, 0.1, 0xb99a68, { rz: 0.1 });
+        // 送面自行车（后架带木箱，侧靠在备货堆旁）
+        const bike = geo.group(group, -10.25, 0, 1.15);
+        bike.rotation.y = -0.55;
+        for (const wz of [-0.62, 0.62]) {
+            geo.cylinder(bike, 0, 0.36, wz, 0.36, 0.05, 0x26221e, 16, { rz: Math.PI / 2 });
+            geo.cylinder(bike, 0, 0.36, wz, 0.09, 0.07, 0x8a8f92, 8, { rz: Math.PI / 2, shadow: false });
+        }
+        geo.beam(bike, [0, 0.36, -0.62], [0, 0.79, -0.3], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.36, 0.62], [0, 0.88, 0.22], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.8, -0.3], [0, 0.88, 0.22], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.79, -0.3], [0, 0.3, 0.02], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.3, 0.02], [0, 0.88, 0.22], 0.045, 0x3f5566);
+        geo.box(bike, 0, 0.94, -0.34, 0.16, 0.06, 0.3, 0x2e2620);
+        geo.beam(bike, [-0.24, 0.95, 0.24], [0.24, 0.95, 0.24], 0.045, 0x3d3833);
+        geo.box(bike, 0, 0.98, -0.72, 0.44, 0.34, 0.36, 0x8a6a44);
+        geo.box(bike, 0, 1.16, -0.72, 0.46, 0.04, 0.38, 0x6a4c30);
+        geo.beam(bike, [0.03, 0.3, -0.05], [0.24, 0.03, -0.12], 0.03, 0x3d3833);
         // 竹竿吊灯笼架的底座配重（吊臂本体由 machines 构建）
         geo.box(group, -7.05, 0.16, 2.55, 0.5, 0.32, 0.5, 0x3d3833);
         geo.box(group, -7.05, 0.36, 2.55, 0.36, 0.1, 0.36, 0x4a443c);
@@ -2232,13 +2323,16 @@ const effects = {
 };
 
 const orbit = {
+    // 2026-12-18：默认机位收紧（54→44、俯角 26°→21°、注视点 y 2.0→2.25）。
+    // 原来沙盘只占画面约一半，四周 40% 是黑墙/空台面；收紧后沙盘占约 2/3，
+    // 也更能看清摊子的正面灯火而不是俯视屋顶。
     theta: 0.62,
-    phi: 0.46,
-    distance: 54,
+    phi: 0.37,
+    distance: 44,
     target_theta: 0.62,
-    target_phi: 0.46,
-    target_distance: 54,
-    target: new THREE.Vector3(0, 2.0, 0),
+    target_phi: 0.37,
+    target_distance: 44,
+    target: new THREE.Vector3(0, 2.25, 0),
     pointers: new Map(),
     last_input: 0,
     drag_distance: 0,
@@ -2247,7 +2341,7 @@ const orbit = {
     pointer_ndc: new THREE.Vector2(),
     build() {
         if (innerWidth / innerHeight < 1.2)
-            this.target_distance = this.distance = 66;
+            this.target_distance = this.distance = 52;
         canvas.addEventListener('pointerdown', event => {
             if (event.button !== 0 && event.pointerType === 'mouse')
                 return;
@@ -2336,8 +2430,8 @@ const ui = {
         document.getElementById('home-button').addEventListener('click', () => {
             orbit.target_theta = 0.62;
             orbit.theta = THREE.MathUtils.euclideanModulo(orbit.theta + Math.PI, Math.PI * 2) - Math.PI;
-            orbit.target_phi = 0.46;
-            orbit.target_distance = innerWidth / innerHeight < 1.2 ? 66 : 54;
+            orbit.target_phi = 0.37;
+            orbit.target_distance = innerWidth / innerHeight < 1.2 ? 52 : 44;
             orbit.last_input = state.real_time;
             this.toast('已返回全景视角');
         });

@@ -250,18 +250,19 @@ const lighting: any = {
         state.dusk = dusk;
         state.dawn = dawn;
         this.sun.color.set(0xffe3b7).lerp(new THREE.Color(0xff8b49), dusk * 0.7);
-        this.sun.intensity = Math.max(0.12, sun_height * 4.1) * (1 - state.rain * 0.8);
+        // 夜：原来太阳光下限 0.12、半球光 0.95 —— 屋顶/后巷/西侧压成死黑。抬一点让暗部可读（不是点亮成白天）
+        this.sun.intensity = Math.max(0.17, sun_height * 4.1) * (1 - state.rain * 0.8);
         this.sun.position.set(-18 + state.day * 25, 24 + sun_height * 7, 17);
-        this.hemisphere.intensity = THREE.MathUtils.lerp(2.15, 0.95, state.night) * (1 - state.rain * 0.25);
+        this.hemisphere.intensity = THREE.MathUtils.lerp(2.15, 1.18, state.night) * (1 - state.rain * 0.25);
         this.hemisphere.color.set(0xc9dcea).lerp(new THREE.Color(0x5d84bd), state.night);
-        this.fill.intensity = 0.85 - state.night * 0.45;
-        this.room_light.intensity = 42 + state.night * 46;
-        const sky = new THREE.Color(0x39434c).lerp(new THREE.Color(0x101a2a), state.night).lerp(new THREE.Color(0x2f3844), state.rain * 0.6);
+        this.fill.intensity = 0.85 - state.night * 0.36;
+        this.room_light.intensity = 44 + state.night * 50;
+        const sky = new THREE.Color(0x39434c).lerp(new THREE.Color(0x121c2e), state.night).lerp(new THREE.Color(0x2f3844), state.rain * 0.6);
         if (dawn > 0) sky.lerp(new THREE.Color(0x8c7d90), dawn * 0.55);
         if (dusk > 0) sky.lerp(new THREE.Color(0x54382e), dusk * 0.4);
         scene.background.copy(sky);
         scene.fog.color.copy(sky);
-        scene.fog.density = 0.0072 + dawn * 0.009 + state.night * 0.0012 + state.rain * 0.004;
+        scene.fog.density = 0.0068 + dawn * 0.009 + state.night * 0.0004 + state.rain * 0.004;
         for (const lamp of this.lamps) {
             let alpha = (0.06 + state.night * 0.78 + state.rain * 0.4) * lamp.userData.intensity;
             if (lamp.userData.pulse) alpha *= 0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(state.real_time * 5.5)), 24) * 2.2;

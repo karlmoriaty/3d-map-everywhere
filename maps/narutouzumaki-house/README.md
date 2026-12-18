@@ -6,10 +6,10 @@ A voxel diorama of a late-night ramen stall on an old wooden pushcart indoors: a
 
 > Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/>
 
-![Night panorama](./night-view.png)
-![Stall close-up](./stall-closeup.png)
-![Simulated night rain](./rain-view.png)
-![Daytime](./day-view.png)
+![Night panorama](./night-view.png?v=2)
+![Stall close-up](./stall-closeup.png?v=2)
+![Simulated night rain](./rain-view.png?v=2)
+![Daytime](./day-view.png?v=2)
 
 ## Original prompt (Chinese)
 

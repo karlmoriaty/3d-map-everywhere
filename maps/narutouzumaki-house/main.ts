@@ -1,13 +1,16 @@
 interface Window { ramen_selfcheck?: (steps?: number) => any; }
 
 const orbit: any = {
+    // 2026-12-18：默认机位收紧（54→44、俯角 26°→21°、注视点 y 2.0→2.25）。
+    // 原来沙盘只占画面约一半，四周 40% 是黑墙/空台面；收紧后沙盘占约 2/3，
+    // 也更能看清摊子的正面灯火而不是俯视屋顶。
     theta: 0.62,
-    phi: 0.46,
-    distance: 54,
+    phi: 0.37,
+    distance: 44,
     target_theta: 0.62,
-    target_phi: 0.46,
-    target_distance: 54,
-    target: new THREE.Vector3(0, 2.0, 0),
+    target_phi: 0.37,
+    target_distance: 44,
+    target: new THREE.Vector3(0, 2.25, 0),
     pointers: new Map(),
     last_input: 0,
     drag_distance: 0,
@@ -15,7 +18,7 @@ const orbit: any = {
     raycaster: new THREE.Raycaster(),
     pointer_ndc: new THREE.Vector2(),
     build() {
-        if (innerWidth / innerHeight < 1.2) this.target_distance = this.distance = 66;
+        if (innerWidth / innerHeight < 1.2) this.target_distance = this.distance = 52;
         canvas.addEventListener('pointerdown', event => {
             if (event.button !== 0 && event.pointerType === 'mouse') return;
             this.pointers.set(event.pointerId, new THREE.Vector2(event.clientX, event.clientY));
@@ -103,8 +106,8 @@ const ui: any = {
         document.getElementById('home-button').addEventListener('click', () => {
             orbit.target_theta = 0.62;
             orbit.theta = THREE.MathUtils.euclideanModulo(orbit.theta + Math.PI, Math.PI * 2) - Math.PI;
-            orbit.target_phi = 0.46;
-            orbit.target_distance = innerWidth / innerHeight < 1.2 ? 66 : 54;
+            orbit.target_phi = 0.37;
+            orbit.target_distance = innerWidth / innerHeight < 1.2 ? 52 : 44;
             orbit.last_input = state.real_time;
             this.toast('已返回全景视角');
         });

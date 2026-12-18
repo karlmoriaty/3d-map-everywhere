@@ -1,6 +1,13 @@
 const fs = require('fs');
 const vm = require('vm');
+const path = require('path');
 const THREE = require('./three-r160.min.js');
+// 源码现在是 .ts（build.cjs 用邻接地图那份 TypeScript 转译），审计脚本原来直接读 .js 已经找不到文件。
+const ts = require(path.join(__dirname, '..', 'myhometown-chongqing', 'node_modules', 'typescript'));
+const load_ts = (name) => ts.transpileModule(fs.readFileSync(path.join(__dirname, name + '.ts'), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.None, target: ts.ScriptTarget.ES2020 },
+    fileName: name + '.ts',
+}).outputText;
 
 // —— 伪 DOM / 伪渲染器（供纹理画布代码在 Node 中运行） ——
 const stub_ctx_2d = () => new Proxy({}, {
@@ -80,10 +87,10 @@ const context = vm.createContext({
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, requestAnimationFrame: () => {},
     performance: { now: () => 0 },
 });
-vm.runInContext(fs.readFileSync(__dirname + '/street.js', 'utf8') + '\nstreet.build(ctx);', context);
+vm.runInContext(load_ts('street') + '\nstreet.build(ctx);', context);
 static_mode = false;
-vm.runInContext(fs.readFileSync(__dirname + '/room.js', 'utf8') + '\nroom.build();', context);
-vm.runInContext(fs.readFileSync(__dirname + '/machines.js', 'utf8') + '\nenv_world.street = street;\nmachines.build(ctx);\nglobalThis.machines = machines;', context);
+vm.runInContext(load_ts('room') + '\nroom.build();', context);
+vm.runInContext(load_ts('machines') + '\nenv_world.street = street;\nmachines.build(ctx);\nglobalThis.machines = machines;', context);
 const machines = context.machines;
 
 scene.updateMatrixWorld(true);

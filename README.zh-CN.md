@@ -60,11 +60,11 @@
 
 摆在旧木推车台面上的体素微缩拉面摊：外卖摩托循环取餐、煮面篓起落、师傅抻面、灯笼挂在竹竿吊臂上，食客与流浪猫往来。模型、纹理、粒子全部由代码生成。
 
-![一乐面馆](maps/narutouzumaki-house/images/cover.jpg)
+![一乐面馆](maps/narutouzumaki-house/images/cover.jpg?v=2)
 
 | 摊位特写 | 模拟夜雨 |
 | :---: | :---: |
-| ![摊位特写](maps/narutouzumaki-house/images/detail-closeup.jpg) | ![模拟夜雨](maps/narutouzumaki-house/images/detail-rain.jpg) |
+| ![摊位特写](maps/narutouzumaki-house/images/detail-closeup.jpg?v=2) | ![模拟夜雨](maps/narutouzumaki-house/images/detail-rain.jpg?v=2) |
 
 **可以在里面做什么**
 

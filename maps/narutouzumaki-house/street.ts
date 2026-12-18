@@ -14,7 +14,8 @@ const street: any = {
         this.pave_material = new THREE.MeshStandardMaterial({ color: C.paving, roughness: 0.93, metalness: 0.02 });
         this.alley_material = new THREE.MeshStandardMaterial({ color: 0x777068, roughness: 0.96, metalness: 0.02 });
         this.bulb_material = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
-        this.window_lit_material = new THREE.MeshBasicMaterial({ color: 0x4d3418 });
+        this.window_lit_material = new THREE.MeshBasicMaterial({ color: 0x8a5a2c });
+        this.window_cool_material = new THREE.MeshBasicMaterial({ color: 0x6a7f9a });
         this.window_dark_material = new THREE.MeshStandardMaterial({ color: 0x1c2430, roughness: 0.3, metalness: 0.4 });
         this.traffic_red = new THREE.MeshBasicMaterial({ color: 0xff3b2a });
         this.traffic_green = new THREE.MeshStandardMaterial({ color: 0x143a28, roughness: 0.4 });
@@ -260,9 +261,12 @@ const street: any = {
         for (let i = 0; i < win_x.length; i++) {
             for (const wy of [2.6, 4.9]) {
                 const lit = (i * 2 + (wy > 3.7 ? 1 : 0)) % 3 !== 0;
-                geo.box(group, win_x[i], wy, -4.33, 1.7, 1.3, 0.06, lit ? this.window_lit_material : this.window_dark_material, { shadow: false });
+                const win_mat = lit
+                    ? ((i + Math.round(wy)) % 5 === 0 ? this.window_cool_material : this.window_lit_material)
+                    : this.window_dark_material;
+                geo.box(group, win_x[i], wy, -4.33, 1.7, 1.3, 0.06, win_mat, { shadow: false });
                 geo.box(group, win_x[i], wy, -4.3, 1.86, 1.46, 0.05, C.brick_dark, { shadow: false });
-                geo.box(group, win_x[i], wy, -4.3, 1.74, 1.34, 0.02, lit ? this.window_lit_material : this.window_dark_material, { shadow: false });
+                geo.box(group, win_x[i], wy, -4.3, 1.74, 1.34, 0.02, win_mat, { shadow: false });
                 for (const bar of [-0.42, 0.42]) geo.box(group, win_x[i] + bar, wy, -4.29, 0.06, 1.36, 0.03, 0x3a322c, { shadow: false });
                 if ((i + Math.round(wy)) % 3 === 0) {
                     geo.box(group, win_x[i] + 0.3, wy - 0.95, -4.22, 0.85, 0.5, 0.3, 0x8d958f);
@@ -275,6 +279,7 @@ const street: any = {
         geo.box(group, 4.5, 1.2, -4.24, 0.7, 1.3, 0.04, 0x2a2018);
         geo.box(group, 4.28, 2.5, -4.24, 0.16, 0.24, 0.14, 0x3d4448);
         add_lamp(4.3, 2.42, -4.15, 0xffd9a0, 0.55);
+        add_point(4.3, 2.35, -4.0, 0xffc890, 16, { range: 11 });
         geo.beam(group, [-9.5, 0.1, -4.25], [-9.5, 5.6, -4.25], 0.14, 0x6d655c);
         for (const py of [1.6, 3.4]) geo.box(group, -9.5, py, -4.18, 0.3, 0.08, 0.2, 0x6d655c);
         // 楼顶
@@ -358,8 +363,10 @@ const street: any = {
             geo.beam(group, mid, b, 0.028, 0x1e1c1a);
         };
         for (const off of [-0.08, 0.08]) wire([14.1, 6.28, -2.3 + off], [8.6, 6.18, 9.55 + off], 0.45);
-        wire([14.1, 6.28, -2.3], [2.0, 5.95, -4.38], 0.5);
-        wire([8.6, 6.18, 9.55], [11.2, 5.55, 5.4], 0.2);
+        wire([14.1, 6.28, -2.3], [2.0, 5.95, -4.34], 0.5);
+        geo.box(group, 2.0, 5.95, -4.32, 0.16, 0.22, 0.12, 0x3d4448, { shadow: false });
+        wire([8.6, 6.18, 9.55], [11.2, 4.86, 5.34], 0.2);
+        geo.box(group, 11.2, 4.8, 5.32, 0.3, 0.14, 0.12, 0x3d4448, { shadow: false });
 
         // —— 西侧空坪杂物 ——
         crate(-12.85, 0.02, 5.85, 0.3);
@@ -367,6 +374,50 @@ const street: any = {
         geo.box(group, -12.4, 0.3, 6.3, 0.9, 0.6, 0.75, 0x3a4148, { ry: 0.4 });
         geo.cylinder(group, -9.2, 0.32, 4.6, 0.32, 0.6, 0x5d6560, 10);
         geo.box(group, -9.2, 0.66, 4.6, 0.5, 0.08, 0.36, 0x4a5250);
+        /* ---- 西侧空地：内用灯牌 + 备货角 + 送面自行车（夜里补第二、第三光点） ---- */
+        // 立式灯笼牌（木柱 + 横臂 + 红灯笼 + 布招牌）
+        geo.cylinder(group, -11.55, 1.37, 3.15, 0.07, 2.74, C.post, 8);
+        geo.cylinder(group, -11.55, 0.1, 3.15, 0.22, 0.16, C.wood_dark, 8);
+        geo.beam(group, [-11.55, 2.66, 3.15], [-10.96, 2.66, 3.15], 0.06, C.post);
+        geo.beam(group, [-11.55, 2.28, 3.15], [-10.96, 2.62, 3.15], 0.035, C.post);
+        geo.cylinder(group, -10.96, 2.46, 3.15, 0.025, 0.3, 0x2e2a26, 6, { shadow: false });
+        this.west_lantern_material = new THREE.MeshBasicMaterial({ color: 0xe04a2c });
+        geo.cylinder(group, -10.96, 1.98, 3.15, 0.27, 0.5, this.west_lantern_material, 12, { shadow: false });
+        geo.cylinder(group, -10.96, 2.245, 3.15, 0.1, 0.09, 0x7d2018, 8, { shadow: false });
+        geo.cylinder(group, -10.96, 1.72, 3.15, 0.1, 0.08, 0x7d2018, 8, { shadow: false });
+        add_lamp(-10.96, 2.0, 3.15, 0xffb46a, 0.95);
+        add_point(-10.96, 2.1, 3.2, 0xffb46a, 26);
+        geo.box(group, -11.55, 1.72, 3.22, 1.0, 0.52, 0.05, 0x3d2c20, nc);
+        geo.label(group, '夜 食 堂', -11.55, 1.72, 3.25, 0.92, 0.44, { background: '#2a1810', color: '#ffd9a0', border: '#5d3a22', glow: '#ff9a40', emissive: 0.55 });
+        // 备货角：啤酒箱堆 + 酒桶 + 扫帚
+        crate(-12.85, 0.02, 1.95, 0.12);
+        crate(-12.85, 0.56, 1.95, -0.06);
+        crate(-12.05, 0.02, 2.2, -0.1);
+        for (const [bx, bz, br, bh] of [[-13.65, 2.75, 0.42, 1.0], [-14.35, 2.15, 0.34, 0.82]]) {
+            geo.cylinder(group, bx, 0.04 + bh / 2, bz, br, bh, 0x7a5836, 12);
+            geo.cylinder(group, bx, 0.04 + bh * 0.22, bz, br * 1.04, 0.06, 0x5d4026, 12, { shadow: false });
+            geo.cylinder(group, bx, 0.04 + bh * 0.78, bz, br * 1.04, 0.06, 0x5d4026, 12, { shadow: false });
+            geo.cylinder(group, bx, 0.05 + bh + 0.015, bz, br * 0.9, 0.04, 0x8a6a44, 12, { shadow: false });
+        }
+        geo.beam(group, [-12.1, 0.06, 1.55], [-12.46, 1.28, 1.62], 0.035, 0x8a6a44);
+        geo.box(group, -12.5, 1.34, 1.63, 0.34, 0.3, 0.1, 0xb99a68, { rz: 0.1 });
+        // 送面自行车（后架带木箱，侧靠在备货堆旁）
+        const bike = geo.group(group, -10.25, 0, 1.15);
+        bike.rotation.y = -0.55;
+        for (const wz of [-0.62, 0.62]) {
+            geo.cylinder(bike, 0, 0.36, wz, 0.36, 0.05, 0x26221e, 16, { rz: Math.PI / 2 });
+            geo.cylinder(bike, 0, 0.36, wz, 0.09, 0.07, 0x8a8f92, 8, { rz: Math.PI / 2, shadow: false });
+        }
+        geo.beam(bike, [0, 0.36, -0.62], [0, 0.79, -0.3], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.36, 0.62], [0, 0.88, 0.22], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.8, -0.3], [0, 0.88, 0.22], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.79, -0.3], [0, 0.3, 0.02], 0.045, 0x3f5566);
+        geo.beam(bike, [0, 0.3, 0.02], [0, 0.88, 0.22], 0.045, 0x3f5566);
+        geo.box(bike, 0, 0.94, -0.34, 0.16, 0.06, 0.3, 0x2e2620);
+        geo.beam(bike, [-0.24, 0.95, 0.24], [0.24, 0.95, 0.24], 0.045, 0x3d3833);
+        geo.box(bike, 0, 0.98, -0.72, 0.44, 0.34, 0.36, 0x8a6a44);
+        geo.box(bike, 0, 1.16, -0.72, 0.46, 0.04, 0.38, 0x6a4c30);
+        geo.beam(bike, [0.03, 0.3, -0.05], [0.24, 0.03, -0.12], 0.03, 0x3d3833);
         // 竹竿吊灯笼架的底座配重（吊臂本体由 machines 构建）
         geo.box(group, -7.05, 0.16, 2.55, 0.5, 0.32, 0.5, 0x3d3833);
         geo.box(group, -7.05, 0.36, 2.55, 0.36, 0.1, 0.36, 0x4a443c);

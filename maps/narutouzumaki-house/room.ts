@@ -65,7 +65,7 @@ const room: any = {
         geo.box(scene, 0, 8, -31, 105, 38, 0.7, 0x2d201a);
         geo.box(scene, 0, -8.7, -30.55, 105, 0.45, 0.3, 0x1c130f);
         geo.box(scene, 34, 8, 0, 0.7, 38, 62, 0x2b1f19);
-        this.window_material = new THREE.MeshBasicMaterial({ color: 0x0e1826 });
+        this.window_material = new THREE.MeshBasicMaterial({ color: 0x13223a });
         geo.mesh_box(scene, -9, 11.5, -30.5, 30, 20, 0.18, this.window_material, { shadow: false });
         for (let i = 0; i < 6; i++) geo.box(scene, -24 + i * 6, 11.5, -30.2, 0.3, 20.6, 0.5, 0x1a1210);
         for (const height of [1.3, 11.5, 21.7]) geo.box(scene, -9, height, -30.2, 30.6, 0.3, 0.6, 0x1a1210);
@@ -80,12 +80,31 @@ const room: any = {
         geo.cylinder(scene, 0, 10.28, 1, 1.15, 0.22, 0xf7dfa8, 12);
         const bulb_material = new THREE.MeshBasicMaterial({ color: 0xffe2ae });
         geo.cylinder(scene, 0, 10.05, 1, 0.2, 0.34, bulb_material, 8);
+        // 灯泡光晕（原来吊灯只是一段无光的橙色圆柱，像悬着的色块）
+        ctx.add_lamp(0, 10.0, 1, 0xffe2b0, 1.05);
+        // 极淡的锥形体积光：从灯罩口落到台面，给「房间」一点空气
+        const lamp_cone = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.85, 5.8, 11.6, 24, 1, true),
+            new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0.038, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+        );
+        lamp_cone.position.set(0, 4.5, 1);
+        scene.add(lamp_cone);
+        // 吊链一环扣一环（原来只有一根细线）
+        for (let ci = 0; ci < 6; ci++) {
+            geo.box(scene, (ci % 2 ? 0.045 : 0), 11.05 + ci * 0.38, 1, 0.11, 0.24, 0.035, 0x2a2019, { rz: ci % 2 ? 0.5 : -0.5, shadow: false });
+        }
         for (const shelf_y of [-0.2, 7]) {
             geo.box(scene, 24.5, shelf_y, -27, 14, 0.5, 2.8, 0x453228);
             for (let i = 0; i < 9; i++) {
                 geo.box(scene, 18.5 + i * 1.4, shelf_y + 1.8, -27, 0.8, 3.1 + rng.next(), 1.7, [0x5d4a3a, 0x7d6a4c, 0x46403a, 0x6a4438][i % 4]);
             }
         }
+        // 书架小壁灯：让右侧背景不再是一块黑
+        geo.box(scene, 20.2, 8.6, -26.5, 0.18, 0.18, 0.2, 0x3a2c20);
+        geo.box(scene, 20.2, 8.95, -26.5, 0.85, 0.36, 0.6, 0x8a5a34);
+        geo.box(scene, 20.2, 8.95, -26.25, 0.7, 0.24, 0.08, 0xffe2ae, { shadow: false });
+        ctx.add_lamp(20.2, 8.75, -26.1, 0xffd9a0, 0.75);
+        ctx.add_point(20.2, 8.7, -25.8, 0xffc890, 20, { range: 17 });
         const scroll_canvas = document.createElement('canvas');
         scroll_canvas.width = 220;
         scroll_canvas.height = 560;
@@ -140,6 +159,28 @@ const room: any = {
         geo.box(spoon, 0.14, 0.12, 0, 0.42, 0.03, 0.26, 0xd8d2c4);
         geo.cylinder(scene, -16.9, -1.84, 13.6, 0.5, 0.06, 0xcbb89a, 14);
         geo.cylinder(scene, 16.7, -1.84, 11.9, 0.44, 0.06, 0xcbb89a, 14);
+        /* ---- 前景生活小物（台面前沿，给画面下方一点人气） ---- */
+        // 小纸灯笼（放在台面角落，带一点暖光）
+        const tl = geo.group(scene, -8.6, -1.87, 12.35);
+        geo.cylinder(tl, 0, 0.03, 0, 0.26, 0.06, 0x3d2a1c, 10);
+        const tbl_material = new THREE.MeshBasicMaterial({ color: 0xe04a2c });
+        geo.cylinder(tl, 0, 0.47, 0, 0.34, 0.6, tbl_material, 12, { shadow: false });
+        geo.cylinder(tl, 0, 0.12, 0, 0.24, 0.06, 0x7d2018, 10, { shadow: false });
+        geo.cylinder(tl, 0, 0.82, 0, 0.24, 0.08, 0x7d2018, 10, { shadow: false });
+        ctx.add_lamp(-8.6, 0.35, 12.35, 0xffb46a, 0.9);
+        ctx.add_point(-8.6, 0.3, 12.35, 0xffb46a, 15, { range: 10 });
+        // 一摞碗 + 架在碗上的筷子 + 酱油碟
+        const bc = geo.group(scene, 9.3, -1.87, 11.7);
+        for (let bi = 0; bi < 3; bi++) {
+            geo.cylinder(bc, 0, 0.09 + bi * 0.115, 0, 0.36 - bi * 0.015, 0.11, bi === 2 ? 0xe8e2d4 : 0xd8d2c2, 14);
+            if (bi === 2) geo.cylinder(bc, 0, 0.145, 0, 0.37, 0.02, 0x3d6a8a, 14, { shadow: false });
+        }
+        geo.beam(bc, [-0.46, 0.42, 0.05], [0.5, 0.46, -0.08], 0.032, 0xd8b98a);
+        geo.beam(bc, [-0.47, 0.4, -0.06], [0.49, 0.43, 0.07], 0.03, 0xc9a878);
+        geo.cylinder(bc, 0.62, 0.05, 0.16, 0.16, 0.05, 0xece7da, 12);
+        // 揉成一团的抹布
+        geo.box(scene, 12.4, -1.8, 12.8, 0.52, 0.14, 0.4, 0x6a4a3a, { ry: 0.4 });
+        geo.box(scene, 12.55, -1.74, 12.72, 0.3, 0.1, 0.26, 0x7d5c48, { ry: -0.2 });
     },
     build_controls() {
         geo.box(scene, 0, -1.77, 12.9, 10.8, 0.15, 2.9, 0x2c2019);
