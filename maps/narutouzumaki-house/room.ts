@@ -227,6 +227,43 @@ const room: any = {
         // 揉成一团的抹布
         geo.box(scene, 12.4, -1.8, 12.8, 0.52, 0.14, 0.4, 0x6a4a3a, { ry: 0.4 });
         geo.box(scene, 12.55, -1.74, 12.72, 0.3, 0.1, 0.26, 0x7d5c48, { ry: -0.2 });
+
+        /* ---- 左前沿：马灯（自带暖光）+ 保温瓶 + 记账本 + 搪瓷缸 ---- */
+        // 马灯：底部油壶 + 灯座 + 两侧立柱 + 顶盖 + 玻璃罩（自发光）+ 提手
+        const oil = geo.group(scene, -12.8, -1.87, 13.0);
+        geo.cylinder(oil, 0, 0.045, 0, 0.24, 0.09, 0x8a5a34, 12);
+        geo.cylinder(oil, 0, 0.2, 0, 0.15, 0.22, 0x6a4a2e, 12);
+        geo.cylinder(oil, 0, 0.33, 0, 0.175, 0.05, 0x5d4026, 12, { shadow: false });
+        for (const sx of [-1, 1]) geo.box(oil, sx * 0.16, 0.5, 0, 0.03, 0.42, 0.03, 0x3d3833);
+        geo.cylinder(oil, 0, 0.73, 0, 0.17, 0.05, 0x4a4038, 10);
+        geo.cylinder(oil, 0, 0.8, 0, 0.07, 0.1, 0x3d3833, 8);
+        const oil_flame = new THREE.MeshBasicMaterial({ color: 0xffd28a });
+        geo.cylinder(oil, 0, 0.51, 0, 0.115, 0.3, oil_flame, 10, { shadow: false });
+        geo.beam(oil, [-0.19, 0.76, 0], [0, 1.0, 0], 0.022, 0x3d3833);
+        geo.beam(oil, [0.19, 0.76, 0], [0, 1.0, 0], 0.022, 0x3d3833);
+        ctx.add_lamp(-12.8, -1.4, 13.0, 0xffc27a, 0.9);
+        ctx.add_point(-12.8, -1.35, 13.0, 0xffbd72, 18, { range: 9 });
+        // 老式保温瓶（奶油色瓶身 + 红盖 + 侧把）
+        const th = geo.group(scene, -10.8, -1.87, 11.5);
+        th.rotation.y = -0.3;
+        geo.cylinder(th, 0, 0.27, 0, 0.145, 0.54, 0xd8d0bc, 14);
+        geo.cylinder(th, 0, 0.62, 0, 0.152, 0.04, 0xa83a2e, 14);
+        geo.cylinder(th, 0, 0.74, 0, 0.095, 0.2, 0xa83a2e, 12);
+        geo.cylinder(th, 0, 0.86, 0, 0.105, 0.04, 0x7d2a24, 12);
+        geo.box(th, 0.17, 0.45, 0, 0.035, 0.34, 0.07, 0xa83a2e);
+        // 摊开的记账本 + 铅笔
+        const bk = geo.group(scene, -15.2, -1.87, 11.55);
+        bk.rotation.y = 0.42;
+        geo.box(bk, 0, 0.016, 0, 0.56, 0.032, 0.4, 0x3a4a5a);
+        geo.box(bk, 0, 0.038, 0, 0.5, 0.02, 0.35, 0xe8dfc8);
+        geo.box(bk, -0.23, 0.04, 0, 0.02, 0.024, 0.35, 0xd8ceb6);
+        geo.beam(bk, [0.1, 0.06, -0.1], [0.32, 0.06, 0.12], 0.015, 0x3d3833);
+        // 搪瓷缸 + 小碟
+        const cup = geo.group(scene, -13.9, -1.87, 11.15);
+        geo.cylinder(cup, 0, 0.02, 0, 0.13, 0.02, 0xe8e2d4, 14);
+        geo.cylinder(cup, 0, 0.085, 0, 0.095, 0.13, 0xe8e4da, 12);
+        geo.cylinder(cup, 0, 0.152, 0, 0.097, 0.012, 0x3d6a8a, 12, { shadow: false });
+        geo.box(cup, 0.11, 0.09, 0, 0.03, 0.09, 0.07, 0xe8e4da);
     },
     build_controls() {
         geo.box(scene, 0, -1.77, 12.9, 10.8, 0.15, 2.9, 0x2c2019);
