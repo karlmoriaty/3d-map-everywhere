@@ -13,15 +13,15 @@
 > the same day, LOD's first cull was moved to install time (previously the first frame after assembly drew the **unculled** full scene at 23k submissions,
 > while that frame sat under the loading layer), taking the public network from 8.5 to 7.2–7.5 s and local from 7.45 to 6.15 s.
 
-A miniature diorama of a **sunny Japanese rural station corner**: a single-track tram and platform, a 24-hour convenience store facing the street (full glass frontage, with shelves / fridges / checkout / products all visible from outside), vending machines, a bicycle parking area, utility poles with span wires, and three cherry trees shedding petals continuously. Third-person free viewing. The frame **shows no text labels, watermarks, progress bars, or overlays**; only two permanent elements exist — a low-contrast weather bar at the bottom (clear / overcast / rain / dusk / night, dimmed to 0.42 opacity when the pointer leaves) and a one-line frame-rate readout at top right (`20 fps · 49.5 ms · 4.1k draw`, which never blocks dragging, is disabled by `?fps=0`, and is off by default for captures and pixel baselines).
+A miniature diorama of a **sunny Japanese rural station corner**: a single-track tram and platform, a 24-hour convenience store facing the street (full glass frontage, with shelves / fridges / checkout / products all visible from outside), vending machines, a bicycle parking area, utility poles with span wires, and three cherry trees shedding petals continuously. At the T-junction: an orange-framed curve mirror; in the parking bay: a parked kei van; overhead: soft cumulus clouds. Third-person free viewing. The frame **shows no text labels, watermarks, progress bars, or overlays**; only two permanent elements exist — a low-contrast weather bar at the bottom (clear / overcast / rain / dusk / night, dimmed to 0.42 opacity when the pointer leaves) and a one-line frame-rate readout at top right (`20 fps · 49.5 ms · 4.1k draw`, which never blocks dragging, is disabled by `?fps=0`, and is off by default for captures and pixel baselines).
 
 Three.js, fonts, and every texture live in the repository: textures are generated procedurally with Canvas2D at runtime, **with no external images and no CDN or remote model dependency**. The default look is **low-poly flat colour under a cinematic filter**: warm low-angle daylight, a film grade (lift/gamma/gain, S-curve, split toning, vignette, grain, chromatic aberration), tilt-shift depth of field, a restrained warm bloom, and the procedural surface textures (asphalt, concrete, timber, bark, roof tile, metal) kept on. `?cine=0` turns the film post chain off, `?tex=0` turns the surface textures off, and `?style=toon` switches to the cel-shaded + inverted-hull outline look from the original brief. All styles share the same geometry and material definitions.
 
-![Overview](./first-view.png?v=3)
-![Storefront](./storefront.png?v=3)
-![Cherry blossom close-up](./sakura-close.png?v=3)
-![Night (one of five weather states, press 5 or ?weather=night)](./weather-night.png?v=3)
-![Rain (wet ground, ground-level splashes, denser rain streaks toward the gaze point)](./weather-rain.png?v=3)
+![Overview](./first-view.png?v=4)
+![Storefront](./storefront.png?v=4)
+![Cherry blossom close-up](./sakura-close.png?v=4)
+![Night (one of five weather states, press 5 or ?weather=night)](./weather-night.png?v=4)
+![Rain (wet ground, ground-level splashes, denser rain streaks toward the gaze point)](./weather-rain.png?v=4)
 
 ## Original prompt (Chinese)
 

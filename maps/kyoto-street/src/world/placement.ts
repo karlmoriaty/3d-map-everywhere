@@ -24,7 +24,7 @@ const resolved = new Map<any, any>();
  * 所以那些不在此列，照旧吃 90 px。
  * 名单是量出来的：tools/lod-where.mjs 按资产列出 26 → 90 px 各少了多少次提交。
  */
-const IDENTITY = /(flora\/sakura|bike\/bicycle|store\/store-signage|store\/awning|store\/exterior-poster-case|station\/station-name-sign|station\/timetable-board|station\/train-car-|station\/platform-bench|station\/rail-signal|street\/street-lamp|street\/road-sign-set|street\/traffic-light|street\/bench-wait|street\/bulletin-board|bike\/bike-park-sign)/;
+const IDENTITY = /(flora\/sakura|bike\/bicycle|store\/store-signage|store\/awning|store\/exterior-poster-case|station\/station-name-sign|station\/timetable-board|station\/train-car-|station\/platform-bench|station\/rail-signal|street\/street-lamp|street\/road-sign-set|street\/traffic-light|street\/bench-wait|street\/bulletin-board|bike\/bike-park-sign|street\/curve-mirror|street\/kei-van)/;
 
 /**
  * 一次性并发预热所有资产 chunk。
@@ -142,6 +142,10 @@ export const PLACEMENT = [
   ['street/street-lamp-retro', [-6.0, 0.72, -9.0], 0, 1, { seed: 427, height: 4.2 }, 'lamp-3'],
   ['street/traffic-light-vehicle', [1.7, 0.15, 6.5], 0, 1, { seed: 431, faces: 2 }, 'signal-vehicle'],
   ['street/traffic-light-pedestrian', [2.5, 0.15, 13.9], 180, 1, { seed: 433 }, 'signal-ped'],
+  // カーブミラー：T 字路の北東角（店前歩道の東端）。鏡面は丁字路中心（+x, +z）へ向ける。
+  ['street/curve-mirror', [3.25, 0.15, 5.25], 20, 1, { seed: 4711 }, 'curve-mirror'],
+  // カーブミラー：T 字路の北東角（店前歩道の東端）。鏡面は丁字路中心（+x, +z）へ向ける。
+  ['street/curve-mirror', [3.25, 0.15, 5.25], 20, 1, { seed: 4711 }, 'curve-mirror'],
   ['street/road-sign-set', [3.0, 0.15, 6.2], 0, 1, { kind: 'stop', seed: 441 }, 'sign-stop'],
   ['street/road-sign-set', [2.2, 0.15, 6.2], 0, 1, { kind: 'signal', seed: 443 }, 'sign-signal'],
   ['street/road-sign-set', [-4.6, 0.15, 6.3], 0, 1, { kind: 'speed30', seed: 447 }, 'sign-speed'],
@@ -160,6 +164,10 @@ export const PLACEMENT = [
   ['street/manhole-cover', [-1.0, 0, 12.2], 0, 1, { kind: 'grate', size: 0.5, seed: 487 }, 'manhole-3'],
   ['street/parking-space', [0.4, 0.014, 1.6], 0, 1, { len: 5, seed: 491 }, 'parking-1'],
   ['street/parking-space', [0.4, 0.014, 4.4], 0, 1, { len: 5, seed: 495 }, 'parking-2'],
+  // 駐車枠に停まったままの軽バン（街の生活感）。車頭は南（+Z）向き。
+  ['street/kei-van', [0.4, 0.022, 2.7], 0, 1, { seed: 4911 }, 'kei-van-1'],
+  // 駐車枠に停まったままの軽バン（街の生活感）。車頭は南（+Z）向き。
+  ['street/kei-van', [0.4, 0.022, 2.7], 0, 1, { seed: 4911 }, 'kei-van-1'],
   ['street/fire-hydrant', [-15.2, 0.15, 6.2], 0, 1, { seed: 493 }, 'hydrant'],
   ['street/traffic-cone', [-2.4, 0, 6.0], 0, 1, { kind: 'cone', seed: 497 }, 'cone-1'],
   ['street/traffic-cone', [-2.9, 0.15, 5.9], 0, 1, { kind: 'stand', seed: 499 }, 'stand-board'],

@@ -81,11 +81,11 @@ A voxel ramen stall on an old wooden cart: a delivery scooter loops in for picku
 
 A miniature Japanese street corner: tram tracks under cherry trees, a convenience store glowing warm, orderly shelves and street lamps. No labels, watermarks, or progress bars in frame — only the scene.
 
-![Kyoto Street](maps/kyoto-street/images/cover.jpg?vv=3)
+![Kyoto Street](maps/kyoto-street/images/cover.jpg?v=4)
 
 | Cherry blossom close-up | Street at night |
 | :---: | :---: |
-| ![Cherry blossom close-up](maps/kyoto-street/images/detail-sakura.jpg?vv=3) | ![Street at night](maps/kyoto-street/images/detail-night.jpg?vv=3) |
+| ![Cherry blossom close-up](maps/kyoto-street/images/detail-sakura.jpg?v=4) | ![Street at night](maps/kyoto-street/images/detail-night.jpg?v=4) |
 
 **What you can do**
 
