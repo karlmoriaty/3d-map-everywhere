@@ -7097,81 +7097,174 @@ three/build/three.module.js:
     }
 
     function buildDistantCityFrame() {
-      // Tasteful low-rise European Rhineland historic buildings framing the distant plaza edges
-      // Kept low (13–18m) and distant (130–175m) so the 157m Cathedral towers in supreme majesty!
+      // Rhineland town-house rows framing the plaza edges (replaces the old flat boxes):
+      // each cluster = 2–4 narrow gabled houses with plinths, cornices, stone-framed windows,
+      // slate/brown tiled gable roofs, chimneys, dormers and ground-floor shopfronts with awnings.
       const rand = makeSeededRand(3321);
-      const wallGeos = [];
-      const roofGeos = [];
-      const winGeos = [];
-
       const clusters = [
-        // South distant boulevard row
-        { x: 140, z: -60, w: 28, d: 34, h: 15 },
-        { x: 142, z: -12, w: 26, d: 36, h: 17 },
-        { x: 144, z: 38, w: 30, d: 38, h: 16 },
-        { x: 140, z: 90, w: 28, d: 34, h: 15 },
-        // North distant row
-        { x: -140, z: -60, w: 28, d: 36, h: 16 },
-        { x: -144, z: -8, w: 26, d: 38, h: 14 },
-        { x: -142, z: 46, w: 30, d: 36, h: 17 },
-        { x: -140, z: 96, w: 28, d: 34, h: 15 },
-        // Far West solved by open linden allée + esplanade only:
-        // the former perimeter boxes at z=165..172 sat directly between the plaza/west camera cones
-        // and the cathedral (black roofs cutting into the plaza low-angle preset), so they are removed.
+        // South boulevard row
+        { x: 140, z: -60, len: 34, h: 13.5 },
+        { x: 142, z: -12, len: 36, h: 15.5 },
+        { x: 144, z: 38, len: 38, h: 14.5 },
+        { x: 140, z: 90, len: 34, h: 13.0 },
+        // North row
+        { x: -140, z: -60, len: 36, h: 14.5 },
+        { x: -144, z: -8, len: 38, h: 12.5 },
+        { x: -142, z: 46, len: 36, h: 15.5 },
+        { x: -140, z: 96, len: 34, h: 13.5 }
       ];
 
-      for (const b of clusters) {
-        const y0 = ARCH.LOWER_Y;
-        const gWall = new THREE.BoxGeometry(b.w, b.h, b.d);
-        gWall.translate(b.x, y0 + b.h * 0.5, b.z);
-        wallGeos.push(gWall);
+      const y0 = ARCH.LOWER_Y;
+      const wallCols = [0xd8c9ad, 0xc7b08e, 0xb99684, 0x9da4a8, 0x9c6f5c];
+      const roofCols = [0x3a424c, 0x4a3d33];
+      const wallArrs = wallCols.map(() => []);
+      const roofArrs = roofCols.map(() => []);
+      const trimGeo = [], plinthGeo = [], darkWinGeo = [], litWinGeo = [], awnRed = [], awnGreen = [], chimGeo = [];
 
-        // Pitched European hip/gable slate roof
-        const gRoof = new THREE.ConeGeometry(Math.max(b.w, b.d) * 0.68, 6.2, 4);
-        gRoof.rotateY(Math.PI * 0.25);
-        gRoof.scale(b.w / Math.max(b.w, b.d), 1, b.d / Math.max(b.w, b.d));
-        gRoof.translate(b.x, y0 + b.h + 3.1, b.z);
-        roofGeos.push(gRoof);
+      const addBox = (arr, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) => {
+        const g = new THREE.BoxGeometry(sx, sy, sz);
+        if (rx) g.rotateX(rx);
+        if (ry) g.rotateY(ry);
+        if (rz) g.rotateZ(rz);
+        g.translate(x, y, z);
+        arr.push(g);
+      };
+      // Triangular gable prism: ridge along Z by default (len), span across X, rise in Y, base at y = 0
+      const gablePrism = (len, span, rise) => {
+        const g = new THREE.CylinderGeometry(1, 1, 1, 3, 1);
+        g.rotateZ(Math.PI);
+        g.rotateX(Math.PI * 0.5);
+        g.scale(span / 1.73205, rise / 1.5, len);
+        g.translate(0, rise / 3, 0);
+        g.computeVertexNormals();
+        return g;
+      };
+      // Place a framed window on a wall face. axis: 'x' for faces at const x (normal ±x), 'z' for const z.
+      const addWindow = (axis, sgn, wallCoord, along, y, ww, wh, lit) => {
+        const glass = lit ? litWinGeo : darkWinGeo;
+        if (axis === 'x') {
+          addBox(trimGeo, 0.22, wh + 0.34, ww + 0.34, wallCoord + sgn * 0.02, y, along);
+          addBox(trimGeo, 0.32, 0.14, ww + 0.56, wallCoord + sgn * 0.1, y - wh * 0.5 - 0.15, along);
+          addBox(glass, 0.18, wh, ww, wallCoord + sgn * 0.09, y, along);
+        } else {
+          addBox(trimGeo, ww + 0.34, wh + 0.34, 0.22, along, y, wallCoord + sgn * 0.02);
+          addBox(trimGeo, ww + 0.56, 0.14, 0.32, along, y - wh * 0.5 - 0.15, wallCoord + sgn * 0.1);
+          addBox(glass, ww, wh, 0.18, along, y, wallCoord + sgn * 0.09);
+        }
+      };
 
-        // Warm lit European apartment/civic windows facing toward the Cathedral plaza at night!
-        const faceX = Math.abs(b.x) > 110;
-        const floors = 3;
-        const cols = 5;
-        for (let fl = 0; fl < floors; fl++) {
-          for (let col = 0; col < cols; col++) {
-            if (rand() < 0.36) continue; // Natural random occupancy!
-            const wy = y0 + 3.6 + fl * 3.8;
-            if (faceX) {
-              const s = b.x > 0 ? -1 : 1;
-              const wz = b.z + ((col + 0.5) / cols - 0.5) * (b.d - 5);
-              const gw = new THREE.BoxGeometry(0.3, 1.8, 1.3);
-              gw.translate(b.x + s * (b.w * 0.5 + 0.1), wy, wz);
-              winGeos.push(gw);
-            } else {
-              const wx = b.x + ((col + 0.5) / cols - 0.5) * (b.w - 6);
-              const gw = new THREE.BoxGeometry(1.3, 1.8, 0.3);
-              gw.translate(wx, wy, b.z - b.d * 0.5 - 0.1);
-              winGeos.push(gw);
+      for (const c of clusters) {
+        const rowSign = c.x > 0 ? -1 : 1;       // inward direction toward the plaza
+        const n = Math.max(2, Math.round(c.len / 11.2));
+        const seg = c.len / n;
+        const zStart = c.z - c.len * 0.5;
+        for (let i = 0; i < n; i++) {
+          const hw = seg - 0.28;
+          const zc = zStart + seg * (i + 0.5);
+          const depth = 12.5 + rand() * 2.6;
+          const cx = c.x + (rand() - 0.5) * 2.4;
+          const h = Math.max(11, c.h + (rand() - 0.5) * 3.6);
+          const rise = 4.4 + rand() * 1.8;
+          const wi = (rand() * wallCols.length) | 0;
+          const ri = rand() < 0.72 ? 0 : 1;
+          const wall = wallArrs[wi], roof = roofArrs[ri];
+          const xMin = cx - depth * 0.5, xMax = cx + depth * 0.5;
+          // body + plinth + cornice bands
+          addBox(wall, depth, h, hw, cx, y0 + h * 0.5, zc);
+          addBox(plinthGeo, depth + 0.2, 1.15, hw + 0.2, cx, y0 + 0.575, zc);
+          addBox(trimGeo, depth + 0.38, 0.4, hw + 0.38, cx, y0 + h - 0.2, zc);
+          addBox(trimGeo, depth + 0.2, 0.16, hw + 0.2, cx, y0 + h - 1.05, zc);
+          // gable wall prism (ridge along X so the gable triangles face the plaza) + 2 tiled roof slabs
+          const gp = gablePrism(depth + 0.06, hw + 0.06, rise);
+          gp.rotateY(Math.PI * 0.5);
+          gp.translate(cx, y0 + h, zc);
+          wall.push(gp);
+          const slopeAng = Math.atan2(rise, (hw + 0.06) * 0.5);
+          const slopeLen = Math.hypot(rise, (hw + 0.06) * 0.5) + 0.55;
+          for (const s of [-1, 1]) {
+            addBox(roof, depth + 1.2, 0.24, slopeLen, cx, y0 + h + rise * 0.5 + 0.1, zc + s * (hw + 0.06) * 0.25, s * slopeAng, 0, 0);
+          }
+          // chimneys
+          const nCh = 1 + (rand() < 0.5 ? 1 : 0);
+          for (let k = 0; k < nCh; k++) {
+            const chx = cx + (rand() - 0.5) * depth * 0.55;
+            const chz = zc + (rand() - 0.5) * hw * 0.5;
+            const chH = 2.2 + rand() * 0.8;
+            addBox(chimGeo, 0.62, chH, 0.62, chx, y0 + h + rise * 0.62 + chH * 0.5, chz);
+            addBox(chimGeo, 0.82, 0.18, 0.82, chx, y0 + h + rise * 0.62 + chH + 0.09, chz);
+          }
+          // dormer on the plaza-facing slope
+          const dx = cx + rowSign * depth * 0.17;
+          const dz = zc + (rand() - 0.5) * hw * 0.25;
+          addBox(trimGeo, 1.25, 1.15, 1.35, dx, y0 + h + rise * 0.42, dz);
+          addBox(darkWinGeo, 0.16, 0.62, 0.8, dx + rowSign * 0.66, y0 + h + rise * 0.42, dz);
+          addBox(roof, 1.7, 0.2, 1.75, dx, y0 + h + rise * 0.42 + 0.66, dz);
+
+          // upper floors: framed windows on both long faces (±x)
+          const nf = Math.max(2, Math.floor((h - 3.4) / 3.05));
+          for (let fl = 0; fl < nf; fl++) {
+            const wy = y0 + 4.55 + fl * 3.05;
+            if (wy + 0.9 > y0 + h - 0.6) break;
+            const ncol = Math.max(2, Math.floor((hw - 1.0) / 2.35));
+            for (let col = 0; col < ncol; col++) {
+              const wpos = zc - hw * 0.5 + ((col + 0.5) / ncol) * hw;
+              addWindow('x', 1, xMax, wpos, wy, 1.05, 1.62, rand() < 0.44);
+              addWindow('x', -1, xMin, wpos, wy, 1.05, 1.62, rand() < 0.42);
             }
+          }
+          // end walls: windows facing ±z (only the outer ends of each row) + a small gable window
+          if (i === 0 || i === n - 1) {
+            const zFace = i === 0 ? zc - hw * 0.5 : zc + hw * 0.5;
+            const zSgn = i === 0 ? -1 : 1;
+            for (let fl = 0; fl < nf; fl++) {
+              const wy = y0 + 4.55 + fl * 3.05;
+              if (wy + 0.9 > y0 + h - 0.6) break;
+              addWindow('z', zSgn, zFace, cx - depth * 0.22, wy, 1.05, 1.62, rand() < 0.42);
+              addWindow('z', zSgn, zFace, cx + depth * 0.22, wy, 1.05, 1.62, rand() < 0.42);
+            }
+            addWindow('z', zSgn, zFace, cx, y0 + h + rise * 0.32, 0.8, 0.95, rand() < 0.5);
+          }
+          // ground floor on the plaza-facing long face: shop window + door + awning
+          {
+            const shopWallX = rowSign > 0 ? xMax : xMin;
+            const sgnOut = rowSign;
+            const shopZ = zc - hw * 0.12;
+            addWindow('x', sgnOut, shopWallX, shopZ, y0 + 2.05, 2.35, 2.1, rand() < 0.72);
+            addWindow('x', sgnOut, shopWallX, zc + hw * 0.33, y0 + 1.28, 1.05, 2.2, false);
+            addBox(trimGeo, 0.26, 0.18, 2.75, shopWallX + sgnOut * 0.12, y0 + 3.32, shopZ);
+            const awn = rand() < 0.5 ? awnRed : awnGreen;
+            addBox(awn, 0.95, 0.12, 2.9, shopWallX + sgnOut * 0.5, y0 + 3.12, shopZ, 0, 0, sgnOut * 0.34);
           }
         }
       }
 
-      const matCityWall = new THREE.MeshStandardMaterial({ color: 0x8a8275, roughness: 0.90 });
-      const matCityRoof = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.72, metalness: 0.12 });
-      const matCityWin = new THREE.MeshStandardMaterial({
-        color: 0x2a2f3a,
-        emissive: 0xffbc68,
-        emissiveIntensity: 0.0,
-        roughness: 0.3
-      });
-      nightCityWindowMats.push({ mat: matCityWin, nightIntensity: 1.85, dayIntensity: 0.0 });
+      // Merge into a handful of draw calls
+      const matWall = wallCols.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }));
+      const matRoof = roofCols.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.72, metalness: 0.12 }));
+      const matTrim = new THREE.MeshStandardMaterial({ color: 0xd7cdb8, roughness: 0.85 });
+      const matPlinth = new THREE.MeshStandardMaterial({ color: 0x6e675d, roughness: 0.9 });
+      const matChim = new THREE.MeshStandardMaterial({ color: 0x7d6a5c, roughness: 0.9 });
+      const matDarkWin = new THREE.MeshStandardMaterial({ color: 0x27313d, roughness: 0.28, metalness: 0.25 });
+      const matAwnRed = new THREE.MeshStandardMaterial({ color: 0x8a3a30, roughness: 0.85 });
+      const matAwnGreen = new THREE.MeshStandardMaterial({ color: 0x3f5a48, roughness: 0.85 });
+      const matLitWin = new THREE.MeshStandardMaterial({ color: 0x2a2f3a, emissive: 0xffbc68, emissiveIntensity: 0.0, roughness: 0.3 });
+      nightCityWindowMats.push({ mat: matLitWin, nightIntensity: 1.85, dayIntensity: 0.0 });
 
-      const mWalls = new THREE.Mesh(mergeGeometries(wallGeos, false), matCityWall);
-      mWalls.receiveShadow = true;
-      const mRoofs = new THREE.Mesh(mergeGeometries(roofGeos, false), matCityRoof);
-      const mWins = new THREE.Mesh(mergeGeometries(winGeos, false), matCityWin);
-      envGroup.add(mWalls, mRoofs, mWins);
+      const addMerged = (arr, mat) => {
+        if (!arr.length) return;
+        const m = new THREE.Mesh(mergeGeometries(arr, false), mat);
+        m.receiveShadow = true;
+        envGroup.add(m);
+      };
+      wallArrs.forEach((arr, i) => addMerged(arr, matWall[i]));
+      roofArrs.forEach((arr, i) => addMerged(arr, matRoof[i]));
+      addMerged(trimGeo, matTrim);
+      addMerged(plinthGeo, matPlinth);
+      addMerged(chimGeo, matChim);
+      addMerged(darkWinGeo, matDarkWin);
+      addMerged(litWinGeo, matLitWin);
+      addMerged(awnRed, matAwnRed);
+      addMerged(awnGreen, matAwnGreen);
     }
 
     function buildScaleFigures() {
