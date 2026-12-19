@@ -144,19 +144,7 @@
 
 入夜后的忍者村。火影岩在村子上空俯瞰，主街挂满红灯笼，一乐拉面的暖光从门帘里透出来，樱花树下的秋千还在轻轻晃。
 
-### 🎬 场景宣传片 · Village Publicity
-
-<video src="https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4" controls preload="metadata" poster="https://karlmoriaty.github.io/3d-map-everywhere/media/konoha-night-festival/panorama.webp" width="100%">
-  浏览器不支持内嵌播放，[点此观看 MP4](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)。
-</video>
-
-60 秒 · 1280×720 · H.264 ｜ [全屏 / 下载 MP4](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
-
-[![木叶村夜景全景 — 点击播放宣传片](maps/konoha-night-festival/images/panorama.webp)](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
-
-| 一乐拉面 | 樱花树下的秋千 |
-| :---: | :---: |
-| ![一乐拉面](maps/konoha-night-festival/images/ichiraku.webp) | ![樱花秋千](maps/konoha-night-festival/images/swing.webp) |
+<video src="https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4" controls preload="metadata" poster="https://karlmoriaty.github.io/3d-map-everywhere/media/konoha-night-festival/panorama.webp" width="100%"></video>
 
 **可以在里面做什么**
 
