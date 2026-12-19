@@ -4416,6 +4416,7 @@ three/build/three.module.js:
       stencil: false
     });
     const MAX_DPR = Math.min(window.devicePixelRatio, 1.5);
+    let dprLock = 0; // set via debug hook to freeze resolution for sharp automated captures
     renderer.setPixelRatio(MAX_DPR);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
@@ -8037,6 +8038,15 @@ three/build/three.module.js:
         controls.autoRotate = on;
         btnOrbit.classList.toggle('active', on);
       },
+      setPixelRatio: (r) => {
+        dprLock = r > 0 ? r : 0;
+        if (r > 0) {
+          renderer.setPixelRatio(r);
+          composer.setPixelRatio(r);
+          composer.setSize(window.innerWidth, window.innerHeight);
+          bloomPass.setSize(window.innerWidth, window.innerHeight);
+        }
+      },
       getStats: () => ({
         drawCalls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
@@ -8125,8 +8135,10 @@ three/build/three.module.js:
           _fpsLast = nowMs;
           const cur = renderer.getPixelRatio();
           let next = cur;
-          if (fps < 42 && cur > 0.76) next = Math.max(0.75, cur - 0.15);
-          else if (fps > 57 && cur < MAX_DPR - 0.02) next = Math.min(MAX_DPR, cur + 0.1);
+          if (!dprLock) {
+            if (fps < 42 && cur > 0.76) next = Math.max(0.75, cur - 0.15);
+            else if (fps > 57 && cur < MAX_DPR - 0.02) next = Math.min(MAX_DPR, cur + 0.1);
+          }
           if (next !== cur) {
             renderer.setPixelRatio(next);
             composer.setPixelRatio(next);
