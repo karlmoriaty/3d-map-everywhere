@@ -1639,6 +1639,15 @@ const street = {
             ['杂', '货', '铺'].forEach((ch, ci) => {
                 geo.label(group, ch, X + 0.14, 3.38 - ci * 0.48, 4.62, 0.46, 0.46, { ry: Math.PI / 2, background: '#6a2a22', color: '#ffe2b0', border: '#6a2a22', glow: '#ff9a40', emissive: 0.5 });
             });
+            // 二层暗窗外侧：吊在挑檐下的小杂货灯箱（暖白灯面 + 红字，两根吊杆）
+            for (const hz of [3.1, 3.5])
+                geo.cylinder(group, X + 0.22, 4.435, hz, 0.016, 0.33, 0x3a3c40, 6, { shadow: false });
+            geo.box(group, X + 0.22, 4.06, 3.3, 0.16, 0.42, 0.66, 0x8a3a2e);
+            geo.box(group, X + 0.22, 4.27, 3.3, 0.18, 0.04, 0.68, 0x6a2a22, { shadow: false });
+            geo.box(group, X + 0.22, 3.85, 3.3, 0.18, 0.04, 0.68, 0x6a2a22, { shadow: false });
+            geo.label(group, '杂 货', X + 0.31, 4.06, 3.3, 0.6, 0.34, { ry: Math.PI / 2, background: '#efd39a', color: '#7a1e14', border: '#b0563a', glow: '#ffcf8a', emissive: 0.45 });
+            add_lamp(X + 0.72, 4.0, 3.3, 0xffcf8a, 0.38);
+            add_point(X + 0.95, 3.9, 3.3, 0xffc27a, 4, { range: 6 });
             // 落水管 + 支架 + 沿檐电缆 + 接线盒 + 墙脚海报
             geo.cylinder(group, X + 0.07, 2.25, 5.08, 0.055, 4.3, 0x6d655c, 8);
             for (const py of [1.4, 3.2])
