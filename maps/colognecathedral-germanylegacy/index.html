@@ -7115,11 +7115,9 @@ three/build/three.module.js:
         { x: -144, z: -8, w: 26, d: 38, h: 14 },
         { x: -142, z: 46, w: 30, d: 36, h: 17 },
         { x: -140, z: 96, w: 28, d: 34, h: 15 },
-        // Far West perimeter framing blocks (with wide open ceremonial central axis!)
-        { x: -96, z: 165, w: 46, d: 26, h: 16 },
-        { x: -42, z: 172, w: 38, d: 24, h: 14 },
-        { x: 42, z: 172, w: 38, d: 24, h: 15 },
-        { x: 96, z: 165, w: 46, d: 26, h: 17 }
+        // Far West solved by open linden allée + esplanade only:
+        // the former perimeter boxes at z=165..172 sat directly between the plaza/west camera cones
+        // and the cathedral (black roofs cutting into the plaza low-angle preset), so they are removed.
       ];
 
       for (const b of clusters) {
