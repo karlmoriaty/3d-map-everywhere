@@ -687,6 +687,16 @@ const street = {
             geo.box(group, 8.3, 0.063, 6.71 + i * 0.07, 0.79, 0.008, 0.03, 0x2e3236, { shadow: false, ...nc });
         for (let i = 0; i < 7; i++)
             geo.box(group, 11.9, 0.058, 6.98 + i * 0.33, 1.7, 0.008, 0.2, 0xcfc9ba, { shadow: false, ...nc });
+        // 路面细节（第三轮）：两条车道边线 · 斑马线前停止线（北半幅）· 井盖 · 南侧排水篦 · 「徐行」字样
+        for (const lz of [7.12, 8.88])
+            geo.box(group, -2.1, 0.057, lz, 24.6, 0.008, 0.075, 0xcfc9ba, { shadow: false, ...nc });
+        geo.box(group, 10.72, 0.058, 7.5, 0.22, 0.008, 0.82, 0xcfc9ba, { shadow: false, ...nc });
+        geo.cylinder(group, -8.8, 0.055, 8.3, 0.5, 0.012, 0x565a5e, 18, nc);
+        geo.cylinder(group, -8.8, 0.06, 8.3, 0.34, 0.012, 0x61656a, 18, nc);
+        geo.box(group, 4.6, 0.056, 8.99, 0.85, 0.014, 0.36, 0x3a3e42, nc);
+        for (let i = 0; i < 5; i++)
+            geo.box(group, 4.6, 0.063, 8.85 + i * 0.06, 0.79, 0.008, 0.03, 0x2e3236, { shadow: false, ...nc });
+        geo.label(group, '徐 行', -6.4, 0.063, 8.42, 1.7, 0.6, { rx: -Math.PI / 2, background: '#43474c', color: '#d8d0bc', border: '#43474c', emissive: 0.02 });
         geo.box(group, 0, 0.075, 6.77, 29.6, 0.13, 0.16, C.curb, nc);
         geo.box(group, 0, 0.028, 6.05, 29.6, 0.05, 1.36, this.pave_material);
         for (let i = 0; i < 34; i++)
@@ -1378,6 +1388,92 @@ const street = {
             geo.cylinder(group, tx, 4.18, 3.58, 0.008, 0.56, 0x2e2a26, 5, { shadow: false });
             geo.box(group, tx, 3.66, 3.58, 0.1, 0.46, 0.015, k % 2 ? 0xe3d5b6 : 0xd9c8a4);
             geo.box(group, tx, 3.45, 3.585, 0.1, 0.06, 0.02, 0x8a3a2e, { shadow: false });
+        }
+        /* ---- 南侧人行道西段（第三轮）：红邮筒 · 旧自行车 · 花坛 · 矮路灯 ---- */
+        {
+            const y0 = 0.053;
+            // 红色圆筒邮筒（白箍 + 投递口 + 取件门 + 邮便牌）
+            {
+                const pb = geo.group(group, -4.3, y0, 9.78);
+                geo.cylinder(pb, 0, 0.04, 0, 0.25, 0.08, 0x3d3833, 12);
+                geo.cylinder(pb, 0, 0.56, 0, 0.21, 0.96, 0xb83a2e, 14);
+                geo.cylinder(pb, 0, 0.78, 0, 0.218, 0.07, 0xe8dfd0, 14, { shadow: false });
+                geo.cylinder(pb, 0, 1.08, 0, 0.25, 0.08, 0xa83226, 14);
+                geo.cylinder(pb, 0, 1.17, 0, 0.21, 0.1, 0xa83226, 14);
+                geo.cylinder(pb, 0, 1.25, 0, 0.13, 0.08, 0x9a2c22, 14);
+                geo.box(pb, 0, 0.95, 0.2, 0.28, 0.06, 0.05, 0x2a2420);
+                geo.box(pb, 0, 0.98, 0.225, 0.24, 0.025, 0.03, 0x15120f, { shadow: false });
+                geo.box(pb, 0, 0.35, 0.19, 0.24, 0.3, 0.035, 0x9a2c22);
+                geo.box(pb, 0.02, 0.36, 0.212, 0.05, 0.07, 0.02, 0xc8b070, { shadow: false });
+                geo.label(pb, '邮 便', 0, 0.62, 0.208, 0.27, 0.14, { background: '#b83a2e', color: '#f5ead2', border: '#b83a2e', emissive: 0.2 });
+            }
+            // 旧自行车（沿人行道停放，车头朝西，带前筐与撑脚）
+            {
+                const bike = geo.group(group, -6.75, y0, 9.82);
+                bike.rotation.y = -Math.PI / 2 - 0.05;
+                for (const wz of [-0.62, 0.62]) {
+                    geo.cylinder(bike, 0, 0.36, wz, 0.36, 0.05, 0x26221e, 16, { rz: Math.PI / 2 });
+                    geo.cylinder(bike, 0, 0.36, wz, 0.09, 0.07, 0x8a8f92, 8, { rz: Math.PI / 2, shadow: false });
+                }
+                geo.beam(bike, [0, 0.36, -0.62], [0, 0.79, -0.3], 0.045, 0x526e80);
+                geo.beam(bike, [0, 0.36, 0.62], [0, 0.88, 0.22], 0.045, 0x526e80);
+                geo.beam(bike, [0, 0.8, -0.3], [0, 0.88, 0.22], 0.045, 0x526e80);
+                geo.beam(bike, [0, 0.79, -0.3], [0, 0.3, 0.02], 0.045, 0x526e80);
+                geo.beam(bike, [0, 0.3, 0.02], [0, 0.88, 0.22], 0.045, 0x526e80);
+                geo.box(bike, 0, 0.94, -0.34, 0.16, 0.06, 0.3, 0x2e2620);
+                geo.beam(bike, [-0.24, 0.95, 0.24], [0.24, 0.95, 0.24], 0.045, 0x3d3833);
+                geo.box(bike, 0, 0.9, 0.6, 0.34, 0.22, 0.26, 0x8a6a44);
+                geo.box(bike, 0, 0.9, 0.6, 0.38, 0.04, 0.3, 0x6a4c30);
+                geo.beam(bike, [0.03, 0.3, -0.05], [0.24, 0.03, -0.12], 0.03, 0x3d3833);
+            }
+            // 两条长花坛（混凝土槽 + 土 + 低多边形灌木与小花）
+            {
+                const leaf2 = new THREE.IcosahedronGeometry(1, 1);
+                const planter = (fx, seed) => {
+                    geo.box(group, fx, y0 + 0.16, 9.77, 1.7, 0.32, 0.5, 0x8a7d70);
+                    for (const dz of [-0.25, 0.25])
+                        geo.box(group, fx, y0 + 0.36, 9.77 + dz, 1.78, 0.07, 0.07, 0x9a8d80, { shadow: false });
+                    for (const dx of [-0.855, 0.855])
+                        geo.box(group, fx + dx, y0 + 0.36, 9.77, 0.07, 0.07, 0.5, 0x9a8d80, { shadow: false });
+                    geo.box(group, fx, y0 + 0.325, 9.77, 1.64, 0.03, 0.42, 0x352a20, { shadow: false });
+                    const blobs = [
+                        [-0.55, 0.53, 0.0, 0.23, 0.21, 0.23, 0x3f5f3a],
+                        [-0.05, 0.6, 0.04, 0.27, 0.25, 0.25, 0x4c7040],
+                        [0.48, 0.52, -0.02, 0.22, 0.19, 0.22, seed ? 0x35522f : 0x486a3f],
+                    ];
+                    for (const [bx, by, bz, sx, sy, sz, col] of blobs) {
+                        const m = new THREE.Mesh(leaf2, geo.get_material(col));
+                        m.position.set(fx + bx, y0 + by, 9.77 + bz);
+                        m.scale.set(sx, sy, sz);
+                        m.castShadow = true;
+                        m.receiveShadow = true;
+                        group.add(m);
+                    }
+                    const blossoms = seed
+                        ? [[-0.58, 0.71, 0.1, 0.05, 0xe8a0a0], [0.02, 0.83, -0.08, 0.05, 0xd05a44], [0.5, 0.69, 0.06, 0.045, 0xf0d9a0]]
+                        : [[-0.5, 0.68, -0.08, 0.045, 0xf0d9a0], [0.45, 0.68, 0.08, 0.05, 0xd05a44]];
+                    for (const [bx, by, bz, s, col] of blossoms) {
+                        const m = new THREE.Mesh(leaf2, geo.get_material(col));
+                        m.position.set(fx + bx, y0 + by, 9.77 + bz);
+                        m.scale.setScalar(s);
+                        m.castShadow = false;
+                        group.add(m);
+                    }
+                };
+                planter(-9.7, 0);
+                planter(-12.9, 1);
+            }
+            // 矮杆路灯（弯臂朝路内伸出，暖光覆住邮筒/自行车/西段人行道）
+            {
+                geo.cylinder(group, 0.9, y0 + 0.1, 9.42, 0.14, 0.2, 0x3d4043, 10);
+                geo.cylinder(group, 0.9, y0 + 1.75, 9.42, 0.05, 3.3, 0x4a4e52, 8);
+                geo.beam(group, [0.9, y0 + 3.4, 9.42], [0.9, y0 + 3.55, 9.08], 0.05, 0x4a4e52);
+                geo.beam(group, [0.9, y0 + 3.55, 9.08], [0.9, y0 + 3.52, 8.72], 0.045, 0x4a4e52);
+                geo.box(group, 0.9, y0 + 3.46, 8.72, 0.26, 0.1, 0.4, 0x3d4043);
+                geo.box(group, 0.9, y0 + 3.4, 8.72, 0.2, 0.04, 0.32, this.bulb_material, { shadow: false });
+                add_lamp(0.9, y0 + 3.36, 8.72, 0xffd9a0, 0.95);
+                add_point(0.9, y0 + 3.3, 8.75, 0xffc27a, 26, { range: 12 });
+            }
         }
         return group;
     },
