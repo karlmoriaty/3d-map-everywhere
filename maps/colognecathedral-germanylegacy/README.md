@@ -15,13 +15,21 @@ A single-file, high-detail 3D showcase of Cologne Cathedral (Hohe Domkirche St. 
   - The Latin-cross, five-aisle basilica follows the official dimensions (overall length ≈ 143.8 m, transept width 86.2 m, west façade width 61.6 m, twin spires 157.3 m, main ridge 61.1 m, crossing spire 109.1 m).
   - **West façade and the 157.3 m openwork twin spires**: a five-storey façade, three deeply recessed multi-order Gothic portals, a giant central six-light window with an openwork gable; four corner pinnacles (*Ecktürmchen*) transition into the truly perforated octagonal lantern stage at 97.25 m and the 51 m perforated diamond-lattice stone spire, with instanced 3D crockets (*Krabben*) along eight diagonal ribs and an 8.3 m double-tiered eight-petal finial cross (*Kreuzblume*) at the top.
   - **Five-aisle nave, transept, and east choir**: a forest of two-tiered openwork flying buttresses with open pinnacle tabernacles, Gerhard Richter's modern stained-glass window in the south transept, the verdigris copper crossing spire (*Dachreiter*) with a gilded Star of Bethlehem, and the seven-sided east altar, the semi-circular ambulatory, and the seven radiating polygonal chapels (*Kapellenkranz*).
-  - **Procedural stone and metal materials**: procedurally generated weathered dark-grey Drachenfels trachyte, light warm Obernkirchen sandstone, carved limestone, and standing-seam lead roof textures, mapped with a world-space, uniformly scaled triplanar box UV projection.
+  - **Procedural stone and metal materials**: procedurally generated weathered dark-grey Drachenfels trachyte, light warm Obernkirchen sandstone, carved limestone, and standing-seam lead roof textures, mapped with a world-space, uniformly scaled triplanar box UV projection; 1024px ashlar/lead canvases with lichen, patina and baked vertex-colour weathering (ground-level soot, soffit occlusion, damp patches).
 - **Daylight and blue-hour architectural lighting**:
   - Daylight uses natural sun, soft shadows, and a high cirrus sky.
   - The blue-hour scene follows the real *Licht Kunst Licht* lighting concept: deep indigo twilight sky, an early star, multi-layer 2700 K warm-gold wall-grazing wash shaders, warm glow inside the openwork spires, light transmitted through stained glass, vintage cast-iron plaza lamps, and golden reflections on the Rhine, with a smooth day–night transition.
 - **Surroundings and camera interaction**:
-  - Includes the raised granite cathedral plaza (*Domplatte*), a 1:1 replica of the finial-cross monument, human-scale walking silhouettes, a European linden avenue, the distant Rhine historic quarter skyline, the Rhine embankment, and the three-arch steel Hohenzollern Bridge crossing the river vertically.
+  - Includes the raised granite cathedral plaza (*Domplatte*) with running-bond paving, processional bands and a circular granite medallion, stone benches, planters, bollards and a ticket kiosk; a 1:1 replica of the finial-cross monument, human-scale walking silhouettes that avoid the furniture, mixed linden / chestnut / young-tree avenues with tree pits, gabled Rhineland town-house rows framing the plaza, the distant Rhine historic quarter skyline, the Rhine embankment, and the three-arch steel Hohenzollern Bridge crossing the river vertically.
   - Supports left-drag orbit, scroll zoom, right-drag pan, smooth auto-orbit, one-click view reset, six curated camera presets (`Full panorama`, `West façade and twin spires`, `Openwork spire`, `Flying buttresses and south transept`, `East choir`, `Plaza looking up`), and click-any-part smooth focus.
+
+## Gallery
+
+![Cologne Cathedral panorama](./images/cover.jpg?v=2)
+![West façade & twin spires](./images/detail-west.jpg?v=2)
+![Spire tips & openwork lantern](./images/detail-spires.jpg?v=2)
+![Flying buttresses & south transept](./images/detail-south.jpg?v=2)
+![Blue-hour night](./images/detail-night.jpg?v=2)
 
 ## Running locally
 

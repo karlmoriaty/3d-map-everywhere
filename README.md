@@ -102,7 +102,15 @@ A miniature Japanese street corner: tram tracks under cherry trees, a convenienc
 
 Cologne Cathedral modelled at true scale (1 unit = 1 metre), complete with the 157.3-metre twin spires, flying buttresses, and stone detail. Around it: the cathedral plaza terrace, the Rhine waterfront, and the Hohenzollern Bridge.
 
-![Cologne Cathedral panorama](maps/colognecathedral-germanylegacy/images/cover.jpg)
+![Cologne Cathedral panorama](maps/colognecathedral-germanylegacy/images/cover.jpg?v=2)
+
+| West façade & twin spires | Spire tips & openwork lantern |
+| :---: | :---: |
+| ![West façade & twin spires](maps/colognecathedral-germanylegacy/images/detail-west.jpg?v=2) | ![Spire tips & openwork lantern](maps/colognecathedral-germanylegacy/images/detail-spires.jpg?v=2) |
+
+| Flying buttresses & south transept | Blue-hour night |
+| :---: | :---: |
+| ![Flying buttresses & south transept](maps/colognecathedral-germanylegacy/images/detail-south.jpg?v=2) | ![Blue-hour night](maps/colognecathedral-germanylegacy/images/detail-night.jpg?v=2) |
 
 **What you can do**
 

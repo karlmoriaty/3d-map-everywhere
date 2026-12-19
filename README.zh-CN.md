@@ -102,7 +102,15 @@
 
 按真实尺寸（1 单位 = 1 米）建模的科隆大教堂，157.3 米双塔、飞扶壁与石构细节都在。周围是大教堂广场台地、莱茵河水景和霍亨索伦桥。
 
-![科隆教堂全景](maps/colognecathedral-germanylegacy/images/cover.jpg)
+![科隆教堂全景](maps/colognecathedral-germanylegacy/images/cover.jpg?v=2)
+
+| 西立面双塔 | 镂空塔尖 |
+| :---: | :---: |
+| ![西立面双塔](maps/colognecathedral-germanylegacy/images/detail-west.jpg?v=2) | ![镂空塔尖](maps/colognecathedral-germanylegacy/images/detail-spires.jpg?v=2) |
+
+| 飞扶壁与南耳堂 | 蓝调夜景 |
+| :---: | :---: |
+| ![飞扶壁与南耳堂](maps/colognecathedral-germanylegacy/images/detail-south.jpg?v=2) | ![蓝调夜景](maps/colognecathedral-germanylegacy/images/detail-night.jpg?v=2) |
 
 **可以在里面做什么**
 
