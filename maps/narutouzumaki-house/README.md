@@ -6,10 +6,10 @@ A voxel diorama of a late-night ramen stall on an old wooden pushcart indoors: a
 
 > Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/>
 
-![Night panorama](./night-view.png?v=3)
-![Stall close-up](./stall-closeup.png?v=3)
-![Simulated night rain](./rain-view.png?v=3)
-![Daytime](./day-view.png?v=3)
+![Night panorama](./night-view.png?v=4)
+![Stall close-up](./stall-closeup.png?v=4)
+![Simulated night rain](./rain-view.png?v=4)
+![Daytime](./day-view.png?v=4)
 
 ## Original prompt (Chinese)
 
@@ -21,7 +21,7 @@ A voxel diorama of a late-night ramen stall on an old wooden pushcart indoors: a
 
 - An indoor wooden pushcart: spoked wooden wheels, handles, and bamboo chopstick holders, soy-sauce bottles, enamel bowls, and white porcelain spoons scattered on the counter edges — the whole diorama stays within the cart's counter surface
 - Complete stall zoning: soup pot and noodle-boiling area (gas cylinder and hose, pendant lamp, exhaust hood with a rotating fan), prep and cutting counter, customer benches and table, washing sink and swill bucket, blue-cloth noren entrance, wooden signboard lightbox, red-lantern crossbar, plastic menu board
-- Street detail: back-alley clutter (beer crates, rubbish bags, cigarette butts in the corner), roadside pavement, fire hydrant, lamp post with overhead wires, junction traffic light, crosswalk, ground puddles, lit windows and rooftop water tanks of the back-alley apartment block
+- Street detail: back-alley clutter (beer crates, rubbish bags, cigarette butts in the corner), roadside pavement, fire hydrant, lamp post with overhead wires, junction traffic light, crosswalk, ground puddles, lit windows and rooftop water tanks of the back-alley apartment block; the apartment-door corner (threshold step, doormat, potted plants, rental notice board, wooden shoe rack, cat bowl), rooftop life (clothesline with laundry, futon over the rail, Yagi antenna, planters, stair-house lamp), the south sidewalk's west end (red post box, old bicycle, planters, low street lamp) and road markings (lane edges, stop line, 徐行 slow marking, manhole and drain grate)
 
 **Dynamic machinery**
 
