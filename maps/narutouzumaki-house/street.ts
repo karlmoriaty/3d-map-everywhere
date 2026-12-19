@@ -789,6 +789,102 @@ const street: any = {
             }
         }
 
+        /* ---- 东侧楼后巷（第三轮）：后门/空调外机/燃气表 · 垃圾桶/旧冰箱/啤酒箱/拖把桶/纸箱 · 后巷壁灯 ---- */
+        {
+            const y0 = 0.045;
+            // —— 公寓南墙（后巷北侧）——
+            // 后门 + 台阶 + 门头灯（9.85 处，避开两侧二层窗）
+            geo.box(group, 9.85, 1.0, -4.35, 0.92, 2.0, 0.1, 0x3d3028);
+            geo.box(group, 9.85, 2.1, -4.28, 1.12, 0.16, 0.3, 0x4a3c30);
+            geo.box(group, 9.85, 1.18, -4.25, 0.68, 1.32, 0.04, 0x2a2018);
+            geo.box(group, 9.6, 1.02, -4.22, 0.05, 0.16, 0.05, 0xb99a68, { shadow: false });
+            geo.box(group, 9.85, y0 + 0.055, -4.05, 1.24, 0.11, 0.38, 0x8a7d70);
+            geo.box(group, 9.5, 2.56, -4.3, 0.16, 0.2, 0.12, 0x2e2620);
+            geo.box(group, 9.5, 2.46, -4.22, 0.1, 0.12, 0.06, this.bulb_material, { shadow: false });
+            add_lamp(9.5, 2.44, -4.16, 0xffd9a0, 0.6);
+            add_point(9.5, 2.4, -4.0, 0xffc890, 14, { range: 10 });
+            // 空调外机 ×2（落地水泥垫 + 机箱 + 风扇罩 + 冷媒管）
+            for (const [ax, az] of [[8.1, -4.02], [11.4, -4.02]]) {
+                geo.box(group, ax, y0 + 0.05, az, 0.98, 0.1, 0.46, 0x8a8d88);
+                geo.box(group, ax, y0 + 0.43, az, 0.86, 0.64, 0.34, 0xd0cdc2);
+                geo.box(group, ax, y0 + 0.43, az, 0.88, 0.05, 0.36, 0x8d958f, { shadow: false });
+                geo.cylinder(group, ax - 0.12, y0 + 0.44, az + 0.18, 0.22, 0.03, 0x7d857f, 14, { rx: Math.PI / 2 });
+                geo.cylinder(group, ax - 0.12, y0 + 0.44, az + 0.2, 0.07, 0.02, 0x3d4448, 10, { rx: Math.PI / 2, shadow: false });
+                for (const s of [-0.12, 0.12]) geo.box(group, ax + s, y0 + 0.44, az + 0.2, 0.03, 0.3, 0.012, 0x5d6560, { shadow: false });
+                geo.beam(group, [ax + 0.3, y0 + 0.7, az - 0.1], [ax + 0.3, y0 + 1.2, -4.45], 0.035, 0x9a9d9a);
+                geo.beam(group, [ax + 0.36, y0 + 0.7, az - 0.1], [ax + 0.36, y0 + 1.16, -4.45], 0.03, 0x6d655c);
+            }
+            // 燃气表箱 + 落水管
+            geo.box(group, 13.4, 1.32, -4.31, 0.42, 0.5, 0.12, 0x9a9d9a);
+            geo.box(group, 13.4, 1.34, -4.24, 0.3, 0.24, 0.02, 0x3d4448, { shadow: false });
+            for (const gx of [13.32, 13.48]) geo.box(group, gx, 0.95, -4.31, 0.035, 0.3, 0.035, 0x8d958f, { shadow: false });
+            geo.cylinder(group, 14.8, 2.25, -4.34, 0.055, 4.4, 0x6d655c, 8);
+            for (const py of [1.3, 3.4]) geo.box(group, 14.8, py, -4.3, 0.18, 0.06, 0.12, 0x5d6560, { shadow: false });
+            // 墙角塑料周转箱（三个叠放）
+            geo.box(group, 14.05, y0 + 0.17, -3.98, 0.52, 0.34, 0.38, 0x3f6a8a);
+            geo.box(group, 14.05, y0 + 0.53, -3.98, 0.52, 0.34, 0.38, 0x3f6a8a, { ry: 0.08 });
+            geo.box(group, 14.18, y0 + 0.88, -3.95, 0.44, 0.3, 0.34, 0xb99a68, { ry: -0.1 });
+            geo.box(group, 14.05, y0 + 0.2, -3.788, 0.26, 0.06, 0.02, 0x2e4a62, { shadow: false });
+            geo.box(group, 14.05, y0 + 0.56, -3.785, 0.26, 0.06, 0.02, 0x2e4a62, { shadow: false });
+
+            // —— 东侧楼北墙（后巷南侧）——
+            // 垃圾桶 ×2（带盖，一只探出垃圾袋）
+            for (const [bx, byaw, col] of [[7.95, 0.1, 0x4a5a52], [8.62, -0.25, 0x5d6a70]]) {
+                const bin = geo.group(group, bx, y0, -0.06);
+                bin.rotation.y = byaw;
+                geo.cylinder(bin, 0, 0.39, 0, 0.26, 0.78, col, 12);
+                geo.cylinder(bin, 0, 0.8, 0, 0.275, 0.07, 0x3d4448, 12);
+            }
+            geo.box(group, 7.95, y0 + 0.9, -0.06, 0.3, 0.14, 0.28, 0x2e3236, { ry: 0.4 });
+            // 旧冰箱（门朝后巷，贴两张便签，顶上搭纸箱）
+            {
+                const fr = geo.group(group, 9.9, y0, -0.03);
+                geo.box(fr, 0, 0.625, 0, 0.72, 1.25, 0.66, 0xd4cfc2);
+                geo.box(fr, 0, 0.625, 0, 0.74, 0.06, 0.68, 0x9a9488, { shadow: false });
+                geo.box(fr, 0.2, 0.66, -0.34, 0.03, 1.08, 0.02, 0x8d877c, { shadow: false });
+                geo.box(fr, -0.1, 0.86, -0.365, 0.04, 0.3, 0.05, 0x5d6560);
+                geo.box(fr, -0.05, 0.98, -0.338, 0.12, 0.13, 0.012, 0xe8dfc8, { rz: 0.05, shadow: false });
+                geo.box(fr, 0.12, 0.92, -0.338, 0.1, 0.1, 0.012, 0xc0562e, { rz: -0.06, shadow: false });
+                geo.box(fr, 0.02, 1.32, 0.02, 0.52, 0.14, 0.42, 0x8a6a44);
+            }
+            // 啤酒箱堆（两叠）+ 绿酒瓶
+            crate(11.05, y0 + 0.005, -0.02, 0.08);
+            crate(11.05, y0 + 0.545, -0.02, -0.06);
+            crate(11.82, y0 + 0.005, 0.0, -0.12);
+            for (const [vx, vz, vh] of [[10.85, 0.0, 0.25], [11.12, 0.1, 0.25], [11.25, -0.1, 0.21]]) {
+                geo.cylinder(group, vx, y0 + 1.025 + vh / 2, vz, 0.045, vh, 0x3b5a2e, 8);
+                geo.cylinder(group, vx, y0 + 1.025 + vh + 0.03, vz, 0.02, 0.08, 0x2c4522, 6, { shadow: false });
+            }
+            // 拖把桶 + 拖把
+            geo.cylinder(group, 12.72, y0 + 0.17, -0.04, 0.22, 0.34, 0x5d7a88, 12);
+            geo.cylinder(group, 12.72, y0 + 0.34, -0.04, 0.24, 0.05, 0x4a6472, 12, { shadow: false });
+            geo.beam(group, [12.72, y0 + 0.38, -0.04], [12.9, y0 + 1.42, 0.22], 0.035, 0xb99a68);
+            geo.box(group, 12.72, y0 + 0.38, -0.05, 0.22, 0.12, 0.18, 0xa8a094, { ry: 0.3 });
+            for (let i = 0; i < 3; i++) geo.box(group, 12.66 + i * 0.06, y0 + 0.3, -0.08 + (i % 2) * 0.03, 0.05, 0.1, 0.14, 0xb8b0a4, { ry: 0.2, shadow: false });
+            // 纸箱堆 + 电表箱 + 通风百叶 + 落水管
+            geo.box(group, 13.42, y0 + 0.22, -0.05, 0.64, 0.44, 0.5, 0xb08a5c);
+            geo.box(group, 13.38, y0 + 0.61, -0.04, 0.5, 0.34, 0.4, 0xc09a68, { ry: 0.12 });
+            geo.box(group, 13.98, y0 + 0.17, 0.0, 0.4, 0.34, 0.36, 0x9a7a50, { ry: -0.1 });
+            geo.box(group, 12.25, 1.55, 0.26, 0.42, 0.52, 0.12, 0x8d958f);
+            geo.box(group, 12.25, 1.58, 0.195, 0.28, 0.24, 0.02, 0x2e3438, { shadow: false });
+            geo.box(group, 9.05, 2.6, 0.26, 0.74, 0.48, 0.06, 0x5d6560);
+            for (let i = 0; i < 4; i++) geo.box(group, 9.05, 2.44 + i * 0.1, 0.225, 0.64, 0.035, 0.03, 0x2e3438, { shadow: false });
+            geo.cylinder(group, 14.66, 2.25, 0.25, 0.055, 4.4, 0x6d655c, 8);
+            for (const py of [1.2, 3.3]) geo.box(group, 14.66, py, 0.21, 0.18, 0.06, 0.12, 0x5d6560, { shadow: false });
+            // 后巷壁灯（东楼北墙，暖光照亮后巷杂物）
+            geo.box(group, 10.55, 2.82, 0.26, 0.18, 0.24, 0.12, 0x2e2620);
+            geo.box(group, 10.55, 2.74, 0.18, 0.1, 0.14, 0.06, this.bulb_material, { shadow: false });
+            add_lamp(10.55, 2.72, 0.12, 0xffd9a0, 0.75);
+            add_point(10.55, 2.66, 0.0, 0xffc890, 20, { range: 11 });
+            // —— 巷中（避开摩托回转线，只放低矮垃圾袋 / 小桶）——
+            for (const [gx, gz, s, ry] of [[9.15, -2.32, 0.42, 0.3], [9.56, -2.25, 0.34, -0.4]]) {
+                geo.box(group, gx, y0 + s * 0.48, gz, s, s * 0.9, s, 0x353c44, { ry });
+                geo.box(group, gx, y0 + s * 0.95, gz, s * 0.34, s * 0.24, s * 0.34, 0x353c44, { ry: ry + 0.5 });
+            }
+            geo.cylinder(group, 10.05, y0 + 0.15, -2.3, 0.14, 0.3, 0xb04a3a, 10);
+            geo.cylinder(group, 10.05, y0 + 0.31, -2.3, 0.15, 0.03, 0x8a3a2e, 10, { shadow: false });
+        }
+
         return group;
     },
 };
