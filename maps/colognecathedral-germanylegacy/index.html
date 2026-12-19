@@ -4415,7 +4415,8 @@ three/build/three.module.js:
       powerPreference: 'high-performance',
       stencil: false
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const MAX_DPR = Math.min(window.devicePixelRatio, 1.5);
+    renderer.setPixelRatio(MAX_DPR);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -7978,6 +7979,7 @@ three/build/three.module.js:
       getStats: () => ({
         drawCalls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
+        pixelRatio: renderer.getPixelRatio(),
         nightMix: currentNightMix,
         autoRotate: controls.autoRotate
       })
@@ -8015,6 +8017,8 @@ three/build/three.module.js:
       loaderOverlay.classList.add('hidden');
 
       const clock = new THREE.Clock();
+      let _fpsFrames = 0;
+      let _fpsLast = performance.now();
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
@@ -8049,6 +8053,26 @@ three/build/three.module.js:
         controls.update();
         if (camera.position.y < 1.8) camera.position.y = 1.8;
         composer.render();
+
+        // Adaptive resolution: trade sharpness for frame rate on high-DPR / weaker GPUs
+        _fpsFrames++;
+        const nowMs = performance.now();
+        const elapsed = (nowMs - _fpsLast) / 1000;
+        if (elapsed >= 1.6) {
+          const fps = _fpsFrames / elapsed;
+          _fpsFrames = 0;
+          _fpsLast = nowMs;
+          const cur = renderer.getPixelRatio();
+          let next = cur;
+          if (fps < 42 && cur > 0.76) next = Math.max(0.75, cur - 0.15);
+          else if (fps > 57 && cur < MAX_DPR - 0.02) next = Math.min(MAX_DPR, cur + 0.1);
+          if (next !== cur) {
+            renderer.setPixelRatio(next);
+            composer.setPixelRatio(next);
+            composer.setSize(window.innerWidth, window.innerHeight);
+            bloomPass.setSize(window.innerWidth, window.innerHeight);
+          }
+        }
       }
       animate();
     }
