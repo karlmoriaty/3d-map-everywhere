@@ -144,6 +144,14 @@ A procedural building based on the Sagrada Família in Barcelona. It opens in bl
 
 The ninja village after dark. The Hokage Rock watches over the rooftops, red lanterns line the main street, warm light spills through the Ichiraku noren, and a swing under the cherry tree still sways.
 
+### 🎬 Village publicity film
+
+<video src="https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4" controls preload="metadata" poster="https://karlmoriaty.github.io/3d-map-everywhere/media/konoha-night-festival/panorama.webp" width="100%">
+  Your browser can't play embedded video. [Watch the MP4](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4).
+</video>
+
+60 s · 1280×720 · H.264 ｜ [全屏 / 下载 MP4](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
+
 ![Konoha at night](maps/konoha-night-festival/images/panorama.webp)
 
 | Ichiraku Ramen | Swing under the cherry tree |
