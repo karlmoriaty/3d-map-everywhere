@@ -6840,9 +6840,9 @@ three/build/three.module.js:
           });
           const sp = new THREE.Sprite(spMat);
           sp.position.set(bridgeX + bridgeW * 0.52, deckY + 2.6, lz);
-          sp.scale.set(5.0, 5.0, 1);
+          sp.scale.set(3.6, 3.6, 1);
           envGroup.add(sp);
-          nightLampGlows.push({ sprite: sp, baseOpacity: 0.62 });
+          nightLampGlows.push({ sprite: sp, baseOpacity: 0.48 });
         }
       }
 
@@ -7004,12 +7004,12 @@ three/build/three.module.js:
         });
         const sp = new THREE.Sprite(spMat);
         sp.position.set(lx, ly + 5.4, lz);
-        sp.scale.set(6.5, 6.5, 1);
-        envGroup.add(sp);
-        nightLampGlows.push({ sprite: sp, baseOpacity: 0.72 });
+          sp.scale.set(4.2, 4.2, 1);
+          envGroup.add(sp);
+          nightLampGlows.push({ sprite: sp, baseOpacity: 0.46 });
 
         // Warm golden cobblestone light pool directly beneath each lantern at night!
-        const pool = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 14.5), poolMat);
+        const pool = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 10.5), poolMat);
         pool.rotation.x = -Math.PI * 0.5;
         pool.position.set(lx, ly + 0.06, lz);
         envGroup.add(pool);
@@ -7058,8 +7058,8 @@ three/build/three.module.js:
           .replace('#include <common>', '#include <common>\nuniform float uNightMix;\nvarying vec3 vLeafN;')
           .replace('#include <dithering_fragment>', `
             if (uNightMix > 0.001) {
-              float under = clamp(-vLeafN.y * 0.65 + 0.35, 0.0, 1.0);
-              gl_FragColor.rgb += vec3(0.28, 0.20, 0.09) * under * uNightMix;
+              float under = clamp(-vLeafN.y * 0.95 - 0.05, 0.0, 1.0);
+              gl_FragColor.rgb += vec3(0.11, 0.078, 0.038) * under * uNightMix;
             }
             #include <dithering_fragment>`);
       };
@@ -7404,12 +7404,12 @@ three/build/three.module.js:
 
             // Crisp faint early evening stars near upper sky dome
             if (d.y > 0.20 && uNightMix > 0.15) {
-              vec2 starGrid = floor((d.xz / (d.y + 0.35)) * 185.0);
+              vec2 starGrid = floor((d.xz / (d.y + 0.35)) * 420.0);
               float sh = hash(starGrid);
-              if (sh > 0.9958) {
+              if (sh > 0.9990) {
                 float twinkle = 0.62 + 0.38 * sin(uTime * 2.2 + sh * 400.0);
                 float starAmt = smoothstep(0.20, 0.62, d.y) * twinkle * smoothstep(0.2, 1.0, uNightMix);
-                nightSky += vec3(0.86, 0.92, 1.0) * starAmt * 0.78;
+                nightSky += vec3(0.86, 0.92, 1.0) * starAmt * 0.72;
               }
             }
 
@@ -7579,7 +7579,7 @@ three/build/three.module.js:
         g.sprite.material.opacity = g.baseOpacity * nightGlowEase;
       }
       if (nightLampPoolMeshes.length > 0) {
-        nightLampPoolMeshes[0].material.opacity = 0.34 * nightGlowEase;
+        nightLampPoolMeshes[0].material.opacity = 0.24 * nightGlowEase;
       }
       for (const cw of nightCityWindowMats) {
         cw.mat.emissiveIntensity = THREE.MathUtils.lerp(cw.dayIntensity, cw.nightIntensity, t);
