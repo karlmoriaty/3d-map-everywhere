@@ -789,6 +789,66 @@ const street: any = {
             }
         }
 
+        /* ---- 东侧楼东立面（第三轮）：卷帘门 · 侧门 · 二层窗 · 管线 · 招牌 · 挑檐 ---- */
+        {
+            const X = 15.1;
+            // 挑檐 + 斜撑
+            geo.box(group, X + 0.17, 4.65, 2.8, 0.44, 0.1, 5.06, 0x4a4038);
+            for (const bz of [0.8, 2.8, 4.8]) geo.beam(group, [X, 4.3, bz], [X + 0.35, 4.6, bz], 0.055, 0x3d342c);
+            // 二层窗 ×2（北侧暖窗带窗帘 + 窗台花箱；南侧暗窗）
+            geo.box(group, X + 0.02, 3.55, 1.45, 0.06, 1.06, 1.34, 0x3d2c22, { shadow: false });
+            geo.box(group, X + 0.05, 3.55, 1.45, 0.04, 0.94, 1.22, this.window_lit_material, { shadow: false });
+            geo.box(group, X + 0.07, 3.55, 1.08, 0.012, 0.93, 0.42, 0x8a6a44, { shadow: false });
+            geo.box(group, X + 0.04, 2.98, 1.45, 0.16, 0.06, 1.36, 0x4a3c30, { shadow: false });
+            geo.box(group, X + 0.12, 2.86, 1.45, 0.16, 0.14, 0.72, 0x6a4a34);
+            const e_leaf = new THREE.IcosahedronGeometry(1, 1);
+            for (const [pz, ps, pcol] of [[1.22, 0.11, 0x41603b], [1.45, 0.13, 0x4c7040], [1.68, 0.1, 0x35522f]]) {
+                const m = new THREE.Mesh(e_leaf, geo.get_material(pcol));
+                m.position.set(X + 0.13, 3.01, pz);
+                m.scale.setScalar(ps);
+                m.castShadow = true;
+                m.receiveShadow = true;
+                group.add(m);
+            }
+            geo.box(group, X + 0.12, 3.13, 1.36, 0.045, 0.045, 0.045, 0xd05a44, { shadow: false });
+            geo.box(group, X + 0.02, 3.55, 3.3, 0.06, 1.06, 1.34, 0x3d2c22, { shadow: false });
+            geo.box(group, X + 0.05, 3.55, 3.3, 0.04, 0.94, 1.22, this.window_dark_material, { shadow: false });
+            geo.box(group, X + 0.04, 2.98, 3.3, 0.16, 0.06, 1.36, 0x4a3c30, { shadow: false });
+            // 卷帘门（闭合）+ 卷轴箱 + 两侧导轨 + 横向帘片
+            geo.box(group, X + 0.02, 1.25, 2.85, 0.05, 1.9, 2.3, 0x7d857f);
+            for (let i = 0; i < 9; i++) geo.box(group, X + 0.05, 0.42 + i * 0.19, 2.85, 0.025, 0.035, 2.26, i % 2 ? 0x8d958f : 0x6d7570, { shadow: false });
+            geo.box(group, X + 0.06, 2.27, 2.85, 0.12, 0.18, 2.4, 0x5d6560);
+            for (const rz of [1.68, 4.02]) geo.box(group, X + 0.04, 1.25, rz, 0.08, 2.04, 0.08, 0x4a5250, { shadow: false });
+            // 员工侧门 + 门头灯
+            geo.box(group, X + 0.03, 1.2, 0.92, 0.06, 1.9, 0.86, 0x3d2c22);
+            geo.box(group, X + 0.065, 1.15, 0.92, 0.05, 1.72, 0.7, 0x4a5a66);
+            geo.box(group, X + 0.095, 1.33, 0.92, 0.02, 0.58, 0.46, 0x3a4852, { shadow: false });
+            geo.box(group, X + 0.11, 1.05, 0.66, 0.06, 0.04, 0.12, 0xb99a68, { shadow: false });
+            geo.box(group, X + 0.02, 2.2, 0.92, 0.14, 0.1, 1.0, 0x4a3c30, { shadow: false });
+            geo.box(group, X + 0.06, 2.55, 0.92, 0.14, 0.2, 0.14, 0x2e2620);
+            geo.box(group, X + 0.14, 2.52, 0.92, 0.06, 0.12, 0.1, this.bulb_material, { shadow: false });
+            add_lamp(X + 0.2, 2.48, 0.92, 0xffd9a0, 0.7);
+            add_point(X + 0.22, 2.4, 0.92, 0xffc890, 18, { range: 10 });
+            // 横向店招灯箱「夜市杂货」
+            geo.box(group, X + 0.06, 2.62, 2.85, 0.1, 0.5, 2.0, 0x3a2418);
+            geo.label(group, '夜 市 杂 货', X + 0.12, 2.62, 2.85, 1.84, 0.4, { ry: Math.PI / 2, background: '#3a2418', color: '#ffd9a0', border: '#5d3a22', glow: '#ff9a40', emissive: 0.6 });
+            add_lamp(X + 0.05, 2.62, 2.85, 0xffb060, 0.35);
+            // 竖向招牌「杂货铺」（贴墙灯箱，三字竖排）
+            geo.box(group, X + 0.07, 2.9, 4.62, 0.12, 1.86, 0.56, 0x6a2a22);
+            ['杂', '货', '铺'].forEach((ch, ci) => {
+                geo.label(group, ch, X + 0.14, 3.38 - ci * 0.48, 4.62, 0.46, 0.46, { ry: Math.PI / 2, background: '#6a2a22', color: '#ffe2b0', border: '#6a2a22', glow: '#ff9a40', emissive: 0.5 });
+            });
+            // 落水管 + 支架 + 沿檐电缆 + 接线盒 + 墙脚海报
+            geo.cylinder(group, X + 0.07, 2.25, 5.08, 0.055, 4.3, 0x6d655c, 8);
+            for (const py of [1.4, 3.2]) geo.box(group, X + 0.03, py, 5.08, 0.1, 0.06, 0.2, 0x5d6560, { shadow: false });
+            geo.box(group, X + 0.035, 4.18, 2.8, 0.04, 0.05, 4.7, 0x3a3c40, { shadow: false });
+            geo.box(group, X + 0.035, 3.3, 0.4, 0.04, 1.86, 0.05, 0x3a3c40, { shadow: false });
+            geo.box(group, X + 0.07, 2.28, 0.38, 0.1, 0.3, 0.16, 0x8d958f);
+            geo.box(group, X + 0.125, 2.28, 0.38, 0.012, 0.16, 0.1, 0x2e3438, { shadow: false });
+            geo.box(group, X + 0.025, 1.35, 4.5, 0.012, 0.44, 0.34, 0xd9cdb2, { shadow: false });
+            geo.box(group, X + 0.025, 1.28, 4.82, 0.012, 0.34, 0.26, 0xb84a36, { shadow: false });
+        }
+
         /* ---- 东侧楼后巷（第三轮）：后门/空调外机/燃气表 · 垃圾桶/旧冰箱/啤酒箱/拖把桶/纸箱 · 后巷壁灯 ---- */
         {
             const y0 = 0.045;
