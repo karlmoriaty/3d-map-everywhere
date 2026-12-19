@@ -152,7 +152,7 @@
 
 60 秒 · 1280×720 · H.264 ｜ [全屏 / 下载 MP4](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
 
-![木叶村夜景全景](maps/konoha-night-festival/images/panorama.webp)
+[![木叶村夜景全景 — 点击播放宣传片](maps/konoha-night-festival/images/panorama.webp)](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
 
 | 一乐拉面 | 樱花树下的秋千 |
 | :---: | :---: |

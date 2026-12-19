@@ -152,7 +152,7 @@ The ninja village after dark. The Hokage Rock watches over the rooftops, red lan
 
 60 s · 1280×720 · H.264 ｜ [全屏 / 下载 MP4](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
 
-![Konoha at night](maps/konoha-night-festival/images/panorama.webp)
+[![Konoha at night — click to play the trailer](maps/konoha-night-festival/images/panorama.webp)](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
 
 | Ichiraku Ramen | Swing under the cherry tree |
 | :---: | :---: |

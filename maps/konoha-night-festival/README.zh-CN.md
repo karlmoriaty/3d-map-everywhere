@@ -12,6 +12,8 @@
 
 60 秒 · 1280×720 · H.264 ｜ [全屏 / 下载](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
 
+[![木叶村夜景全景 — 点击播放](https://karlmoriaty.github.io/3d-map-everywhere/media/konoha-night-festival/panorama.webp)](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
+
 打开网页后可观看开场运镜，或选择一乐、大门、夜樱和全景四个机位。按 M 切换赏景与第三人称漫步。漫步时用 WASD 移动、Shift 疾跑、空格跳跃、拖动鼠标调整视角。按 H 可隐藏界面，按 R 重播开场。
 
 从作品集根目录安装依赖并预览本地图。

@@ -12,6 +12,8 @@ A playable fan map themed on the Hidden Leaf Village from *Naruto*.
 
 60 s · 1280×720 · H.264 ｜ [Full screen / download](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
 
+[![Konoha at night — click to play](https://karlmoriaty.github.io/3d-map-everywhere/media/konoha-night-festival/panorama.webp)](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
+
 The page opens with a cinematic camera move; you can also pick one of four positions: Ichiraku, the village gate, night cherry blossoms, and panorama. Press M to switch between sightseeing and third-person walking. While walking, use WASD to move, Shift to sprint, Space to jump, and drag the mouse to look around. Press H to hide the UI, R to replay the opening.
 
 Install dependencies from the portfolio root and preview this map.
