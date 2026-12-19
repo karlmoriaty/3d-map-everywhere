@@ -9,7 +9,7 @@ A voxel diorama of a late-night ramen stall on an old wooden pushcart indoors: a
 ![Night panorama](./night-view.png?v=4)
 ![Stall close-up](./stall-closeup.png?v=4)
 ![Simulated night rain](./rain-view.png?v=4)
-![Daytime](./day-view.png?v=4)
+![Daytime](./day-view.png?v=5)
 
 ## Original prompt (Chinese)
 
@@ -35,6 +35,7 @@ A voxel diorama of a late-night ramen stall on an old wooden pushcart indoors: a
 **Day-night and weather**
 
 - A full day-night cycle: misty dawn, harsh noon, backlit dusk, and a brightly lit night — four moods, defaulting to a frozen deep night
+- The city outside the window follows the clock: blue morning sky with pale clouds and glass-windowed towers, a low sunset over lit silhouettes at dusk, and a crescent moon with neon at night — three procedural canvases blended smoothly by sun height
 - At night the soup-pot pendant, signboard lightbox, red lanterns, back-alley lamp, scooter headlight, string lights around the stall, residents' windows, and the junction signal all light up together, illuminating the table and the steaming pot
 - Press Space for simulated night rain: slanting raindrops, ripples in the puddles, long streaked reflections on the wet ground, and brighter stall lighting
 - Custom shaders handle steam particles, light halos, rain streaks, puddle ripples, and wet-ground light bands; the noren sways in the wind via vertex-shader displacement
