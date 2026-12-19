@@ -1033,6 +1033,72 @@ const street = {
             geo.label(group, ch, -13.3, 6.45 - ci * 0.95, -4.1, 0.5, 0.58, { background: '#6a2a22', color: '#ffe2b0', border: '#6a2a22', glow: '#ff9a40', emissive: 0.5 });
         });
         add_lamp(-13.3, 5.5, -4.0, 0xff9a50, 0.5);
+        /* ---- 公寓门口生活角（第三轮）：门槛石 · 脚垫 · 盆栽 · 招租告示板 · 木鞋架 · 猫碗 ---- */
+        {
+            const y0 = 0.045;
+            // 门槛石（贴基座勒脚，不与墙体重叠）+ 门垫
+            geo.box(group, 4.5, y0 + 0.055, -4.02, 1.5, 0.11, 0.42, 0x8a7d70);
+            geo.box(group, 4.5, y0 + 0.114, -4.02, 1.54, 0.016, 0.46, 0x9a8d80, { shadow: false });
+            geo.box(group, 4.5, y0 + 0.008, -3.56, 0.96, 0.028, 0.5, 0x5d4632);
+            geo.box(group, 4.5, y0 + 0.024, -3.56, 0.86, 0.012, 0.4, 0x7d5c3f, { shadow: false });
+            // 两盆高低错落的盆栽（低多边形叶团 + 零星小花）
+            const leaf_geo = new THREE.IcosahedronGeometry(1, 1);
+            const shrub = (px, pz, tall) => {
+                geo.cylinder(group, px, y0 + 0.18, pz, 0.21, 0.36, 0x9a5a3a, 10);
+                geo.cylinder(group, px, y0 + 0.385, pz, 0.23, 0.07, 0xa86a46, 10);
+                geo.cylinder(group, px, y0 + 0.425, pz, 0.18, 0.02, 0x352a20, 10, { shadow: false });
+                const blobs = tall
+                    ? [[0, 0.88, 0, 0.22, 0.48, 0.22, 0x3f5f3a], [0.11, 0.62, 0.04, 0.19, 0.32, 0.19, 0x4c7040], [-0.1, 0.56, -0.05, 0.16, 0.27, 0.16, 0x35522f]]
+                    : [[0, 0.68, 0, 0.29, 0.26, 0.29, 0x3f5f3a], [0.16, 0.6, 0.08, 0.2, 0.17, 0.2, 0x4c7040], [-0.14, 0.62, -0.08, 0.18, 0.16, 0.18, 0x486a3f]];
+                for (const [bx, by, bz, sx, sy, sz, col] of blobs) {
+                    const m = new THREE.Mesh(leaf_geo, geo.get_material(col));
+                    m.position.set(px + bx, y0 + by, pz + bz);
+                    m.scale.set(sx, sy, sz);
+                    m.castShadow = true;
+                    m.receiveShadow = true;
+                    group.add(m);
+                }
+                const blooms = tall
+                    ? [[0.05, 1.25, 0.03, 0.05, 0xf0d9a0], [-0.08, 1.08, 0.09, 0.045, 0xf0d9a0], [0.12, 0.98, -0.07, 0.05, 0xe8a0a0]]
+                    : [[0.1, 0.85, 0.1, 0.05, 0xd05a44], [-0.14, 0.8, 0.02, 0.045, 0xd05a44], [0.02, 0.78, -0.16, 0.045, 0xe8a0a0]];
+                for (const [bx, by, bz, s, col] of blooms) {
+                    const m = new THREE.Mesh(leaf_geo, geo.get_material(col));
+                    m.position.set(px + bx, y0 + by, pz + bz);
+                    m.scale.setScalar(s);
+                    m.castShadow = false;
+                    group.add(m);
+                }
+            };
+            shrub(3.55, -3.92, false);
+            shrub(5.48, -3.92, true);
+            // 招租告示板（挂门右侧墙面，避开 5.0 处二层窗框下沿）
+            geo.box(group, 5.85, 1.34, -4.315, 0.78, 0.92, 0.06, 0x5d4632);
+            geo.box(group, 5.85, 1.82, -4.3, 0.88, 0.05, 0.11, 0x3f3024);
+            geo.box(group, 5.85, 0.86, -4.3, 0.88, 0.05, 0.11, 0x3f3024);
+            geo.box(group, 5.97, 1.4, -4.276, 0.24, 0.26, 0.012, 0xe9dfc8, { rz: -0.04 });
+            geo.box(group, 5.66, 1.44, -4.276, 0.2, 0.2, 0.012, 0xd9cdb2, { rz: 0.06 });
+            geo.box(group, 5.92, 1.08, -4.276, 0.26, 0.2, 0.012, 0xe3d5b6, { rz: 0.02 });
+            geo.box(group, 5.62, 1.08, -4.276, 0.16, 0.18, 0.012, 0xb84a36, { rz: -0.07 });
+            geo.label(group, '公 寓 招 租', 5.85, 1.66, -4.272, 0.6, 0.16, { background: '#b03a2a', color: '#ffe8c8', border: '#7d2018', glow: '#ff9a40', emissive: 0.35 });
+            // 木鞋架（两层放鞋 + 顶面鞋与藤篮）
+            for (const sx of [-0.42, 0.42])
+                geo.box(group, 6.45 + sx, y0 + 0.31, -4.06, 0.05, 0.62, 0.34, 0x6b4f38);
+            for (const sy of [0.21, 0.5, 0.63])
+                geo.box(group, 6.45, y0 + sy, -4.06, 0.94, 0.04, sy > 0.6 ? 0.36 : 0.34, sy > 0.6 ? 0x8a6a44 : 0x7d5c3a);
+            for (const s of [-1, 1])
+                geo.box(group, 6.18 + s * 0.065, y0 + 0.70, -4.06, 0.1, 0.09, 0.27, 0x2e2a26, { ry: 0.05 * s });
+            for (const s of [-1, 1])
+                geo.box(group, 6.17 + s * 0.06, y0 + 0.545, -4.05, 0.1, 0.045, 0.24, 0xd8cdb4, { ry: -0.04 * s });
+            for (const s of [-1, 1])
+                geo.box(group, 6.55 + s * 0.06, y0 + 0.545, -4.05, 0.1, 0.045, 0.24, 0x9a4a3a, { ry: 0.05 * s });
+            for (const [bx, col] of [[6.15, 0x3a3530], [6.33, 0x3a3530], [6.68, 0x4a3c30]])
+                geo.box(group, bx, y0 + 0.355, -4.06, 0.12, 0.25, 0.26, col);
+            geo.box(group, 6.62, y0 + 0.745, -4.08, 0.28, 0.17, 0.24, 0xb99a68);
+            geo.box(group, 6.62, y0 + 0.835, -4.08, 0.3, 0.025, 0.26, 0x9a7a52, { shadow: false });
+            // 门口猫碗（和流浪猫对得上的一口饭）
+            geo.cylinder(group, 3.32, y0 + 0.022, -3.48, 0.11, 0.045, 0x9a9d9a, 12);
+            geo.cylinder(group, 3.32, y0 + 0.038, -3.48, 0.085, 0.02, 0x7a4a2a, 12, { shadow: false });
+        }
         // —— 东侧楼与转角小店 ——（进深收至人行道以北，南脸朝向近人行道）
         geo.box(group, 11.2, 2.35, 2.8, 7.8, 4.5, 5.0, 0x6a5648);
         geo.box(group, 11.2, 4.7, 2.8, 7.9, 0.2, 5.1, 0x4a4038);
