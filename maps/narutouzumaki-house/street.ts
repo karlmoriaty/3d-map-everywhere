@@ -293,6 +293,93 @@ const street: any = {
         geo.beam(group, [3.0, 8.1, -8.8], [3.9, 8.1, -8.8], 0.03, 0x3d4448);
         geo.beam(group, [-11.5, 7.62, -7.5], [12.5, 7.62, -7.5], 0.08, 0x6d655c);
 
+        /* ---- 公寓楼顶生活带（第三轮）：晒衣绳 · 栏上棉被 · 八木天线 · 花盆 · 楼梯间门灯 ---- */
+        {
+            const roof = 7.7;
+            // 楼梯间：小门 + 门头裸灯
+            geo.box(group, -8, roof + 0.72, -6.46, 0.66, 1.28, 0.07, 0x4a3c30);
+            geo.box(group, -8, roof + 1.38, -6.45, 0.82, 0.08, 0.1, 0x3a2f26);
+            for (const dx of [-0.36, 0.36]) geo.box(group, -8 + dx, roof + 0.68, -6.43, 0.06, 1.3, 0.07, 0x3a2f26);
+            geo.box(group, -7.92, roof + 0.68, -6.41, 0.05, 0.06, 0.04, 0xb99a68, { shadow: false });
+            geo.box(group, -8, roof + 1.62, -6.44, 0.16, 0.2, 0.1, 0x2e2620);
+            geo.box(group, -8, roof + 1.6, -6.38, 0.09, 0.12, 0.05, this.bulb_material, { shadow: false });
+            add_lamp(-8, roof + 1.58, -6.32, 0xffd9a0, 0.7);
+            add_point(-8, roof + 1.55, -6.1, 0xffc890, 14, { range: 9 });
+            // 晒衣绳：两根铁管立杆（带斜拉线）+ 横杆 + 绳子 + 一排衣物
+            for (const px of [-5.8, -1.6]) {
+                geo.box(group, px, roof + 0.05, -5.35, 0.24, 0.1, 0.24, 0x55585a);
+                geo.cylinder(group, px, roof + 0.8, -5.35, 0.035, 1.6, 0x5d6064, 8);
+                geo.beam(group, [px, roof + 1.35, -5.35], [px, roof + 0.05, -5.86], 0.025, 0x4a4d50);
+            }
+            geo.beam(group, [-5.8, roof + 1.5, -5.35], [-1.6, roof + 1.5, -5.35], 0.045, 0x5d6064);
+            geo.beam(group, [-5.78, roof + 1.38, -5.35], [-1.62, roof + 1.38, -5.35], 0.022, 0xd8cdb4);
+            const line_y = roof + 1.36;
+            const laundry = [
+                [-5.22, 0.46, 0.62, 0xe8dcc4, 1],
+                [-4.62, 0.52, 0.8, 0x9fb4c4, 0],
+                [-4.02, 0.46, 0.6, 0x6f8aa8, 1],
+                [-3.4, 0.42, 0.56, 0xb85442, 1],
+                [-2.82, 0.44, 0.74, 0xe4c2c2, 0],
+                [-2.26, 0.34, 0.44, 0xd8b868, 1],
+            ];
+            for (const [gx, gw, gh, col, shirt] of laundry) {
+                geo.box(group, gx, line_y - gh / 2, -5.35, gw, gh, 0.035, col);
+                geo.box(group, gx, line_y + 0.01, -5.35, 0.05, 0.08, 0.055, 0xb99a68, { shadow: false });
+                if (shirt) {
+                    geo.box(group, gx - gw / 2 - 0.08, line_y - 0.13, -5.35, 0.24, 0.12, 0.035, col, { rz: 0.5 });
+                    geo.box(group, gx + gw / 2 + 0.08, line_y - 0.13, -5.35, 0.24, 0.12, 0.035, col, { rz: -0.5 });
+                    geo.box(group, gx, line_y - 0.1, -5.33, gw * 0.34, 0.025, 0.012, 0xd8d0c0, { shadow: false });
+                } else {
+                    geo.box(group, gx, line_y - gh + 0.08, -5.331, gw * 0.96, 0.05, 0.012, 0xffffff, { shadow: false });
+                }
+            }
+            // 南缘矮栏杆 + 对折搭在顶杆上的棉被
+            const rail_z = -4.72;
+            for (const px of [-0.4, 1.0, 2.4, 3.8]) {
+                geo.box(group, px, roof + 0.03, rail_z, 0.16, 0.07, 0.16, 0x4a4d50);
+                geo.cylinder(group, px, roof + 0.48, rail_z, 0.032, 0.95, 0x55585a, 8);
+            }
+            geo.beam(group, [-0.4, roof + 0.94, rail_z], [3.8, roof + 0.94, rail_z], 0.05, 0x5d6064);
+            geo.beam(group, [-0.4, roof + 0.5, rail_z], [3.8, roof + 0.5, rail_z], 0.035, 0x55585a);
+            geo.box(group, 1.7, roof + 0.62, rail_z + 0.065, 1.04, 0.86, 0.07, 0xdccfb8);
+            geo.box(group, 1.7, roof + 0.66, rail_z - 0.065, 1.04, 0.78, 0.07, 0xcfc2ab);
+            geo.box(group, 1.7, roof + 1.04, rail_z, 1.06, 0.07, 0.2, 0xd2c4ab);
+            geo.box(group, 1.32, roof + 0.6, rail_z + 0.106, 0.07, 0.84, 0.012, 0xc98f96, { shadow: false });
+            geo.box(group, 2.08, roof + 0.6, rail_z + 0.106, 0.07, 0.84, 0.012, 0x8fa6bd, { shadow: false });
+            // 八木天线（斜向杆 + 横梁 + 五根振子 + 三根拉线）
+            {
+                const ant = geo.group(group, 7.6, roof, -5.25);
+                ant.rotation.y = 0.35;
+                geo.box(ant, 0, 0.05, 0, 0.26, 0.1, 0.26, 0x4a4d50);
+                geo.cylinder(ant, 0, 1.0, 0, 0.032, 2.0, 0x505358, 8);
+                geo.beam(ant, [-0.75, 1.72, 0], [0.85, 1.72, 0], 0.04, 0x55585c);
+                for (const [ex, len] of [[-0.7, 1.0], [-0.35, 0.88], [0, 0.78], [0.35, 0.68], [0.7, 0.58]]) {
+                    geo.box(ant, ex, 1.74, 0, 0.03, 0.03, len, 0x5d6064);
+                }
+                geo.beam(ant, [0, 1.86, 0], [-0.5, 0.05, 0.75], 0.02, 0x3d4044);
+                geo.beam(ant, [0, 1.86, 0], [0.55, 0.05, 0.7], 0.02, 0x3d4044);
+                geo.beam(ant, [0, 1.86, 0], [0.05, 0.05, -0.85], 0.02, 0x3d4044);
+            }
+            // 屋顶花盆 + 小木箱
+            const roof_leaf = new THREE.IcosahedronGeometry(1, 1);
+            const roof_pot = (px, pz, s) => {
+                geo.cylinder(group, px, roof + 0.16, pz, 0.17, 0.32, 0x8a5236, 10);
+                geo.cylinder(group, px, roof + 0.33, pz, 0.19, 0.06, 0x9a6040, 10);
+                const m = new THREE.Mesh(roof_leaf, geo.get_material(0x41603b));
+                m.position.set(px, roof + 0.58, pz);
+                m.scale.set(0.26 * s, 0.24 * s, 0.26 * s);
+                m.castShadow = true;
+                m.receiveShadow = true;
+                group.add(m);
+            };
+            roof_pot(4.3, -5.1, 1.0);
+            roof_pot(5.55, -5.0, 0.8);
+            roof_pot(-6.4, -5.55, 1.25);
+            roof_pot(-7.05, -5.3, 0.8);
+            geo.box(group, 4.85, roof + 0.12, -5.55, 0.56, 0.24, 0.36, 0x7d5c38);
+            geo.box(group, 4.85, roof + 0.255, -5.55, 0.6, 0.04, 0.4, 0x6a4c30);
+        }
+
         /* ---- 公寓立面做满（第二轮）：窗帘剪影 · 阳台 · 晾衣 · 腰线 · 雨水管 · 壁灯 · 招牌 ---- */
         this.curtain_material = new THREE.MeshBasicMaterial({ color: 0x5f3e20 });
         const curtain_side = [0x8a6a44, 0x7d6148, 0x94604c];
