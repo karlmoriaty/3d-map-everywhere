@@ -4404,7 +4404,7 @@ three/build/three.module.js:
     const SHARED_UNIFORMS = {
       uNightMix: { value: 0.0 },
       uTime: { value: 0.0 },
-      uSunDir: { value: new THREE.Vector3(0.58, 0.56, 0.59).normalize() }
+      uSunDir: { value: new THREE.Vector3(0.69, 0.55, 0.47).normalize() }
     };
 
     // =========================================================================
@@ -4420,12 +4420,12 @@ three/build/three.module.js:
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.02;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xd2e3f3, 0.00088);
+    scene.fog = new THREE.FogExp2(0xb9d0e6, 0.00038);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.8, 2800);
 
@@ -6710,8 +6710,8 @@ three/build/three.module.js:
 
             // Distance fog integration matching exact horizon fog
             float dist = length(cameraPosition - vWorldPos);
-            float fogAmt = 1.0 - exp(-pow(dist * mix(0.00088, 0.00128, uNightMix), 2.0));
-            vec3 fogColor = mix(vec3(0.824, 0.890, 0.953), vec3(0.036, 0.065, 0.148), uNightMix);
+            float fogAmt = 1.0 - exp(-pow(dist * mix(0.00038, 0.00122, uNightMix), 2.0));
+            vec3 fogColor = mix(vec3(0.725, 0.816, 0.902), vec3(0.036, 0.065, 0.148), uNightMix);
             col = mix(col, fogColor, clamp(fogAmt, 0.0, 1.0));
 
             gl_FragColor = vec4(col, 1.0);
@@ -7266,24 +7266,24 @@ three/build/three.module.js:
             float h = clamp(d.y, 0.0, 1.0);
 
             // ── DAYTIME CRISP EUROPEAN SKY ──
-            vec3 dayZenith = vec3(0.18, 0.44, 0.78);
-            vec3 dayMid    = vec3(0.45, 0.69, 0.91);
-            vec3 dayHoriz  = vec3(0.84, 0.90, 0.96);
+            vec3 dayZenith = vec3(0.10, 0.33, 0.72);
+            vec3 dayMid    = vec3(0.30, 0.58, 0.88);
+            vec3 dayHoriz  = vec3(0.68, 0.82, 0.94);
             vec3 daySky = mix(dayHoriz, dayMid, pow(h, 0.42));
             daySky = mix(daySky, dayZenith, smoothstep(0.18, 0.88, h));
 
             // Soft solar disc & warm scattering halo
             float sunDot = max(dot(d, normalize(uSunDir)), 0.0);
-            daySky += vec3(1.0, 0.93, 0.78) * pow(sunDot, 10.0) * 0.28;
+            daySky += vec3(1.0, 0.93, 0.78) * pow(sunDot, 10.0) * 0.22;
             daySky += vec3(1.0, 0.97, 0.88) * pow(sunDot, 220.0) * 0.85;
 
             // Delicate sunlit high-altitude cirrus clouds
             if (d.y > 0.02) {
               vec2 cloudUV = d.xz / (d.y + 0.18) * 1.15 + vec2(uTime * 0.004, 0.0);
               float c = fbm(cloudUV);
-              float cloudMask = smoothstep(0.52, 0.82, c) * smoothstep(0.02, 0.25, d.y);
+              float cloudMask = smoothstep(0.46, 0.76, c) * smoothstep(0.02, 0.25, d.y);
               vec3 dayCloudCol = vec3(0.98, 0.97, 0.95);
-              daySky = mix(daySky, dayCloudCol, cloudMask * 0.45);
+              daySky = mix(daySky, dayCloudCol, cloudMask * 0.66);
             }
 
             // ── BLUE HOUR TWILIGHT SKY (rich velvety post-sunset indigo!) ──
@@ -7344,8 +7344,8 @@ three/build/three.module.js:
 
     function setupLighting() {
       // Primary Directional Sun (Day) / Twilight Skylight (Blue Hour)
-      LIGHTS.mainDir = new THREE.DirectionalLight(0xfff4e0, 2.85);
-      LIGHTS.mainDir.position.set(145, 165, 138);
+      LIGHTS.mainDir = new THREE.DirectionalLight(0xfff1dc, 3.45);
+      LIGHTS.mainDir.position.set(190, 150, 128);
       LIGHTS.mainDir.castShadow = true;
       LIGHTS.mainDir.shadow.mapSize.set(2048, 2048);
       LIGHTS.mainDir.shadow.camera.near = 40;
@@ -7360,12 +7360,12 @@ three/build/three.module.js:
       scene.add(LIGHTS.mainDir);
 
       // Soft Opposite Fill Light (gives shaded North & East flanks crisp cool sculptural relief!)
-      LIGHTS.fillDir = new THREE.DirectionalLight(0x9bc4f0, 0.72);
+      LIGHTS.fillDir = new THREE.DirectionalLight(0x9bc4f0, 0.5);
       LIGHTS.fillDir.position.set(-120, 95, -110);
       scene.add(LIGHTS.fillDir);
 
       // Sky-to-Ground Hemisphere Bounce
-      LIGHTS.hemi = new THREE.HemisphereLight(0x9ac8f8, 0x7c7062, 0.92);
+      LIGHTS.hemi = new THREE.HemisphereLight(0x9ac8f8, 0x7c7062, 0.58);
       scene.add(LIGHTS.hemi);
 
       // ── REAL THREE.JS NIGHT ARCHITECTURAL LIGHTS (Calibrated for rich golden stone chiaroscuro, zero blowout!) ──
@@ -7430,7 +7430,7 @@ three/build/three.module.js:
     }
 
     // Smoothly apply Day (t = 0) ↔ Blue-Hour Night (t = 1) lighting & atmosphere
-    const _daySunCol = new THREE.Color(0xfff4e0);
+    const _daySunCol = new THREE.Color(0xfff1dc);
     const _nightMoonCol = new THREE.Color(0x4670bd);
     const _dayFillCol = new THREE.Color(0x9bc4f0);
     const _nightFillCol = new THREE.Color(0x22407a);
@@ -7438,9 +7438,9 @@ three/build/three.module.js:
     const _nightHemiSky = new THREE.Color(0x1f3f7a);
     const _dayHemiGnd = new THREE.Color(0x7c7062);
     const _nightHemiGnd = new THREE.Color(0x1a1412);
-    const _dayFog = new THREE.Color(0xd2e3f3);
+    const _dayFog = new THREE.Color(0xb9d0e6);
     const _nightFog = new THREE.Color(0x091126);
-    const _daySunPos = new THREE.Vector3(145, 165, 138);
+    const _daySunPos = new THREE.Vector3(190, 150, 128);
     const _nightMoonPos = new THREE.Vector3(-110, 140, 125);
 
     function applyAtmosphereMix(t) {
@@ -7448,22 +7448,22 @@ three/build/three.module.js:
 
       // Primary directional Sun ↔ Blue-Hour Skylight
       LIGHTS.mainDir.color.lerpColors(_daySunCol, _nightMoonCol, t);
-      LIGHTS.mainDir.intensity = THREE.MathUtils.lerp(2.85, 0.58, t);
+      LIGHTS.mainDir.intensity = THREE.MathUtils.lerp(3.45, 0.58, t);
       LIGHTS.mainDir.position.lerpVectors(_daySunPos, _nightMoonPos, t);
 
       LIGHTS.fillDir.color.lerpColors(_dayFillCol, _nightFillCol, t);
-      LIGHTS.fillDir.intensity = THREE.MathUtils.lerp(0.72, 0.32, t);
+      LIGHTS.fillDir.intensity = THREE.MathUtils.lerp(0.5, 0.32, t);
 
       LIGHTS.hemi.color.lerpColors(_dayHemiSky, _nightHemiSky, t);
       LIGHTS.hemi.groundColor.lerpColors(_dayHemiGnd, _nightHemiGnd, t);
-      LIGHTS.hemi.intensity = THREE.MathUtils.lerp(0.92, 0.48, t);
+      LIGHTS.hemi.intensity = THREE.MathUtils.lerp(0.58, 0.44, t);
 
       // Fog transitions seamlessly from sunlit atmospheric haze to rich Blue-Hour indigo mist
       scene.fog.color.lerpColors(_dayFog, _nightFog, t);
-      scene.fog.density = THREE.MathUtils.lerp(0.00088, 0.00128, t);
+      scene.fog.density = THREE.MathUtils.lerp(0.00038, 0.00122, t);
 
       // Exposure & restrained architectural Bloom (sharp stonework, only lights & highlights bloom!)
-      renderer.toneMappingExposure = THREE.MathUtils.lerp(1.06, 1.05, t);
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(1.02, 1.05, t);
       bloomPass.strength = THREE.MathUtils.lerp(0.08, 0.26, t);
       bloomPass.threshold = THREE.MathUtils.lerp(0.92, 0.88, t);
 
