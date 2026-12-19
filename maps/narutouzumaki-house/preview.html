@@ -406,9 +406,18 @@ const room = {
         geo.mesh_box(scene, 0, -10.7, 0, 180, 0.4, 180, 0x241a17);
         geo.box(scene, 0, -10.48, 0.5, 47, 0.06, 36, 0x3a2430);
         geo.box(scene, 0, -10.44, 0.5, 44.5, 0.04, 33.5, 0x452b37);
-        geo.box(scene, 0, 8, -31, 105, 38, 0.7, 0x2d201a);
         geo.box(scene, 0, -8.7, -30.55, 105, 0.45, 0.3, 0x1c130f);
-        geo.box(scene, 34, 8, 0, 0.7, 38, 62, 0x2b1f19);
+        // 后墙与右墙改成朝内的单面平面：相机转到东/北侧（默认距离下会跑到墙外）时墙体被背面剔除，
+        // 不再用一块黑墙挡住沙盘；屋里的视角与原来的厚墙一致。
+        const wall_back = new THREE.Mesh(new THREE.PlaneGeometry(105, 38), new THREE.MeshStandardMaterial({ color: 0x2d201a, roughness: 0.9 }));
+        wall_back.position.set(0, 8, -30.65);
+        wall_back.receiveShadow = true;
+        scene.add(wall_back);
+        const wall_right = new THREE.Mesh(new THREE.PlaneGeometry(62, 38), new THREE.MeshStandardMaterial({ color: 0x2b1f19, roughness: 0.9 }));
+        wall_right.position.set(33.65, 8, 0);
+        wall_right.rotation.y = -Math.PI / 2;
+        wall_right.receiveShadow = true;
+        scene.add(wall_right);
         // 窗外城景：程序化画布 × 3 套天色（白昼 / 黄昏 / 深夜），同一组楼体轮廓与随机序列
         // 按太阳高度在 ShaderMaterial 里平滑混合 —— 原来只有一张夜景，白天也挂着月亮。
         const cloud_list = [[170, 150, 92, 20], [300, 176, 70, 14], [540, 110, 110, 18], [880, 200, 86, 16], [430, 240, 60, 12]];
@@ -557,7 +566,10 @@ const room = {
                 '}',
             ].join('\n'),
         });
-        geo.mesh_box(scene, -9, 11.5, -30.5, 30, 20, 0.18, this.window_material, { shadow: false });
+        // 窗景改成朝内的单面平面：北侧环视（相机在墙外）时不会从背面看到一整块夜空
+        const window_plane = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), this.window_material);
+        window_plane.position.set(-9, 11.5, -30.5);
+        scene.add(window_plane);
         for (let i = 0; i < 6; i++)
             geo.box(scene, -24 + i * 6, 11.5, -30.2, 0.3, 20.6, 0.5, 0x1a1210);
         for (const height of [1.3, 11.5, 21.7])
