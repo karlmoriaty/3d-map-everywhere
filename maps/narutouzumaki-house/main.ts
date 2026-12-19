@@ -319,6 +319,7 @@ const app: any = {
         orbit.update(dt);
         machines.update(state.time, state.real_time, state);
         lighting.update();
+        room.update_window();
         effects.update();
         ui.update(dt);
         renderer.render(scene, camera);

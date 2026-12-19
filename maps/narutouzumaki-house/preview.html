@@ -409,67 +409,154 @@ const room = {
         geo.box(scene, 0, 8, -31, 105, 38, 0.7, 0x2d201a);
         geo.box(scene, 0, -8.7, -30.55, 105, 0.45, 0.3, 0x1c130f);
         geo.box(scene, 34, 8, 0, 0.7, 38, 62, 0x2b1f19);
-        // 窗外夜景：程序化画布（夜空渐变 + 远处两层楼群剪影 + 几十个小暖窗 + 霓虹）
-        // 原来是 11 根竖色条 + 纯色底 —— 读成抽象色块而不是「窗外的城」。
-        const city_canvas = document.createElement('canvas');
-        city_canvas.width = 1024;
-        city_canvas.height = 684;
-        const cp = city_canvas.getContext('2d');
-        const sky_grad = cp.createLinearGradient(0, 0, 0, 684);
-        sky_grad.addColorStop(0, '#0a1024');
-        sky_grad.addColorStop(0.55, '#16213c');
-        sky_grad.addColorStop(1, '#27324c');
-        cp.fillStyle = sky_grad;
-        cp.fillRect(0, 0, 1024, 684);
-        // 月亮（用两枚错位的圆做月牙，避免径向渐变）
-        cp.fillStyle = '#e9e3c8';
-        cp.beginPath();
-        cp.arc(780, 118, 34, 0, Math.PI * 2);
-        cp.fill();
-        cp.fillStyle = '#101a30';
-        cp.beginPath();
-        cp.arc(766, 108, 31, 0, Math.PI * 2);
-        cp.fill();
-        // 远景两层楼群
-        const cr = { seed: 77123, next() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296; } };
-        for (let layer = 0; layer < 2; layer++) {
-            let x = -24;
-            while (x < 1044) {
-                const w = (layer === 0 ? 36 : 26) + cr.next() * (layer === 0 ? 60 : 54);
-                const h = (layer === 0 ? 86 : 140) + cr.next() * (layer === 0 ? 120 : 190);
-                const y0 = 684 - h;
-                cp.fillStyle = layer === 0 ? '#141d33' : '#0c1424';
-                cp.fillRect(x, y0, w, h);
-                // 楼上的小窗：暖黄为主，少量冷白
-                const lit = layer === 0 ? 0.26 : 0.34;
-                for (let wy = y0 + 12; wy < 672; wy += 13) {
-                    for (let wx = x + 7; wx < x + w - 7; wx += 11) {
-                        const q = cr.next();
-                        if (q < lit) {
-                            cp.fillStyle = layer === 0 ? '#d9a55a' : '#ffd08a';
-                            cp.fillRect(wx, wy, 5, 6);
-                        }
-                        else if (q < lit + 0.05) {
-                            cp.fillStyle = '#a9c4dc';
-                            cp.fillRect(wx, wy, 5, 6);
+        // 窗外城景：程序化画布 × 3 套天色（白昼 / 黄昏 / 深夜），同一组楼体轮廓与随机序列
+        // 按太阳高度在 ShaderMaterial 里平滑混合 —— 原来只有一张夜景，白天也挂着月亮。
+        const cloud_list = [[170, 150, 92, 20], [300, 176, 70, 14], [540, 110, 110, 18], [880, 200, 86, 16], [430, 240, 60, 12]];
+        const paint_city = (phase) => {
+            const cv = document.createElement('canvas');
+            cv.width = 1024;
+            cv.height = 684;
+            const cp = cv.getContext('2d');
+            const grad = cp.createLinearGradient(0, 0, 0, 684);
+            if (phase === 'day') {
+                grad.addColorStop(0, '#5f93c6');
+                grad.addColorStop(0.55, '#a3c6df');
+                grad.addColorStop(1, '#e8e0cc');
+            }
+            else if (phase === 'dusk') {
+                grad.addColorStop(0, '#20264a');
+                grad.addColorStop(0.48, '#653f63');
+                grad.addColorStop(0.8, '#bf6f56');
+                grad.addColorStop(1, '#f0ae6e');
+            }
+            else {
+                grad.addColorStop(0, '#0a1024');
+                grad.addColorStop(0.55, '#16213c');
+                grad.addColorStop(1, '#27324c');
+            }
+            cp.fillStyle = grad;
+            cp.fillRect(0, 0, 1024, 684);
+            if (phase === 'night') {
+                // 月亮（用两枚错位的圆做月牙，避免径向渐变）
+                cp.fillStyle = '#e9e3c8';
+                cp.beginPath();
+                cp.arc(780, 118, 34, 0, Math.PI * 2);
+                cp.fill();
+                cp.fillStyle = '#101a30';
+                cp.beginPath();
+                cp.arc(766, 108, 31, 0, Math.PI * 2);
+                cp.fill();
+            }
+            else if (phase === 'dusk') {
+                // 落日贴楼线 + 被余晖染红的薄云
+                cp.fillStyle = 'rgba(255,206,128,0.30)';
+                cp.beginPath();
+                cp.arc(700, 492, 118, 0, Math.PI * 2);
+                cp.fill();
+                cp.fillStyle = '#ffd382';
+                cp.beginPath();
+                cp.arc(700, 492, 46, 0, Math.PI * 2);
+                cp.fill();
+                cp.fillStyle = 'rgba(255,175,140,0.36)';
+                for (const [cx, cy, rx, ry] of cloud_list) {
+                    cp.beginPath();
+                    cp.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                    cp.fill();
+                }
+            }
+            else {
+                // 白天的太阳与薄云
+                cp.fillStyle = 'rgba(255,247,224,0.32)';
+                cp.beginPath();
+                cp.arc(804, 130, 76, 0, Math.PI * 2);
+                cp.fill();
+                cp.fillStyle = '#fff7e0';
+                cp.beginPath();
+                cp.arc(804, 130, 34, 0, Math.PI * 2);
+                cp.fill();
+                cp.fillStyle = 'rgba(255,255,255,0.55)';
+                for (const [cx, cy, rx, ry] of cloud_list) {
+                    cp.beginPath();
+                    cp.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                    cp.fill();
+                }
+            }
+            const pal = phase === 'day'
+                ? { far: '#8fa8c3', near: '#627c9a', litFar: 0.02, coolFar: 0.02, litNear: 0.03, coolNear: 0.02, warmFar: '#ffe2ae', warmNear: '#ffe9be', cool: '#eef4fa', glassFar: '#9ab2cc', glassNear: '#6d88a6', neonPink: '#d59aa6', neonCyan: '#9cc3cf', glowPink: null, glowCyan: null }
+                : phase === 'dusk'
+                    ? { far: '#3c3a61', near: '#262244', litFar: 0.18, coolFar: 0.03, litNear: 0.24, coolNear: 0.04, warmFar: '#ffcb84', warmNear: '#ffd792', cool: '#ffdcb6', glassFar: '#302f52', glassNear: '#1d1c38', neonPink: '#ff7a96', neonCyan: '#6fd6f0', glowPink: 'rgba(255,120,150,0.24)', glowCyan: 'rgba(110,215,240,0.22)' }
+                    : { far: '#141d33', near: '#0c1424', litFar: 0.26, coolFar: 0.05, litNear: 0.34, coolNear: 0.05, warmFar: '#d9a55a', warmNear: '#ffd08a', cool: '#a9c4dc', glassFar: '#141d33', glassNear: '#0c1424', neonPink: '#ff5f82', neonCyan: '#54d2f2', glowPink: 'rgba(255,95,130,0.28)', glowCyan: 'rgba(84,210,242,0.25)' };
+            // 远景两层楼群（三套天色共用同一条随机序列，保证轮廓逐窗对齐）
+            const cr = { seed: 77123, next() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296; } };
+            for (let layer = 0; layer < 2; layer++) {
+                let x = -24;
+                while (x < 1044) {
+                    const w = (layer === 0 ? 36 : 26) + cr.next() * (layer === 0 ? 60 : 54);
+                    const h = (layer === 0 ? 86 : 140) + cr.next() * (layer === 0 ? 120 : 190);
+                    const y0 = 684 - h;
+                    cp.fillStyle = layer === 0 ? pal.far : pal.near;
+                    cp.fillRect(x, y0, w, h);
+                    // 楼上的小窗：夜里暖黄为主、少量冷白；白天是蓝灰玻璃，只有零星亮着
+                    const lit = layer === 0 ? pal.litFar : pal.litNear;
+                    const cool = lit + (layer === 0 ? pal.coolFar : pal.coolNear);
+                    for (let wy = y0 + 12; wy < 672; wy += 13) {
+                        for (let wx = x + 7; wx < x + w - 7; wx += 11) {
+                            const q = cr.next();
+                            if (q < lit) {
+                                cp.fillStyle = layer === 0 ? pal.warmFar : pal.warmNear;
+                                cp.fillRect(wx, wy, 5, 6);
+                            }
+                            else if (q < cool) {
+                                cp.fillStyle = pal.cool;
+                                cp.fillRect(wx, wy, 5, 6);
+                            }
+                            else if (phase === 'day') {
+                                cp.fillStyle = layer === 0 ? pal.glassFar : pal.glassNear;
+                                cp.fillRect(wx, wy, 5, 6);
+                            }
                         }
                     }
+                    x += w + 3 + cr.next() * 14;
                 }
-                x += w + 3 + cr.next() * 14;
             }
-        }
-        // 两处霓虹招牌（横粉 / 竖青）
-        cp.fillStyle = '#ff5f82';
-        cp.fillRect(168, 470, 74, 14);
-        cp.fillStyle = 'rgba(255,95,130,0.28)';
-        cp.fillRect(160, 462, 92, 30);
-        cp.fillStyle = '#54d2f2';
-        cp.fillRect(704, 430, 12, 78);
-        cp.fillStyle = 'rgba(84,210,242,0.25)';
-        cp.fillRect(696, 422, 28, 94);
-        const city_tex = new THREE.CanvasTexture(city_canvas);
-        city_tex.colorSpace = THREE.SRGBColorSpace;
-        this.window_material = new THREE.MeshBasicMaterial({ map: city_tex });
+            // 两处霓虹招牌（横粉 / 竖青）：白天熄灭只留底板，黄昏与夜里亮起
+            cp.fillStyle = pal.neonPink;
+            cp.fillRect(168, 470, 74, 14);
+            cp.fillStyle = pal.neonCyan;
+            cp.fillRect(704, 430, 12, 78);
+            if (pal.glowPink) {
+                cp.fillStyle = pal.glowPink;
+                cp.fillRect(160, 462, 92, 30);
+                cp.fillStyle = pal.glowCyan;
+                cp.fillRect(696, 422, 28, 94);
+            }
+            const tex = new THREE.CanvasTexture(cv);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        };
+        this.window_material = new THREE.ShaderMaterial({
+            uniforms: {
+                t_day: { value: paint_city('day') },
+                t_dusk: { value: paint_city('dusk') },
+                t_night: { value: paint_city('night') },
+                u_day: { value: 0 },
+                u_dusk: { value: 0 },
+                u_night: { value: 1 },
+            },
+            vertexShader: 'varying vec2 v_uv;\nvoid main() { v_uv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: [
+                'uniform sampler2D t_day; uniform sampler2D t_dusk; uniform sampler2D t_night;',
+                'uniform float u_day; uniform float u_dusk; uniform float u_night;',
+                'varying vec2 v_uv;',
+                'void main() {',
+                '    vec3 c = texture2D(t_day, v_uv).rgb * u_day + texture2D(t_dusk, v_uv).rgb * u_dusk + texture2D(t_night, v_uv).rgb * u_night;',
+                '    gl_FragColor = vec4(c, 1.0);',
+                '    #include <tonemapping_fragment>',
+                '    #include <colorspace_fragment>',
+                '}',
+            ].join('\n'),
+        });
         geo.mesh_box(scene, -9, 11.5, -30.5, 30, 20, 0.18, this.window_material, { shadow: false });
         for (let i = 0; i < 6; i++)
             geo.box(scene, -24 + i * 6, 11.5, -30.2, 0.3, 20.6, 0.5, 0x1a1210);
@@ -527,6 +614,19 @@ const room = {
         geo.box(scene, 12, 4, -30.5, 4, 0.3, 0.2, 0x4a3628);
         this.build_tabletop_props();
         this.build_controls();
+        this.update_window();
+    },
+    // 窗外城景随时段平滑过渡：白昼 / 黄昏 / 深夜三张画布按太阳高度加权
+    update_window() {
+        const u = this.window_material && this.window_material.uniforms;
+        if (!u)
+            return;
+        const h = Math.sin((state.day - 0.25) * Math.PI * 2);
+        const day = THREE.MathUtils.smoothstep(h, 0.05, 0.32);
+        const night = THREE.MathUtils.smoothstep(-h, 0.05, 0.30);
+        u.u_day.value = day;
+        u.u_dusk.value = Math.max(0, 1 - day - night);
+        u.u_night.value = night;
     },
     // 推车台面四角的小道具：竹筷筒、酱油瓶、搪瓷碗、白瓷汤勺
     build_tabletop_props() {
@@ -3143,6 +3243,7 @@ const app = {
         orbit.update(dt);
         machines.update(state.time, state.real_time, state);
         lighting.update();
+        room.update_window();
         effects.update();
         ui.update(dt);
         renderer.render(scene, camera);
