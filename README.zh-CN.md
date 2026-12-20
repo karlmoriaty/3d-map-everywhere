@@ -144,7 +144,7 @@
 
 入夜后的忍者村。火影岩在村子上空俯瞰，主街挂满红灯笼，一乐拉面的暖光从门帘里透出来，樱花树下的秋千还在轻轻晃。
 
-![木叶祭典宣传片 · 动态预览](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.gif?v=2)
+https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 **可以在里面做什么**
 

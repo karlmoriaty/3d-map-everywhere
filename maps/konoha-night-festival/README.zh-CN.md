@@ -2,9 +2,9 @@
 
 以《火影忍者》木叶村为主题的可试玩同人地图。
 
-[试玩木叶村](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) · [返回地图作品集](https://karlmoriaty.github.io/3d-map-everywhere/) · [观看宣传片](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.mp4)
+[试玩木叶村](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/) · [返回地图作品集](https://karlmoriaty.github.io/3d-map-everywhere/)
 
-![木叶祭典宣传片 · 动态预览](https://karlmoriaty.github.io/3d-map-everywhere/docs/media/village-publicity.gif?v=2)
+https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 打开网页后可观看开场运镜，或选择一乐、大门、夜樱和全景四个机位。按 M 切换赏景与第三人称漫步。漫步时用 WASD 移动、Shift 疾跑、空格跳跃、拖动鼠标调整视角。按 H 可隐藏界面，按 R 重播开场。
 

@@ -144,11 +144,7 @@ A procedural building based on the Sagrada Família in Barcelona. It opens in bl
 
 The ninja village after dark. The Hokage Rock watches over the rooftops, red lanterns line the main street, warm light spills through the Ichiraku noren, and a swing under the cherry tree still sways.
 
-![Village publicity — animated preview](
-
 https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
-
-)
 
 **What you can do**
 
