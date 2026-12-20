@@ -4214,7 +4214,7 @@ function buildEnvironment(THREE, scene) {
     wood: mat('#937755'), road: mat('#969d98'), clay: mat('#b79a7a'), house: mat('#cabda5'),
     house2: mat('#d5c6ad'), house3: mat('#d8bfa1'), house4: mat('#cba78e'), house5: mat('#b7c2bf'), house6: mat('#d6b778'), house7: mat('#b98b70'), roof: mat('#aa8e73'), roofDark: mat('#7d6c5c'), awnRed: mat('#9c4a3a'), awnGreen: mat('#4a6b55'), awnBlue: mat('#3f5d77'), awnOchre: mat('#c08b4a'), shop: mat('#3b4747', .5, {metalness:.1}), rail: mat('#2f3a3a', .6, {metalness:.35}), windows: mat('#536463', .55),
     light: mat('#fff2ca', .4, {emissive:'#ffe0a0', emissiveIntensity:0}),
-    cityLight: mat('#c9bf91', .5, {emissive:'#ffc773', emissiveIntensity:0}),
+    cityLight: mat('#c9bf91', .5, {emissive:'#ffc773', emissiveIntensity:0}), cityLight2: mat('#fff0cf', .5, {emissive:'#ffe3b0', emissiveIntensity:0}),
     human: mat('#4a666d'), humanWarm: mat('#c2926b'), humanRed: mat('#a84b3d'), humanBlue: mat('#405d80'), humanYellow: mat('#c9a24a'), humanCream: mat('#d9cfb8'), humanGreen: mat('#4f6b55'), humanPink: mat('#b07a82'), leafDeep: mat('#34584a'), hill: mat('#6b7f73'), jet: mat('#e6f2f4', .3, {transparent:true, opacity:.55, emissive:'#bfe4ee', emissiveIntensity:.25})
   };
   function pavingTexture() {
@@ -4421,6 +4421,9 @@ function buildEnvironment(THREE, scene) {
   }
   for(const x of [-55,55])for(const z of [-64,-34,0,34,64])lamp(x,z,x>0?-PI/2:PI/2);
   for(const x of [-92,-46,0,46,92])for(const z of [-83,83])lamp(x,z,z>0?PI:0);
+  // Boulevard lamp rhythm on all four surrounding streets.
+  for(let z=-120;z<=120;z+=40){lamp(-130.6,z,PI/2);lamp(130.6,z,-PI/2);}
+  for(let x=-110;x<=110;x+=44){lamp(x,-133.6,0);lamp(x,133.6,PI);}
   // Four practical garden light sources, with emissive pools on the other lamps.
   const practical=[];
   for(const [x,z] of [[55,34],[-55,34],[55,-34],[-55,-34]]){const light=new THREE.PointLight('#ffdc9e',0,39,1.7);light.position.set(x,6.8,z);scene.add(light);practical.push(light);}
@@ -4463,7 +4466,7 @@ function buildEnvironment(THREE, scene) {
         const u=-((n-1)*3.2)/2+i*3.2;
         for(const y of levels){
           box('pale',x+u,y,z+s*(d*.5+.06),1.38,2.08,.09);
-          box(Math.round(y+u)%9===0?'cityLight':'windows',x+u,y,z+s*(d*.5+.115),1.08,1.74,.08);
+          box(Math.round(y+u)%9===0?(Math.round(u+x*.31)%4===0?'cityLight2':'cityLight'):'windows',x+u,y,z+s*(d*.5+.115),1.08,1.74,.08);
           if(detail&&y<18){box('edge',x+u,y-.88,z+s*(d*.5+.42),1.7,.12,.72);box('rail',x+u,y-.42,z+s*(d*.5+.76),1.7,.05,.05);}
         }
         box('windows',x+u,2.35,z+s*(d*.5+.26),2.2,2.4,.08);
@@ -4474,7 +4477,7 @@ function buildEnvironment(THREE, scene) {
         const u=-((m-1)*3.2)/2+i*3.2;
         for(const y of levels){
           box('pale',x+s*(w*.5+.06),y,z+u,.09,2.08,1.38);
-          box(Math.round(y+u*1.3)%11===0?'cityLight':'windows',x+s*(w*.5+.115),y,z+u,.08,1.74,1.08);
+          box(Math.round(y+u*1.3)%11===0?(Math.round(u+z*.27)%4===0?'cityLight2':'cityLight'):'windows',x+s*(w*.5+.115),y,z+u,.08,1.74,1.08);
           if(detail&&y<18&&(i%2===0)){box('edge',x+s*(w*.5+.42),y-.88,z+u,.72,.12,1.7);box('rail',x+s*(w*.5+.76),y-.42,z+u,.05,.05,1.7);}
         }
         box('windows',x+s*(w*.5+.26),2.35,z+u,.08,2.4,2.2);
@@ -4493,8 +4496,8 @@ function buildEnvironment(THREE, scene) {
     const lvN=Math.max(2,Math.floor((h-3)/3.6));
     for(let lv=0;lv<lvN;lv++){
       const y=3.4+lv*3.6, lit=lv%4===0;
-      for(let u=-w*.5+3;u<w*.5-2;u+=4.2)for(const sg of [-1,1])box(lit?'cityLight':'windows',x+u,y,z+sg*(d*.5+.05),1.25,1.65,.08);
-      for(let u=-d*.5+3;u<d*.5-2;u+=4.2)for(const sg of [-1,1])box(lit?'cityLight':'windows',x+sg*(w*.5+.05),y,z+u,.08,1.65,1.25);
+      for(let u=-w*.5+3;u<w*.5-2;u+=4.2)for(const sg of [-1,1])box(lit?(Math.round(u+x*.2)%5===0?'cityLight2':'cityLight'):'windows',x+u,y,z+sg*(d*.5+.05),1.25,1.65,.08);
+      for(let u=-d*.5+3;u<d*.5-2;u+=4.2)for(const sg of [-1,1])box(lit?(Math.round(u+z*.2)%5===0?'cityLight2':'cityLight'):'windows',x+sg*(w*.5+.05),y,z+u,.08,1.65,1.25);
     }
   }
 
@@ -4530,7 +4533,9 @@ function buildEnvironment(THREE, scene) {
   for(let i=0;i<18;i++){const sg=random()>.5?1:-1;tryVisitor(sg*(40+random()*26),(random()>.5?1:-1)*(40+random()*32),random()<.15?.62:1);}
   // One draw call per geometry/material pair.
   for(const [key,matrices] of instances){const [g,m]=key.split('|'),mesh=new THREE.InstancedMesh(geometries[g],materials[m],matrices.length);matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=!['glow','light','cityLight'].includes(m);mesh.receiveShadow=m!=='glow';mesh.computeBoundingSphere();group.add(mesh);}
-  function setNight(t){materials.light.emissiveIntensity=t*4.5;materials.cityLight.emissiveIntensity=t*1.3;glowMat.opacity=t*.52;waterUniforms.night.value=t;for(const light of practical){light.intensity=t*115;light.visible=t>.002;}}
+  const nightFacadeKeys=['house','house2','house3','house4','house5','house6','house7','clay','roof'];
+  for(const k of nightFacadeKeys)materials[k].emissive=new THREE.Color('#4a3626');
+  function setNight(t){materials.light.emissiveIntensity=t*4.5;materials.cityLight.emissiveIntensity=t*1.3;materials.cityLight2.emissiveIntensity=t*1.45;for(const k of nightFacadeKeys)materials[k].emissiveIntensity=t*.2;glowMat.opacity=t*.52;waterUniforms.night.value=t;for(const light of practical){light.intensity=t*115;light.visible=t>.002;}}
   function update(time){waterUniforms.time.value=time;}
   return {group,setNight,update};
 }
@@ -4568,10 +4573,11 @@ void main(){vec3 d=normalize(vDir);float h=d.y;
   float bandArg=(h-.06)*17.;
   float band=exp(-bandArg*bandArg)*smoothstep(0.,.045,h);
   dusk+=vec3(.03,.01,.004)*band;
+  dusk+=vec3(.085,.048,.024)*exp(-h*11.);
   if(h>.12&&night>.2){
     vec2 sg=floor(d.xz/(h+.35)*420.);
     float sh=hash(sg);
-    if(sh>.9975){
+    if(sh>.9972){
       float tw=.6+.4*sin(time*1.8+sh*300.);
       float star=smoothstep(.12,.55,h)*tw*smoothstep(.2,1.,night);
       dusk+=vec3(.82,.89,1.)*star*.7;
