@@ -6,9 +6,29 @@
   "cover": "cover.jpg",
   "views": [
     {
-      "label": "蓝调夜景",
-      "alt": "圣家堂在蓝调时刻的夜景，塔楼与立面被灯光照亮",
+      "label": "蓝调全景",
+      "alt": "蓝调时刻的圣家堂全景：暖金洗墙、夜空星月、亮灯的埃克桑普尔街区与林荫大道",
       "file": "cover.jpg"
+    },
+    {
+      "label": "日间全景",
+      "alt": "日间暖阳下的圣家堂与彩色埃克桑普尔街区、双前庭徽章与公园",
+      "file": "detail-day.jpg"
+    },
+    {
+      "label": "诞生立面",
+      "alt": "日间诞生立面：生命之树塔冠、彩窗与细致雕塑群",
+      "file": "detail-nativity.jpg"
+    },
+    {
+      "label": "中央塔群",
+      "alt": "日间中央塔群：圣母塔、四福音书作者塔与耶稣基督塔十字架",
+      "file": "detail-central.jpg"
+    },
+    {
+      "label": "夜色立面",
+      "alt": "蓝调夜景中的诞生立面与塔群、广场灯火与街区窗光",
+      "file": "detail-night.jpg"
     }
   ]
 }

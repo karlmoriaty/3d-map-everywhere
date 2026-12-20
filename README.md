@@ -127,7 +127,15 @@ Cologne Cathedral modelled at true scale (1 unit = 1 metre), complete with the 1
 
 A procedural building based on the Sagrada Família in Barcelona. It opens in blue-hour night; you can watch the main elements grow year by year along an 1882–2026 timeline, or switch to the full plan with all 18 towers.
 
-![Sagrada Família](maps/great-miracle/images/cover.jpg)
+![Sagrada Família](maps/great-miracle/images/cover.jpg?v=2)
+
+| Day panorama | Nativity façade |
+| :---: | :---: |
+| ![Day panorama](maps/great-miracle/images/detail-day.jpg?v=2) | ![Nativity façade](maps/great-miracle/images/detail-nativity.jpg?v=2) |
+
+| Central towers | Blue-hour façade |
+| :---: | :---: |
+| ![Central towers](maps/great-miracle/images/detail-central.jpg?v=2) | ![Blue-hour façade](maps/great-miracle/images/detail-night.jpg?v=2) |
 
 **What you can do**
 

@@ -127,7 +127,15 @@
 
 以巴塞罗那圣家堂为原型的程序化建筑。默认是蓝调夜景，可以沿 1882—2026 年的时间线看主要构件一层层长出来，也能切到包含 18 座塔楼的规划全貌。
 
-![圣家堂](maps/great-miracle/images/cover.jpg)
+![圣家堂](maps/great-miracle/images/cover.jpg?v=2)
+
+| 日间全景 | 诞生立面 |
+| :---: | :---: |
+| ![日间全景](maps/great-miracle/images/detail-day.jpg?v=2) | ![诞生立面](maps/great-miracle/images/detail-nativity.jpg?v=2) |
+
+| 中央塔群 | 夜色立面 |
+| :---: | :---: |
+| ![中央塔群](maps/great-miracle/images/detail-central.jpg?v=2) | ![夜色立面](maps/great-miracle/images/detail-night.jpg?v=2) |
 
 **可以在里面做什么**
 

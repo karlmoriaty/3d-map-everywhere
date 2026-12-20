@@ -15,8 +15,17 @@ A procedural 3D architectural showcase based on the Sagrada Família in Barcelon
 - Drag to orbit, scroll to zoom, right-drag to pan, click a building to focus, preset close-ups, and one-click reset to panorama.
 - Touch: one-finger rotate, two-finger zoom and pan; manual control stops the auto-orbit.
 - On-demand rendering while static, cached static shadows, and merged or instanced repeated parts.
+- 1024px ashlar stone & bump with baked vertex weathering (ground grime, soffit occlusion, rain streaks); the surroundings add pastel Eixample perimeter blocks, far city belts, Collserola hills, boulevard plane trees and lamps, twin forecourt medallions, a fountain pool with lily pads, info boards and varied visitors.
 
 Shortcuts: `D` daylight, `N` blue hour, `O` auto-orbit, `R` reset panorama, Space to play or pause the construction history. With the timeline focused, the arrow keys step year by year.
+
+## Gallery
+
+![Blue-hour panorama](./images/cover.jpg?v=2)
+![Daytime panorama](./images/detail-day.jpg?v=2)
+![Nativity façade](./images/detail-nativity.jpg?v=2)
+![Central towers](./images/detail-central.jpg?v=2)
+![Blue-hour façade](./images/detail-night.jpg?v=2)
 
 ## Running and stack
 
