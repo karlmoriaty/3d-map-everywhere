@@ -4215,18 +4215,24 @@ function buildEnvironment(THREE, scene) {
     house2: mat('#d5c6ad'), house3: mat('#d8bfa1'), house4: mat('#cba78e'), house5: mat('#b7c2bf'), house6: mat('#d6b778'), house7: mat('#b98b70'), roof: mat('#aa8e73'), roofDark: mat('#7d6c5c'), awnRed: mat('#9c4a3a'), awnGreen: mat('#4a6b55'), awnBlue: mat('#3f5d77'), awnOchre: mat('#c08b4a'), shop: mat('#3b4747', .5, {metalness:.1}), rail: mat('#2f3a3a', .6, {metalness:.35}), windows: mat('#536463', .55),
     light: mat('#fff2ca', .4, {emissive:'#ffe0a0', emissiveIntensity:0}),
     cityLight: mat('#c9bf91', .5, {emissive:'#ffc773', emissiveIntensity:0}),
-    human: mat('#4a666d'), humanWarm: mat('#c2926b'), hill: mat('#6b7f73')
+    human: mat('#4a666d'), humanWarm: mat('#c2926b'), hill: mat('#6b7f73'), jet: mat('#e6f2f4', .3, {transparent:true, opacity:.55, emissive:'#bfe4ee', emissiveIntensity:.25})
   };
   function pavingTexture() {
-    const c = document.createElement('canvas'); c.width = c.height = 512;
-    const ctx = c.getContext('2d'); ctx.fillStyle='#bdbdaf'; ctx.fillRect(0,0,512,512);
-    for(let y=0;y<8;y++) for(let x=0;x<8;x++) {
-      const n=184+Math.floor(random()*14); ctx.fillStyle=`rgb(${n+10},${n+8},${n-5})`;
-      ctx.fillRect(x*64+1,y*64+1,62,62);
-      for(let j=0;j<25;j++){ctx.fillStyle=random()>.5?'#ffffff0c':'#302b2508';ctx.fillRect(x*64+random()*62,y*64+random()*62,1,1);}
+    const c=document.createElement('canvas'); c.width=c.height=1024;
+    const ctx=c.getContext('2d'); ctx.fillStyle='#a9a79b'; ctx.fillRect(0,0,1024,1024);
+    const rows=16, cols=8, rh=1024/rows, cw=1024/cols;
+    for(let r=0;r<rows;r++){
+      const off=(r%2)*cw*.5;
+      for(let col=-1;col<=cols;col++){
+        const x=col*cw+off, y=r*rh;
+        const n=178+Math.floor(random()*26), warm=Math.floor((random()-.5)*9);
+        ctx.fillStyle=`rgb(${n+warm},${n+Math.floor(warm*.5)+2},${n-8-Math.floor(warm*.3)})`;
+        ctx.fillRect(x+2.2,y+2.2,cw-4.4,rh-4.4);
+        if(random()<.25){ctx.fillStyle='rgba(80,74,64,.06)';ctx.fillRect(x+2.2,y+2.2,cw-4.4,rh-4.4);}
+        for(let j=0;j<20;j++){ctx.fillStyle=random()>.5?'rgba(255,255,255,.05)':'rgba(40,36,30,.06)';ctx.fillRect(x+3+random()*(cw-6),y+3+random()*(rh-6),1.5+random()*2,1+random()*1.5);}
+      }
     }
-    const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(11,12);
-    tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
+    const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(11,12);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
   }
   materials.paving = mat('#efebdf',.94,{map:pavingTexture()});
   const geometries = {
@@ -4235,7 +4241,8 @@ function buildEnvironment(THREE, scene) {
     crown: new THREE.IcosahedronGeometry(1,1),
     cylinder: new THREE.CylinderGeometry(1,1,1,8),
     cone: new THREE.ConeGeometry(1,1,9),
-    plane: new THREE.PlaneGeometry(1,1)
+    plane: new THREE.PlaneGeometry(1,1),
+    disc: new THREE.CylinderGeometry(1,1,1,40)
   };
   const instances = new Map(), tmp = new THREE.Object3D();
   function add(geometry, material, x,y,z, sx,sy,sz, rx=0,ry=0,rz=0) {
@@ -4261,6 +4268,18 @@ function buildEnvironment(THREE, scene) {
   for(const x of [-47,47]){box('pale',x,.07,0,.6,.1,145);box('edge',x+1.2,.08,0,.14,.11,145);}
   for(const z of [-63,63]){box('pale',0,.07,z,127,.1,.6);box('edge',0,.08,z+1.1,127,.11,.14);}
   for(let i=-7;i<=7;i++)box('edge',i*8,.09,59,.12,.08,8);
+  // Twin forecourt medallions on the Nativity (east) and Passion (west) esplanades.
+  for(const sx of [-1,1]){
+    const mx=sx*56, mz=-8;
+    add('disc','edge',mx,.055,mz,5.7,.11,5.7);
+    add('disc','pale',mx,.085,mz,4.85,.1,4.85);
+    add('disc','stone',mx,.115,mz,1.55,.1,1.55);
+    for(let i=0;i<8;i++){const a=i*TAU/8;box('edge',mx+Math.sin(a)*3.0,.14,mz+Math.cos(a)*3.0,.18,.04,3.1,a);}
+    add('disc','edge',mx,.10,mz,2.5,.09,2.5);
+    add('disc','pale',mx,.135,mz,2.0,.09,2.0);
+  }
+  // Stone bands linking the forecourts to the pool promenade.
+  for(const sx of [-1,1]){box('pale',sx*62.6,.07,-8,.5,.1,96);box('edge',sx*63.4,.08,-8,.14,.11,96);}
   // Garden lawns, gently raised beds and intersecting promenades.
   box('lawn',91,0,0,43,.1,135);box('lawn',-92,0,0,44,.1,140);
   box('lawn',0,0,-103,226,.1,41);box('lawn',0,0,103,226,.1,39);
@@ -4290,6 +4309,17 @@ function buildEnvironment(THREE, scene) {
       }`
   });
   const water=new THREE.Mesh(new THREE.PlaneGeometry(31.5,72.5),waterMaterial);water.rotation.x=-PI/2;water.position.set(92,.61,-2);group.add(water);
+  // Four fountain jets along the pool axis with pale splash collars.
+  for(const fz of [-22,-10,2,14]){
+    add('cylinder','jet',92,1.0,fz,.08,1.35,.08);
+    add('cone','jet',92,1.75,fz,.26,2.0,.26);
+    add('disc','jet',92,.66,fz,.42,.03,.42);
+  }
+  // Lily pads drifting near the pool edges.
+  for(let i=0;i<16;i++){
+    const side=random()>.5?1:-1, px=92+side*(9+random()*5.2), pz=-35+random()*68, pr=.32+random()*.3;
+    add('disc',random()>.5?'leaf':'leafDark',px,.645,pz,pr,.02,pr);
+  }
   // Low hedge borders and layered individual foliage clusters.
   for(const x of [-111,-73])for(let z=-66;z<=66;z+=4)add('ball','leaf',x,.8,z,1.4,1.05,2.1);
   for(const z of [-120,120])for(let x=-112;x<=112;x+=5)add('ball','leaf',x,.8,z,2.55,1,1.4);
@@ -4327,6 +4357,21 @@ function buildEnvironment(THREE, scene) {
   for(const z of [-57,57])for(const x of [-58,58])bench(x,z,x<0?PI/2:-PI/2);
   for(const z of [-34,-11,12,35])bench(112,z,PI/2);
   for(const x of [-60,-30,0,30,60])bench(x,84,PI);
+  // Benches flanking the forecourt medallions
+  for(const sx of [-1,1]){bench(sx*56,-8-8.1,0);bench(sx*56,-8+8.1,PI);}
+  // Litter bins beside benches
+  for(const [tx,tz] of [[-54,-57],[54,-57],[-54,57],[54,57],[110,-34],[110,35],[56,-18.8],[-56,10.8]]){
+    add('cylinder','metal',tx,.55,tz,.25,.85,.25);add('cylinder','pale',tx,1.0,tz,.28,.08,.28);
+  }
+  // Info boards at the two forecourts (posts + framed map panel)
+  for(const sx of [-1,1]){
+    const bx=sx*63.5, bz=16;
+    for(const dz of [-1.15,1.15])add('cylinder','metal',bx,.95,bz+dz,.07,1.9,.07);
+    box('metal',bx,2.15,bz,.16,1.28,2.7);box('pale',bx+sx*.02,2.15,bz,.18,1.08,2.5);box('windows',bx+sx*.04,2.15,bz,.14,.84,2.26);
+  }
+  // Cast-iron bollards around each medallion and along the plaza edges
+  for(const sx of [-1,1])for(let i=0;i<10;i++){const a=i*TAU/10+.31;add('cylinder','metal',sx*56+Math.cos(a)*7.1,.42,-8+Math.sin(a)*7.1,.11,.76,.11);add('ball','metal',sx*56+Math.cos(a)*7.1,.86,-8+Math.sin(a)*7.1,.14);}
+  for(const sx of [-1,1])for(let z=-40;z<=40;z+=16){add('cylinder','metal',sx*66,.42,z,.11,.76,.11);add('ball','metal',sx*66,.86,z,.14);}
   const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;
   const gc=glowCanvas.getContext('2d'),gradient=gc.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,209,128,.35)');gradient.addColorStop(.2,'rgba(255,201,112,.13)');gradient.addColorStop(1,'rgba(255,192,100,0)');gc.fillStyle=gradient;gc.fillRect(0,0,64,64);
   const glowTex=new THREE.CanvasTexture(glowCanvas);
