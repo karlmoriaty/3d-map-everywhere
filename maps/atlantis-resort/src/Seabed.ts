@@ -111,8 +111,8 @@ function litMaterial(original, strength, pattern, time, { distant = false, panor
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         float directness = dot(reflectedLight.directDiffuse, vec3(0.2126, 0.7152, 0.0722));
         float waterVisibility = mix(0.36, 1.0, smoothstep(0.035, 0.34, directness));
-        totalEmissiveRadiance += vec3(1., 0.60, 0.145) * waveLight * angle * heightFalloff
-          * distanceFalloff * lightPool * waterVisibility * uCausticPower;`);
+        totalEmissiveRadiance += vec3(0.52, 0.78, 0.88) * waveLight * angle * heightFalloff
+          * distanceFalloff * lightPool * waterVisibility * uCausticPower * 0.62;`);
     if (panorama) {
       Object.assign(shader.uniforms, panorama.uniforms);
       shader.uniforms.uSeabedRadius = { value: stage5.seabedRadius };
@@ -184,8 +184,8 @@ function extendSeabed(sand, scene, texture, time, panorama) {
   const positions = [];
   const colors = [];
   const indices = [];
-  const lagoon = new Color('#e5c38b');
-  const further = new Color('#6eafb1');
+  const lagoon = new Color('#31474c');
+  const further = new Color('#16323a');
   const color = new Color();
   for (const offset of rings) {
     for (const sample of rim) {
@@ -223,7 +223,7 @@ function extendSeabed(sand, scene, texture, time, panorama) {
   geometry.computeVertexNormals();
   const normal = geometry.getAttribute('normal');
   rim.forEach(({ normal: n }, i) => normal.setXYZ(i, n.x, n.y, n.z));
-  const base = new MeshStandardMaterial({ color: '#fff0d4', roughness: 0.96, vertexColors: true });
+  const base = new MeshStandardMaterial({ color: '#9fb4b0', roughness: 0.96, vertexColors: true });
   const bed = new Mesh(geometry, litMaterial(base, 0.43 * 2.2, texture, time, { distant: true, panorama, sand: true }));
   bed.name = 'OUTER_SEABED';
   bed.receiveShadow = true;
@@ -235,8 +235,8 @@ function extendSeabed(sand, scene, texture, time, panorama) {
 function warmSand(sand) {
   const colors = sand.geometry.getAttribute('color');
   const positions = sand.geometry.getAttribute('position');
-  const dune = new Color('#e5c48e');
-  const crest = new Color('#f7daa6');
+  const dune = new Color('#2c3d42');
+  const crest = new Color('#3d5258');
   const color = new Color();
   for (let i = 0; i < colors.count; i++) {
     const swirls = Math.sin(positions.getX(i) * 0.53 + positions.getZ(i) * 0.29);
@@ -286,7 +286,7 @@ export function lightSeabed(stage, scene, time, panorama) {
     const key = `${material.id}/${weight}`;
     if (!materials.has(key)) {
       const tuned = litMaterial(material, weight * 2.2, texture, time, { distant: object === sand, sand: object === sand });
-      if (object === sand) tuned.color.set('#fff0d4');
+      if (object === sand) tuned.color.set('#9fb4b0');
       materials.set(key, tuned);
     }
     object.material = materials.get(key);

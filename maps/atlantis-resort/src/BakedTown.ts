@@ -22,11 +22,13 @@ export function mountBakedTown(stage, baked) {
     }
     material.lightMap = material.emissiveMap;
     const plaster = /^Facades/.test(material.name);
-    material.lightMapIntensity = plaster ? 1.49 : 1.21;
-    if (plaster) {
-      const tint = material.color;
-      tint.setRGB(tint.r * 1.12, tint.g * 0.94, tint.b * 0.90);
-    }
+    material.lightMapIntensity = plaster ? 1.18 : 1.02;
+    const tint = material.color;
+    if (plaster) tint.setRGB(0.30, 0.365, 0.41);
+    else if (/^Terracotta/.test(material.name)) tint.setRGB(0.21, 0.255, 0.265);
+    else if (/^Paving Plaza/.test(material.name)) tint.setRGB(0.30, 0.375, 0.41);
+    else if (/^Paving Shops/.test(material.name)) tint.setRGB(0.33, 0.395, 0.415);
+    else if (/Bases/.test(material.name)) tint.setRGB(0.32, 0.335, 0.30);
     material.emissiveMap = null;
     material.emissive.set(0);
     material.aoMapIntensity = 0.75;

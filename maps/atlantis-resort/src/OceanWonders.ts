@@ -61,7 +61,7 @@ const swimFragment = /* glsl */ `
     float lit = max(0., dot(n, sunlight));
     float upper = smoothstep(-0.18, 0.69, n.y);
     float shade = form < 0.5 ? 0.70 : 0.88;
-    vec3 body = vPigment * (shade + lit * 0.66 + upper * 0.23);
+    vec3 body = vPigment * (shade + lit * 0.56 + upper * 0.17) * vec3(0.60, 0.70, 0.76);
     if (form < 0.5) {
       float throat = smoothstep(-0.10, 0.02, vLocal.x) * (1. - smoothstep(0.25, 0.40, vLocal.x))
         * (1. - smoothstep(-0.065, -0.025, vLocal.y)) * (1. - smoothstep(0.068, 0.092, abs(vLocal.z)));
@@ -76,8 +76,8 @@ const swimFragment = /* glsl */ `
       body *= 1. - 0.55 * gills * (1. - smoothstep(-.034, -.023, vLocal.y))
         * pow(.5 + .5 * cos(267. * (vLocal.x + .16 * abs(vLocal.z))), 5.);
     }
-    vec3 halo = mix(vec3(0.012, 0.118, 0.213), vec3(0.22, 0.73, 0.74), upper * (0.46 + 0.54 * lit));
-    gl_FragColor = vec4(body + halo * grazing * 0.64, 1.);
+    vec3 halo = mix(vec3(0.004, 0.032, 0.052), vec3(0.10, 0.36, 0.42), upper * (0.46 + 0.54 * lit));
+    gl_FragColor = vec4(body + halo * grazing * 0.46, 1.);
     #ifdef FOG_EXP2
       float d = max(0., vFogDepth);
       float density = fogDensity + (form < 1.5 ? 0.0026 : 0.0010);
@@ -101,7 +101,7 @@ const schoolVertex = /* glsl */ `
     p.z += 0.136 * sin(time * 9.7 + phase + 0.61 * float(gl_InstanceID) + p.x * 9.1) * tail;
     vec3 n = normalize(mat3(instanceMatrix) * normal);
     float lit = max(0., dot(n, sunlight));
-    vPigment = color * (0.91 + lit * 0.62 + 0.19 * max(0., n.y)) + vec3(0.008, 0.043, 0.053);
+    vPigment = mix(color, vec3(0.055, 0.17, 0.22), 0.72) * (0.80 + lit * 0.62 + 0.16 * max(0., n.y));
     vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(p, 1.);
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>

@@ -9,10 +9,10 @@ import { findFeature } from './TownFixtures';
 import { scale as townScale, scaledPoint } from './StageFiveLayout';
 
 const jellies = [
-  [-14, 3.8, 12.7, 1.48, '#d0adff'], [2, 6.6, 8.9, 1.39, '#d1aaff'],
-  [9.7, 4.9, 5.0, 1.23, '#eabfff'], [10.8, 4.6, -1.7, 1.11, '#a5d4ff'],
-  [20.3, 5.3, -1.55, 1.38, '#eab1ff'], [2.0, 5.5, -18.7, 1.31, '#b8caff'],
-  [9.0, 6.6, -27.8, 1.60, '#d3a4ff'], [-3.8, 4.9, -22.3, 1.25, '#e4b8ff'],
+  [-14, 3.8, 12.7, 1.48, '#3a9fc4'], [2, 6.6, 8.9, 1.39, '#2f86b8'],
+  [9.7, 4.9, 5.0, 1.23, '#49b8d0'], [10.8, 4.6, -1.7, 1.11, '#3f97cc'],
+  [20.3, 5.3, -1.55, 1.38, '#52c2d8'], [2.0, 5.5, -18.7, 1.31, '#3a8fc4'],
+  [9.0, 6.6, -27.8, 1.60, '#44a9cc'], [-3.8, 4.9, -22.3, 1.25, '#58c8dc'],
 ];
 
 const courses = [
@@ -27,10 +27,10 @@ const courses = [
 ];
 
 const giants = [
-  [-27.5, 18.0, -13.8, 8.2, '#eaa2ff', 5.8],
-  [30.2, 20.6, -17.8, 9.1, '#86e7f9', 6.4],
-  [-43.2, 24.0, -39.4, 7.6, '#dda5ff', 6.8],
-  [12.6, 26.7, -64.4, 7.0, '#84dffc', 5.6],
+  [-27.5, 18.0, -13.8, 8.2, '#3f9cc2', 5.8],
+  [30.2, 20.6, -17.8, 9.1, '#4fc4dc', 6.4],
+  [-43.2, 24.0, -39.4, 7.6, '#347fb0', 6.8],
+  [12.6, 26.7, -64.4, 7.0, '#5ad0e6', 5.6],
 ];
 
 const jellyVertex = `
@@ -78,10 +78,10 @@ const jellyFragment = `
     float tissue = stripes * smoothstep(0.14, 0.40, length(vLocal.xz)) * growth;
     float alpha = mix(0.136 + 0.55 * fresnel + crest + tissue * 0.21,
       falloff * (0.58 + 0.26 * fresnel), limbs);
-    vec3 body = mix(tint * (0.61 + 1.1 * fresnel + crest), tint * 1.38, limbs);
-    vec3 glimmer = tint * (fresnel * 0.49 + tissue * 0.52);
+    vec3 body = mix(tint * (0.50 + 0.82 * fresnel + crest * 0.7), tint * 1.02, limbs);
+    vec3 glimmer = tint * (fresnel * 0.30 + tissue * 0.34);
     vec3 shine = (body + glimmer) * pulse;
-    gl_FragColor = vec4(shine, min(alpha, 0.79));
+    gl_FragColor = vec4(shine, min(alpha, 0.62));
     #include <fog_fragment>
   }
 `;
@@ -151,7 +151,7 @@ function makeJellies(scene, time, bloom) {
     bell.add(lip);
     group.add(bell, arms);
     scene.add(group);
-    bloom.addSource(bell, color, giant ? 1.37 : 2.08, true);
+    bloom.addSource(bell, color, giant ? 0.80 : 1.15, true);
     return { group, bell, arms, x, y, z, phase, giant, frequency, period, size };
   });
 }
@@ -160,9 +160,9 @@ function clownfishModel() {
   const fish = new Group();
   const body = new SphereGeometry(1, 26, 16);
   const colors = [];
-  const orange = new Color('#fa7525');
-  const cream = new Color('#fff5dc');
-  const ink = new Color('#432833');
+  const orange = new Color('#1f4460');
+  const cream = new Color('#8fe3ea');
+  const ink = new Color('#071019');
   const shade = new Color();
   const position = body.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
@@ -179,9 +179,9 @@ function clownfishModel() {
   fish.add(bodyMesh);
 
   const small = new SphereGeometry(1, 12, 9);
-  const dark = new MeshStandardMaterial({ color: '#342933', roughness: 0.49 });
-  const pale = new MeshStandardMaterial({ color: '#fff8e4', roughness: 0.55 });
-  const fin = new MeshStandardMaterial({ color: '#f28a32', roughness: 0.74 });
+  const dark = new MeshStandardMaterial({ color: '#0a1620', roughness: 0.49 });
+  const pale = new MeshStandardMaterial({ color: '#9adfe6', roughness: 0.55 });
+  const fin = new MeshStandardMaterial({ color: '#2a6a7a', roughness: 0.74 });
   const detail = (material, parent, x, y, z, sx, sy, sz) => {
     const part = new Mesh(small, material);
     part.position.set(x, y, z);

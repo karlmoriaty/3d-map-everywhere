@@ -120,13 +120,31 @@ function configureStage(stage, scene, bloom, time, panorama) {
           material.emissiveIntensity *= 1.34;
         }
         const metal = /^(?:Aged brass|Polished brass edge|Cast bronze)(?:\.\d+)?$/.test(material.name);
+        const muted = {
+          Sage: '#3d5a58', Seagreen: '#2f4d52', Jade: '#325457', Mint: '#3a5f60',
+          Awning: '#3a2b2a', Saddle: '#3a2f2a', Ivory: '#8c9a9c', Pearl: '#7f9298', Oat: '#6e7f82', Peach: '#6a5a54',
+          Cream_Scoop: '#5e6e72', Pink_Scoop: '#6a3f52', Mint_Scoop: '#3f6468',
+          Shell: '#7c8a8c', Shell_Rose: '#6d5560', 'Mint bubble glass': '#2b5a66',
+          Flower: '#3fc2d2', Flower_Lite: '#63d8e2', Leaf: '#1d4a44', Leaf_Tips: '#58b89e',
+          Roof_Light: '#2a4a4e', Roof_Glaze: '#24464a', Roof_Dark: '#1c363a', Brick: '#4a4f52',
+          'Turquoise basin water': '#164c5a', Goldfish: '#d08a4a', Bluefish: '#3a8fa8',
+          'Mediterranean blue painted wood': '#2f5058', 'Hill apricot plaster': '#5b6668',
+          'Velvet petals and pollen': '#4fb8c8', 'Hand-painted leaf tissue': '#1a4640',
+          'Hand-turned vermilion clay': '#3c4448', 'Worn terracotta lip': '#4e5a5c', 'Warm potting grit': '#2c3a3c',
+          'Plant stems and young wood': '#27423c', 'Sea glass shell': '#3d6a70', 'Bottle glass': '#274c52',
+          'Cone': '#4a5a5c', 'Cone_Lite': '#5a6a6c', 'Sand': '#33464a', 'Terracotta': '#4a4442',
+          Pave_Pink: '#3d4c50', Pave_Sand: '#3a474a', Pave_Light: '#425458', Paving: '#3a4a4e', Pave_White: '#46585c'
+        };
+        const mutedHex = muted[material.name.replace(/\.\d+$/, '')];
+        if (mutedHex) material.color.set(mutedHex);
         if (metal || /^Bridge and Platform Bases/.test(material.name)) {
           material.envMap = scene.environment;
           material.envMapRotation.copy(scene.environmentRotation);
           material.envMapIntensity = metal ? 0.91 : 1.04;
           if (metal) {
-            material.emissive.set('#b46b37');
-            material.emissiveIntensity = 0.10;
+            material.emissive.set('#5a3a22');
+            material.emissiveIntensity = 0.045;
+            material.color.lerp(new THREE.Color('#3a6c62'), 0.5).multiplyScalar(0.66);
           }
         }
       }
@@ -258,10 +276,30 @@ async function start() {
     description.textContent = `${view.description} · H 隐藏界面`;
   });
   const input = bindInput(cameras);
+  const ageAsset = (frame, desat, tint) => {
+    if (!frame) return;
+    const tc = new THREE.Color(tint);
+    frame.traverse((node) => {
+      if (!node.isMesh) return;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const mat of mats) {
+        if (!mat || mat.userData?.aged || !mat.isMeshStandardMaterial) continue;
+        mat.userData = { ...(mat.userData || {}), aged: true };
+        mat.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+            { float g = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+              diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, ${desat}) * vec3(${tc.r}, ${tc.g}, ${tc.b}); }`);
+        };
+        mat.customProgramCacheKey = () => 'aged-' + desat + '-' + tint;
+        mat.needsUpdate = true;
+      }
+    });
+  };
   const external = new ExternalAssetLoader(loader, rootUrl, {
     character(asset, spec) {
       if (asset) {
         asset.frame.traverse((node) => { if (node.isMesh) node.layers.enable(playerCaster); });
+        ageAsset(asset.frame, 0.34, '#cfdbe1');
         player.anchor.add(asset.frame);
       }
       player.setExternal(asset, spec);
@@ -269,6 +307,7 @@ async function start() {
     scooter(asset, spec) {
       if (asset) {
         asset.frame.traverse((node) => { if (node.isMesh) node.layers.enable(staticCaster); });
+        ageAsset(asset.frame, 0.25, '#b7c3c8');
         fixtures.scooter.add(asset.frame);
       }
       fixtures.setScooter(asset, spec);
@@ -277,12 +316,13 @@ async function start() {
     seahorse(asset, spec) {
       if (asset) {
         asset.frame.traverse((node) => { if (node.isMesh) node.layers.enable(staticCaster); });
+        ageAsset(asset.frame, 0.2, '#c0ccc4');
         fixtures.seahorse.add(asset.frame);
       }
       fixtures.setSeahorse(asset, spec);
       sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
     },
-    clownfish: (asset, spec) => ocean.setFish(asset, spec),
+    clownfish: (asset, spec) => { ageAsset(asset?.frame, 0.28, '#a9c4cf'); ocean.setFish(asset, spec); },
   }, (active) => {
     canvas.dataset.externalModels = String(active.size);
   });

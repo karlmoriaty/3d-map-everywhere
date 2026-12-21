@@ -41,10 +41,10 @@ function stoneNoise(x, y, z) {
 
 function paintRock(geometry, scale) {
   const normal = geometry.getAttribute('normal');
-  const blueStone = new Color('#5c6d83');
-  const lightStone = new Color('#bab6a1');
-  const moss = new Color('#94b263');
-  const algae = new Color('#48987c');
+  const blueStone = new Color('#2a3b47');
+  const lightStone = new Color('#5c6d70');
+  const moss = new Color('#2f5a52');
+  const algae = new Color('#184246');
   const tint = new Color();
   return colorsByVertex(geometry, (x, y, z, i) => {
     const noise = stoneNoise(x * scale, y * scale, z * scale);
@@ -161,7 +161,7 @@ function staghorn(simplified = false) {
     if (!simplified) parts.push(new SphereGeometry(tip, 6, 4).translate(...(path as any[]).at(-1)));
   }
   const geometry = joinParts(parts);
-  const bark = new Color('#903963'), growth = new Color('#ffb4bd'), tint = new Color();
+  const bark = new Color('#3a2340'), growth = new Color('#9c4a6e'), tint = new Color();
   return colorsByVertex(geometry, (x, y, z) => tint.copy(bark).lerp(growth,
     0.14 + 0.74 * smoothstep(y + 0.04 * Math.sin(x * 27 + z * 12), 0, 1.12)));
 }
@@ -171,7 +171,7 @@ function spongePipes(simplified = false) {
     [-0.23, 0.68, 0.17, 0.88], [0.19, 0.93, 0.049, 1.11], [0, 1.08, -0.16, 0.96],
     [0.28, 0.48, -0.21, 0.82], [-0.30, 0.45, -0.19, 0.72],
   ];
-  const root = new Color('#713886'), rim = new Color('#ffb6f1'), inner = new Color('#4b2567'), tint = new Color();
+  const root = new Color('#221f40'), rim = new Color('#5fc8dc'), inner = new Color('#101a2e'), tint = new Color();
   const parts = (simplified ? pipes.slice(0, 3) : pipes).map(([x, y, z, width], index) => {
     const fullProfile = [[0.055, 0], [0.11, 0.09], [0.13, 0.35], [0.155, 0.7],
       [0.173, 0.93], [0.164, 1], [0.133, 1.015], [0.105, 0.99], [0.099, 0.92],
@@ -211,7 +211,7 @@ function brainCoral(simplified = false) {
     points.setXYZ(i, x * 0.57 * inflation, 0.18 + Math.max(-0.4, y) * 0.46 * inflation, z * 0.53 * inflation);
   }
   shape.computeVertexNormals();
-  const shade = new Color('#a76136'), crest = new Color('#ffe275'), tint = new Color();
+  const shade = new Color('#54382a'), crest = new Color('#b08a44'), tint = new Color();
   return colorsByVertex(shape, (x, y, z, index) => tint.copy(shade).lerp(crest,
     0.11 + Math.pow(groove[index], 0.70) * (0.42 + 0.37 * smoothstep(y, 0.09, 0.54))));
 }
@@ -219,7 +219,7 @@ function brainCoral(simplified = false) {
 function tableCoral(simplified = false) {
   const positions = [], indices = [];
   const colors = [];
-  const stem = new Color('#743e70'), rose = new Color('#dc77a9'), tip = new Color('#ffd2a7'), tint = new Color();
+  const stem = new Color('#1d2140'), rose = new Color('#7f3a5e'), tip = new Color('#5ab8cd'), tint = new Color();
   const append = (x, y, z, shade) => {
     positions.push(x, y, z);
     colors.push(...shade);
@@ -278,7 +278,7 @@ function seaStar(simplified = false) {
   }
   const geometry = new ExtrudeGeometry(star, { depth: 0.043, bevelThickness: 0.07, bevelSize: 0.057,
     bevelSegments: 1, curveSegments: simplified ? 1 : 2, steps: 1 }).rotateX(-Math.PI / 2);
-  const deep = new Color('#e76a52'), bright = new Color('#ffba6f'), tint = new Color();
+  const deep = new Color('#7d3a36'), bright = new Color('#c88448'), tint = new Color();
   return colorsByVertex(geometry, (x, y, z) => tint.copy(deep).lerp(bright,
     0.25 + 0.51 * (1 - Math.hypot(x, z)) + 0.16 * Math.sin(x * 44) * Math.cos(z * 41)));
 }
@@ -311,7 +311,7 @@ function kelpLeaves(simplified = false) {
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const deep = new Color('#26634c'), tips = new Color('#b9e777'), tint = new Color();
+  const deep = new Color('#16403a'), tips = new Color('#58b89e'), tint = new Color();
   return colorsByVertex(geometry, (x, y, z, i) => tint.copy(deep).lerp(tips,
     0.12 + 0.60 * smoothstep(y, 0.1, 1.25) + ((i % 3) === 1 ? 0.22 : 0)));
 }
@@ -433,19 +433,19 @@ export function growCanyon(scene, seabed, time, ocean) {
   const archTop = topsOf(reefGate);
   const plants = { staghorn: [], sponge: [], brain: [], star: [], kelp: [], table: [] };
   const palette = {
-    staghorn: ['#ff587a', '#ff8f9e', '#ff638f', '#fa64a2', '#ffb081', '#ffa1b3'],
-    sponge: ['#c586ff', '#e0abff', '#bba2ff', '#fc97ec'],
-    brain: ['#ffe29f', '#fff4a9', '#ffc85d'],
-    star: ['#ffa25c', '#ff856d', '#ffc47d'],
-    kelp: ['#9aeb9d', '#d0ff91', '#a5efa6', '#bcf36e', '#82dd95'],
-    table: ['#f593cf', '#ffbca4', '#fbb9e8', '#ffb37f'],
+    staghorn: ['#7a2438', '#93304a', '#5e1f33', '#8a2b45', '#a33a4a', '#6f2940'],
+    sponge: ['#3f2a63', '#53407f', '#2e4a66', '#6b3a7a'],
+    brain: ['#8a6a34', '#a3844a', '#6f552c'],
+    star: ['#8a4e2a', '#a05f33', '#6f3f24'],
+    kelp: ['#1f4f45', '#2b6658', '#184038', '#347a66', '#225a4a'],
+    table: ['#5a2a4f', '#7a3a5f', '#3a3a66', '#7a4636'],
   };
   const shadowSand = seabed.heightAt;
   function boulder(x, z, sx, sy, sz, buried = 0.24) {
     const r = Math.max(sx, sz) * 1.15;
     const y = shadowSand(x, z) + sy * (0.32 - buried);
     if (!roomInWater(x, z, r) || !swimmersClear(x, z, r, y + sy * 1.1)) return;
-    const item = { x, y, z, sx, sy, sz, yaw: range(-Math.PI, Math.PI), tint: pick(['#d9eeeb', '#f3e8d7', '#e9f5f2', '#ffffff']) };
+    const item = { x, y, z, sx, sy, sz, yaw: range(-Math.PI, Math.PI), tint: pick(['#465b62', '#3d5058', '#556a6e', '#4a6060']) };
     rock.push(item);
     return item;
   }
@@ -505,9 +505,9 @@ export function growCanyon(scene, seabed, time, ocean) {
   plant('brain', 29.1, 24.05, 1.70);
 
   const gates = [
-    { x: -2.0, z: -53, sx: 2.18, sy: 3.45, sz: 2.1, yaw: 0.10, tint: '#eefbdf' },
-    { x: -64.7, z: 14.3, sx: 2.03, sy: 3.84, sz: 2.15, yaw: 1.29, tint: '#d0ede3' },
-    { x: 61.0, z: -49.3, sx: 2.46, sy: 4.18, sz: 2.24, yaw: -0.64, tint: '#e0f4e5' },
+    { x: -2.0, z: -53, sx: 2.18, sy: 3.45, sz: 2.1, yaw: 0.10, tint: '#4f6a66' },
+    { x: -64.7, z: 14.3, sx: 2.03, sy: 3.84, sz: 2.15, yaw: 1.29, tint: '#46605e' },
+    { x: 61.0, z: -49.3, sx: 2.46, sy: 4.18, sz: 2.24, yaw: -0.64, tint: '#54706a' },
   ];
   for (const gate of gates) {
     const { x, z, sx, yaw } = gate;
@@ -546,7 +546,7 @@ export function growCanyon(scene, seabed, time, ocean) {
       const sy = high * (rank ? range(.38, .68) : 1);
       if (!roomInWater(ox, oz, 8.9)) continue;
       cliffs.push({ x: ox, z: oz, y: shadowSand(ox, oz) - sy * 0.045, sx: range(5.4, 8.6),
-        sy, sz: range(5.2, 8.9), yaw: range(0, TAU), tint: pick(['#d4e8ed', '#d1e1ec', '#f5efcf']) });
+        sy, sz: range(5.2, 8.9), yaw: range(0, TAU), tint: pick(['#4a6068', '#435862', '#5a6a6a']) });
       garden(ox, oz, 7.8, 6, range(1.14, 1.55));
     }
   }

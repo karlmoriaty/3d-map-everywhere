@@ -55,17 +55,17 @@ const fragmentShader = `
     float film = grazing * 11.8 + worldNormal.y * 3.8 + worldNormal.x * 2.5
       + 0.62 * sin(dot(vWorldPosition.xz, vec2(0.23, 0.16)) + uTime * 0.15);
     vec3 bands = pow(max(vec3(0.0), 0.5 + 0.5 * cos(film + vec3(0.1, 2.18, 4.33))), vec3(2.1));
-    vec3 cyan = vec3(0.15, 1.04, 1.68);
-    vec3 orchid = vec3(1.38, 0.39, 1.15);
-    vec3 gold = vec3(1.46, 0.99, 0.43);
+    vec3 cyan = vec3(0.14, 0.52, 0.64);
+    vec3 orchid = vec3(0.34, 0.30, 0.48);
+    vec3 gold = vec3(0.56, 0.46, 0.28);
     vec3 iridescence = (cyan * bands.x + orchid * bands.y + gold * bands.z) / (bands.x + bands.y + bands.z);
     vec3 rimColor = mix(cyan, iridescence, uSoapFilm * 0.71);
-    vec3 body = mix(uGlassTint * 0.73, sea * 1.42, 0.68);
+    vec3 body = mix(uGlassTint * 0.62, sea * 1.02, 0.66);
     vec3 reflected = mix(body, rimColor, smoothstep(0.29, 0.98, grazing) * 0.84);
-    reflected += sea * glint * (0.78 + 0.52 * rimShoulder);
-    reflected += mix(cyan, vec3(0.68, 1.29, 1.37), 0.52) * core * uSoapFilm * 0.26;
+    reflected += sea * glint * (0.52 + 0.34 * rimShoulder);
+    reflected += mix(cyan, vec3(0.44, 0.76, 0.84), 0.52) * core * uSoapFilm * 0.22;
     float alpha = clamp(uBody + uRim * rim + 0.155 * core + 0.045 * rimShoulder
-      + 0.060 * glint, uBody, 0.70) * uAlphaScale;
+      + 0.045 * glint, uBody, 0.56) * uAlphaScale;
     gl_FragColor = vec4(reflected, alpha);
     #ifdef FOG_EXP2
       float fogAmount = 1. - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
@@ -77,9 +77,9 @@ const fragmentShader = `
 `;
 
 const styles = {
-  enclosure: { body: 0.013, rim: 0.55, tint: '#69c8df', soapFilm: 1 },
-  bubble: { body: 0.102, rim: 0.62, tint: '#90d7ec', order: 3 },
-  bottle: { body: 0.117, rim: 0.52, tint: '#81dec6', order: 2 },
+  enclosure: { body: 0.022, rim: 0.34, tint: '#1f4a5a', soapFilm: 0.10 },
+  bubble: { body: 0.14, rim: 0.42, tint: '#2b5865', soapFilm: 0.06, order: 3 },
+  bottle: { body: 0.13, rim: 0.36, tint: '#2f6664', soapFilm: 0.05, order: 2 },
 };
 
 function glassMaterial(name, style, side, time, reflection, alphaScale = 1) {

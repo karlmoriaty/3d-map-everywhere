@@ -148,9 +148,9 @@ function instances(group, geometry, material, items) {
   group.add(mesh);
 }
 
-const foliage = ['#2b664a', '#397c4c', '#509352', '#699e51', '#3b865f', '#6b9e60'].map((hex) => new Color(hex));
-const flowers = ['#df638a', '#f18da3', '#be4383', '#e87c75', '#f5b4ac'].map((hex) => new Color(hex));
-const pollen = new Color('#ffd086');
+const foliage = ['#13413a', '#1a4d42', '#22594a', '#2a6653', '#1c5248', '#306a58'].map((hex) => new Color(hex));
+const flowers = ['#3fb8c8', '#5fd6da', '#2f8fa8', '#7fe4e0', '#48c2cc'].map((hex) => new Color(hex));
+const pollen = new Color('#bff2ef');
 
 function plantDetails(curve, basis, random) {
   const { across, outward, rotation } = basis;
@@ -220,7 +220,7 @@ export function refineWallVines(stage) {
   const foliageMaterial = new MeshStandardMaterial({ name: 'Curved vine leaves', side: DoubleSide, vertexColors: true, roughness: 0.69 });
   const flowerMaterial = new MeshStandardMaterial({ name: 'Layered small petals', side: DoubleSide, vertexColors: true, roughness: 0.83 });
   const pollenMaterial = new MeshStandardMaterial({ name: 'Amber flower centers', roughness: 0.71 });
-  const bark = new MeshStandardMaterial({ name: 'Slender vine stems', color: '#34583d', roughness: 0.86 });
+  const bark = new MeshStandardMaterial({ name: 'Slender vine stems', color: '#223f3a', roughness: 0.86 });
   const stats = { walls: 0, leaves: 0, blossoms: 0 };
   for (const [index, original] of originals.entries()) {
     const inverse = original.matrixWorld.clone().invert();
