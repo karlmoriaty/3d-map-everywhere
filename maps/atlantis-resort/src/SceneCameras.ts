@@ -146,12 +146,13 @@ export class SceneCameras {
         this.camera.position.y = stage5.orbitFloor;
         this.camera.lookAt(this.controls.target);
       }
-      this.updateOrthoFrustum();
+      if (this.camera.isOrthographicCamera) this.updateOrthoFrustum();
     }
   }
 
   updateOrthoFrustum() {
     const { camera, controls } = this;
+    if (!camera.isOrthographicCamera) return;
     const vertical = Math.max(0.01, this.orbitOffset.subVectors(camera.position, controls?.target ?? this.focus).normalize().y);
     const minZoom = Math.max(0.55, Math.hypot(camera.right, camera.top / vertical) / (stage5.seabedRadius * 0.50));
     if (controls) {

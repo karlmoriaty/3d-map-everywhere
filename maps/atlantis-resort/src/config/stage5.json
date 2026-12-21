@@ -10,23 +10,24 @@
   "orbitFloor": 2,
   "overview": {
     "position": [
-      27.4,
-      38,
-      77.4
+      -165,
+      140,
+      285
     ],
     "target": [
-      1.48,
-      3.3,
-      -0.89
+      10,
+      42,
+      -10
     ],
-    "height": 48
+    "fov": 55,
+    "height": 0
   },
   "grading": {
     "saturation": 0.78,
     "contrast": 1.22,
     "waterColor": "#051721",
-    "fogOverview": 0.0058,
-    "fogPlan": 0.0062,
+    "fogOverview": 0.002,
+    "fogPlan": 0.0042,
     "fogStreet": 0.0135
   },
   "lighting": {

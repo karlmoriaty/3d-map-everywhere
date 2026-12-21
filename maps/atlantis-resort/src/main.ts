@@ -22,6 +22,7 @@ import { batchStaticTown, prepareGardenDetail } from './staticTown';
 import { makeWaterColumn } from './WaterColumn';
 import { WaterRenderer } from './WaterRenderer';
 import { applyPreviewGlass } from './previewGlass';
+import { buildAbyssalCity } from './AbyssalCity';
 import { refineWallVines } from './WallVines';
 import stage5 from './config/stage5.json';
 import './style.css';
@@ -262,6 +263,7 @@ async function start() {
   const canyon = growCanyon(scene, seabed, time, ocean);
   const sunDirection = sun.position.clone().sub(sun.target.position);
   const wonders = new OceanWonders(scene, time, sunDirection.clone().normalize(), canyon.gates);
+  const city = buildAbyssalCity(scene, time, bloom, scene.environment);
   const doorMeshes = new Set();
   for (const { hinge } of fixtures.doors) hinge.traverse((object) => doorMeshes.add(object));
   scene.traverse((node) => {
@@ -415,6 +417,7 @@ async function start() {
     cameras.update(dt);
     ocean.update(dt);
     wonders.update();
+    city.update(dt);
     scene.fog.density = THREE.MathUtils.damp(scene.fog.density, fogGoal, 9, dt);
     if (!render) return;
     column.update(cameras.camera, dt, fixtures);
