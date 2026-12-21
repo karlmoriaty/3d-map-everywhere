@@ -589,3 +589,192 @@ export function buildAbyssalCity(scene: any, time: { value: number }, bloom: any
     },
   };
 }
+
+
+// ---------------------------------------------------------------------------
+// Replacement props: trident altar (replaces the seahorse fountain) and an
+// armoured Atlantean sentinel (replaces the cheerful holiday visitor).
+// ---------------------------------------------------------------------------
+function localMats(environment?: any) {
+  const basalt = new MeshStandardMaterial({ name: 'Altar basalt', color: '#090e12', roughness: 0.8, metalness: 0.32 });
+  const obsidian = new MeshStandardMaterial({ name: 'Altar obsidian', color: '#1a2c33', roughness: 0.4, metalness: 0.66 });
+  const bronze = new MeshStandardMaterial({ name: 'Altar bronze', color: '#43372a', roughness: 0.45, metalness: 0.76 });
+  const verdigris = new MeshStandardMaterial({ name: 'Altar verdigris', color: '#1c4a45', roughness: 0.52, metalness: 0.55 });
+  const cloth = new MeshStandardMaterial({ name: 'Sentinel cloak', color: '#070c10', roughness: 0.92, metalness: 0.05, side: 2 as any });
+  const glow = new MeshBasicMaterial({ name: 'Altar rune', color: '#77f2ff', fog: false, toneMapped: false });
+  if (environment) for (const m of [basalt, obsidian, bronze, verdigris]) { m.envMap = environment; m.envMapIntensity = 0.55; }
+  return { basalt, obsidian, bronze, verdigris, cloth, glow };
+}
+
+export function buildTridentAltar(bloom: any, environment?: any) {
+  const group = new Group();
+  group.name = 'TRIDENT_ALTAR';
+  const m = localMats(environment);
+  const batch = new Batch();
+  const y0 = 0;
+  // stepped plinth
+  batch.box(m.basalt, 0, y0 + 0.26, 0, 4.6, 0.52, 4.6);
+  batch.box(m.obsidian, 0, y0 + 0.78, 0, 3.7, 0.5, 3.7);
+  batch.box(m.basalt, 0, y0 + 1.28, 0, 2.9, 0.5, 2.9);
+  batch.torus(m.glow, 0, y0 + 1.56, 0, 1.5, 0.05, 5, 36, 0, Math.PI / 2);
+  batch.cyl(m.obsidian, 0, y0 + 2.35, 0, 1.12, 1.38, 1.6, 8);
+  batch.torus(m.verdigris, 0, y0 + 2.08, 0, 1.42, 0.1, 6, 24, 0, Math.PI / 2);
+  batch.torus(m.bronze, 0, y0 + 3.02, 0, 1.14, 0.08, 6, 24, 0, Math.PI / 2);
+  // central stone shaft with rune seam + bronze bands
+  batch.cyl(m.bronze, 0, y0 + 4.42, 0, 0.28, 0.46, 2.55, 8);
+  batch.cyl(m.obsidian, 0, y0 + 4.42, 0, 0.18, 0.2, 2.6, 6);
+  for (const yy of [3.45, 4.1, 4.75, 5.4]) batch.torus(m.glow, 0, y0 + yy, 0, 0.5, 0.055, 5, 18, 0, Math.PI / 2);
+  for (const y of [3.62, 4.42, 5.22]) {
+    for (const [ax, az] of [[0.34, 0], [-0.34, 0], [0, 0.34], [0, -0.34]]) {
+      batch.box(m.glow, ax, y0 + y, az, ax ? 0.05 : 0.16, 0.62, ax ? 0.16 : 0.05);
+    }
+  }
+  // crossed double trident crown (visible from every side)
+  for (const ry of [0, Math.PI / 2]) {
+    const c = Math.cos(ry), s = Math.sin(ry);
+    const P = (lx: number, lz: number) => [lx * c + lz * s, 0, -lx * s + lz * c] as [number, number, number];
+    const addBox = (mat: Mat, lx: number, ly: number, lz: number, w: number, h: number, d: number, rz = 0) => {
+      const [wx, , wz] = P(lx, lz);
+      batch.box(mat, wx, y0 + ly, wz, w, h, d, ry, 0, rz);
+    };
+    addBox(m.bronze, 0, 6.35, 0, 0.24, 1.3, 0.24);
+    addBox(m.bronze, 0, 5.62, 0, 2.0, 0.26, 0.3);
+    addBox(m.glow, 0, 5.62, 0.17, 1.7, 0.08, 0.05);
+    // centre prong
+    addBox(m.bronze, 0, 7.2, 0, 0.22, 1.0, 0.22);
+    addBox(m.obsidian, 0, 7.95, 0, 0.5, 0.9, 0.24);
+    addBox(m.glow, 0, 8.5, 0, 0.1, 0.5, 0.1);
+    for (const sx of [-1, 1]) {
+      addBox(m.bronze, sx * 0.64, 6.36, 0, 0.2, 0.52, 0.2, sx * 0.66);
+      addBox(m.bronze, sx * 0.98, 6.64, 0, 0.18, 0.86, 0.18);
+      addBox(m.obsidian, sx * 0.98, 7.28, 0, 0.4, 0.66, 0.22);
+      addBox(m.glow, sx * 0.98, 7.68, 0, 0.08, 0.36, 0.08);
+    }
+  }
+  // hovering halo around the trident head
+  batch.torus(m.glow, 0, y0 + 6.55, 0, 2.35, 0.07, 6, 48, 0, Math.PI / 2);
+  batch.torus(m.verdigris, 0, y0 + 6.48, 0, 2.62, 0.12, 6, 40, 0, Math.PI / 2);
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    batch.box(m.glow, Math.cos(a) * 2.35, y0 + 6.55, Math.sin(a) * 2.35, i % 5 === 0 ? 0.34 : 0.14, 0.28, i % 5 === 0 ? 0.8 : 0.42, -a);
+  }
+  const lookups = new Map<Mat, { cast?: boolean; source?: [string, number] }>([
+    [m.basalt, { cast: true }], [m.obsidian, { cast: true }], [m.bronze, { cast: true }], [m.verdigris, { cast: true }],
+    [m.glow, { source: ['#5fe6f5', 0.85] }],
+  ]);
+  batch.finish(group, lookups);
+  for (const y of yields) { try { bloom?.addSource(y.mesh, y.color, y.strength); } catch { /* optional */ } }
+  yields.length = 0;
+  return group;
+}
+
+export function buildSentinelAvatar(bloom: any, environment?: any) {
+  const group = new Group();
+  group.name = 'ATLANTEAN_SENTINEL';
+  const m = localMats(environment);
+  const lookups = new Map<Mat, { cast?: boolean; source?: [string, number] }>([
+    [m.basalt, { cast: true }], [m.obsidian, { cast: true }], [m.bronze, { cast: true }], [m.verdigris, { cast: true }],
+    [m.cloth, { cast: true }], [m.glow, { source: ['#5fe6f5', 0.55] }],
+  ]);
+  const flush = (g: Group, batch: Batch) => {
+    batch.finish(g, lookups);
+    for (const y of yields) { try { bloom?.addSource(y.mesh, y.color, y.strength); } catch { /* optional */ } }
+    yields.length = 0;
+  };
+  // torso / core body
+  const core = new Group();
+  const body = new Batch();
+  body.box(m.obsidian, 0, 0.98, 0, 0.4, 0.44, 0.24);
+  body.box(m.verdigris, 0, 0.94, 0.125, 0.26, 0.24, 0.03);
+  body.box(m.glow, 0, 0.98, 0.145, 0.05, 0.17, 0.02);
+  body.box(m.bronze, 0, 0.76, 0, 0.36, 0.09, 0.25);
+  body.box(m.obsidian, 0, 0.62, 0, 0.3, 0.2, 0.22);
+  // pauldrons
+  for (const sx of [-1, 1]) {
+    body.octa(m.obsidian, sx * 0.27, 1.12, 0, 0.13, 0.11, 0.14);
+    body.cone(m.bronze, sx * 0.3, 1.24, 0, 0.05, 0.16, 5);
+    body.box(m.verdigris, sx * 0.255, 1.03, 0.02, 0.1, 0.1, 0.18);
+  }
+  // high collar + neck
+  body.box(m.bronze, 0, 1.22, -0.02, 0.24, 0.1, 0.18);
+  // back sigil visible in third-person
+  body.box(m.glow, 0, 1.02, -0.15, 0.045, 0.22, 0.025);
+  body.box(m.glow, 0, 1.09, -0.15, 0.16, 0.035, 0.025);
+  body.box(m.bronze, 0, 1.0, -0.13, 0.2, 0.28, 0.025);
+  // helmet
+  body.cyl(m.obsidian, 0, 1.36, 0, 0.1, 0.12, 0.17, 8);
+  body.box(m.bronze, 0, 1.47, -0.01, 0.035, 0.14, 0.22);
+  body.box(m.obsidian, 0, 1.32, 0.098, 0.15, 0.06, 0.04);
+  body.box(m.glow, 0, 1.36, 0.116, 0.12, 0.02, 0.012);
+  for (const sx of [-1, 1]) body.box(m.glow, sx * 0.042, 1.345, 0.113, 0.022, 0.018, 0.012);
+  flush(core, body);
+  group.add(core);
+
+  // cloak
+  const cloakPivot = new Group();
+  cloakPivot.position.set(0, 1.14, -0.14);
+  const cloakBatch = new Batch();
+  cloakBatch.box(m.cloth, 0, -0.34, -0.04, 0.42, 0.72, 0.028, 0, 0.1, 0);
+  cloakBatch.box(m.cloth, 0, -0.7, -0.1, 0.36, 0.1, 0.024);
+  flush(cloakPivot as any, cloakBatch);
+  cloakPivot.position.y = 1.14;
+  group.add(cloakPivot);
+
+  // limbs
+  function limb(px: number, py: number, build: (b: Batch) => void) {
+    const pivot = new Group();
+    pivot.position.set(px, py, 0);
+    const b = new Batch();
+    build(b);
+    flush(pivot as any, b);
+    group.add(pivot);
+    return pivot;
+  }
+  const legBuild = (sx: number) => (b: Batch) => {
+    b.box(m.obsidian, 0, -0.12, 0, 0.13, 0.26, 0.15);
+    b.box(m.verdigris, 0, -0.1, 0.075, 0.1, 0.18, 0.025);
+    b.box(m.bronze, 0, -0.24, 0.01, 0.14, 0.06, 0.17);
+    b.box(m.obsidian, 0, -0.38, 0.005, 0.12, 0.26, 0.13);
+    b.box(m.obsidian, 0, -0.54, 0.03, 0.13, 0.1, 0.22);
+    b.box(m.bronze, 0, -0.49, 0.1, 0.14, 0.04, 0.08);
+    if (sx < 0) b.octa(m.bronze, -0.07, -0.27, 0.07, 0.05, 0.08, 0.05);
+  };
+  const legL = limb(-0.11, 0.62, legBuild(-1));
+  const legR = limb(0.11, 0.62, legBuild(1));
+  const armBuild = (sx: number) => (b: Batch) => {
+    b.box(m.obsidian, 0, -0.14, 0, 0.11, 0.27, 0.12);
+    b.box(m.verdigris, 0, -0.1, 0.065, 0.09, 0.14, 0.03);
+    b.box(m.bronze, 0, -0.3, 0, 0.13, 0.06, 0.14);
+    b.box(m.obsidian, 0, -0.42, 0.02, 0.1, 0.24, 0.11);
+    b.box(m.obsidian, 0, -0.56, 0.02, 0.1, 0.08, 0.12);
+  };
+  const armL = limb(-0.3, 1.15, armBuild(-1));
+  const armR = limb(0.3, 1.15, (b) => {
+    armBuild(1)(b);
+    // trident spear held upright
+    b.cyl(m.bronze, 0.09, 0.22, 0.12, 0.022, 0.028, 1.86, 6);
+    b.box(m.bronze, 0.09, 1.2, 0.12, 0.24, 0.05, 0.07);
+    for (const [dx, h] of [[-0.09, 0.34], [0, 0.48], [0.09, 0.34]] as [number, number][]) {
+      b.box(m.obsidian, 0.09 + dx, 1.42 + h / 2 - 0.16, 0.12, 0.035, h, 0.05);
+      b.box(m.glow, 0.09 + dx, 1.42 + h - 0.16, 0.14, 0.02, 0.12, 0.02);
+    }
+    b.box(m.glow, 0.09, 0.78, 0.14, 0.03, 0.16, 0.02);
+  });
+
+  return {
+    group,
+    update(t: number, speed = 0, grounded = true) {
+      const amp = Math.min(1, Math.max(0, speed) / 3.2);
+      const cycle = t * (4.2 + amp * 3.2);
+      const swing = Math.sin(cycle) * 0.55 * amp;
+      legL.rotation.x = swing;
+      legR.rotation.x = -swing;
+      armL.rotation.x = -swing * 0.7;
+      armR.rotation.x = swing * 0.18 - 0.06;
+      core.position.y = Math.abs(Math.sin(cycle)) * 0.035 * amp + Math.sin(t * 1.8) * 0.008;
+      group.position.y = grounded ? 0 : 0.02;
+      cloakPivot.rotation.x = 0.08 + Math.sin(t * 1.5) * 0.03 + amp * 0.14;
+      cloakPivot.rotation.z = Math.sin(t * 1.1 + 0.7) * 0.05;
+    },
+  };
+}

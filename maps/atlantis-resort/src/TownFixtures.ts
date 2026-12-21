@@ -27,8 +27,8 @@ export class TownFixtures {
     this.world = world;
     this.rotation = new Quaternion();
     this.doors = [
-      { name: 'DOOR_GELATO_SHOP', label: '冰淇淋铺', light: lights.get('PREVIEW_Gelateria display light') },
-      { name: 'DOOR_POST_OFFICE', label: '贝壳邮局', light: lights.get('PREVIEW_Post office lantern glow') },
+      { name: 'DOOR_GELATO_SHOP', label: '黑潮酒馆', light: lights.get('PREVIEW_Gelateria display light') },
+      { name: 'DOOR_POST_OFFICE', label: '沉船信局', light: lights.get('PREVIEW_Post office lantern glow') },
     ].map((door) => {
       const hinge = stage.getObjectByName(door.name);
       const side = hinge.userData.hingeSide === 'left' ? 1 : -1;
@@ -122,7 +122,7 @@ export class TownFixtures {
       this.externalPropeller.quaternion.copy(this.externalPropellerBase).multiply(
         this.rotation.setFromAxisAngle(axes[this.scooterSpec.propellerAxis] ?? axes.x, this.propellerAngle));
     }
-    const hint = nearby === 'scooter' ? 'E 启动气泡小摩托'
+    const hint = nearby === 'scooter' ? 'E 启动深渊摆渡艇'
       : nearby ? `E 推开${nearby.label}的门` : '';
     return { hint, doorsMoved };
   }

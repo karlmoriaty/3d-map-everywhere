@@ -22,7 +22,7 @@ import { batchStaticTown, prepareGardenDetail } from './staticTown';
 import { makeWaterColumn } from './WaterColumn';
 import { WaterRenderer } from './WaterRenderer';
 import { applyPreviewGlass } from './previewGlass';
-import { buildAbyssalCity } from './AbyssalCity';
+import { buildAbyssalCity, buildSentinelAvatar, buildTridentAltar } from './AbyssalCity';
 import { refineWallVines } from './WallVines';
 import stage5 from './config/stage5.json';
 import './style.css';
@@ -297,14 +297,17 @@ async function start() {
       }
     });
   };
+  let sentinel: ReturnType<typeof buildSentinelAvatar> | null = null;
   const external = new ExternalAssetLoader(loader, rootUrl, {
     character(asset, spec) {
       if (asset) {
-        asset.frame.traverse((node) => { if (node.isMesh) node.layers.enable(playerCaster); });
-        ageAsset(asset.frame, 0.34, '#cfdbe1');
-        player.anchor.add(asset.frame);
+        asset.frame.visible = false;
+        sentinel = buildSentinelAvatar(bloom, scene.environment);
+        sentinel.group.scale.setScalar(player.visualScale * 0.86);
+        player.anchor.add(sentinel.group);
       }
       player.setExternal(asset, spec);
+      if (asset) { player.externalFrame = null; player.soles = []; player.mascot.group.visible = false; }
     },
     scooter(asset, spec) {
       if (asset) {
@@ -317,14 +320,21 @@ async function start() {
     },
     seahorse(asset, spec) {
       if (asset) {
-        asset.frame.traverse((node) => { if (node.isMesh) node.layers.enable(staticCaster); });
-        ageAsset(asset.frame, 0.2, '#c0ccc4');
-        fixtures.seahorse.add(asset.frame);
+        fixtures.seahorse.add(buildTridentAltar(bloom, scene.environment));
+        asset.frame.visible = false;
       }
       fixtures.setSeahorse(asset, spec);
+      if (asset) {
+        fixtures.mouth = null;
+        fixtures.fountainNozzle = (position: any, direction: any) => {
+          fixtures.seahorse.updateWorldMatrix(true, false);
+          position.set(0, 6.4, 0).applyMatrix4(fixtures.seahorse.matrixWorld);
+          direction.set(0, 1, 0).transformDirection(fixtures.seahorse.matrixWorld);
+        };
+      }
       sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
     },
-    clownfish: (asset, spec) => { ageAsset(asset?.frame, 0.28, '#a9c4cf'); ocean.setFish(asset, spec); },
+    clownfish: () => ocean.setFish(null, {}),
   }, (active) => {
     canvas.dataset.externalModels = String(active.size);
   });
@@ -418,6 +428,7 @@ async function start() {
     ocean.update(dt);
     wonders.update();
     city.update(dt);
+    sentinel?.update(time.value, player.speed, player.grounded);
     scene.fog.density = THREE.MathUtils.damp(scene.fog.density, fogGoal, 9, dt);
     if (!render) return;
     column.update(cameras.camera, dt, fixtures);
