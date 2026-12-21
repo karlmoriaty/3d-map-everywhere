@@ -1,24 +1,34 @@
 {
   "title": "Atlantis Resort",
   "name": "海底世界",
-  "summary": "穿过玻璃隧道，在珊瑚与穹顶之间漫游。推开冰淇淋店的门，或骑上会冒泡的摩托车，沿着暖光街道兜一圈。",
+  "summary": "哥特式沉没之城：黑曜石高塔环绕三叉戟巨像与冷光巨环，玄武岩街廊、符文方尖碑和铠甲守卫在幽蓝海水中浮现。",
   "added": "2026-11-27",
-  "cover": "panorama.png",
+  "cover": "cover.jpg",
   "views": [
     {
-      "label": "玻璃隧道",
-      "file": "tunnel.png",
-      "alt": "玻璃隧道内亮起暖黄灯光，通向冰淇淋小铺"
+      "label": "沉没之城全景",
+      "alt": "幽蓝深海中的哥特式巨城，黑曜石尖塔围绕三叉戟巨像与冷光巨环",
+      "file": "cover.jpg"
     },
     {
-      "label": "穹顶全景",
-      "file": "panorama.png",
-      "alt": "三座气泡穹顶与相连的玻璃隧道"
+      "label": "三叉戟巨环",
+      "alt": "冷光巨环中的三叉戟高悬于尖塔群之间，浮游粒子在海水中闪烁",
+      "file": "detail-halo.jpg"
     },
     {
-      "label": "海面鲸影",
-      "file": "whale.png",
-      "alt": "鲸鱼游过海面光束，下方是海底礁石和贝壳邮局"
+      "label": "穹顶街廊",
+      "alt": "石砌拱廊穿过穹顶街市，吊灯与暗色立面重现沉没古城的街景",
+      "file": "detail-arcade.jpg"
+    },
+    {
+      "label": "符文祭坛",
+      "alt": "三叉戟符文祭坛立于穹顶广场中央，铜环与冷光刻线映照旧城立面",
+      "file": "detail-altar.jpg"
+    },
+    {
+      "label": "铠甲哨兵",
+      "alt": "身披黑曜石与铜绿铠甲的亚特兰蒂斯哨兵巡行在石板街廊",
+      "file": "detail-sentinel.jpg"
     }
   ]
 }

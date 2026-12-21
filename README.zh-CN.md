@@ -184,19 +184,23 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 **海底世界** · Atlantis Resort ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [源码](maps/atlantis-resort/)
 
-三座玻璃穹顶浮在海底的彩色小镇，穹顶之间由金色拱廊连通。钟楼、暖黄吊灯、窗台上的花盆，水母从头顶缓缓漂过，鲸鱼在远处掠过礁石。
+深海之下的哥特式沉没之城。黑曜石尖塔围绕三叉戟巨像与冷光巨环，符文方尖碑、铠甲哨兵和拱廊街市取代了旧日度假小镇的暖光。
 
-![海底世界全景](maps/atlantis-resort/images/panorama.png)
+![沉没之城全景](maps/atlantis-resort/images/cover.jpg?v=1)
 
-| 玻璃隧道 | 海面鲸影 |
+| 三叉戟巨环 | 穹顶街廊 |
 | :---: | :---: |
-| ![玻璃隧道](maps/atlantis-resort/images/tunnel.png) | ![海面鲸影](maps/atlantis-resort/images/whale.png) |
+| ![三叉戟巨环](maps/atlantis-resort/images/detail-halo.jpg?v=1) | ![穹顶街廊](maps/atlantis-resort/images/detail-arcade.jpg?v=1) |
+
+| 符文祭坛 | 铠甲哨兵 |
+| :---: | :---: |
+| ![符文祭坛](maps/atlantis-resort/images/detail-altar.jpg?v=1) | ![铠甲哨兵](maps/atlantis-resort/images/detail-sentinel.jpg?v=1) |
 
 **可以在里面做什么**
 
 - 第一人称或第三人称沿着石板路走，`Shift` 加速
-- 五个机位切换：隧道、穹顶全景、海面鲸影
-- 骑上会冒泡的摩托车，进冰淇淋店，去贝壳邮局寄一张明信片
+- 五个机位切换：沉没之城全景、三叉戟巨环、穹顶街廊、符文祭坛、铠甲哨兵
+- 进入黑潮酒馆，到沉船信局送信，或启动深渊摆渡艇
 - 画质菜单可调清晰度，`H` 隐藏界面专心看景
 
 ---
@@ -225,7 +229,7 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 | | 渲染 | 特色 |
 | --- | --- | --- |
-| 海底世界 | Three.js | 水面着色器、烘焙光照、可漫游第三人称角色 |
+| 海底世界 | Three.js | 水面着色器、烘焙光照、程序化哥特巨城、可漫游铠甲哨兵 |
 | 木叶祭典 | Three.js | Draco 压缩模型、烘焙贴图、自定义角色控制 |
 | 圣诞快乐 | Three.js + SparkJS | 3D 高斯泼溅、UnrealBloom 后处理、Web Audio 实时合成音效 |
 | 科隆教堂 | Three.js | 真实尺寸建模、昼夜与夜景照明 |

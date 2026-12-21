@@ -184,19 +184,23 @@ A cyberpunk rain-soaked block drawn in raw WebGL 2: neon signs, slanting rain, t
 
 **海底世界** · Atlantis Resort ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/) ｜ [Source](maps/atlantis-resort/)
 
-A colourful town of three glass domes resting on the seabed, linked by golden arcades. Clock tower, warm pendant lamps, flower pots on windowsills; jellyfish drift overhead while whales glide past the reef in the distance.
+A Gothic metropolis sunk beneath cold blue water. Obsidian spires rise around a colossal trident in a luminous halo; rune obelisks, armoured sentinels and submerged arcades replace the old resort lights.
 
-![Atlantis panorama](maps/atlantis-resort/images/panorama.png)
+![Sunken city panorama](maps/atlantis-resort/images/cover.jpg?v=1)
 
-| Glass tunnel | Whale above the surface |
+| Trident halo | Domed arcade |
 | :---: | :---: |
-| ![Glass tunnel](maps/atlantis-resort/images/tunnel.png) | ![Whale above the surface](maps/atlantis-resort/images/whale.png) |
+| ![Trident halo](maps/atlantis-resort/images/detail-halo.jpg?v=1) | ![Domed arcade](maps/atlantis-resort/images/detail-arcade.jpg?v=1) |
+
+| Rune altar | Armoured sentinel |
+| :---: | :---: |
+| ![Rune altar](maps/atlantis-resort/images/detail-altar.jpg?v=1) | ![Armoured sentinel](maps/atlantis-resort/images/detail-sentinel.jpg?v=1) |
 
 **What you can do**
 
 - Walk the flagstone paths in first or third person; hold `Shift` to sprint
-- Five camera positions: tunnel, dome panorama, whale above the surface
-- Ride the bubbling motorcycle, visit the ice-cream shop, mail a postcard at the shell post office
+- Five camera positions: sunken-city panorama, halo close-up, domed arcade, rune altar, armoured sentinel
+- Enter the Black Tide Tavern, send word at the Wreck Post, or board the Abyssal Ferry
 - The graphics menu adjusts resolution; `H` hides the UI so you can just look
 
 ---
@@ -223,7 +227,7 @@ A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenSt
 
 | | Rendering | Highlights |
 | --- | --- | --- |
-| Atlantis Resort | Three.js | Water shader, baked lighting, walkable third-person character |
+| Atlantis Resort | Three.js | Water shader, baked lighting, procedural Gothic city, walkable armoured sentinel |
 | Konoha Night Festival | Three.js | Draco-compressed models, baked textures, custom character controller |
 | Merry Christmas | Three.js + SparkJS | 3D Gaussian splatting, UnrealBloom post-processing, Web Audio synthesis |
 | Cologne Cathedral | Three.js | True-scale modelling, day and night lighting |
