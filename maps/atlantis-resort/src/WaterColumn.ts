@@ -47,7 +47,7 @@ function lightShafts(scene, time) {
       fog: true,
       vertexShader: fogVertex,
       uniforms: {
-        time, strength: { value: strength * 0.69 }, phase: { value: index * 1.29 },
+        time, strength: { value: strength * 0.84 }, phase: { value: index * 1.29 },
         fogDensity: { value: 0.013 }, fogColor: { value: new Color() },
       },
       fragmentShader: `
@@ -73,7 +73,7 @@ function lightShafts(scene, time) {
           #ifdef FOG_EXP2
             fog = exp(-0.5 * fogDensity * fogDensity * vFogDepth * vFogDepth);
           #endif
-          vec3 tint = mix(vec3(0.94, 0.98, 0.77), vec3(0.39, 0.85, 0.86), distanceDown);
+          vec3 tint = mix(vec3(0.60, 0.80, 0.84), vec3(0.12, 0.44, 0.54), distanceDown);
           gl_FragColor = vec4(tint, strength * edge * filaments * volume * falloff * breath * fog);
         }
       `,
@@ -178,9 +178,9 @@ const random = (seed) => {
 
 export function makeWaterColumn(scene, time, seabed) {
   const aimShafts = lightShafts(scene, time);
-  const bubbles = new WaterPoints(485, scene, '#d3fafa', 0);
-  const fountain = new WaterPoints(72, scene, '#82e7ff', 0.94, 6);
-  const scooter = new WaterPoints(38, scene, '#bcf1f7', 0.1, 6);
+  const bubbles = new WaterPoints(360, scene, '#7fb2c0', 0);
+  const fountain = new WaterPoints(72, scene, '#67c2d8', 0.94, 6);
+  const scooter = new WaterPoints(38, scene, '#8fbccb', 0.1, 6);
   const vents = [[-22.6, 14.8], [-22, -25.4], [5.7, 22.2], [23.5, 24.9],
     [31.2, 1.3], [10.1, -27.7], [-11.1, -44], [49.5, -26]];
   const seeds = Array.from({ length: bubbles.count }, (_, index) => {

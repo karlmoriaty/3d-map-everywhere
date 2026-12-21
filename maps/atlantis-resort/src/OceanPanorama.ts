@@ -42,7 +42,10 @@ export const panoramaSampling = `
     vec3 source = textureGrad(uOceanPanorama, uv, gradientX, gradientY).rgb;
     float luma = dot(source, vec3(0.2126, 0.7152, 0.0722));
     float blueWater = smoothstep(-0.24, 0.28, direction.y) * (1. - 0.72 * smoothstep(0.56, 0.93, luma));
-    return source * mix(vec3(1.), vec3(0.72, 1.03, 1.11), blueWater * 0.79) * uOceanBrightness;
+    vec3 graded = mix(vec3(luma), source, 0.58);
+    graded *= mix(vec3(0.52, 0.69, 0.76), vec3(0.30, 0.52, 0.64), blueWater);
+    graded += vec3(0.012, 0.050, 0.066) * smoothstep(0.10, 0.80, direction.y);
+    return graded * uOceanBrightness;
   }
 `;
 
@@ -54,7 +57,7 @@ export async function loadOceanPanorama(renderer, scene, url, yaw) {
   image.name = 'Undersea · periodic 360° panorama';
   scene.background = image;
   scene.backgroundRotation.set(0, yaw, 0);
-  scene.backgroundIntensity = 0.84;
+  scene.backgroundIntensity = 0.90;
 
   const reduced = document.createElement('canvas');
   reduced.width = 1024;
@@ -73,7 +76,7 @@ export async function loadOceanPanorama(renderer, scene, url, yaw) {
   probe.dispose();
   scene.environment = environment.texture;
   scene.environmentRotation.copy(scene.backgroundRotation);
-  scene.environmentIntensity = 0.48;
+  scene.environmentIntensity = 0.26;
 
   const rotation = new Matrix3().setFromMatrix4(new Matrix4().makeRotationY(-yaw));
   const uniforms = {

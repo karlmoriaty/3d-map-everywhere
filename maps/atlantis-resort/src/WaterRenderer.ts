@@ -105,8 +105,14 @@ const outputFragment = `
     float amber = smoothstep(0.20, 0.87, luminance) * smoothstep(0.025, 0.24, c.r - c.b);
     float teal = (1. - smoothstep(0.04, 0.55, luminance)) * smoothstep(0.04, 0.24, c.b - c.r);
     float copperShade = smoothstep(0.028, 0.16, c.r - c.b) * (1. - smoothstep(.07, .39, luminance));
-    c += amber * vec3(0.027, 0.007, -0.021) + teal * vec3(-0.004, 0.010, 0.018)
-      + copperShade * vec3(0.021, 0.009, 0.005);
+    c += amber * vec3(0.020, 0.005, -0.016) + teal * vec3(-0.010, 0.010, 0.019)
+      + copperShade * vec3(0.016, 0.007, 0.004);
+    float abyss = 1. - smoothstep(0.0, 0.44, luminance);
+    c *= mix(1.0, 0.66, abyss);
+    c += abyss * vec3(-0.010, 0.013, 0.020);
+    c = pow(max(c, 0.), vec3(1.05)) * vec3(0.94, 1.0, 1.04);
+    float vig = smoothstep(1.06, 0.30, distance(vUv, vec2(0.5)));
+    c *= mix(0.60, 1.0, vig);
     gl_FragColor.rgb = clamp(c, 0., 1.);
     #include <colorspace_fragment>
   }
