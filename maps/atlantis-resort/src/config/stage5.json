@@ -30,6 +30,12 @@
     "fogPlan": 0.0042,
     "fogStreet": 0.0135
   },
+  "underwater": {
+    "absorption": [0.0060, 0.0036, 0.0024],
+    "scatterColor": "#082430",
+    "extinction": 0.16,
+    "surfaceLight": 0.08
+  },
   "lighting": {
     "sun": {
       "color": "#9fd3e6",

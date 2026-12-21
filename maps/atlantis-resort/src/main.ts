@@ -451,7 +451,7 @@ async function start() {
       dynamicShadow = shadowVisible;
       player.shadowDirty = false;
     }
-    bloom.render(scene, cameras.camera);
+    bloom.render(scene, cameras.camera, time.value);
   }
   renderer.shadowMap.needsUpdate = true;
   frame(1 / 60);

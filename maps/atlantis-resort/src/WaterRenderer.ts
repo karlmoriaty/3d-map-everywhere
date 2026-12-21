@@ -1,10 +1,10 @@
 import {
   Color, DepthTexture, DoubleSide, HalfFloatType, Mesh, Scene, ShaderMaterial, UnsignedIntType,
-  Vector2, WebGLRenderTarget,
+  Vector2, Vector3, WebGLRenderTarget,
 } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { grading } from './config/stage5.json';
+import { grading, underwater } from './config/stage5.json';
 
 const screenVertex = `
   varying vec2 vUv;
@@ -61,11 +61,20 @@ const blurFragment = `
 `;
 
 const outputFragment = `
+  #include <packing>
   varying vec2 vUv;
   uniform sampler2D mainMap;
   uniform sampler2D haloMap;
   uniform sampler2D wideMap;
+  uniform sampler2D sceneDepth;
   uniform vec2 mainPixel;
+  uniform vec2 cameraRange;
+  uniform vec3 cameraForward;
+  uniform vec3 absorption;
+  uniform vec3 scatterColor;
+  uniform float extinction;
+  uniform float surfaceLight;
+  uniform float time;
   uniform float saturation;
   uniform float contrast;
   float visibleLuma(vec3 rgb) {
@@ -98,6 +107,24 @@ const outputFragment = `
     gl_FragColor = vec4(c, 1.);
     #include <tonemapping_fragment>
     c = gl_FragColor.rgb;
+    // Beer-Lambert water column, adapted from the underwater optics in Ultra-Water.
+    // Source: https://github.com/IanCadle/Ultra-Water — MIT, Copyright (c) 2026 Humpalumps.
+    // Foreground geometry keeps its contrast; the distant scene and panorama fall
+    // towards cold in-scatter, with a faint upward Snell-window lift.
+    float rawDepth = texture2D(sceneDepth, vUv).x;
+    float viewZ = isOrthographic
+      ? orthographicDepthToViewZ(rawDepth, cameraRange.x, cameraRange.y)
+      : perspectiveDepthToViewZ(rawDepth, cameraRange.x, cameraRange.y);
+    float waterDistance = clamp(-viewZ, 0., 900.);
+    vec3 transmittance = exp(-absorption * waterDistance * extinction);
+    float solid = 1.0 - smoothstep(0.9990, 0.9999, rawDepth);
+    float rangeGate = smoothstep(12.0, 96.0, waterDistance);
+    float up = smoothstep(0.02, 0.78, cameraForward.y) * smoothstep(0.42, 0.96, vUv.y);
+    vec3 inScatter = scatterColor * (0.72 + 0.55 * up);
+    vec3 fogAmount = clamp(vec3(1.) - transmittance, 0., 0.92) * mix(0.24, 1.0, solid) * rangeGate;
+    c = mix(c, inScatter, fogAmount);
+    float ripple = 0.72 + 0.28 * sin(vUv.x * 47. + time * 0.43) * sin(vUv.y * 31. - time * 0.27);
+    c += inScatter * up * surfaceLight * ripple * solid;
     float luminance = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = mix(vec3(luminance), c, saturation);
     c = mix(vec3(luminance), c, min(1., luminance / max(0.0001, luminance - min(c.r, min(c.g, c.b)))));
@@ -136,6 +163,7 @@ export class WaterRenderer {
     this.mask.background = new Color(0);
     this.resolution = new Vector2(1, 1);
     this.cameraRange = new Vector2();
+    this.cameraForward = new Vector3(0, 0, -1);
     this.blur = new ShaderMaterial({
       vertexShader: screenVertex,
       fragmentShader: blurFragment,
@@ -153,7 +181,17 @@ export class WaterRenderer {
         mainMap: { value: this.base.texture },
         haloMap: { value: this.halo.texture },
         wideMap: { value: this.wide.texture },
+        sceneDepth: { value: this.base.depthTexture },
         mainPixel: { value: new Vector2(1, 1) },
+        cameraRange: { value: this.cameraRange },
+        cameraForward: { value: this.cameraForward },
+        absorption: { value: new Vector3(
+          underwater.absorption[0], underwater.absorption[1], underwater.absorption[2],
+        ) },
+        scatterColor: { value: new Color(underwater.scatterColor) },
+        extinction: { value: underwater.extinction },
+        surfaceLight: { value: underwater.surfaceLight },
+        time: { value: 0 },
         saturation: { value: grading.saturation },
         contrast: { value: grading.contrast },
       },
@@ -203,7 +241,7 @@ export class WaterRenderer {
     this.quad.render(this.renderer);
   }
 
-  render(scene, camera) {
+  render(scene, camera, time = 0) {
     const renderer = this.renderer;
     renderer.setRenderTarget(this.base);
     if (this.panorama && scene.background?.isTexture) {
@@ -220,6 +258,8 @@ export class WaterRenderer {
     }
     this.mainDrawCalls = renderer.info.render.calls;
     this.cameraRange.set(camera.near, camera.far);
+    camera.getWorldDirection(this.cameraForward);
+    this.grade.uniforms.time.value = time;
     for (const { source, proxy } of this.sources) {
       proxy.matrix.copy(source.matrixWorld);
       proxy.matrixWorldNeedsUpdate = true;
