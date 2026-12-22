@@ -4,6 +4,13 @@ Ultra Water is MIT licensed (see [LICENSE](LICENSE)). A few small pieces of its 
 
 Runtime dependencies (three.js, lil-gui) are installed from npm and carry their own licences in `node_modules`. `npm run build` writes their licence texts to `dist/licenses.md` and copies this file to `dist/`, so both ship with every build.
 
+## Photon Shaders (non-MIT)
+
+- Source: https://github.com/djefrey/photon
+- Used in: `src/ultra/engine/GTAO.js` — ground-truth ambient occlusion adapted from `shaders/include/lighting/ao/gtao.glsl` (depth-only variant for this pipeline).
+- Copyright © 2021-2025 Benjamin Stott ("SixthSurge")
+- Photon Shaders License Agreement (see [PHOTON_LICENSE.txt](PHOTON_LICENSE.txt)); not MIT. The licence permits studying and redistributing modified portions provided the licence document is included and the work is not sold. This portfolio is free and open source, so the port is used under those terms.
+
 ## three.js
 
 - Source: https://github.com/mrdoob/three.js

@@ -111,6 +111,8 @@ void main() {
 // Same math as three's AgXToneMapping chunk (Filament/Blender AgX, iolite contrast approx).
 const COMP = /* glsl */`
 uniform sampler2D tHdr;
+uniform sampler2D tAo;
+uniform float uAo;
 uniform sampler2D tBloom;
 uniform sampler2D tGlow;
 uniform sampler2D tGlowWide;
@@ -236,7 +238,9 @@ void main() {
     dark = dr.z;
   }
 
-  vec3 c = (texture(tHdr, uv).rgb + texture(tBloom, uv).rgb * uBloom
+  vec3 hdr = texture(tHdr, uv).rgb;
+  if (uAo > 0.5) hdr *= texture(tAo, vUv).r;
+  vec3 c = (hdr + texture(tBloom, uv).rgb * uBloom
           + texture(tGlow, uv).rgb * uGlow + texture(tGlowWide, uv).rgb * uGlowWide) * (ex * (1.0 - dark));
   vec2 d = (vUv - 0.5) * 1.41421356; // |d|^2 = 1 at corners
   c = agx(c) * (1.0 - 0.08 * dot(d, d));
@@ -291,6 +295,7 @@ export class PostFX {
     });
     this.matComp = mk(COMP, {
       tHdr: { value: null }, tBloom: { value: null }, tGlow: { value: null }, tGlowWide: { value: null },
+      tAo: { value: null }, uAo: { value: 0 },
       tExp: { value: null }, uExposure: { value: 1 }, uAuto: { value: 1 },
       uExpo: { value: new THREE.Vector3(0.18, 0.05, 20) }, uBloom: { value: 0 }, uGlow: { value: 0 }, uGlowWide: { value: 0 },
       uLook: { value: new THREE.Vector2(1, 1) },

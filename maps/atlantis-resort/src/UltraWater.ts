@@ -13,6 +13,7 @@ import { SkySystem } from './ultra/scene/sky.js';
 import { FloaterShadow } from './ultra/scene/floaterShadow.js';
 import { PlanarReflection } from './ultra/engine/PlanarReflection.js';
 import { PostFX } from './ultra/engine/PostFX.js';
+import { GTAO } from './ultra/engine/GTAO.js';
 import { ultraWater as config, grading } from './config/stage5.json';
 
 const { seaLevel } = config;
@@ -168,6 +169,10 @@ export class UltraWater {
       exposure: config.exposure,
     });
 
+    const ao = this.ao = new GTAO(renderer);
+    ao.params.radius = config.aoRadius;
+    ao.params.strength = config.aoStrength;
+
     this.grade = new THREE.ShaderMaterial({
       vertexShader: gradeVertex,
       fragmentShader: gradeFragment,
@@ -208,6 +213,7 @@ export class UltraWater {
     this.reflection.setSize(size.x, size.y);
     this.post.setSize(size.x, size.y);
     this.underwater.setSize(size.x, size.y);
+    this.ao.setSize(size.x, size.y);
     this.gradeRT?.dispose();
     this.gradeRT = new THREE.WebGLRenderTarget(size.x, size.y, {
       type: THREE.UnsignedByteType,
@@ -261,6 +267,11 @@ export class UltraWater {
     u.tGlowWide.value = this.bloom.wide.texture;
     u.uGlow.value = 0.16;
     u.uGlowWide.value = 0.19;
+    if (this.ao.params.strength > 0.001) {
+      this.ao.render(renderer, camera, this.hdrRT.depthTexture, this.size);
+      u.tAo.value = this.ao.target.texture;
+      u.uAo.value = 1;
+    } else u.uAo.value = 0;
     this.post.render(frame, dt, this.gradeRT);
     this.grade.uniforms.tFrame.value = this.gradeRT.texture;
     renderer.setRenderTarget(null);

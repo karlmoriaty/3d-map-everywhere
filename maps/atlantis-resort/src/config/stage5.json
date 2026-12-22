@@ -54,6 +54,8 @@
     "absorption": [0.005, 0.0025, 0.0016],
     "scatterColor": [0.22, 0.47, 0.55],
     "scattering": 0.001,
+    "aoRadius": 1.2,
+    "aoStrength": 1.2,
     "shafts": 6,
     "shaftRange": 70,
     "waveScale": 0.35,
