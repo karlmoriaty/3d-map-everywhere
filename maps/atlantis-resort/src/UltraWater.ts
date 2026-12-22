@@ -14,6 +14,7 @@ import { FloaterShadow } from './ultra/scene/floaterShadow.js';
 import { PlanarReflection } from './ultra/engine/PlanarReflection.js';
 import { PostFX } from './ultra/engine/PostFX.js';
 import { GTAO } from './ultra/engine/GTAO.js';
+import { DOF } from './ultra/engine/DOF.js';
 import { ultraWater as config, grading } from './config/stage5.json';
 
 const { seaLevel } = config;
@@ -173,6 +174,10 @@ export class UltraWater {
     ao.params.radius = config.aoRadius;
     ao.params.strength = config.aoStrength;
 
+    const dof = this.dof = new DOF(renderer);
+    dof.params.strength = config.dofStrength;
+    dof.params.radius = config.dofRadius;
+
     this.grade = new THREE.ShaderMaterial({
       vertexShader: gradeVertex,
       fragmentShader: gradeFragment,
@@ -201,9 +206,11 @@ export class UltraWater {
     const size = renderer.getDrawingBufferSize(new THREE.Vector2());
     this.size.copy(size);
     this.hdrRT?.dispose();
+    // Keep 4x MSAA on small targets; big ones drop to 2x so the resolve stays cheap on integrated GPUs.
+    const samples = size.x * size.y > 2.2e6 ? 2 : 4;
     this.hdrRT = new THREE.WebGLRenderTarget(size.x, size.y, {
       type: THREE.HalfFloatType,
-      samples: 4,
+      samples,
       generateMipmaps: false,
       depthTexture: new THREE.DepthTexture(size.x, size.y, THREE.FloatType),
     });
@@ -214,6 +221,7 @@ export class UltraWater {
     this.post.setSize(size.x, size.y);
     this.underwater.setSize(size.x, size.y);
     this.ao.setSize(size.x, size.y);
+    this.dof.setSize(size.x, size.y);
     this.gradeRT?.dispose();
     this.gradeRT = new THREE.WebGLRenderTarget(size.x, size.y, {
       type: THREE.UnsignedByteType,
@@ -272,6 +280,9 @@ export class UltraWater {
       u.tAo.value = this.ao.target.texture;
       u.uAo.value = 1;
     } else u.uAo.value = 0;
+    if (this.dof.params.strength > 0.001) {
+      frame = this.dof.render(renderer, camera, frame, this.hdrRT.depthTexture, this.size);
+    }
     this.post.render(frame, dt, this.gradeRT);
     this.grade.uniforms.tFrame.value = this.gradeRT.texture;
     renderer.setRenderTarget(null);

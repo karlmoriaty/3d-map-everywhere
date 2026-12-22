@@ -56,6 +56,8 @@
     "scattering": 0.001,
     "aoRadius": 1.2,
     "aoStrength": 1.2,
+    "dofStrength": 1.5,
+    "dofRadius": 2.5,
     "shafts": 6,
     "shaftRange": 70,
     "waveScale": 0.35,

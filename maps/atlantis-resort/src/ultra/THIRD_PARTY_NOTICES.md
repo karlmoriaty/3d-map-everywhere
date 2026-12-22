@@ -11,6 +11,13 @@ Runtime dependencies (three.js, lil-gui) are installed from npm and carry their 
 - Copyright © 2021-2025 Benjamin Stott ("SixthSurge")
 - Photon Shaders License Agreement (see [PHOTON_LICENSE.txt](PHOTON_LICENSE.txt)); not MIT. The licence permits studying and redistributing modified portions provided the licence document is included and the work is not sold. This portfolio is free and open source, so the port is used under those terms.
 
+## Orion Shaders
+
+- Source: https://github.com/Oreek/Orion
+- Used in: `src/ultra/engine/DOF.js` — depth-difference circle of confusion and 16-tap golden-angle disc blur adapted from `final.fsh` (`getDoF`), restructured as a half-res blur plus a full-res compose pass with automatic focus.
+- Copyright (c) 2026 Orion Shaders
+- MIT License (see [ORION_LICENSE.txt](ORION_LICENSE.txt))
+
 ## three.js
 
 - Source: https://github.com/mrdoob/three.js

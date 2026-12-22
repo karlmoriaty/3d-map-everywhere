@@ -40,7 +40,7 @@ const waterColor = grading.waterColor;
 const staticCaster = 1;
 const playerCaster = 2;
 const doorCaster = 3;
-const minimumBufferScale = 0.70;
+const minimumBufferScale = 0.50;
 const qualityPresets = { auto: null, high: 1, balanced: 0.85, smooth: minimumBufferScale };
 const qualityPreferenceKey = 'atlantis-render-quality';
 
@@ -335,7 +335,7 @@ async function start() {
     const defaultRatio = Math.min(window.devicePixelRatio, 1.6);
     // Scale the grading pass too on large displays when the GPU is the bottleneck.
     const nativePixels = width * height * defaultRatio * defaultRatio;
-    const pixelBudget = THREE.MathUtils.lerp(1280 * 720, nativePixels, quality);
+    const pixelBudget = THREE.MathUtils.lerp(960 * 540, nativePixels, quality);
     renderer.setPixelRatio(Math.min(defaultRatio, Math.sqrt(pixelBudget / (width * height))));
     renderer.setSize(width, height, false);
     bloom.setSize(width, height, bufferScale);
@@ -354,14 +354,17 @@ async function start() {
     updateQualityLabel();
   }
   function updateAdaptiveQuality(dt) {
-    if (qualityMode !== 'auto' || document.hidden || dt >= 0.10) return;
+    // Raw frame time: slow steady frames must still bring the scale down, only
+    // long hitches (tab switch, shader compile) are ignored.
+    if (qualityMode !== 'auto' || document.hidden || !(dt > 0) || dt > 0.6) return;
     samplingTime += dt;
     samplingFrames++;
     if (samplingTime < 1.35) return;
     // Use a sustained sample to avoid switching quality during isolated hitches.
     const average = samplingTime / samplingFrames;
     fastWindows = average < 1 / 67 ? fastWindows + 1 : 0;
-    const nextScale = average > 1 / 59 ? Math.max(minimumBufferScale, bufferScale - 0.08)
+    const nextScale = average > 1 / 59
+      ? Math.max(minimumBufferScale, bufferScale - (average > 1 / 40 ? 0.14 : 0.08))
       : fastWindows >= 3 ? Math.min(1, bufferScale + 0.04) : bufferScale;
     if (nextScale !== bufferScale) {
       setBufferScale(nextScale);
@@ -456,9 +459,10 @@ async function start() {
   frame(1 / 60);
   let previous = null;
   renderer.setAnimationLoop((now) => {
-    const dt = previous === null ? 1 / 60 : THREE.MathUtils.clamp((now - previous) / 1000, 0.001, 0.12);
+    const raw = previous === null ? 1 / 60 : (now - previous) / 1000;
+    const dt = THREE.MathUtils.clamp(raw, 0.001, 0.12);
     previous = now;
-    updateAdaptiveQuality(dt);
+    updateAdaptiveQuality(raw);
     frame(dt);
   });
   canvas.dataset.externalModels = '0';
