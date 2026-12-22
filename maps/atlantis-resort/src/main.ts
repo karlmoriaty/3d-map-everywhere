@@ -21,6 +21,7 @@ import { WalkableWorld } from './WalkableWorld';
 import { batchStaticTown, prepareGardenDetail } from './staticTown';
 import { makeWaterColumn } from './WaterColumn';
 import { WaterRenderer } from './WaterRenderer';
+import { UltraWater } from './UltraWater';
 import { applyPreviewGlass } from './previewGlass';
 import { buildAbyssalCity, buildSentinelAvatar, buildTridentAltar } from './AbyssalCity';
 import { refineWallVines } from './WallVines';
@@ -91,8 +92,8 @@ function townScene() {
 function makeRenderer() {
   const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.90;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.autoClear = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -106,6 +107,7 @@ function configureStage(stage, scene, bloom, time, panorama) {
   stage.traverse((node) => {
     const name = node.userData.name ?? node.name;
     if (node.name === 'COLLIDERS' || node.userData.colliderKind) node.visible = false;
+    if (/FALLBACK_SEAHORSE|Ceramic_seahorse_silhouette/.test(node.name ?? '')) node.visible = false;
     if (node.isMesh) {
       const { material } = node;
       node.castShadow = node.userData.bakedTown ? node.userData.castShadow : !material.transparent
@@ -300,12 +302,7 @@ async function start() {
   let sentinel: ReturnType<typeof buildSentinelAvatar> | null = null;
   const external = new ExternalAssetLoader(loader, rootUrl, {
     character(asset, spec) {
-      if (asset) {
-        asset.frame.visible = false;
-        sentinel = buildSentinelAvatar(bloom, scene.environment);
-        sentinel.group.scale.setScalar(player.visualScale * 0.86);
-        player.anchor.add(sentinel.group);
-      }
+      if (asset) asset.frame.visible = false;
       player.setExternal(asset, spec);
       if (asset) { player.externalFrame = null; player.soles = []; player.mascot.group.visible = false; }
     },
@@ -319,19 +316,8 @@ async function start() {
       sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
     },
     seahorse(asset, spec) {
-      if (asset) {
-        fixtures.seahorse.add(buildTridentAltar(bloom, scene.environment));
-        asset.frame.visible = false;
-      }
+      if (asset) asset.frame.visible = false;
       fixtures.setSeahorse(asset, spec);
-      if (asset) {
-        fixtures.mouth = null;
-        fixtures.fountainNozzle = (position: any, direction: any) => {
-          fixtures.seahorse.updateWorldMatrix(true, false);
-          position.set(0, 6.4, 0).applyMatrix4(fixtures.seahorse.matrixWorld);
-          direction.set(0, 1, 0).transformDirection(fixtures.seahorse.matrixWorld);
-        };
-      }
       sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
     },
     clownfish: () => ocean.setFish(null, {}),
@@ -353,7 +339,8 @@ async function start() {
     renderer.setPixelRatio(Math.min(defaultRatio, Math.sqrt(pixelBudget / (width * height))));
     renderer.setSize(width, height, false);
     bloom.setSize(width, height, bufferScale);
-    column.setHeight(bloom.base.height);
+    ultra.setSize();
+    column.setHeight(ultra.hdrRT.height);
   }
   function updateQualityLabel() {
     qualitySelect.options[0].textContent = qualityMode === 'auto'
@@ -404,6 +391,18 @@ async function start() {
     resizeWater(width, height);
   };
   cameras.setView('overview');
+  const ultra = new UltraWater(renderer, scene, cameras.camera, bloom, sun, roamingSun);
+  sentinel = buildSentinelAvatar(bloom, scene.environment);
+  sentinel.group.scale.setScalar(player.visualScale * 0.86);
+  player.anchor.add(sentinel.group);
+  const altar = buildTridentAltar(bloom, scene.environment);
+  fixtures.seahorse.add(altar);
+  fixtures.mouth = null;
+  fixtures.fountainNozzle = (position: any, direction: any) => {
+    fixtures.seahorse.updateWorldMatrix(true, false);
+    position.set(0, 6.4, 0).applyMatrix4(fixtures.seahorse.matrixWorld);
+    direction.set(0, 1, 0).transformDirection(fixtures.seahorse.matrixWorld);
+  };
   resize();
   new ResizeObserver(resize).observe(canvas);
   buttons.forEach((button) => button.addEventListener('click', () => cameras.setView(button.dataset.view)));
@@ -451,7 +450,7 @@ async function start() {
       dynamicShadow = shadowVisible;
       player.shadowDirty = false;
     }
-    bloom.render(scene, cameras.camera, time.value);
+    ultra.render(scene, cameras.camera, dt, time.value, sun);
   }
   renderer.shadowMap.needsUpdate = true;
   frame(1 / 60);
@@ -479,7 +478,7 @@ async function start() {
     };
     const qa = new URLSearchParams(location.search).get('qa');
     if (qa === 'stage3' || qa === 'stage5') {
-      window[qa] = { THREE, scene, stage, cameras, player, world, fixtures, ocean, wonders, external, seabed, canyon, column, bloom,
+      window[qa] = { THREE, scene, stage, cameras, player, world, fixtures, ocean, wonders, external, seabed, canyon, column, bloom, ultra,
         staticGeometry, garden, vineDetails, townBake, time, frame, pause: () => renderer.setAnimationLoop(null) };
     }
   }
