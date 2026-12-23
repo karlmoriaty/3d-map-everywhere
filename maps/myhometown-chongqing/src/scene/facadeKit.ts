@@ -15,10 +15,13 @@ import { createSignTexture } from '../textures';
  * city at a handful of draw calls no matter how many blocks exist.
  */
 
-export type SignKey = 'sign0' | 'sign1' | 'sign2' | 'sign3' | 'sign4' | 'sign5';
+export type SignKey =
+  | 'sign0' | 'sign1' | 'sign2' | 'sign3' | 'sign4' | 'sign5' | 'sign6' | 'sign7'
+  | 'sign8' | 'sign9' | 'sign10' | 'sign11' | 'sign12' | 'sign13'
+  | 'vsign0' | 'vsign1' | 'vsign2' | 'vsign3' | 'vsign4' | 'vsign5' | 'vsign6' | 'vsign7';
 
 export type PartKey =
-  | 'glassLit0' | 'glassLit1' | 'glassDim'
+  | 'glassLit0' | 'glassLit1' | 'glassLit2' | 'glassDim'
   | 'reveal'
   | 'cage'
   | 'ac'
@@ -31,6 +34,8 @@ export type PartKey =
   | 'conduit'
   | 'awningRed'
   | 'awningBlue'
+  | 'awningGreen'
+  | 'awningAmber'
   | 'lantern'
   | 'taxiBody' | 'taxiGlass' | 'taxiWheel'
   | 'personBody' | 'personHead'
@@ -397,6 +402,18 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
   kit.set('glassLit0', { geo: glassGeo, mat: glassMats[0] });
   kit.set('glassLit1', { geo: glassGeo, mat: glassMats[1] });
   kit.set('glassDim', { geo: glassGeo, mat: glassMats[2] });
+  const glassWarmTex = windowTextures[4] ?? windowTextures[0];
+  kit.set('glassLit2', {
+    geo: glassGeo,
+    mat: new THREE.MeshStandardMaterial({
+      map: glassWarmTex,
+      emissiveMap: glassWarmTex,
+      emissive: new THREE.Color(0xffd9a0),
+      emissiveIntensity: 0.68,
+      roughness: 0.34,
+      side: THREE.DoubleSide,
+    }),
+  });
 
   kit.set('cage', {
     geo: makeCageGeo(),
@@ -483,10 +500,29 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
     { text: '老 茶 馆', bg: '#2f2418', fg: '#e0bb72', glow: '#ffcb7a' },
     { text: '串串香', bg: '#a8241c', fg: '#ffe08a', glow: '#ff9a5e' },
     { text: '江湖菜', bg: '#24502f', fg: '#e8f0d8', glow: '#9cd48a' },
+    { text: '豆花饭', bg: '#3b2a1a', fg: '#ffe1a8', glow: '#ffb65c' },
+    { text: '卤味烧烤', bg: '#4a1a14', fg: '#ffcf6a', glow: '#ff8a4a' },
+    { text: '便民药房', bg: '#0e4a4a', fg: '#dcfffb', glow: '#5fe6d8' },
+    { text: '麻将馆', bg: '#25205a', fg: '#ffe9c0', glow: '#b9a4ff' },
+    { text: '老豆瓣抄手', bg: '#7a2418', fg: '#ffd98a', glow: '#ff9c5a' },
+    { text: '美发造型', bg: '#203a4a', fg: '#d9f2ff', glow: '#74c9ff' },
+    { text: '副食百货', bg: '#31441f', fg: '#f2ffd6', glow: '#a9e86e' },
+    { text: '重庆啤酒', bg: '#123a63', fg: '#fff6d6', glow: '#6fc4ff' },
   ];
 
-  // One material per sign so each keeps its own words. Six extra draw calls is
-  // the price of readable text; a single atlas texture would blur them.
+  // One material per sign so each keeps its own words. A single atlas texture would blur them.
+  const makeSignMat = (tex: THREE.Texture, intensity = 0.85) =>
+    new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: intensity,
+      roughness: 0.5,
+      // FrontSide: every sign faces local +Z (the facade side that faces the
+      // diorama), so a camera behind the building sees the bare truss instead
+      // of mirrored text.
+      side: THREE.FrontSide,
+    });
   const signGeo = new THREE.PlaneGeometry(1, 1);
   signSpecs.forEach((spec, i) => {
     const tex = createSignTexture({
@@ -499,28 +535,44 @@ export function buildFacadeKit(windowTextures: THREE.Texture[], tiledWinTex: THR
       border: spec.fg,
       fontSize: 54,
     });
-    kit.set(`sign${i}` as PartKey, {
-      geo: signGeo,
-      mat: new THREE.MeshStandardMaterial({
-        map: tex,
-        emissiveMap: tex,
-        emissive: new THREE.Color(0xffffff),
-        emissiveIntensity: 0.85,
-        roughness: 0.5,
-        side: THREE.DoubleSide,
-      }),
+    kit.set(`sign${i}` as PartKey, { geo: signGeo, mat: makeSignMat(tex) });
+  });
+
+  // Projecting vertical neon signs (竖招) — the defining vertical accent of a Chongqing street.
+  const vSignSpecs: Array<{ text: string; bg: string; fg: string; glow: string }> = [
+    { text: '火锅', bg: '#7d1512', fg: '#ffd65a', glow: '#ff7a4a' },
+    { text: '小面', bg: '#b47f1a', fg: '#fff0c0', glow: '#ffd27a' },
+    { text: '茶馆', bg: '#2a2014', fg: '#e8c07a', glow: '#ffc46e' },
+    { text: '旅馆', bg: '#152e52', fg: '#d8ecff', glow: '#6fb6ff' },
+    { text: '网吧', bg: '#2a1650', fg: '#f0dcff', glow: '#b78dff' },
+    { text: '药房', bg: '#0f3d38', fg: '#c8fff2', glow: '#4fe0c8' },
+    { text: '麻将', bg: '#3a1a22', fg: '#ffd8b0', glow: '#ff9e6e' },
+    { text: '烧烤', bg: '#5a1b10', fg: '#ffe3a0', glow: '#ff8a4a' },
+  ];
+  const vSignGeo = new THREE.PlaneGeometry(1, 1);
+  vSignSpecs.forEach((spec, i) => {
+    const tex = createSignTexture({
+      text: spec.text,
+      width: 128,
+      height: 384,
+      bg: spec.bg,
+      fg: spec.fg,
+      glow: spec.glow,
+      border: spec.fg,
+      vertical: true,
     });
+    kit.set(`vsign${i}` as PartKey, { geo: vSignGeo, mat: makeSignMat(tex, 0.92) });
   });
 
   const awningGeo = makeAwningGeo();
-  kit.set('awningRed', {
+  const awning = (color: number) => ({
     geo: awningGeo,
-    mat: new THREE.MeshStandardMaterial({ color: 0x8e2b26, roughness: 0.82, side: THREE.DoubleSide }),
+    mat: new THREE.MeshStandardMaterial({ color, roughness: 0.82, side: THREE.DoubleSide }),
   });
-  kit.set('awningBlue', {
-    geo: awningGeo,
-    mat: new THREE.MeshStandardMaterial({ color: 0x24466b, roughness: 0.82, side: THREE.DoubleSide }),
-  });
+  kit.set('awningRed', awning(0x8e2b26));
+  kit.set('awningBlue', awning(0x24466b));
+  kit.set('awningGreen', awning(0x2f5a3d));
+  kit.set('awningAmber', awning(0xa96822));
 
   return kit;
 }

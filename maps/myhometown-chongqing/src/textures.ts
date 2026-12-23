@@ -250,7 +250,7 @@ export function createTextureBundle(mc: McTextures | null = null): TextureBundle
     concreteBump: concrete.bump,
     timberAlbedo: createDarkTimberTexture(),
     steamPuff: createSteamPuffTexture(),
-    windowVariants: [0, 1, 2, 3].map((v) => createApartmentWindowTexture(v)),
+    windowVariants: [0, 1, 2, 3, 4, 5].map((v) => createApartmentWindowTexture(v)),
     brassPlaque: createBrassPlaqueTexture(),
   };
   if (mc) applyMcUpgrade(bundle, mc);
@@ -835,6 +835,8 @@ function createApartmentWindowTexture(variant: number) {
     { bg: '#c8dce8', wall: '#8fa9bc', curtain: '#3d5163', light: '#e8f5ff' },
     { bg: '#e8a256', wall: '#bd7634', curtain: '#5b3928', light: '#ffe8b8' },
     { bg: '#414c5e', wall: '#2c3544', curtain: '#232a36', light: '#7a8ea8' }, // dimly lit room
+    { bg: '#efc78f', wall: '#c79a63', curtain: '#5d4a34', light: '#fff4d8' }, // warm cream living room
+    { bg: '#d7e0c0', wall: '#98a884', curtain: '#55664a', light: '#f6ffe8' }, // green-curtain apartment
   ];
   const p = palettes[variant % palettes.length];
 

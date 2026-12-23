@@ -24,6 +24,10 @@ export interface RooftopMaterials {
   steel: THREE.Material;   // aerial / frame
   concrete: THREE.Material; // penthouse mass
   lit: THREE.Material;      // lit pane inside the penthouse/stair window
+  /** Optional illuminated rooftop billboard faces (wide shop-sign materials). */
+  billboard?: THREE.Material[];
+  /** Optional foliage material for rooftop planter gardens. */
+  planter?: THREE.Material;
 }
 
 /** Deterministic RNG shared with the block generator. */
@@ -118,10 +122,14 @@ export function decorateRooftop(
     // Solid mass
     box(concreteParts, pw, ph, pd, px, Y, pz);
 
-    // Exposed brick band around the lower third — breaks up the flat grey and
-    // reads as a later addition built with cheaper materials.
-    const bandY = Y + ph * 0.12;
-    box(rustParts, pw + 0.04, ph * 0.24, pd + 0.04, px, bandY, pz);
+    // Lower band: exposed brick on some blocks, tin cladding on others, none on
+    // the rest — so no two rooftops share the same penthouse trim.
+    const bandStyle = rnd();
+    if (bandStyle < 0.42) {
+      box(rustParts, pw + 0.04, ph * (0.18 + rnd() * 0.08), pd + 0.04, px, Y + ph * 0.12, pz);
+    } else if (bandStyle < 0.64) {
+      box(sheetParts, pw + 0.05, ph * 0.3, pd + 0.05, px, Y, pz);
+    }
 
     // Door with a frame and a lintel on the +Z face
     const doorW = pw * 0.32;
@@ -193,8 +201,13 @@ export function decorateRooftop(
       box(rustParts, 0.05 + rnd() * 0.07, wh, 0.015, wx, Y + ph - wh, pz + pd * 0.5 + 0.008);
     }
 
-    // Overhanging cap slab — the classic Chinese rooftop penthouse crown
-    box(concreteParts, pw + 0.34, 0.14, pd + 0.34, px, Y + ph, pz);
+    // Overhanging cap slab — the classic Chinese rooftop penthouse crown.
+    // Some penthouses wear a corrugated tin cap instead, which catches the sun.
+    if (rnd() < 0.3) {
+      box(sheetParts, pw + 0.42, 0.08, pd + 0.42, px, Y + ph, pz);
+    } else {
+      box(concreteParts, pw + 0.34, 0.14, pd + 0.34, px, Y + ph, pz);
+    }
     // Vent pipe + a little water tank on the cap
     box(rustParts, 0.08, 0.5, 0.08, px + pw * 0.28, Y + ph + 0.14, pz);
     if (rnd() < 0.5) {
@@ -304,6 +317,74 @@ export function decorateRooftop(
     steelParts.push(g);
     box(rustParts, 0.06, 0.5, 0.06, p.x - 0.6, Y, p.z);
     box(rustParts, 0.06, 0.5, 0.06, p.x + 0.6, Y, p.z);
+  }
+
+  // ---- Rectangular concrete water reservoir room (屋顶水池间) ----
+  if (rnd() < density * 0.38 && spanX > 4.5) {
+    const rw = 1.8 + rnd() * 0.9;
+    const rd = 1.4 + rnd() * 0.6;
+    const rh = 1.7 + rnd() * 0.5;
+    const rx = (rnd() < 0.5 ? -1 : 1) * (spanX * 0.5 - rw * 0.5 - 0.3);
+    const rz = (rnd() - 0.5) * Math.max(0.2, spanZ - rd - 0.6);
+    box(concreteParts, rw, rh, rd, rx, Y, rz);
+    box(concreteParts, rw + 0.16, 0.1, rd + 0.16, rx, Y + rh, rz);
+    // Feed pipe climbing the side
+    box(rustParts, 0.07, rh + 0.35, 0.07, rx + rw * 0.5 + 0.06, Y, rz);
+  }
+
+  // ---- Rooftop planter garden (屋顶菜园/花园) ----
+  if (mats.planter && rnd() < 0.34 && spanX > 3.6) {
+    const planterParts: THREE.BufferGeometry[] = [];
+    const rows = 2 + Math.floor(rnd() * 2);
+    const alongX = rnd() < 0.5;
+    const edge = rnd() < 0.5 ? -1 : 1;
+    for (let r = 0; r < rows; r++) {
+      const len = 1.3 + rnd() * 0.9;
+      const px = alongX
+        ? (rnd() - 0.5) * Math.max(0.4, spanX - len - 0.4)
+        : edge * (spanX * 0.5 - 0.55);
+      const pz = alongX
+        ? edge * (spanZ * 0.5 - 0.55)
+        : (rnd() - 0.5) * Math.max(0.4, spanZ - len - 0.4);
+      box(concreteParts, alongX ? len : 0.62, 0.34, alongX ? 0.62 : len, px, Y, pz);
+      box(planterParts, alongX ? len * 0.88 : 0.5, 0.36, alongX ? 0.5 : len * 0.88, px, Y + 0.34, pz);
+    }
+    if (planterParts.length) group.add(new THREE.Mesh(mergeAll(planterParts), mats.planter));
+  }
+
+  // ---- Rooftop billboard: steel truss + illuminated panel, visible from the skyline ----
+  if (mats.billboard?.length && spanX > 4.6 && rnd() < 0.26 + density * 0.18) {
+    const bbMat = mats.billboard[Math.floor(rnd() * mats.billboard.length)];
+    const bw = Math.min(spanX - 0.8, 4.6 + rnd() * 2.2);
+    const bh = bw * 0.32;
+    const px = (rnd() - 0.5) * Math.max(0.2, spanX - bw - 0.5);
+    const pz = (rnd() - 0.5) * Math.max(0.2, spanZ - 0.8);
+    const legH = 1.7 + rnd() * 0.8;
+    // Truss legs + cross bracing
+    for (const sx of [-1, -0.33, 0.33, 1]) {
+      box(steelParts, 0.075, legH, 0.075, px + sx * (bw * 0.42), Y, pz);
+    }
+    box(steelParts, bw * 0.9, 0.06, 0.06, px, Y + legH * 0.5, pz);
+    box(steelParts, 0.06, 0.06, 0.5, px - bw * 0.42, Y + legH, pz);
+    box(steelParts, 0.06, 0.06, 0.5, px + bw * 0.42, Y + legH, pz);
+    // Panel always faces +Z — the block's facade side, which faces the diorama —
+    // so its text reads correctly from the city camera. The perimeter truss
+    // frame sits just behind it, never blocking the glowing face.
+    const panel = new THREE.PlaneGeometry(bw, bh);
+    panel.translate(px, Y + legH + bh * 0.5, pz + 0.05);
+    group.add(new THREE.Mesh(panel, bbMat));
+    // Back face: a separate -Z-facing plane with unmirrored UVs, so the sign
+    // reads correctly from either side of the block.
+    const backPanel = new THREE.PlaneGeometry(bw, bh);
+    backPanel.rotateY(Math.PI);
+    backPanel.translate(px, Y + legH + bh * 0.5, pz - 0.05);
+    group.add(new THREE.Mesh(backPanel, bbMat));
+    const fz = pz - 0.03;
+    box(steelParts, bw + 0.12, 0.07, 0.07, px, Y + legH - 0.04, fz);
+    box(steelParts, bw + 0.12, 0.07, 0.07, px, Y + legH + bh - 0.03, fz);
+    for (const sx of [-1, 1]) {
+      box(steelParts, 0.07, bh + 0.1, 0.07, px + sx * (bw * 0.5 + 0.02), Y + legH - 0.03, fz);
+    }
   }
 
   if (sheetParts.length) group.add(new THREE.Mesh(mergeAll(sheetParts), mats.sheet));

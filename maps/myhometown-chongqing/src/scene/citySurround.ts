@@ -4,7 +4,7 @@ import type { PhotoTextures } from '../textures';
 import { AnimatedEntity } from '../types';
 import { buildFacadeKit, InstanceCollector, mergeStaticGroup } from './facadeKit';
 import { buildApartmentBlock } from './tierStreet';
-import { buildCorridorBlock, buildShopHouse, buildStairCoreBlock } from './cityBlockTypes';
+import { buildCorridorBlock, buildShopHouse, buildStairCoreBlock, buildBayTowerBlock } from './cityBlockTypes';
 import type { BlockMaterialSet } from './cityBlockTypes';
 import type { PartKey } from './facadeKit';
 import { decorateRooftop } from './rooftopClutter';
@@ -261,7 +261,7 @@ export function buildCitySurround(
       map: tiled(farWinTex, 2, 5),
       emissiveMap: tiled(farWinTex, 2, 5),
       emissive: new THREE.Color(emissive),
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.45,
       color: tint,
       roughness: 0.82,
       metalness: 0.04,
@@ -317,12 +317,123 @@ export function buildCitySurround(
     color: 0x8e9298,
     roughness: 0.94,
   });
-  const wallPalette = [
+  // Painted plaster / bare concrete / mosaic-tile walls. A single brick sheet
+  // makes every building the same house; these are a patchwork of the surface
+  // finishes an old Chongqing neighbourhood actually has. Materials are shared
+  // by every block that draws them, so the variety costs almost no draw calls.
+  const finePlasterWarmMat = photo
+    ? pbr(photo.plaster, 1.4, 2.4, 0xf3e2c4, 0.95)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.sandstoneAlbedo, 2, 4),
+        bumpMap: tiled(textures.sandstoneBump, 2, 4),
+        bumpScale: 0.008,
+        color: 0xc8b696,
+        roughness: 0.96,
+      });
+  const finePlasterGreenMat = photo
+    ? pbr(photo.plaster, 1.35, 2.2, 0xd4e0c8, 0.95)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.sandstoneAlbedo, 2, 4),
+        bumpMap: tiled(textures.sandstoneBump, 2, 4),
+        bumpScale: 0.008,
+        color: 0x9fae9b,
+        roughness: 0.96,
+      });
+  const finePlasterRedMat = photo
+    ? pbr(photo.plaster, 1.45, 2.5, 0xe8c8bc, 0.95)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.sandstoneAlbedo, 2, 4),
+        bumpMap: tiled(textures.sandstoneBump, 2, 4),
+        bumpScale: 0.008,
+        color: 0xb59e8c,
+        roughness: 0.96,
+      });
+  const fineConcreteWarmMat = photo
+    ? pbr(photo.concrete, 1.5, 2.5, 0xe9d7b6, 0.93)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.concreteAlbedo, 2.2, 4),
+        bumpMap: tiled(textures.concreteBump, 2.2, 4),
+        bumpScale: 0.01,
+        color: 0xb3a68c,
+        roughness: 0.94,
+      });
+  const fineConcreteCoolMat = photo
+    ? pbr(photo.concrete, 1.6, 2.6, 0xc9d2d6, 0.93)
+    : new THREE.MeshStandardMaterial({
+        map: tiled(textures.concreteAlbedo, 2.2, 4),
+        bumpMap: tiled(textures.concreteBump, 2.2, 4),
+        bumpScale: 0.01,
+        color: 0x8d989e,
+        roughness: 0.94,
+      });
+  // MC-pack PBR walls: retrofitMcMaterials() swaps their bump maps for the
+  // pack's normal + roughness maps once the scene is built.
+  const fineMcVaultMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.vaultBrickAlbedo, 2.2, 5.2),
+    bumpMap: tiled(textures.vaultBrickBump, 2.2, 5.2),
+    bumpScale: 0.014,
+    color: 0xd8c8ba,
+    roughness: 0.92,
+  });
+  const fineMcConcreteMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.concreteAlbedo, 2.2, 4.2),
+    bumpMap: tiled(textures.concreteBump, 2.2, 4.2),
+    bumpScale: 0.01,
+    color: 0xd6d2ca,
+    roughness: 0.94,
+  });
+  const fineMcBlueMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.bluestoneAlbedo, 2.4, 5.0),
+    bumpMap: tiled(textures.bluestoneBump, 2.4, 5.0),
+    bumpScale: 0.01,
+    color: 0xa2a8ae,
+    roughness: 0.93,
+  });
+  const fineMosaicGreyMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.mosaicAlbedo, 2.6, 4.2),
+    bumpMap: tiled(textures.mosaicBump, 2.6, 4.2),
+    bumpScale: 0.012,
+    color: 0xb2aca2,
+    roughness: 0.9,
+  });
+  const fineMosaicWarmMat = new THREE.MeshStandardMaterial({
+    map: tiled(textures.mosaicAlbedo, 2.8, 4.4),
+    bumpMap: tiled(textures.mosaicBump, 2.8, 4.4),
+    bumpScale: 0.012,
+    color: 0xc4ac94,
+    roughness: 0.9,
+  });
+
+  // Brick sheets — one sheet per variant with its own tiling scale, so
+  // neighbouring blocks never line up brick courses.
+  const brickSheetMats: THREE.Material[] = photo
+    ? photo.brickVariants.map((set, i) =>
+        pbr(
+          set,
+          1.7 + (i % 2) * 0.12,
+          3.1 + (i % 3) * 0.14,
+          i === 1 ? 0xf0e6dc : i === 2 ? 0xe8e2da : 0xffffff,
+          0.92
+        )
+      )
+    : [fineWallMat, fineBrickMat, finePlasterMat];
+
+  const wallPalette: THREE.Material[] = [
+    ...brickSheetMats,
     fineWallMat,
-    fineWallMat,
-    fineConcreteMat,
     fineBrickMat,
     finePlasterMat,
+    finePlasterWarmMat,
+    finePlasterGreenMat,
+    finePlasterRedMat,
+    fineConcreteMat,
+    fineConcreteWarmMat,
+    fineConcreteCoolMat,
+    fineMcVaultMat,
+    fineMcConcreteMat,
+    fineMcBlueMat,
+    fineMosaicGreyMat,
+    fineMosaicWarmMat,
     fineBluestoneMat,
   ];
 
@@ -383,36 +494,49 @@ export function buildCitySurround(
     side: THREE.DoubleSide,
   });
 
-  // Four brick sheets so neighbouring blocks never share the same repeating
-  // tiling. Each generator picks one per block by its own seed.
-  const wallSheets: THREE.Material[] = photo
-    ? photo.brickVariants.map((set) => pbr(set, 1.7, 3.1, 0xffffff, 0.92))
-    : [fineWallMat, finePlasterMat, fineConcreteMat];
+  const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
+  const collector = new InstanceCollector();
+  const kitMats = (keys: PartKey[]) =>
+    keys.map((k) => kit.get(k)?.mat).filter((m): m is THREE.Material => !!m);
+
+  const SIGN_KEYS: PartKey[] = Array.from({ length: 14 }, (_, i) => `sign${i}` as PartKey);
+  const VSIGN_KEYS: PartKey[] = Array.from({ length: 8 }, (_, i) => `vsign${i}` as PartKey);
+
+  // Concrete/roof-slab finishes: light cast concrete, warm sand, cool grey,
+  // weathered MC concrete and dark slate. Roof slabs are what the elevated
+  // camera sees most of, so varying them changes the whole skyline's read.
+  const concretePool: THREE.Material[] = [
+    fineConcreteMat,
+    fineConcreteWarmMat,
+    fineConcreteCoolMat,
+    fineMcConcreteMat,
+    fineMcBlueMat,
+  ];
 
   const blockMats: BlockMaterialSet = {
     wall: fineWallMat,
     wallAlt: finePlasterMat,
-    wallSheets,
+    // Every block draws its wall sheet from the full palette, so a street is a
+    // mix of brick, plaster, mosaic and concrete instead of one repeated brick.
+    wallSheets: wallPalette,
+    concreteSheets: concretePool,
     concrete: fineConcreteMat,
     glass: fineWindowMats,
     cage: fineCageMat,
     ac: fineAcMat,
     steel: fineSteelMat,
     wood: roofTimberMat,
-    sign: [],
+    sign: kitMats(SIGN_KEYS),
+    vsign: kitMats(VSIGN_KEYS),
+    awning: kitMats(['awningRed', 'awningBlue', 'awningGreen', 'awningAmber']),
     roof: roofTileMat,
     tank: fineSteelMat,
     cloth: [laundryMat],
     sheet: sheetMat,
     rust: rustMat,
     laundry: laundryMat,
+    planter: finePlantMat,
   };
-
-  const kit = buildFacadeKit(textures.windowVariants, kitWinTex);
-  const collector = new InstanceCollector();
-  blockMats.sign = (['sign0', 'sign1', 'sign2', 'sign3', 'sign4', 'sign5'] as const)
-    .map((k) => kit.get(k)?.mat)
-    .filter((m): m is THREE.Material => !!m);
 
   // Fewer, better blocks. 238 repeated shells read as a container yard; 72
   // hand-built blocks packed shoulder to shoulder read as a neighbourhood, and
@@ -481,8 +605,6 @@ export function buildCitySurround(
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-
-  const SIGN_KEYS: PartKey[] = ['sign0', 'sign1', 'sign2', 'sign3', 'sign4', 'sign5'];
 
   interface BoxRecord { x: number; z: number; hw: number; hd: number; h: number }
   const placedBoxes: BoxRecord[] = [];
@@ -574,7 +696,16 @@ export function buildCitySurround(
   // Sized from the data, not hard-coded: the band list grew from 3 to 4 entries
   // and a literal [[],[],[]] silently left simpleBuckets[3] undefined.
   const detailBuckets: THREE.Matrix4[][] = [[], [], []];
-  const simpleBuckets: THREE.Matrix4[][] = bands.map(() => []);
+  // Far blocks get three material variants (cool glass, warm sodium, teal) so
+  // the distant skyline is not 34 copies of one blue-grey box.
+  const FAR_VARIANTS = [
+    { tint: 0x1a1c22, emissive: 0x5c6f96 },
+    { tint: 0x221b17, emissive: 0x8a5830 },
+    { tint: 0x1c2224, emissive: 0x6f8f8f },
+  ];
+  const simpleBuckets: THREE.Matrix4[][][] = bands.map(() =>
+    FAR_VARIANTS.map(() => [] as THREE.Matrix4[])
+  );
 
   for (let bandIdx = 0; bandIdx < bands.length; bandIdx++) {
     const band = bands[bandIdx];
@@ -658,11 +789,14 @@ export function buildCitySurround(
         // walk-ups reads as a neighbourhood, while a uniform generated grid
         // reads as scenery no matter how detailed each cell is.
         let block: THREE.Group;
-        if (kind < 0.38 && floors >= 2) {
+        if (kind < 0.28 && floors >= 2) {
           block = buildShopHouse(place, { width: bw, depth: bd, floors, floorHeight: floorH });
-        } else if (kind < 0.76 && floors >= 3) {
+        } else if (kind < 0.54 && floors >= 3) {
           block = buildStairCoreBlock(place, { width: bw, depth: bd, floors, floorHeight: floorH });
+        } else if (kind < 0.76 && floors >= 5) {
+          block = buildBayTowerBlock(place, { width: bw, depth: bd, floors, floorHeight: floorH });
         } else {
+          const aptConcreteMat = concretePool[Math.floor(rnd() * concretePool.length)];
           block = buildApartmentBlock({
             x: px,
             z: pz,
@@ -681,7 +815,7 @@ export function buildCitySurround(
                   ridgeHeight: Math.max(0.9, Math.min(w, d) * 0.34),
                 }
               : undefined,
-            concreteMat: fineConcreteMat,
+            concreteMat: aptConcreteMat,
             windowMaterials: fineWindowMats,
             cageBarMat: fineCageMat,
             potMat: finePotMat,
@@ -707,7 +841,7 @@ export function buildCitySurround(
             depth: bd,
             roofY: floors * floorH,
             seed: place.seed + 41,
-            density: usePitched ? 0.35 : 0.8,
+            density: usePitched ? 0.25 + rnd() * 0.25 : 0.45 + rnd() * 0.4,
             mats: {
               sheet: sheetMat,
               rust: rustMat,
@@ -715,8 +849,10 @@ export function buildCitySurround(
               wood: roofTimberMat,
               cloth: laundryMat,
               steel: fineSteelMat,
-              concrete: fineConcreteMat,
+              concrete: aptConcreteMat,
               lit: fineWindowMats[0],
+              billboard: blockMats.sign,
+              planter: finePlantMat,
             },
           });
           // buildApartmentBlock bakes world coordinates into its meshes and the
@@ -732,7 +868,7 @@ export function buildCitySurround(
         detailBuckets[Math.floor(rnd() * 3)].push(bodyMatrix.clone());
         detailed += 1;
       } else {
-        simpleBuckets[bandIdx].push(bodyMatrix.clone());
+        simpleBuckets[bandIdx][Math.floor(rnd() * FAR_VARIANTS.length)].push(bodyMatrix.clone());
       }
       placedBoxes.push({ x: px, z: pz, hw: w * 0.5, hd: d * 0.5, h });
       placed += 1;
@@ -900,16 +1036,18 @@ export function buildCitySurround(
     group.add(mesh);
   });
 
-  simpleBuckets.forEach((mats, i) => {
-    if (mats.length === 0) return;
-    const band = bands[i];
-    const mesh = new THREE.InstancedMesh(blockGeo, makeFarMaterial(band.tint, band.emissive), mats.length);
-    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    mats.forEach((m, k) => mesh.setMatrixAt(k, m));
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    group.add(mesh);
+  simpleBuckets.forEach((variants) => {
+    variants.forEach((mats, v) => {
+      if (mats.length === 0) return;
+      const fv = FAR_VARIANTS[v];
+      const mesh = new THREE.InstancedMesh(blockGeo, makeFarMaterial(fv.tint, fv.emissive), mats.length);
+      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      mats.forEach((m, k) => mesh.setMatrixAt(k, m));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      group.add(mesh);
+    });
   });
 
   // Merge ALL fine blocks into one batch, not one batch per block. They share

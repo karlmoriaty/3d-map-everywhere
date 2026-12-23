@@ -40,7 +40,7 @@ Christmas Eve aboard a planetary observation station. Outside the porthole, a gl
 
 **山城重庆** · Chongqing My Hometown ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) ｜ [Source](maps/myhometown-chongqing/)
 
-A 1:150 cutaway of Chongqing's mountain city on a dark-walnut and brass plinth, set inside a living neighbourhood. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: bluestone steps, Bayu stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car. Around the terrace, 100+ procedural blocks — corridor dormitories, shop-houses, stair-core walk-ups and apartment blocks with rooftop penthouses, tin sheds, water tanks and lit landing windows — make the diorama one terrace among a city.
+A 1:150 cutaway of Chongqing's mountain city on a dark-walnut and brass plinth, set inside a living neighbourhood. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: bluestone steps, Bayu stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car. Around the terrace, 100+ procedural blocks — corridor dormitories, shop-houses, stair-core walk-ups, glazed bay-window towers and apartment blocks, each with its own wall finish, shop sign, vertical neon sign and rooftop clutter (penthouses, tin sheds, water tanks, steel-truss billboards, planter gardens) — make the diorama one terrace among a city.
 
 ![Chongqing](maps/myhometown-chongqing/images/cover.jpg?v=2)
 
