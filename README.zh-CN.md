@@ -213,6 +213,14 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 ![三坊七巷](maps/ordinary-alley/images/cover.jpg?v=2)
 
+| 日间坊巷鸟瞰 | 俯瞰青石黛瓦 |
+| :---: | :---: |
+| ![日间坊巷鸟瞰](maps/ordinary-alley/images/detail-aerial.jpg?v=1) | ![俯瞰青石黛瓦](maps/ordinary-alley/images/detail-topdown.jpg?v=1) |
+
+| 月夜灯火与爱心树 | 月夜坊巷灯火 |
+| :---: | :---: |
+| ![月夜灯火与爱心树](maps/ordinary-alley/images/detail-night.jpg?v=1) | ![月夜坊巷灯火](maps/ordinary-alley/images/detail-night-lanes.jpg?v=1) |
+
 **可以在里面做什么**
 
 - 左键拖拽旋转、右键平移、滚轮缩放，触屏支持单指旋转与双指缩放

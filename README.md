@@ -213,6 +213,14 @@ A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenSt
 
 ![Ordinary Alley](maps/ordinary-alley/images/cover.jpg?v=2)
 
+| Daytime aerial lanes | Top-down tiled roofs |
+| :---: | :---: |
+| ![Daytime aerial view of the lanes](maps/ordinary-alley/images/detail-aerial.jpg?v=1) | ![Top-down view of bluestone lanes and tiled roofs](maps/ordinary-alley/images/detail-topdown.jpg?v=1) |
+
+| Moonlit heart tree | Night lanes |
+| :---: | :---: |
+| ![Moonlit heart tree with glowing windows and lanterns](maps/ordinary-alley/images/detail-night.jpg?v=1) | ![Night lanes lit by warm windows and lanterns](maps/ordinary-alley/images/detail-night-lanes.jpg?v=1) |
+
 **What you can do**
 
 - Left-drag to rotate, right-drag to pan, scroll to zoom; touch supports one-finger rotate and two-finger zoom
