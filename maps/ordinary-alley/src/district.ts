@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createHeartTree } from "./heart-tree";
+import { loadAlleyPbr, tiled } from "./pbr";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // Street centerlines and landmark coordinates come from the map data. Courtyard
@@ -20,54 +21,6 @@ function random(seed = 74913) {
   };
 }
 
-function roofTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  const rng = random(299);
-  ctx.fillStyle = "#637078";
-  ctx.fillRect(0, 0, 256, 256);
-  for (let x = 0; x < 256; x += 16) {
-    const shade = 84 + Math.floor(rng() * 22);
-    ctx.fillStyle = `rgb(${shade},${shade + 10},${shade + 14})`;
-    ctx.fillRect(x, 0, 12, 256);
-    ctx.fillStyle = "rgba(199,211,215,.26)";
-    ctx.fillRect(x + 1, 0, 2, 256);
-    ctx.fillStyle = "rgba(20,30,29,.33)";
-    ctx.fillRect(x + 13, 0, 3, 256);
-    for (let y = 0; y < 256; y += 24) {
-      ctx.fillStyle = "rgba(15,25,26,.20)";
-      ctx.fillRect(x, y + Math.floor(rng() * 3), 16, 2);
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
-function pavingTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  const rng = random(384);
-  ctx.fillStyle = "#cfc9b9";
-  ctx.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 256; y += 32)
-    for (let x = -64; x < 256; x += 64) {
-      const shade = 202 + Math.floor(rng() * 17);
-      const offset = (y / 32) % 2 ? 32 : 0;
-      ctx.fillStyle = `rgb(${shade + 10},${shade + 7},${shade - 4})`;
-      ctx.fillRect(x + offset + 1, y + 1, 62, 30);
-    }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
 // A low curved roof, with gently lifted eaves and a crisp central ridge.
 function makeRoofGeometry() {
   const positions = [],
@@ -85,7 +38,8 @@ function makeRoofGeometry() {
         (Math.abs(z) > 0.43 ? 0.105 : 0) +
         (Math.abs(x) > 0.46 ? 0.055 : 0);
       positions.push(x, y, z);
-      uvs.push((x + 0.5) * 3, (z + 0.5) * 2);
+      // ~0.3 m clay tiles across the roof once the instance scale is applied
+      uvs.push((x + 0.5) * 6, (z + 0.5) * 4.5);
     }
   for (let z = 0; z < zs.length - 1; z++)
     for (let x = 0; x < xs.length - 1; x++) {
@@ -195,7 +149,7 @@ function roadRibbon(path, width, y, material, group) {
       y,
       path[i][1] - nz,
     );
-    uv.push(0, distance / 12, width / 12, distance / 12);
+    uv.push(0, distance / 3.4, width / 3.4, distance / 3.4);
     if (i) {
       const b = i * 2;
       indices.push(b - 2, b, b - 1, b - 1, b, b + 1);
@@ -306,81 +260,148 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
   const group = new THREE.Group();
   group.name = "三坊七巷 · 建筑示意沙盘";
   scene.add(group);
-  const roofMap = roofTexture(),
-    pavingMap = pavingTexture();
-  const materials: any = {
-    wall: new THREE.MeshStandardMaterial({ color: "#eee9d9", roughness: 0.94 }),
-    warmWall: new THREE.MeshStandardMaterial({
-      color: "#dfd7c0",
+  const pbr = await loadAlleyPbr();
+  const leafTexture = () => {
+    const texture = pbr.leaves.map.clone();
+    texture.repeat.set(1.6, 1.6);
+    texture.needsUpdate = true;
+    return texture;
+  };
+  const leafMaterial = (color: string) =>
+    new THREE.MeshStandardMaterial({
+      color,
+      map: leafTexture(),
+      alphaTest: 0.42,
+      side: THREE.DoubleSide,
+      roughness: 0.84,
+    });
+  const plasterMaterial = (color: string) =>
+    new THREE.MeshStandardMaterial({
+      color,
+      map: pbr.plaster.map,
+      normalMap: pbr.plaster.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
       roughness: 0.95,
-    }),
-    whiteWall: new THREE.MeshStandardMaterial({
-      color: "#faf6e9",
-      roughness: 0.94,
-    }),
+    });
+  const pavingMaterial = (color: string) => {
+    const set = tiled(pbr.paving);
+    return new THREE.MeshStandardMaterial({
+      color,
+      map: set.map,
+      normalMap: set.normalMap,
+      roughnessMap: set.roughnessMap,
+      normalScale: new THREE.Vector2(0.9, 0.9),
+      roughness: 1,
+      metalness: 0,
+    });
+  };
+  const roofSet = tiled(pbr.roof);
+  const woodSet = tiled(pbr.wood);
+  const stoneSet = tiled(pbr.stone, 2, 1);
+  const groundSet = tiled(pbr.stone, 0.1, 0.1);
+  const baseSet = tiled(pbr.cobble, 0.12, 0.12);
+  const courtSet = tiled(pbr.cobble, 2, 2);
+  const grassSet = tiled(pbr.grass, 0.5, 0.5);
+  const materials: any = {
+    wall: plasterMaterial("#f1ede2"),
+    warmWall: plasterMaterial("#e4dcc8"),
+    whiteWall: plasterMaterial("#fbf8ee"),
     roof: new THREE.MeshStandardMaterial({
-      color: "#dee4e3",
-      map: roofMap,
-      roughness: 0.92,
+      color: "#ffffff",
+      map: roofSet.map,
+      normalMap: roofSet.normalMap,
+      roughnessMap: roofSet.roughnessMap,
+      normalScale: new THREE.Vector2(1.25, 1.25),
+      roughness: 1,
+      metalness: 0,
       side: THREE.DoubleSide,
     }),
-    ridge: new THREE.MeshStandardMaterial({ color: "#637176", roughness: 0.9 }),
+    ridge: new THREE.MeshStandardMaterial({ color: "#3d474d", roughness: 0.82 }),
     timber: new THREE.MeshStandardMaterial({
-      color: "#66533c",
-      roughness: 0.85,
-    }),
-    door: new THREE.MeshStandardMaterial({ color: "#4c4c40", roughness: 0.86 }),
-    trim: new THREE.MeshStandardMaterial({ color: "#b9b1a0", roughness: 0.95 }),
-    ground: new THREE.MeshStandardMaterial({ color: "#d9d7c5", roughness: 1 }),
-    base: new THREE.MeshStandardMaterial({ color: "#c5bd9f", roughness: 0.92 }),
-    pavement: new THREE.MeshStandardMaterial({
-      color: "#faf4df",
-      map: pavingMap,
+      color: "#ffffff",
+      map: woodSet.map,
+      normalMap: woodSet.normalMap,
+      roughnessMap: woodSet.roughnessMap,
+      normalScale: new THREE.Vector2(0.7, 0.7),
       roughness: 1,
     }),
-    mainStreet: new THREE.MeshStandardMaterial({
-      color: "#eae0bd",
-      map: pavingMap,
-      roughness: 0.98,
+    door: new THREE.MeshStandardMaterial({
+      color: "#cbb69f",
+      map: woodSet.map,
+      roughnessMap: woodSet.roughnessMap,
+      roughness: 1,
     }),
+    trim: new THREE.MeshStandardMaterial({
+      color: "#d9d4c6",
+      map: stoneSet.map,
+      normalMap: stoneSet.normalMap,
+      normalScale: new THREE.Vector2(0.8, 0.8),
+      roughness: 0.95,
+    }),
+    ground: new THREE.MeshStandardMaterial({
+      color: "#d6d0be",
+      map: groundSet.map,
+      normalMap: groundSet.normalMap,
+      normalScale: new THREE.Vector2(0.5, 0.5),
+      roughness: 1,
+    }),
+    base: new THREE.MeshStandardMaterial({
+      color: "#c8c0ad",
+      map: baseSet.map,
+      normalMap: baseSet.normalMap,
+      roughness: 0.95,
+    }),
+    pavement: pavingMaterial("#ffffff"),
+    mainStreet: pavingMaterial("#f3eee2"),
     courtyard: new THREE.MeshStandardMaterial({
-      color: "#cfc8b5",
-      map: pavingMap,
-      roughness: 0.98,
+      color: "#d9d6ca",
+      map: courtSet.map,
+      normalMap: courtSet.normalMap,
+      roughness: 0.96,
     }),
-    garden: new THREE.MeshStandardMaterial({ color: "#afba8b", roughness: 1 }),
-    trunk: new THREE.MeshStandardMaterial({ color: "#827b58", roughness: 1 }),
-    leaf1: new THREE.MeshStandardMaterial({
-      color: "#355c4c",
+    garden: new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      map: grassSet.map,
+      normalMap: grassSet.normalMap,
+      roughnessMap: grassSet.roughnessMap,
+      normalScale: new THREE.Vector2(0.8, 0.8),
       roughness: 1,
-      flatShading: true,
     }),
-    leaf2: new THREE.MeshStandardMaterial({
-      color: "#4d6c4f",
-      roughness: 1,
-      flatShading: true,
+    trunk: new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      map: pbr.bark.map,
+      roughness: 0.95,
     }),
-    leaf3: new THREE.MeshStandardMaterial({
-      color: "#668058",
-      roughness: 1,
-      flatShading: true,
-    }),
-    leaf4: new THREE.MeshStandardMaterial({
-      color: "#476849",
-      roughness: 1,
-      flatShading: true,
-    }),
+    leaf1: leafMaterial("#dfeacd"),
+    leaf2: leafMaterial("#cfe2bd"),
+    leaf3: leafMaterial("#e9f2d6"),
+    leaf4: leafMaterial("#d6e6c4"),
     water: new THREE.MeshStandardMaterial({
-      color: "#91b1a1",
-      roughness: 0.31,
-      metalness: 0.08,
+      color: "#3a6560",
+      roughness: 0.09,
+      metalness: 0,
+      envMapIntensity: 1.5,
     }),
     lantern: new THREE.MeshStandardMaterial({
-      color: "#ac593a",
-      roughness: 0.8,
+      color: "#b0522c",
+      emissive: "#ff8a3a",
+      emissiveIntensity: 0.15,
+      roughness: 0.72,
     }),
-    gold: new THREE.MeshStandardMaterial({ color: "#b89757", roughness: 0.6 }),
+    window: new THREE.MeshStandardMaterial({
+      color: "#3a3328",
+      emissive: "#ffb254",
+      emissiveIntensity: 0.09,
+      roughness: 0.35,
+    }),
+    gold: new THREE.MeshStandardMaterial({
+      color: "#b89757",
+      roughness: 0.45,
+      metalness: 0.55,
+    }),
   };
+  materials.lantern.userData.nightGlow = true;
+  materials.window.userData.nightGlow = true;
   const { add, finish } = createBatches(group, materials);
   const rng = random(1966);
   const roadFeatures = (map.features || []).filter(
@@ -832,11 +853,13 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
   if (buildingFeatures.length > 12) {
     const wallVertices = [],
       wallColors = [],
+      wallUvs = [],
       roofVertices = [],
       roofUvs = [];
     const white = new THREE.Color();
-    const appendWall = (vertices, color) => {
+    const appendWall = (vertices, uvs, color) => {
       wallVertices.push(...vertices);
+      wallUvs.push(...uvs);
       for (let i = 0; i < vertices.length / 3; i++)
         wallColors.push(color.r, color.g, color.b);
     };
@@ -941,6 +964,9 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                 pb = world(split[j][0], split[j][1]),
                 ya = roofY(split[j - 1][1]),
                 yb = roofY(split[j][1]);
+              const length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+              // World-scaled UVs: one plaster tile per 2.6 m of wall
+              const uL = length / 2.6, vB = 0.25 / 2.6, vYA = ya / 2.6, vYB = yb / 2.6;
               appendWall(
                 [
                   pa[0],
@@ -962,9 +988,9 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                   ya,
                   pa[1],
                 ],
+                [0, vB, uL, vB, uL, vYB, 0, vB, uL, vYB, 0, vYA],
                 white,
               );
-              const length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
               if (Math.abs(ya - yb) < 0.2 && length > 2)
                 add(
                   "box",
@@ -1031,6 +1057,19 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                   angle,
                 );
               }
+              // Glowing timber lattice windows on the upper floor (bloom at night)
+              if (h > 7.5) {
+                const winCount = Math.min(5, Math.floor(length / 8));
+                for (let j = 1; j <= winCount; j++) {
+                  const t = j / (winCount + 1),
+                    wx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.16,
+                    wz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.16;
+                  add("box", "window", wx, h * 0.68, wz, 1.02, 1.08, 0.18, angle);
+                  add("box", "timber", wx, h * 0.68, wz, 1.3, 0.11, 0.24, angle);
+                  add("box", "timber", wx, h * 0.68, wz, 0.11, 1.34, 0.24, angle);
+                  add("box", "timber", wx, h * 0.68 + 0.62, wz, 1.34, 0.12, 0.26, angle);
+                }
+              }
             }
           }
         const flat = localRings.flat();
@@ -1063,7 +1102,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
               for (const p of [vertices[0], vertices[i], vertices[i + 1]]) {
                 const wp = world(p[0], p[1]);
                 roofVertices.push(wp[0], roofY(p[1]) + 0.09, wp[1]);
-                roofUvs.push(p[0] / 9, p[1] / 13);
+                roofUvs.push(p[0] / 3.6, p[1] / 5.2);
               }
           }
         // Only ridge portions that lie over a real roof receive a ridge cap.
@@ -1169,12 +1208,16 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       "color",
       new THREE.Float32BufferAttribute(wallColors, 3),
     );
+    wallGeo.setAttribute("uv", new THREE.Float32BufferAttribute(wallUvs, 2));
     wallGeo.computeVertexNormals();
     materials.footprintWalls = new THREE.MeshStandardMaterial({
       color: "#ffffff",
+      map: pbr.plaster.map,
+      normalMap: pbr.plaster.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
       vertexColors: true,
       side: THREE.DoubleSide,
-      roughness: 0.94,
+      roughness: 0.95,
     });
     const wallMesh = new THREE.Mesh(wallGeo, materials.footprintWalls);
     wallMesh.castShadow = wallMesh.receiveShadow = true;
@@ -1298,7 +1341,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     }
   const heartPoint = points.find((p) => p.id === "heart-tree");
   if (heartPoint) {
-    const heartTree = createHeartTree();
+    const heartTree = createHeartTree(pbr);
     heartTree.position.set(heartPoint.x, 0, heartPoint.z);
     group.add(heartTree);
   }
@@ -1320,8 +1363,15 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         }
       });
       (Object.values(materials) as any[]).forEach((material: any) => material.dispose());
-      roofMap.dispose();
-      pavingMap.dispose();
+      for (const set of Object.values(pbr)) {
+        const textures = set as any;
+        textures.map?.dispose();
+        textures.normalMap?.dispose();
+        textures.roughnessMap?.dispose();
+      }
+      group.traverse((object) => {
+        if (object.isInstancedMesh) object.dispose?.();
+      });
       scene.remove(group);
     },
   };

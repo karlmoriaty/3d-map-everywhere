@@ -1,12 +1,44 @@
 import * as THREE from 'three';
+import type { AlleyPbr } from './pbr';
 
 // Photo-informed, stylized banyan; dimensions and position are illustrative.
-export function createHeartTree() {
+export function createHeartTree(pbr?: AlleyPbr) {
   const tree = new THREE.Group();
   tree.name = '南后街爱心树';
-  const bark = new THREE.MeshStandardMaterial({ color: '#665c46', roughness: 1 });
-  const stone = new THREE.MeshStandardMaterial({ color: '#a7a38b', roughness: 1 });
-  const leaves = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .92 });
+  const tile = (texture: THREE.Texture | undefined, rx = 1, ry = rx) => {
+    if (!texture) return undefined;
+    const copy = texture.clone();
+    copy.repeat.set(rx, ry);
+    copy.needsUpdate = true;
+    return copy;
+  };
+  const bark = new THREE.MeshStandardMaterial(
+    pbr
+      ? { color: '#ffffff', map: tile(pbr.bark.map, 1, 2), roughness: 0.95 }
+      : { color: '#665c46', roughness: 1 },
+  );
+  const stone = new THREE.MeshStandardMaterial(
+    pbr
+      ? {
+          color: '#d6d0bc',
+          map: tile(pbr.stone.map, 2, 2),
+          normalMap: tile(pbr.stone.normalMap, 2, 2),
+          roughness: 0.95,
+        }
+      : { color: '#a7a38b', roughness: 1 },
+  );
+  // Blossom leaf atlas from demon-nation-realism-512x, alpha-cutout so the puffs read as foliage
+  const leaves = new THREE.MeshStandardMaterial(
+    pbr
+      ? {
+          color: '#ffffff',
+          map: tile(pbr.blossom.map, 2, 2),
+          alphaTest: 0.42,
+          side: THREE.DoubleSide,
+          roughness: 0.82,
+        }
+      : { color: '#ffffff', roughness: 0.92 },
+  );
   const branch = (a, b, bottom, top = bottom * .65) => {
     const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, start.distanceTo(end), 9), bark);
@@ -39,7 +71,9 @@ export function createHeartTree() {
   }
   const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leaves, clusters.length);
   const dummy = new THREE.Object3D();
-  const palette = ['#365c2c', '#456e32', '#527d38', '#648b42', '#74964c'];
+  const palette = pbr
+    ? ['#e8f0d8', '#d6e6c4', '#f2f6e2', '#c9dfb6', '#f8fae8']
+    : ['#365c2c', '#456e32', '#527d38', '#648b42', '#74964c'];
   clusters.forEach((p, i) => {
     dummy.position.set(...p);
     const size = .32 + random() * .48;

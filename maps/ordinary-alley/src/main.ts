@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createDistrict } from "./district";
+import { RealismPipeline } from "./ultra/pipeline.js";
 import { loadPhotos, photoMarkup } from "./photos";
 import { icon, courtyardArt } from "./icons";
 import "./style.css";
@@ -54,7 +55,7 @@ $("#app").innerHTML = `
   <dialog id="info-dialog"><button class="dialog-close icon-button" data-action="close-dialog" aria-label="关闭">${icon("close")}</button><div id="dialog-content"></div></dialog>
 `;
 
-let scene, camera, renderer, controls, district;
+let scene, camera, renderer, controls, district, pipeline;
 let points = [],
   markers = [],
   activePoint = null,
@@ -357,21 +358,33 @@ function setView(topDown) {
       ? "景点近览"
       : "三维全景";
 }
+function applyTheme() {
+  pipeline?.setNight(isNight);
+  if (pipeline) {
+    // Keep the key light aligned with the sky's sun / moon so shadows match the baked atmosphere
+    const dir = isNight ? pipeline.sky.moonDir : pipeline.sky.sunDir;
+    sun.position.copy(dir).multiplyScalar(900);
+  }
+  hemi.color.set(isNight ? "#4a6488" : "#e8f2f6");
+  hemi.groundColor.set(isNight ? "#1a222a" : "#8a8270");
+  hemi.intensity = isNight ? 0.68 : 0.6;
+  sun.color.set(isNight ? "#a9c2ea" : "#fff2dc");
+  sun.intensity = isNight ? 1.25 : 4.3;
+  district.group.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const material of list) {
+      if (material?.emissive && material.userData?.nightGlow) {
+        material.emissiveIntensity = isNight ? 3.2 : 0.12;
+      }
+    }
+  });
+}
 function toggleTheme() {
   if (!renderer) return;
   isNight = !isNight;
   document.documentElement.classList.toggle("night", isNight);
-  scene.fog.color.set(isNight ? "#243a3c" : "#e7eeeb");
-  hemi.color.set(isNight ? "#93b9d2" : "#f1f7f4");
-  hemi.intensity = isNight ? 1.25 : 1.8;
-  sun.color.set(isNight ? "#b4d6ef" : "#fff4dc");
-  sun.intensity = isNight ? 0.85 : 2.5;
-  renderer.toneMappingExposure = isNight ? 0.85 : 1.0;
-  district.group.traverse((obj) => {
-    if (obj.isMesh && obj.material?.emissive && obj.userData?.nightGlow) {
-      obj.material.emissiveIntensity = isNight ? 1.5 : 0.1;
-    }
-  });
+  applyTheme();
   $("#scene-state").textContent = isNight ? "月夜" : "日间";
   const button = $('[data-action="theme"]');
   button.innerHTML = icon(isNight ? "sun" : "moon");
@@ -546,31 +559,29 @@ function animate(time) {
     if (tour.elapsed >= 10) nextStop();
   }
   renderMarkers();
-  renderer.render(scene, camera);
+  pipeline.viewDistance = camera.position.distanceTo(controls.target);
+  pipeline.render(scene, camera, delta);
 }
 
 async function init() {
   try {
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog("#e7eeeb", 1800, 4400);
+    scene.fog = new THREE.FogExp2("#d3dfe4", 0.00034);
     camera = new THREE.PerspectiveCamera(
       38,
       stage.clientWidth / stage.clientHeight,
-      1,
-      6000,
+      2,
+      7000,
     );
     renderer = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: true,
-      logarithmicDepthBuffer: true,
       powerPreference: "high-performance",
     });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.setSize(stage.clientWidth, stage.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMapping = THREE.NoToneMapping;
     renderer.domElement.setAttribute("aria-hidden", "true");
     stage.prepend(renderer.domElement);
     controls = new OrbitControls(camera, renderer.domElement);
@@ -593,9 +604,9 @@ async function init() {
         $('[data-action="pause-tour"]').setAttribute("aria-label", "继续漫游");
       }
     });
-    hemi = new THREE.HemisphereLight("#f1f7f4", "#a5aea0", 1.8);
+    hemi = new THREE.HemisphereLight("#e8f2f6", "#8a8270", 0.55);
     scene.add(hemi);
-    sun = new THREE.DirectionalLight("#fff4dc", 2.5);
+    sun = new THREE.DirectionalLight("#fff2dc", 3.0);
     sun.position.set(-350, 760, 450);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -611,14 +622,6 @@ async function init() {
     sun.shadow.normalBias = 0.7;
     sun.shadow.radius = 3;
     scene.add(sun);
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(10000, 10000),
-      new THREE.ShadowMaterial({ color: "#6c8376", opacity: 0.13 }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -15;
-    ground.receiveShadow = true;
-    scene.add(ground);
     district = await createDistrict({
       scene,
       onProgress: (message) => {
@@ -626,6 +629,9 @@ async function init() {
           typeof message === "string" ? message : "正在铺展坊巷与院落…";
       },
     });
+    pipeline = new RealismPipeline(renderer, scene);
+    if (import.meta.env.DEV)
+      (window as any).__oa = { THREE, scene, camera, renderer, district, pipeline, controls };
     await loadPhotos();
     const preferred = [
       /爱心树/,
@@ -646,6 +652,7 @@ async function init() {
     camera.position.copy(homePosition);
     controls.target.copy(homeTarget);
     controls.update();
+    applyTheme();
     selectionRing = new THREE.Mesh(
       new THREE.RingGeometry(22, 25, 64),
       new THREE.MeshBasicMaterial({

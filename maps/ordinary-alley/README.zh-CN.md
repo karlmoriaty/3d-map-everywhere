@@ -86,6 +86,14 @@ npm run build
 
 重新生成 GeoJSON：`python public/data/prepare_map.py`。更换地图范围后需要同步来源文档和 README 中的数据数量。
 
+## 写实画面与素材移植
+
+场景改用 HDR 写实渲染管线：`src/ultra/pipeline.js` 将场景渲染到带深度纹理的 HDR MSAA 目标，依次经过 GTAO（移植自 Minecraft 光影包 Photon）、景深（移植自 Orion）、AgX 色调映射与泛光合成（Ultra-Water 引擎），由烘培的 Hillaire 大气天空立方体贴图提供背景、雾色与环境光照。日间为暖阳灰瓦；夜间切换为月夜，屋檐窗格与灯笼自发光在泛光下呈现灯火，夜景曝光随镜头拉远自动补偿，保证全景与近景都清晰。
+
+材质升级为 PBR：使用 Minecraft Java 资源包 xsrealism / xsrealism-pbr 的 1024–2048 px 贴图与法线、高光贴图，加工为黛瓦（`roof-*`）、青石板（`paving-*`）、粉墙（`plaster-*` 由石材质感提亮为石灰墙）、木构（`wood-*`）、台基与院墙（`stone-*`、`cobble-*`）、草地（`grass-*`）；树叶与树皮取自 demon-nation-realism-512x，以 alpha 镂空叶簇替换原来的纯色球簇，并为爱心树加上带黄花的树冠。建筑白墙沿墙面长度生成世界尺度 UV，屋顶随坡面铺设 0.3 m 级瓦片纹理；沿街立面增加了发光的木格窗与窗楣。贴图位于 `public/textures/`，加载逻辑在 `src/pbr.ts`。
+
+第三方光影/资源包来源与许可见 `src/ultra/THIRD_PARTY_NOTICES.md`（Photon、Orion、Ultra-Water、xsrealism、xsrealism-pbr、demon-nation-realism-512x；jg-rtx 与 Shaderpack-Vanilla-PT 因许可证不兼容仅作参考，未拷贝代码或素材）。本场景目前优先画面质量，尚未针对核显帧率降档。
+
 ## 爱心树与实景照片
 
 新增南后街爱心树独立模型：心形双叶树冠、分叉树干、板根与气根，点击可飞往近景。树位为街段示意定位。
