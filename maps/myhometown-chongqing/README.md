@@ -25,6 +25,13 @@ A museum-grade 1:150 cutaway diorama of Chongqing's 8D mountain city: below grou
 - **Three-tier exploded view with CAD callouts**: press `4` to split the three tiers vertically along a glowing ruler, projecting eight Chinese CAD callout cards with collision avoidance (zero overlap, zero out-of-bounds).
 - **Procedural mountain-city soundscape**: press `M` for WebAudio-synthesised rain on tiles, a pentatonic guqin/felt-piano melody, a bronze cableway bell, and a subway arrival chime.
 
+## Realism upgrade (Minecraft shader / resource pack ports)
+
+- **PBR materials**: six sets in `public/tex-mc/` processed from xsrealism / xsrealism-pbr 1024–2048 px albedo, normal and OptiFine/LabPBR specular maps — red brick facades and subway vault (`brick-*`), mossy 青苔堡坎 retaining walls (`retaining-*`), bluestone steps (`bluestone-*`), dark diaojiaolou timber (`timber-*`), walnut plinth (`walnut-*`) and weathered concrete (`concrete-*`). After the scene is built, `retrofitMcMaterials()` swaps the procedural height bump maps for the packs' real tangent-space normals and roughness maps. Banyan canopies and potted street plants use the alpha-cutout broadleaf atlas from demon-nation-realism-512x (lifted to pale sage, tinted per instance). Full sources and licences: `src/postfx/THIRD_PARTY_NOTICES.md`.
+- **Post-processing**: `RealismPass` (`src/postfx/RealismPost.ts`) inserts Photon GTAO and Orion depth of field into the HDR composer chain ahead of UnrealBloom and ACES output, sharing the scene depth attachment; DOF strength is tuned per view (1.8 hero / 1.1 street / 1.4 exploded / 0.5 city) for a 1:150 miniature-photography feel.
+- **Street dressing**: `src/scene/streetClutter.ts` adds wind-animated laundry on a bamboo pole over the diaojiaolou veranda, terracotta and glazed potted plants along the shopfronts and steps (reusing the banyan foliage material with snow dusting), stacked red plastic stools, cardboard boxes, and zinc downspouts.
+- **City view fix**: the `5` city preset used to be clamped inside the tower ring by `OrbitControls.maxDistance = 82` and blocked by a foreground block; it now frames the diorama from ~110 m above the ring (`maxDistance = 125`, still inside the sky dome).
+
 ## Stack
 
 TypeScript, Three.js 0.172, Vite 6, `vite-plugin-singlefile`, WebGL 2, and the WebAudio API. All geometry, GLSL shaders, offscreen PMREM environment maps, procedural Canvas2D textures, and sound effects are generated locally; a handful of CC0 scanned PBR texture sets (brick, plaster, concrete, roof tile, asphalt, timber) are bundled in `public/tex/` — zero external network requests at runtime, zero CDN dependencies.

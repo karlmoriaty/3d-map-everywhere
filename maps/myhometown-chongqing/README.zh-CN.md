@@ -26,6 +26,13 @@
 - **三层剖面拆解与 CAD 标注**：按 `4` 沿发光标尺垂直拆解三层结构，自动投影 8 张中文 CAD 标注卡片并进行碰撞避让（零重叠、零越界）。
 - **程序化山城原声**：按 `M` 开启 WebAudio 实时合成的瓦檐细雨、五声音阶古琴/毡音钢琴旋律、索道铜铃与地铁到站提示音。
 
+## 写实化升级（Minecraft 光影/资源包移植）
+
+- **PBR 材质**：从 xsrealism / xsrealism-pbr 移植 1024–2048 px 贴图与法线/高光贴图，加工成 `public/tex-mc/` 六套材质——红砖立面与地铁拱顶（`brick-*`）、青苔堡坎（`retaining-*`，苔藓乱石重新调为潮湿暖灰条石）、青石板梯坎（`bluestone-*`）、吊脚楼深色木构（`timber-*`）、展台胡桃木（`walnut-*`）与风化混凝土（`concrete-*`）；运行后由 `retrofitMcMaterials()` 把原先的程序化高度凹凸图整体替换为真实切线空间法线与粗糙度贴图。黄桷树冠与街边盆栽叶片改用 demon-nation-realism-512x 的阔叶镂空图集（去饱和提亮后由实例色驱动深浅绿）。详见 `src/postfx/THIRD_PARTY_NOTICES.md`。
+- **后处理**：在 HDR 合成链路中插入 `RealismPass`（`src/postfx/RealismPost.ts`）——Photon GTAO 环境光遮蔽与 Orion 景深共用场景深度缓冲，再进入 UnrealBloom 与 ACES 输出；景深强度按视角调节（微缩全景/梯坎街景/剖面拆解/城市远景分别为 1.8 / 1.1 / 1.4 / 0.5），营造 1:150 微缩模型的浅景深摄影感。
+- **街巷细节**：新增 `src/scene/streetClutter.ts`，在吊脚楼美人靠外挂随风摆动的竹竿晾衣绳（格纹/素色湿衣角），沿三家商铺与梯坎布置陶盆/青釉盆栽（复用黄桷叶材质，随雪季积雪），并补充成摞红色塑料凳、茶楼纸箱与店铺落水管。
+- **城市远景视角修复**：`5` 城市远景相机原先被 `OrbitControls.maxDistance = 82` 拉回塔楼环内部、被近景楼体挡死；现改为塔楼环上方约 110 m 的半空俯瞰（`maxDistance = 125`，仍位于天空穹顶内），沙盘作为城市中一处亮灯台地清晰可见。
+
 ## 技术栈
 
 TypeScript、Three.js 0.172、Vite 6、`vite-plugin-singlefile`、WebGL 2 与 WebAudio API。全部几何体、GLSL 着色器、离屏 PMREM 环境贴图、程序化 Canvas2D 纹理与音效均在本地生成；`public/tex/` 内随包携带少量 CC0 扫描 PBR 贴图（砖墙、抹灰、混凝土、屋瓦、沥青、木料）——运行时零外部网络请求、零 CDN 依赖。

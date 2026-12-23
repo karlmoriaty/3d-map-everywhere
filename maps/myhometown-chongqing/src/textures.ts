@@ -36,35 +36,186 @@ function toTexture(
 }
 
 export interface TextureBundle {
-  mosaicAlbedo: THREE.CanvasTexture;
-  mosaicBump: THREE.CanvasTexture;
-  sandstoneAlbedo: THREE.CanvasTexture;
-  sandstoneBump: THREE.CanvasTexture;
-  strataAlbedo: THREE.CanvasTexture;
-  strataBump: THREE.CanvasTexture;
-  bluestoneAlbedo: THREE.CanvasTexture;
-  bluestoneBump: THREE.CanvasTexture;
-  walnutAlbedo: THREE.CanvasTexture;
-  brassAlbedo: THREE.CanvasTexture;
-  brassBump: THREE.CanvasTexture;
-  vaultBrickAlbedo: THREE.CanvasTexture;
-  vaultBrickBump: THREE.CanvasTexture;
-  subwayTileAlbedo: THREE.CanvasTexture;
-  tactileAlbedo: THREE.CanvasTexture;
-  tactileBump: THREE.CanvasTexture;
-  banyanLeaf: THREE.CanvasTexture;
-  fallenLeaf: THREE.CanvasTexture;
-  awningRed: THREE.CanvasTexture;
-  awningBlue: THREE.CanvasTexture;
-  concreteAlbedo: THREE.CanvasTexture;
-  concreteBump: THREE.CanvasTexture;
-  timberAlbedo: THREE.CanvasTexture;
-  steamPuff: THREE.CanvasTexture;
-  windowVariants: THREE.CanvasTexture[];
-  brassPlaque: THREE.CanvasTexture;
+  mosaicAlbedo: THREE.Texture;
+  mosaicBump: THREE.Texture;
+  sandstoneAlbedo: THREE.Texture;
+  sandstoneBump: THREE.Texture;
+  strataAlbedo: THREE.Texture;
+  strataBump: THREE.Texture;
+  bluestoneAlbedo: THREE.Texture;
+  bluestoneBump: THREE.Texture;
+  walnutAlbedo: THREE.Texture;
+  brassAlbedo: THREE.Texture;
+  brassBump: THREE.Texture;
+  vaultBrickAlbedo: THREE.Texture;
+  vaultBrickBump: THREE.Texture;
+  subwayTileAlbedo: THREE.Texture;
+  tactileAlbedo: THREE.Texture;
+  tactileBump: THREE.Texture;
+  banyanLeaf: THREE.Texture;
+  fallenLeaf: THREE.Texture;
+  awningRed: THREE.Texture;
+  awningBlue: THREE.Texture;
+  concreteAlbedo: THREE.Texture;
+  concreteBump: THREE.Texture;
+  timberAlbedo: THREE.Texture;
+  steamPuff: THREE.Texture;
+  windowVariants: THREE.Texture[];
+  brassPlaque: THREE.Texture;
 }
 
-export function createTextureBundle(): TextureBundle {
+/** MC-pack PBR replacement sets (see loadMcTextures / public/tex-mc). */
+export interface McMaterialSet {
+  albedo: THREE.Texture;
+  normal: THREE.Texture;
+  rough?: THREE.Texture | null;
+}
+
+export interface McTextures {
+  brick: McMaterialSet;
+  retaining: McMaterialSet;
+  bluestone: McMaterialSet;
+  timber: McMaterialSet;
+  walnut: McMaterialSet;
+  concrete: McMaterialSet;
+  leaves: THREE.Texture;
+}
+
+interface McLookupEntry {
+  normal: THREE.Texture;
+  rough: THREE.Texture | null;
+  scale: number;
+}
+
+// Name -> normal/roughness/strength for retrofitting bump-mapped materials.
+const mcLookup = new Map<string, McLookupEntry>();
+
+function cloneTiled(
+  src: THREE.Texture,
+  rx: number,
+  ry: number,
+  opts: { srgb?: boolean; name?: string } = {}
+): THREE.Texture {
+  const t = src.clone();
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.colorSpace = opts.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 8;
+  if (opts.name) t.name = opts.name;
+  t.needsUpdate = true;
+  return t;
+}
+
+function applyMcUpgrade(bundle: TextureBundle, mc: McTextures): void {
+  mcLookup.clear();
+  const reg = (key: string, set: McMaterialSet, scale: number) => {
+    mcLookup.set(key, { normal: set.normal, rough: set.rough ?? null, scale });
+  };
+  reg('brick', mc.brick, 0.95);
+  reg('retaining', mc.retaining, 1.0);
+  reg('bluestone', mc.bluestone, 0.85);
+  reg('timber', mc.timber, 0.8);
+  reg('walnut', mc.walnut, 0.6);
+  reg('concrete', mc.concrete, 0.55);
+
+  // Tag the legacy height maps so retrofitMcMaterials() can find and replace them
+  // with the pack normal/roughness maps without editing every builder call site.
+  bundle.vaultBrickBump.name = 'mc:brick';
+  bundle.sandstoneBump.name = 'mc:retaining';
+  bundle.bluestoneBump.name = 'mc:bluestone';
+  bundle.concreteBump.name = 'mc:concrete';
+
+  bundle.vaultBrickAlbedo = cloneTiled(mc.brick.albedo, 3, 2, { srgb: true, name: 'mc:brick' });
+  bundle.sandstoneAlbedo = cloneTiled(mc.retaining.albedo, 2.5, 1.5, { srgb: true, name: 'mc:retaining' });
+  bundle.bluestoneAlbedo = cloneTiled(mc.bluestone.albedo, 2, 2, { srgb: true, name: 'mc:bluestone' });
+  bundle.concreteAlbedo = cloneTiled(mc.concrete.albedo, 2, 1, { srgb: true, name: 'mc:concrete' });
+  bundle.timberAlbedo = cloneTiled(mc.timber.albedo, 1, 2, { srgb: true, name: 'mc:timber' });
+  bundle.walnutAlbedo = cloneTiled(mc.walnut.albedo, 2, 1, { srgb: true, name: 'mc:walnut' });
+  bundle.banyanLeaf = mc.leaves;
+}
+
+/**
+ * After the scene is built, swap every material that still carries a procedural
+ * bump map for the pack's real tangent-space normal + roughness maps.
+ */
+export function retrofitMcMaterials(root: THREE.Object3D): void {
+  if (mcLookup.size === 0) return;
+  const seen = new Set<THREE.Material>();
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh && !(mesh as any).isInstancedMesh) return;
+    const mats: THREE.Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const mat of mats) {
+      if (!mat || seen.has(mat) || (mat as any).isShaderMaterial) continue;
+      const m = mat as THREE.MeshStandardMaterial;
+      const bumpKey = m.bumpMap?.name?.startsWith('mc:') ? m.bumpMap.name.slice(3) : null;
+      const mapKey = m.map?.name?.startsWith('mc:') ? m.map.name.slice(3) : null;
+      const key = bumpKey ?? mapKey;
+      if (!key) continue;
+      const entry = mcLookup.get(key);
+      if (!entry) continue;
+      seen.add(mat);
+      const ref = (bumpKey ? m.bumpMap : m.map) as THREE.Texture;
+      const rx = ref.repeat.x || 1;
+      const ry = ref.repeat.y || 1;
+      m.normalMap = cloneTiled(entry.normal, rx, ry);
+      m.normalScale = new THREE.Vector2(entry.scale, entry.scale);
+      if (bumpKey) {
+        m.bumpMap = null;
+        m.bumpScale = 0;
+      }
+      if (entry.rough && !m.roughnessMap) {
+        m.roughnessMap = cloneTiled(entry.rough, rx, ry);
+      }
+      m.needsUpdate = true;
+    }
+  });
+}
+
+export async function loadMcTextures(base = './tex-mc/'): Promise<McTextures | null> {
+  const loader = new THREE.TextureLoader();
+  const load = async (file: string, srgb: boolean) => {
+    const t = await loader.loadAsync(`${base}${file}`);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  try {
+    const [
+      brickA, brickN, brickR,
+      retA, retN,
+      blueA, blueN, blueR,
+      timA, timN,
+      walA, walN, walR,
+      conA, conN,
+      leaves,
+    ] = await Promise.all([
+      load('brick-albedo.jpg', true), load('brick-normal.jpg', false), load('brick-rough.jpg', false),
+      load('retaining-albedo.jpg', true), load('retaining-normal.jpg', false),
+      load('bluestone-albedo.jpg', true), load('bluestone-normal.jpg', false), load('bluestone-rough.jpg', false),
+      load('timber-albedo.jpg', true), load('timber-normal.jpg', false),
+      load('walnut-albedo.jpg', true), load('walnut-normal.jpg', false), load('walnut-rough.jpg', false),
+      load('concrete-albedo.jpg', true), load('concrete-normal.jpg', false),
+      load('leaves.png', true),
+    ]);
+    return {
+      brick: { albedo: brickA, normal: brickN, rough: brickR },
+      retaining: { albedo: retA, normal: retN, rough: null },
+      bluestone: { albedo: blueA, normal: blueN, rough: blueR },
+      timber: { albedo: timA, normal: timN, rough: null },
+      walnut: { albedo: walA, normal: walN, rough: walR },
+      concrete: { albedo: conA, normal: conN, rough: null },
+      leaves,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function createTextureBundle(mc: McTextures | null = null): TextureBundle {
   const mosaic = createMosaicFacadeTextures();
   const sandstone = createSandstoneWallTextures();
   const strata = createStrataRockTextures();
@@ -74,7 +225,7 @@ export function createTextureBundle(): TextureBundle {
   const tactile = createTactilePavingTextures();
   const concrete = createConcreteTextures();
 
-  return {
+  const bundle: TextureBundle = {
     mosaicAlbedo: mosaic.albedo,
     mosaicBump: mosaic.bump,
     sandstoneAlbedo: sandstone.albedo,
@@ -102,6 +253,8 @@ export function createTextureBundle(): TextureBundle {
     windowVariants: [0, 1, 2, 3].map((v) => createApartmentWindowTexture(v)),
     brassPlaque: createBrassPlaqueTexture(),
   };
+  if (mc) applyMcUpgrade(bundle, mc);
+  return bundle;
 }
 
 function createMosaicFacadeTextures() {

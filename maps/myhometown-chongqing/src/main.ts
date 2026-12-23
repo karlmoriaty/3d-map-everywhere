@@ -19,10 +19,12 @@ import { createSharedShaderUniforms } from './shaders';
 import { buildExhibitionPlinth } from './scene/plinth';
 import { buildTierSubway } from './scene/tierSubway';
 import { buildTierStreet } from './scene/tierStreet';
+import { buildStreetClutter } from './scene/streetClutter';
 import { buildTierSky } from './scene/tierSky';
 import { buildCitySurround } from './scene/citySurround';
-import { loadPhotoTextures } from './textures';
-import type { PhotoTextures } from './textures';
+import { loadPhotoTextures, loadMcTextures, retrofitMcMaterials } from './textures';
+import type { PhotoTextures, McTextures } from './textures';
+import { RealismPass } from './postfx/RealismPost';
 import { buildWeatherSystem } from './weather';
 import { ChongqingSoundscape } from './audio';
 import { CadCalloutOverlay } from './callouts';
@@ -44,11 +46,11 @@ const CAMERA_PRESETS: Record<ViewMode, { pos: THREE.Vector3; target: THREE.Vecto
     pos: new THREE.Vector3(35.8, 19.6, 61.5),
     target: new THREE.Vector3(0.0, 8.2, -1.0),
   },
-  // Pulled far back and up: shows the diorama as one lit terrace inside the
-  // instanced city instead of an isolated object.
+  // Elevated aerial just above the surrounding tower ring, still inside the sky dome
+  // (radius 140): frames the diorama as one lit terrace in its city neighbourhood.
   city: {
-    pos: new THREE.Vector3(152, 74, 208),
-    target: new THREE.Vector3(-2, -8.0, -4),
+    pos: new THREE.Vector3(58, 45, 78),
+    target: new THREE.Vector3(0, 3.0, -2),
   },
 };
 
@@ -60,6 +62,7 @@ class ChongqingDioramaApp {
   private controls: OrbitControls;
   private composer: EffectComposer;
   private bloomPass: UnrealBloomPass;
+  private realismPass!: RealismPass;
 
   private sharedUniforms = createSharedShaderUniforms();
   private animated: AnimatedEntity[] = [];
@@ -72,6 +75,7 @@ class ChongqingDioramaApp {
   private skySnowCaps: THREE.Object3D[] = [];
   private cityBuildingCount = 0;
   private photoTextures: PhotoTextures | null = null;
+  private mcTextures: McTextures | null = null;
 
   // Runtime state
   private view: ViewMode = 'hero';
@@ -128,7 +132,8 @@ class ChongqingDioramaApp {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
     this.controls.minDistance = 8;
-    this.controls.maxDistance = 82;
+    // Wide enough for the elevated 'city' preset (~110 m out) while staying inside the sky dome.
+    this.controls.maxDistance = 125;
     this.controls.maxPolarAngle = Math.PI * 0.56;
     this.controls.minPolarAngle = 0.18;
     this.controls.update();
@@ -143,9 +148,19 @@ class ChongqingDioramaApp {
     const rt = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
       type: THREE.HalfFloatType,
       samples: 4,
+      depthTexture: new THREE.DepthTexture(window.innerWidth, window.innerHeight, THREE.FloatType),
     });
     this.composer = new EffectComposer(this.renderer, rt);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
+    // Photon GTAO + Orion DOF run on the linear HDR frame while the depth attachment is live
+    this.realismPass = new RealismPass(this.camera);
+    this.realismPass.ao.radius = 0.8;
+    this.realismPass.ao.strength = 1.2;
+    this.realismPass.ao.mix = 0.9;
+    this.realismPass.dof.strength = 0.55;
+    this.realismPass.dof.radius = 2.2;
+    this.realismPass.dof.dead = 0.28;
+    this.composer.addPass(this.realismPass);
 
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
@@ -156,14 +171,18 @@ class ChongqingDioramaApp {
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
 
-    // 5. Load the scanned CC0 wall textures first — the diorama's wall materials
-    //    are built from them. If the fetch fails (offline, CDN blocked) the loader
-    //    returns null and every material falls back to the procedural canvas maps.
-    void loadPhotoTextures().then((photo) => {
+    // 5. Load the scanned CC0 wall textures + the Minecraft pack PBR set first —
+    //    the diorama's wall materials are built from them. If a fetch fails
+    //    (offline, CDN blocked) the loaders return null and every material falls
+    //    back to the procedural canvas maps.
+    void Promise.all([loadPhotoTextures(), loadMcTextures()]).then(([photo, mc]) => {
       this.photoTextures = photo;
+      this.mcTextures = mc;
 
       // 6. Build Procedural Assets & 3-Tier 8D Chongqing Diorama
       this.buildScene();
+
+      (window as any).__cqPost = { realism: this.realismPass, bloom: this.bloomPass };
 
       // 7. Bind UI Controls, Hotkeys & Deterministic Automation Hooks
       this.bindUI();
@@ -182,7 +201,7 @@ class ChongqingDioramaApp {
   }
 
   private buildScene(): void {
-    const textures = createTextureBundle();
+    const textures = createTextureBundle(this.mcTextures);
 
     const plinth = buildExhibitionPlinth(textures);
     this.scene.add(plinth.group);
@@ -197,6 +216,12 @@ class ChongqingDioramaApp {
     this.tierStreetGroup = tierStreet.group;
     this.scene.add(this.tierStreetGroup);
     this.animated.push(...tierStreet.animated);
+
+    // Fine-grained street life: laundry line, potted plants, stacked red stools, boxes & downspouts
+    if (this.mcTextures) {
+      const clutter = buildStreetClutter(textures, this.sharedUniforms);
+      this.tierStreetGroup.add(clutter.group);
+    }
 
     const tierSky = buildTierSky(textures);
     this.tierSkyGroup = tierSky.group;
@@ -215,6 +240,9 @@ class ChongqingDioramaApp {
     const weatherSys = buildWeatherSystem(this.scene, allWarmLights);
     this.scene.add(weatherSys.group);
     this.animated.push(weatherSys.animated);
+
+    // Swap procedural height bump maps for the Minecraft pack's real normal/roughness maps
+    retrofitMcMaterials(this.scene);
   }
 
   private bindUI(): void {
@@ -320,6 +348,18 @@ class ChongqingDioramaApp {
       this.cameraTransitioning = true;
     }
 
+    // Miniature-photography depth of field per camera preset: [strength, radius(px), dead-zone]
+    if (this.realismPass) {
+      const dof: Record<ViewMode, [number, number, number]> = {
+        hero: [1.8, 3.0, 0.2],
+        street: [1.1, 2.4, 0.25],
+        explode: [1.4, 2.6, 0.22],
+        city: [0.5, 2.0, 0.25],
+      };
+      this.realismPass.dof.strength = dof[view][0];
+      this.realismPass.dof.radius = dof[view][1];
+      this.realismPass.dof.dead = dof[view][2];
+    }
     this.callouts.setVisible(this.exploded);
     this.syncHUD();
   }
@@ -461,6 +501,16 @@ class ChongqingDioramaApp {
     this.renderer.setSize(w, h);
     this.composer.setSize(w, h);
     this.bloomPass.setSize(w, h);
+    // RenderTarget.setSize does not resize its depthTexture attachment — keep both in sync
+    for (const target of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+      const dt = target.depthTexture;
+      if (dt) {
+        dt.image.width = target.width;
+        dt.image.height = target.height;
+        dt.dispose();
+        dt.needsUpdate = true;
+      }
+    }
   }
 
   private registerAutomationHooks(): void {
