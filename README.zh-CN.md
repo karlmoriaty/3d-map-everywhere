@@ -211,7 +211,7 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 基于真实 OpenStreetMap 街巷与建筑轮廓的福州三坊七巷三维导览。白墙瓦顶、窗棂山墙与树木为风格化建模，不是摄影全景，也不是测绘级实景。
 
-![三坊七巷](maps/ordinary-alley/images/cover.jpg)
+![三坊七巷](maps/ordinary-alley/images/cover.jpg?v=2)
 
 **可以在里面做什么**
 

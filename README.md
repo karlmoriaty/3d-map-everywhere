@@ -211,7 +211,7 @@ A Gothic metropolis sunk beneath cold blue water. Obsidian spires rise around a 
 
 A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenStreetMap street and building footprints. White walls, tiled roofs, latticed gables, and trees are stylised models — not photographic panoramas, and not survey-grade reconstruction.
 
-![Ordinary Alley](maps/ordinary-alley/images/cover.jpg)
+![Ordinary Alley](maps/ordinary-alley/images/cover.jpg?v=2)
 
 **What you can do**
 

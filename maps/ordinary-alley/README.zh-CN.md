@@ -20,6 +20,14 @@
 - 内置五站空中漫游，可暂停、继续、手动跳转下一站或结束漫游；移动端支持触控操作。
 - 所有近似坐标会显示“位置示意”，页面保留 © OpenStreetMap contributors 和 ODbL 许可入口。
 
+## 展示图
+
+![日间爱心树与白墙黛瓦](./images/cover.jpg?v=1)
+![日间坊巷鸟瞰](./images/detail-aerial.jpg?v=1)
+![俯瞰青石黛瓦](./images/detail-topdown.jpg?v=1)
+![月夜灯火与爱心树](./images/detail-night.jpg?v=1)
+![月夜坊巷灯火](./images/detail-night-lanes.jpg?v=1)
+
 ## 技术栈
 
 | 依赖 | 版本 | 用途 |

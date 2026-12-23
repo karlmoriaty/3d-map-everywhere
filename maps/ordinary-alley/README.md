@@ -19,6 +19,14 @@ Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/
 - A five-stop aerial tour you can pause, resume, skip to the next stop, or end; touch controls on mobile.
 - Approximate coordinates are labelled "indicative position", and the page keeps the © OpenStreetMap contributors notice and an ODbL licence entry.
 
+## Gallery
+
+![Heart tree, white walls and dark tiles in daylight](./images/cover.jpg?v=1)
+![Daytime aerial view of the lanes](./images/detail-aerial.jpg?v=1)
+![Top-down view of bluestone lanes and tiled roofs](./images/detail-topdown.jpg?v=1)
+![Moonlit heart tree with glowing windows and lanterns](./images/detail-night.jpg?v=1)
+![Night lanes lit by warm windows and lanterns](./images/detail-night-lanes.jpg?v=1)
+
 ## Stack
 
 | Dependency | Version | Purpose |
