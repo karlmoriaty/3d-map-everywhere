@@ -42,7 +42,15 @@ Christmas Eve aboard a planetary observation station. Outside the porthole, a gl
 
 A 1:150 cutaway of Chongqing's mountain city on a dark-walnut and brass plinth, set inside a living neighbourhood. Below ground: a subway boring through the hills and a 1969 air-raid-shelter hotpot joint. At street level: bluestone steps, Bayu stilt houses, and yellow taxis. Overhead: the Liziba monorail running through a building and the Yangtze cable car. Around the terrace, 100+ procedural blocks — corridor dormitories, shop-houses, stair-core walk-ups, glazed bay-window towers and apartment blocks, each with its own wall finish, shop sign, vertical neon sign and rooftop clutter (penthouses, tin sheds, water tanks, steel-truss billboards, planter gardens) — make the diorama one terrace among a city.
 
-![Chongqing](maps/myhometown-chongqing/images/cover.jpg?v=2)
+![Chongqing at rainy night](maps/myhometown-chongqing/images/cover.jpg?v=3)
+
+| Stepped street in the rain | Golden-hour sun |
+| :---: | :---: |
+| ![Stepped street in the rain](maps/myhometown-chongqing/images/detail-street.jpg?v=1) | ![Golden-hour sun](maps/myhometown-chongqing/images/detail-sun.jpg?v=1) |
+
+| First snow on the roofs | City panorama at night |
+| :---: | :---: |
+| ![First snow on the roofs](maps/myhometown-chongqing/images/detail-snow.jpg?v=1) | ![City panorama at night](maps/myhometown-chongqing/images/detail-city.jpg?v=1) |
 
 **What you can do**
 

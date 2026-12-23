@@ -6,7 +6,7 @@ A museum-grade 1:150 cutaway diorama of Chongqing's 8D mountain city: below grou
 
 [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [Original prompt](#original-prompt) · [Back to the portfolio](../../README.md)
 
-![The diorama running](./images/cover.jpg?v=2)
+![The diorama running](./images/cover.jpg?v=3)
 
 ## Generation notes
 
@@ -24,6 +24,14 @@ A museum-grade 1:150 cutaway diorama of Chongqing's 8D mountain city: below grou
 - **Four views**: `1` wide diorama, `2` stepped street close-up, `4` three-tier exploded cutaway, `5` city panorama that pulls far back to show the diorama as one lit terrace in the city.
 - **Three-tier exploded view with CAD callouts**: press `4` to split the three tiers vertically along a glowing ruler, projecting eight Chinese CAD callout cards with collision avoidance (zero overlap, zero out-of-bounds).
 - **Procedural mountain-city soundscape**: press `M` for WebAudio-synthesised rain on tiles, a pentatonic guqin/felt-piano melody, a bronze cableway bell, and a subway arrival chime.
+
+## Gallery
+
+![Rainy-night panorama of the diorama](./images/cover.jpg?v=3)
+![Stepped street and shopfronts in the rain](./images/detail-street.jpg?v=1)
+![Golden-hour sun over the city](./images/detail-sun.jpg?v=1)
+![First snow on the diaojiaolou roofs](./images/detail-snow.jpg?v=1)
+![City panorama glowing in the rain](./images/detail-city.jpg?v=1)
 
 ## Realism upgrade (Minecraft shader / resource pack ports)
 

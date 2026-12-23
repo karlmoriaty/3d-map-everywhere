@@ -7,7 +7,7 @@
 
 [在线预览](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) · [主生成提示（原文）](#主生成提示原文) · [返回项目合集](../../README.md)
 
-![山城重庆实际运行画面](./images/cover.jpg?v=2)
+![山城重庆雨夜全景](./images/cover.jpg?v=3)
 
 ## 生成模型信息
 
@@ -25,6 +25,14 @@
 - **四个视角**：`1` 微缩全景沙盘、`2` 梯坎街景追踪、`4` 三层剖面拆解、`5` 城市远景（拉远看沙盘作为城市中的一处亮灯台地）。
 - **三层剖面拆解与 CAD 标注**：按 `4` 沿发光标尺垂直拆解三层结构，自动投影 8 张中文 CAD 标注卡片并进行碰撞避让（零重叠、零越界）。
 - **程序化山城原声**：按 `M` 开启 WebAudio 实时合成的瓦檐细雨、五声音阶古琴/毡音钢琴旋律、索道铜铃与地铁到站提示音。
+
+## 展示图
+
+![雨夜微缩全景](./images/cover.jpg?v=3)
+![雨夜梯坎街景与临街商铺](./images/detail-street.jpg?v=1)
+![江城晴午暖阳下的山城](./images/detail-sun.jpg?v=1)
+![山城初雪覆盖吊脚楼屋瓦](./images/detail-snow.jpg?v=1)
+![雨夜中的城市远景](./images/detail-city.jpg?v=1)
 
 ## 写实化升级（Minecraft 光影/资源包移植）
 

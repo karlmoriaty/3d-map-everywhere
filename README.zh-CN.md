@@ -42,7 +42,15 @@
 
 1:150 的重庆山城立体剖面，摆在深胡桃木与拉丝黄铜展台上，四周是一整片活生生的重庆街区。地下是穿山地铁和 1969 年的防空洞老火锅，地面是青石梯坎、巴渝吊脚楼与黄色出租车，空中是李子坝单轨穿楼和长江索道。展台外一圈 100+ 栋程序化老楼——筒子楼、底商楼、单元楼与带屋顶楼梯间、铁皮房、水箱的居民楼——把沙盘围成一座城。
 
-![山城重庆](maps/myhometown-chongqing/images/cover.jpg?v=2)
+![山城重庆雨夜全景](maps/myhometown-chongqing/images/cover.jpg?v=3)
+
+| 雨夜梯坎街景 | 江城晴午 |
+| :---: | :---: |
+| ![雨夜梯坎街景](maps/myhometown-chongqing/images/detail-street.jpg?v=1) | ![江城晴午](maps/myhometown-chongqing/images/detail-sun.jpg?v=1) |
+
+| 山城初雪 | 雨夜城市远景 |
+| :---: | :---: |
+| ![山城初雪](maps/myhometown-chongqing/images/detail-snow.jpg?v=1) | ![雨夜城市远景](maps/myhometown-chongqing/images/detail-city.jpg?v=1) |
 
 **可以在里面做什么**
 
