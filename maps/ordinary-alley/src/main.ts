@@ -69,8 +69,15 @@ let activeFilter = "all",
 let tour = { active: false, paused: false, index: 0, elapsed: 0, stops: [] };
 let sun,
   hemi,
+  streetLights,
   selectionRing,
   lastTime = 0,
+  lastRawTime = 0,
+  perfTime = 0,
+  perfFrames = 0,
+  perfWarmup = 0,
+  adaptiveScale = 1,
+  adaptiveEnabled = true,
   frameId,
   toastTimeout,
   inOverview = true;
@@ -365,11 +372,21 @@ function applyTheme() {
     const dir = isNight ? pipeline.sky.moonDir : pipeline.sky.sunDir;
     sun.position.copy(dir).multiplyScalar(900);
   }
-  hemi.color.set(isNight ? "#4a6488" : "#e8f2f6");
-  hemi.groundColor.set(isNight ? "#1a222a" : "#8a8270");
-  hemi.intensity = isNight ? 0.68 : 0.6;
-  sun.color.set(isNight ? "#a9c2ea" : "#fff2dc");
-  sun.intensity = isNight ? 1.25 : 4.3;
+  hemi.color.set(isNight ? "#4a6488" : "#dce9ef");
+  hemi.groundColor.set(isNight ? "#1a222a" : "#7c7666");
+  hemi.intensity = isNight ? 0.68 : 0.48;
+  sun.color.set(isNight ? "#a9c2ea" : "#ffe8c4");
+  sun.intensity = isNight ? 1.25 : 4.9;
+  // The sun / moon never moves while a theme is active, so the shadow map is
+  // rendered once per theme change instead of every frame.
+  renderer.shadowMap.needsUpdate = true;
+  if (streetLights) {
+    // Hidden during the day so three.js drops them from the forward light loop.
+    streetLights.visible = isNight;
+    streetLights.children.forEach((light: any) => {
+      light.intensity = isNight ? 190 : 0;
+    });
+  }
   district.group.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
     const list = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -539,10 +556,43 @@ function renderMarkers() {
   $("#scale-bar").style.width = `${meters / metersPerPixel}px`;
 }
 
+// Adaptive render scale: integrated GPUs drop internal resolution a notch when
+// the frame budget is exceeded, and recover when there is headroom again.
+function applyRenderScale() {
+  if (!renderer) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75) * adaptiveScale);
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  pipeline?.setSamples(adaptiveScale < 0.85 ? 2 : 4);
+}
+
 function animate(time) {
   frameId = requestAnimationFrame(animate);
   const delta = Math.min((time - lastTime) / 1000, 0.1);
   lastTime = time;
+  const rawDelta = lastRawTime ? (time - lastRawTime) / 1000 : 0.016;
+  lastRawTime = time;
+  if (adaptiveEnabled && !document.hidden) {
+    perfWarmup += rawDelta;
+    if (perfWarmup > 1.5) {
+      perfTime += rawDelta;
+      perfFrames++;
+      if (perfTime >= 1.5) {
+        const avg = perfTime / perfFrames;
+        perfTime = 0;
+        perfFrames = 0;
+        if (avg > 0.045 && adaptiveScale > 0.56) {
+          adaptiveScale = Math.max(0.56, adaptiveScale - 0.14);
+          applyRenderScale();
+        } else if (avg > 0.036 && adaptiveScale > 0.56) {
+          adaptiveScale = Math.max(0.56, adaptiveScale - 0.07);
+          applyRenderScale();
+        } else if (avg < 0.024 && adaptiveScale < 1) {
+          adaptiveScale = Math.min(1, adaptiveScale + 0.06);
+          applyRenderScale();
+        }
+      }
+    }
+  }
   if (flight) {
     const t = Math.min(1, (time - flight.start) / flight.duration);
     camera.position.lerpVectors(flight.fromPosition, flight.position, ease(t));
@@ -581,6 +631,7 @@ async function init() {
     renderer.setSize(stage.clientWidth, stage.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.domElement.setAttribute("aria-hidden", "true");
     stage.prepend(renderer.domElement);
@@ -629,9 +680,46 @@ async function init() {
           typeof message === "string" ? message : "正在铺展坊巷与院落…";
       },
     });
+    // Warm lantern glow pools along Nanhou Street, switched on with the night theme.
+    streetLights = new THREE.Group();
+    streetLights.name = "夜间街灯";
+    const mainRoad = district.roads.find((r: any) => r.main);
+    if (mainRoad)
+      for (let i = 1; i < mainRoad.path.length; i++) {
+        const a = mainRoad.path[i - 1],
+          b = mainRoad.path[i];
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const count = Math.max(1, Math.floor(length / 96));
+        for (let k = 0; k < count; k++) {
+          const t = (k + 0.5) / count;
+          const light = new THREE.PointLight("#ffb168", 0, 72, 2);
+          light.position.set(
+            a[0] + (b[0] - a[0]) * t,
+            4.6,
+            a[1] + (b[1] - a[1]) * t,
+          );
+          streetLights.add(light);
+        }
+      }
+    scene.add(streetLights);
     pipeline = new RealismPipeline(renderer, scene);
     if (import.meta.env.DEV)
-      (window as any).__oa = { THREE, scene, camera, renderer, district, pipeline, controls };
+      (window as any).__oa = {
+        THREE,
+        scene,
+        camera,
+        renderer,
+        district,
+        pipeline,
+        controls,
+        setAdaptive(on: boolean) {
+          adaptiveEnabled = on;
+          if (!on && adaptiveScale !== 1) {
+            adaptiveScale = 1;
+            applyRenderScale();
+          }
+        },
+      };
     await loadPhotos();
     const preferred = [
       /爱心树/,

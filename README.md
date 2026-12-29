@@ -220,15 +220,15 @@ A Gothic metropolis sunk beneath cold blue water. Obsidian spires rise around a 
 
 A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenStreetMap street and building footprints. White walls, tiled roofs, latticed gables, and trees are stylised models — not photographic panoramas, and not survey-grade reconstruction.
 
-![Ordinary Alley](maps/ordinary-alley/images/cover.jpg?v=2)
+![Ordinary Alley](maps/ordinary-alley/images/cover.jpg?v=3)
 
 | Daytime aerial lanes | Top-down tiled roofs |
 | :---: | :---: |
-| ![Daytime aerial view of the lanes](maps/ordinary-alley/images/detail-aerial.jpg?v=1) | ![Top-down view of bluestone lanes and tiled roofs](maps/ordinary-alley/images/detail-topdown.jpg?v=1) |
+| ![Daytime aerial view of the lanes](maps/ordinary-alley/images/detail-aerial.jpg?v=3) | ![Top-down view of bluestone lanes and tiled roofs](maps/ordinary-alley/images/detail-topdown.jpg?v=3) |
 
 | Moonlit heart tree | Night lanes |
 | :---: | :---: |
-| ![Moonlit heart tree with glowing windows and lanterns](maps/ordinary-alley/images/detail-night.jpg?v=1) | ![Night lanes lit by warm windows and lanterns](maps/ordinary-alley/images/detail-night-lanes.jpg?v=1) |
+| ![Moonlit heart tree with glowing windows and lanterns](maps/ordinary-alley/images/detail-night.jpg?v=3) | ![Night lanes lit by warm windows and lanterns](maps/ordinary-alley/images/detail-night-lanes.jpg?v=3) |
 
 **What you can do**
 
@@ -253,7 +253,7 @@ A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenSt
 | Kyoto Street | Three.js | Modular assets loaded on demand, five lighting states |
 | Chongqing My Hometown | Three.js | 1:150 cutaway with a procedural city ring (corridor blocks, shop-houses, rooftop penthouses), three climates, four views, exploded cutaway, WebAudio soundscape |
 | Naruto Uzumaki House | Three.js r160 (embedded) | Voxel modelling; models, textures, and particles all generated in code |
-| Ordinary Alley | Three.js | OpenStreetMap-driven, with real photographs and attribution |
+| Ordinary Alley | Three.js | OpenStreetMap-driven; Minecraft pack PBR textures, Photon GTAO + Orion DOF + AgX pipeline, adaptive resolution; real photographs and attribution |
 
 All ten maps are pure static sites: no backend, no database, no external CDN. Drop the build output on any static host and it runs — the two single-file cathedrals carry their own copy of Three.js.
 

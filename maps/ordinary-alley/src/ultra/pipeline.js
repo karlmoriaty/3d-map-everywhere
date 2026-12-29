@@ -31,8 +31,8 @@ export class RealismPipeline {
     });
 
     const ao = this.ao = new GTAO(renderer);
-    ao.params.radius = 1.0;
-    ao.params.strength = 1.0;
+    ao.params.radius = 1.6;
+    ao.params.strength = 1.35;
 
     const dof = this.dof = new DOF(renderer);
     dof.params.strength = 0.55;
@@ -41,6 +41,7 @@ export class RealismPipeline {
     this.black = new THREE.DataTexture(new Uint8Array(4), 1, 1);
     this.black.needsUpdate = true;
     this.size = new THREE.Vector2();
+    this.samples = 4;
     this.hdrRT = null;
     this.night = false;
     this.setSize();
@@ -51,13 +52,15 @@ export class RealismPipeline {
     this.night = night;
     const sky = this.sky;
     if (!night) {
-      Object.assign(sky.params, { elevation: 46, azimuth: 305, turbidity: 1.8, rayleigh: 1.15, cloudCoverage: 0.33, sunIntensity: 9 });
+      // Warm late-afternoon sun: lower elevation gives longer, readable shadows
+      // and a golden cast on the lime-washed walls instead of flat noon light.
+      Object.assign(sky.params, { elevation: 40, azimuth: 302, turbidity: 2.0, rayleigh: 1.2, cloudCoverage: 0.35, sunIntensity: 9 });
       sky.stars = 0;
       sky.moonColor.set(0, 0, 0);
-      Object.assign(this.post.params, { autoExposure: false, exposure: 1.0, bloomStrength: 0.07, bloomThreshold: 1.25 });
-      this.scene.environmentIntensity = 0.6;
-      this.scene.fog.color.set('#c9d9e2');
-      this.scene.fog.density = 0.0001;
+      Object.assign(this.post.params, { autoExposure: false, exposure: 1.0, bloomStrength: 0.06, bloomThreshold: 1.3, contrast: 1.2, saturation: 1.07 });
+      this.scene.environmentIntensity = 0.52;
+      this.scene.fog.color.set('#c6d2d4');
+      this.scene.fog.density = 0.00011;
     } else {
       Object.assign(sky.params, { elevation: -7, azimuth: 120, turbidity: 2.2, rayleigh: 1.0, cloudCoverage: 0.28, sunIntensity: 3.4 });
       sky.stars = 1;
@@ -74,6 +77,13 @@ export class RealismPipeline {
     sky.update();
   }
 
+  setSamples(samples) {
+    if (this.samples === samples) return;
+    this.samples = samples;
+    this.hdrRT?.dispose();
+    this.hdrRT = null;
+  }
+
   setSize() {
     const r = this.renderer;
     const size = r.getDrawingBufferSize(new THREE.Vector2());
@@ -82,7 +92,7 @@ export class RealismPipeline {
     this.hdrRT?.dispose();
     this.hdrRT = new THREE.WebGLRenderTarget(size.x, size.y, {
       type: THREE.HalfFloatType,
-      samples: 4,
+      samples: this.samples,
       generateMipmaps: false,
       depthTexture: new THREE.DepthTexture(size.x, size.y, THREE.FloatType),
     });

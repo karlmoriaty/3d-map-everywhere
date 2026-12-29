@@ -72,7 +72,7 @@ export function createHeartTree(pbr?: AlleyPbr) {
   const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leaves, clusters.length);
   const dummy = new THREE.Object3D();
   const palette = pbr
-    ? ['#e8f0d8', '#d6e6c4', '#f2f6e2', '#c9dfb6', '#f8fae8']
+    ? ['#b9cd9e', '#a3bb8a', '#c7d8ae', '#93ad7c', '#d3e0b8']
     : ['#365c2c', '#456e32', '#527d38', '#648b42', '#74964c'];
   clusters.forEach((p, i) => {
     dummy.position.set(...p);

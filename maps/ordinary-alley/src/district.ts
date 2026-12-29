@@ -83,14 +83,53 @@ function makeSaddleWall() {
   return geometry;
 }
 
+// Tile coping band that follows the saddle wall's curved crest (马鞍墙瓦压顶).
+// The white wall silhouette alone reads as a paper cut-out; the dark grey band
+// is what gives the gable its traditional layered edge.
+function makeSaddleCap() {
+  const pts = [];
+  const quad = (p0, c, p1, n) => {
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, u = 1 - t;
+      pts.push([
+        u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0],
+        u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1],
+      ]);
+    }
+  };
+  pts.push([-0.54, 0.2]);
+  quad([-0.54, 0.2], [-0.45, 0.31], [-0.36, 0.21], 2);
+  quad([-0.36, 0.21], [-0.24, 0.26], [-0.17, 0.55], 2);
+  pts.push([-0.1, 0.55]);
+  quad([-0.1, 0.55], [0, 0.75], [0.1, 0.55], 2);
+  pts.push([0.17, 0.55]);
+  quad([0.17, 0.55], [0.24, 0.26], [0.36, 0.21], 2);
+  quad([0.36, 0.21], [0.45, 0.31], [0.54, 0.2], 2);
+  pts.push([0.552, 0.2]);
+  const shape = new THREE.Shape();
+  shape.moveTo(pts[0][0], pts[0][1] + 0.02);
+  for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1] + 0.02);
+  for (let i = pts.length - 1; i >= 0; i--) shape.lineTo(pts[i][0], pts[i][1] - 0.095);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.07,
+    bevelEnabled: false,
+  });
+  geometry.rotateY(Math.PI / 2);
+  geometry.translate(-0.035, 0, 0);
+  return geometry;
+}
+
 function createBatches(group, materials) {
   const geometries = {
     box: new THREE.BoxGeometry(1, 1, 1),
     roof: makeRoofGeometry(),
     saddle: makeSaddleWall(),
+    saddleCap: makeSaddleCap(),
     leaf: new THREE.IcosahedronGeometry(1, 1),
     trunk: new THREE.CylinderGeometry(0.7, 1, 1, 6),
     sphere: new THREE.SphereGeometry(1, 7, 5),
+    pot: new THREE.CylinderGeometry(0.36, 0.27, 0.62, 8),
   };
   const batches = new Map();
   const dummy = new THREE.Object3D();
@@ -112,6 +151,21 @@ function createBatches(group, materials) {
         matrices.length,
       );
       matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+      if (geometry === "roof") {
+        // Per-roof clay tone: cool blue-grey, sun-bleached warm grey or mossy.
+        const tint = new THREE.Color();
+        const r = random(7321);
+        matrices.forEach((_, index) => {
+          const b = 0.8 + r() * 0.26;
+          const k = r();
+          if (k < 0.34) tint.setRGB(0.86 * b, 0.9 * b, 0.96 * b);
+          else if (k < 0.58) tint.setRGB(0.99 * b, 0.95 * b, 0.89 * b);
+          else if (k < 0.78) tint.setRGB(0.88 * b, 0.93 * b, 0.85 * b);
+          else tint.setRGB(0.94 * b, 0.94 * b, 0.94 * b);
+          mesh.setColorAt(index, tint);
+        });
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      }
       mesh.castShadow = geometry !== "sphere";
       mesh.receiveShadow = true;
       mesh.instanceMatrix.needsUpdate = true;
@@ -280,8 +334,8 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       color,
       map: pbr.plaster.map,
       normalMap: pbr.plaster.normalMap,
-      normalScale: new THREE.Vector2(0.45, 0.45),
-      roughness: 0.95,
+      normalScale: new THREE.Vector2(0.6, 0.6),
+      roughness: 0.94,
     });
   const pavingMaterial = (color: string) => {
     const set = tiled(pbr.paving);
@@ -290,7 +344,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       map: set.map,
       normalMap: set.normalMap,
       roughnessMap: set.roughnessMap,
-      normalScale: new THREE.Vector2(0.9, 0.9),
+      normalScale: new THREE.Vector2(1.1, 1.1),
       roughness: 1,
       metalness: 0,
     });
@@ -302,65 +356,72 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
   const baseSet = tiled(pbr.cobble, 0.12, 0.12);
   const courtSet = tiled(pbr.cobble, 2, 2);
   const grassSet = tiled(pbr.grass, 0.5, 0.5);
+  const roofParams = {
+    color: "#ffffff",
+    map: roofSet.map,
+    normalMap: roofSet.normalMap,
+    roughnessMap: roofSet.roughnessMap,
+    normalScale: new THREE.Vector2(1.35, 1.35),
+    roughness: 1,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  };
   const materials: any = {
-    wall: plasterMaterial("#f1ede2"),
-    warmWall: plasterMaterial("#e4dcc8"),
-    whiteWall: plasterMaterial("#fbf8ee"),
-    roof: new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      map: roofSet.map,
-      normalMap: roofSet.normalMap,
-      roughnessMap: roofSet.roughnessMap,
-      normalScale: new THREE.Vector2(1.25, 1.25),
-      roughness: 1,
-      metalness: 0,
-      side: THREE.DoubleSide,
-    }),
-    ridge: new THREE.MeshStandardMaterial({ color: "#3d474d", roughness: 0.82 }),
+    wall: plasterMaterial("#eae4d6"),
+    warmWall: plasterMaterial("#ddd3bd"),
+    whiteWall: plasterMaterial("#f4efdf"),
+    roof: new THREE.MeshStandardMaterial(roofParams),
+    // Merged footprint roofs carry per-building tint in vertex colours.
+    roofFootprint: new THREE.MeshStandardMaterial({ ...roofParams, vertexColors: true }),
+    // Dark tile coping / ridge trim used on saddle-wall crests.
+    roofTrim: new THREE.MeshStandardMaterial({ color: "#2f393f", roughness: 0.82 }),
+    ridge: new THREE.MeshStandardMaterial({ color: "#333d43", roughness: 0.82 }),
     timber: new THREE.MeshStandardMaterial({
-      color: "#ffffff",
+      color: "#f2e8d8",
       map: woodSet.map,
       normalMap: woodSet.normalMap,
       roughnessMap: woodSet.roughnessMap,
-      normalScale: new THREE.Vector2(0.7, 0.7),
+      normalScale: new THREE.Vector2(0.8, 0.8),
       roughness: 1,
     }),
     door: new THREE.MeshStandardMaterial({
-      color: "#cbb69f",
+      color: "#8a6547",
       map: woodSet.map,
+      normalMap: woodSet.normalMap,
       roughnessMap: woodSet.roughnessMap,
+      normalScale: new THREE.Vector2(0.6, 0.6),
       roughness: 1,
     }),
     trim: new THREE.MeshStandardMaterial({
-      color: "#d9d4c6",
+      color: "#b4ad9c",
       map: stoneSet.map,
       normalMap: stoneSet.normalMap,
-      normalScale: new THREE.Vector2(0.8, 0.8),
+      normalScale: new THREE.Vector2(0.9, 0.9),
       roughness: 0.95,
     }),
     ground: new THREE.MeshStandardMaterial({
-      color: "#d6d0be",
+      color: "#b6b09f",
       map: groundSet.map,
       normalMap: groundSet.normalMap,
-      normalScale: new THREE.Vector2(0.5, 0.5),
+      normalScale: new THREE.Vector2(0.6, 0.6),
       roughness: 1,
     }),
     base: new THREE.MeshStandardMaterial({
-      color: "#c8c0ad",
+      color: "#b3ab98",
       map: baseSet.map,
       normalMap: baseSet.normalMap,
       roughness: 0.95,
     }),
-    pavement: pavingMaterial("#ffffff"),
-    mainStreet: pavingMaterial("#f3eee2"),
+    pavement: pavingMaterial("#cfd2cb"),
+    mainStreet: pavingMaterial("#ddd8cb"),
     courtyard: new THREE.MeshStandardMaterial({
-      color: "#d9d6ca",
+      color: "#c9c5b8",
       map: courtSet.map,
       normalMap: courtSet.normalMap,
       roughness: 0.96,
     }),
     garden: new THREE.MeshStandardMaterial({
-      color: "#ffffff",
+      color: "#eef1e4",
       map: grassSet.map,
       normalMap: grassSet.normalMap,
       roughnessMap: grassSet.roughnessMap,
@@ -368,19 +429,19 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       roughness: 1,
     }),
     trunk: new THREE.MeshStandardMaterial({
-      color: "#ffffff",
+      color: "#d9cfbc",
       map: pbr.bark.map,
       roughness: 0.95,
     }),
-    leaf1: leafMaterial("#dfeacd"),
-    leaf2: leafMaterial("#cfe2bd"),
-    leaf3: leafMaterial("#e9f2d6"),
-    leaf4: leafMaterial("#d6e6c4"),
+    leaf1: leafMaterial("#a8bf8d"),
+    leaf2: leafMaterial("#92ab7a"),
+    leaf3: leafMaterial("#b6ca9c"),
+    leaf4: leafMaterial("#9cb685"),
     water: new THREE.MeshStandardMaterial({
-      color: "#3a6560",
-      roughness: 0.09,
+      color: "#2f5752",
+      roughness: 0.07,
       metalness: 0,
-      envMapIntensity: 1.5,
+      envMapIntensity: 1.7,
     }),
     lantern: new THREE.MeshStandardMaterial({
       color: "#b0522c",
@@ -398,6 +459,10 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       color: "#b89757",
       roughness: 0.45,
       metalness: 0.55,
+    }),
+    pot: new THREE.MeshStandardMaterial({
+      color: "#8d6f58",
+      roughness: 0.9,
     }),
   };
   materials.lantern.userData.nightGlow = true;
@@ -703,6 +768,17 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         d + 0.7,
         angle,
       );
+      add(
+        "saddleCap",
+        "roofTrim",
+        sx,
+        height + 0.5,
+        sz,
+        14,
+        rh * 1.78,
+        d + 0.7,
+        angle,
+      );
       const [ex, ez] = local(0, side * (d / 2 + 0.08));
       add("box", "timber", ex, height * 0.82, ez, w * 0.94, 0.32, 0.22, angle);
       for (let j = -1; j <= 1; j++) {
@@ -855,13 +931,45 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       wallColors = [],
       wallUvs = [],
       roofVertices = [],
-      roofUvs = [];
+      roofUvs = [],
+      roofColors = [];
     const white = new THREE.Color();
-    const appendWall = (vertices, uvs, color) => {
-      wallVertices.push(...vertices);
-      wallUvs.push(...uvs);
-      for (let i = 0; i < vertices.length / 3; i++)
-        wallColors.push(color.r, color.g, color.b);
+    // Wall edges are split into three height bands: an algae-darkened plinth
+    // band, the plaster field and a grimy band under the eaves. Vertex colours
+    // carry the weathering gradient, so it costs no extra texture or draw call.
+    const appendWallEdge = (
+      pa: number[],
+      pb: number[],
+      ya: number,
+      yb: number,
+      uL: number,
+      color: THREE.Color,
+    ) => {
+      const rows = [0, 0.14, 0.84, 1];
+      const shades = [
+        [0.73, 0.77, 0.72],
+        [0.9, 0.915, 0.89],
+        [0.87, 0.875, 0.86],
+        [0.78, 0.785, 0.78],
+      ];
+      const yAt = (y: number, t: number) => 0.25 + (y - 0.25) * t;
+      for (let i = 0; i < rows.length - 1; i++) {
+        const t0 = rows[i], t1 = rows[i + 1];
+        const s0 = shades[i], s1 = shades[i + 1];
+        const ay0 = yAt(ya, t0), ay1 = yAt(ya, t1);
+        const by0 = yAt(yb, t0), by1 = yAt(yb, t1);
+        const v0a = ay0 / 2.6, v1a = ay1 / 2.6;
+        const v0b = by0 / 2.6, v1b = by1 / 2.6;
+        wallVertices.push(
+          pa[0], ay0, pa[1], pb[0], by0, pb[1], pb[0], by1, pb[1],
+          pa[0], ay0, pa[1], pb[0], by1, pb[1], pa[0], ay1, pa[1],
+        );
+        wallUvs.push(0, v0a, uL, v0b, uL, v1b, 0, v0a, uL, v1b, 0, v1a);
+        for (let k = 0; k < 6; k++) {
+          const s = k === 2 || k === 4 ? s1 : s0;
+          wallColors.push(color.r * s[0], color.g * s[1], color.b * s[2]);
+        }
+      }
     };
     for (const feature of buildingFeatures) {
       const polygons =
@@ -946,7 +1054,28 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         const roofY = (v) =>
           h + 0.2 + Math.max(0, 1 - Math.abs(v - midV) / (bd / 2)) * rh;
         const world = (u, v) => [u * ux + v * vx, u * uz + v * vz];
-        white.set(named ? "#f5f0dc" : rng() < 0.2 ? "#dcd6c3" : "#ebe6d6");
+        const tone = rng();
+        white.set(
+          named
+            ? "#efe7d3"
+            : tone < 0.18
+              ? "#cfc6b2"
+              : tone < 0.32
+                ? "#ded3ba"
+                : tone < 0.44
+                  ? "#d8d4c9"
+                  : tone < 0.58
+                    ? "#e6dcc5"
+                    : "#ebe3d0",
+        );
+        // Per-building roof tone: blue-grey clay, sun-bleached warm grey or mossy.
+        const roofTone = rng();
+        const roofTint = new THREE.Color();
+        if (roofTone < 0.34) roofTint.setRGB(0.86, 0.9, 0.96);
+        else if (roofTone < 0.58) roofTint.setRGB(0.99, 0.95, 0.89);
+        else if (roofTone < 0.78) roofTint.setRGB(0.88, 0.93, 0.85);
+        else roofTint.setRGB(0.94, 0.94, 0.94);
+        roofTint.multiplyScalar(0.82 + rng() * 0.26);
         // Walls use the exact OSM outer and inner rings. A procedural roof pitch
         // is fitted to each footprint; heights and architectural details are illustrative.
         for (const local of localRings)
@@ -966,31 +1095,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                 yb = roofY(split[j][1]);
               const length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
               // World-scaled UVs: one plaster tile per 2.6 m of wall
-              const uL = length / 2.6, vB = 0.25 / 2.6, vYA = ya / 2.6, vYB = yb / 2.6;
-              appendWall(
-                [
-                  pa[0],
-                  0.25,
-                  pa[1],
-                  pb[0],
-                  0.25,
-                  pb[1],
-                  pb[0],
-                  yb,
-                  pb[1],
-                  pa[0],
-                  0.25,
-                  pa[1],
-                  pb[0],
-                  yb,
-                  pb[1],
-                  pa[0],
-                  ya,
-                  pa[1],
-                ],
-                [0, vB, uL, vB, uL, vYB, 0, vB, uL, vYB, 0, vYA],
-                white,
-              );
+              appendWallEdge(pa, pb, ya, yb, length / 2.6, white);
               if (Math.abs(ya - yb) < 0.2 && length > 2)
                 add(
                   "box",
@@ -1060,6 +1165,8 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
               // Glowing timber lattice windows on the upper floor (bloom at night)
               if (h > 7.5) {
                 const winCount = Math.min(5, Math.floor(length / 8));
+                const tx = (pb[0] - pa[0]) / length,
+                  tz = (pb[1] - pa[1]) / length;
                 for (let j = 1; j <= winCount; j++) {
                   const t = j / (winCount + 1),
                     wx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.16,
@@ -1068,6 +1175,22 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                   add("box", "timber", wx, h * 0.68, wz, 1.3, 0.11, 0.24, angle);
                   add("box", "timber", wx, h * 0.68, wz, 0.11, 1.34, 0.24, angle);
                   add("box", "timber", wx, h * 0.68 + 0.62, wz, 1.34, 0.12, 0.26, angle);
+                  // Side muntins turn the cross into a six-pane lattice window;
+                  // a stone sill catches light beneath it.
+                  for (const off of [-0.27, 0.27]) {
+                    add(
+                      "box",
+                      "timber",
+                      wx + tx * off,
+                      h * 0.68,
+                      wz + tz * off,
+                      0.075,
+                      1.3,
+                      0.22,
+                      angle,
+                    );
+                  }
+                  add("box", "trim", wx, h * 0.68 - 0.6, wz, 1.44, 0.1, 0.34, angle);
                 }
               }
             }
@@ -1103,6 +1226,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                 const wp = world(p[0], p[1]);
                 roofVertices.push(wp[0], roofY(p[1]) + 0.09, wp[1]);
                 roofUvs.push(p[0] / 3.6, p[1] / 5.2);
+                roofColors.push(roofTint.r, roofTint.g, roofTint.b);
               }
           }
         // Only ridge portions that lie over a real roof receive a ridge cap.
@@ -1149,6 +1273,17 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
             add(
               "saddle",
               "whiteWall",
+              p[0],
+              h,
+              p[1],
+              12,
+              rh * 1.78,
+              bd + 0.3,
+              -Math.atan2(uz, ux),
+            );
+            add(
+              "saddleCap",
+              "roofTrim",
               p[0],
               h,
               p[1],
@@ -1228,8 +1363,12 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       new THREE.Float32BufferAttribute(roofVertices, 3),
     );
     roofGeo.setAttribute("uv", new THREE.Float32BufferAttribute(roofUvs, 2));
+    roofGeo.setAttribute(
+      "color",
+      new THREE.Float32BufferAttribute(roofColors, 3),
+    );
     roofGeo.computeVertexNormals();
-    const roofMesh = new THREE.Mesh(roofGeo, materials.roof);
+    const roofMesh = new THREE.Mesh(roofGeo, materials.roofFootprint);
     roofMesh.castShadow = roofMesh.receiveShadow = true;
     group.add(roofMesh);
   } else {
@@ -1318,6 +1457,61 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         tree(tx, tz, 3.1 + rng() * 2.6, rng() > 0.82);
       }
     }
+  // Nanhou Street shop banners (招幌) hung from the lantern posts, with potted
+  // shrubs and stone benches giving the pedestrian street a lived-in scale.
+  const bannerTexture = (text: string, bg: string, fg: string) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 384;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 128, 384);
+    ctx.strokeStyle = fg;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 7;
+    ctx.strokeRect(11, 11, 106, 362);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = fg;
+    ctx.font = "700 80px 'Songti SC','SimSun','Noto Serif CJK SC',serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const chars = [...text];
+    const step = Math.min(100, 300 / chars.length);
+    const start = 192 - (step * (chars.length - 1)) / 2;
+    chars.forEach((ch, i) => ctx.fillText(ch, 64, start + i * step));
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  };
+  const bannerSpecs = [
+    ["聚春园", "#efe5cc", "#7a2a1c"],
+    ["同利肉燕", "#e9dfc4", "#3b3f63"],
+    ["永和鱼丸", "#eee2c7", "#8a3324"],
+    ["茉莉花茶", "#dfe8d2", "#2f5a3d"],
+    ["油纸伞", "#e8d8bb", "#7a4a22"],
+    ["寿山石", "#e5dbc5", "#5a3b2a"],
+    ["牛角梳", "#e9dec8", "#3d4a55"],
+    ["福州漆器", "#d8c8b3", "#4a2a22"],
+  ];
+  const bannerMats = bannerSpecs.map(([text, bg, fg]) => {
+    const map = bannerTexture(text, bg, fg);
+    return new THREE.MeshStandardMaterial({
+      map,
+      side: THREE.FrontSide,
+      roughness: 0.92,
+      emissive: new THREE.Color("#ffd9a0"),
+      emissiveMap: map,
+      emissiveIntensity: 0.03,
+    });
+  });
+  const bannerGeo = new THREE.PlaneGeometry(0.72, 2.1);
+  let bannerIndex = 0;
+  let propSeed = 1;
+  const propRnd = () => {
+    propSeed = (Math.imul(propSeed, 1664525) + 1013904223) >>> 0;
+    return propSeed / 4294967296;
+  };
   // A double row of tiny stone bollards and lanterns makes Nanhou Street legible.
   for (const road of roads.filter((r) => r.main))
     for (let i = 1; i < road.path.length; i++) {
@@ -1332,10 +1526,76 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
           const t = j / (steps + 1),
             x = a[0] + dx * t - (dz / length) * side * (road.width / 2 - 0.7),
             z = a[1] + dz * t + (dx / length) * side * (road.width / 2 - 0.7);
+          // unit vector pointing from the post toward the street centre
+          const inX = (dz / length) * side,
+            inZ = -(dx / length) * side;
           add("box", "trim", x, 0.7, z, 0.7, 1.4, 0.7);
-          if (j % 3 === 0) {
+          if (j % 2 === 1) {
             add("box", "timber", x, 2.8, z, 0.18, 5.6, 0.18);
             add("sphere", "lantern", x, 5.3, z, 0.55, 0.7, 0.55);
+            // bracket arm reaching over the street + hanging cloth banner
+            add(
+              "box",
+              "timber",
+              x + inX * 0.56,
+              4.98,
+              z + inZ * 0.56,
+              1.22,
+              0.1,
+              0.1,
+              -Math.atan2(inZ, inX),
+            );
+            const bannerMat = bannerMats[bannerIndex++ % bannerMats.length];
+            const bannerYaw = Math.atan2(dx / length, dz / length);
+            const bx = x + inX * 0.88,
+              bz = z + inZ * 0.88;
+            // Two front-facing planes back to back so the text reads correctly
+            // from both directions along the street.
+            for (const flip of [0, Math.PI]) {
+              const banner = new THREE.Mesh(bannerGeo, bannerMat);
+              const yaw = bannerYaw + flip;
+              banner.position.set(
+                bx - Math.sin(bannerYaw) * (flip ? 0.012 : 0),
+                3.9,
+                bz - Math.cos(bannerYaw) * (flip ? 0.012 : 0),
+              );
+              banner.rotation.y = yaw;
+              group.add(banner);
+            }
+          } else {
+            // potted shrub beside the bollard
+            add("pot", "pot", x + inX * 0.55, 0.43, z + inZ * 0.55, 1, 1, 1);
+            const ls = 0.62 + propRnd() * 0.2;
+            add(
+              "leaf",
+              `leaf${1 + Math.floor(propRnd() * 4)}`,
+              x + inX * 0.55,
+              1.18 + ls * 0.4,
+              z + inZ * 0.55,
+              ls,
+              ls * 0.82,
+              ls,
+              propRnd() * 6,
+            );
+          }
+          if (j % 4 === 0) {
+            // stone bench along the kerb
+            const bx = x + inX * 1.35,
+              bz = z + inZ * 1.35;
+            const benchAngle = -Math.atan2(dz / length, dx / length);
+            add("box", "trim", bx, 0.58, bz, 1.7, 0.16, 0.62, benchAngle);
+            for (const off of [-0.62, 0.62])
+              add(
+                "box",
+                "trim",
+                bx + (dx / length) * off,
+                0.28,
+                bz + (dz / length) * off,
+                0.2,
+                0.56,
+                0.56,
+                benchAngle,
+              );
           }
         }
     }
