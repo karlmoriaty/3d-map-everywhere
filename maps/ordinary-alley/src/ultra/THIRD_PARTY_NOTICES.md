@@ -44,15 +44,11 @@ the last section).
   - `wood-*` ← `dark_oak_planks` / `dark_oak_planks_n` / `dark_oak_planks_s`
   - `stone-*`, `cobble-*` ← `stone`, `cobblestone` and their normal maps
   - `grass-*` ← `grass_block_top` / `grass_block_top_n` / `grass_block_top_s`
+  - `leaves.png`, `leaves-blossom.png` ← `oak_leaves` / `mangrove_leaves` (alpha-cutout
+    atlases mapped onto the foliage clusters and the heart tree)
+  - `bark-albedo.jpg` ← `dark_oak_log` (mapped onto trunks and branches)
 
-## demon-nation-realism-512x — https://github.com/goblimos/demon-nation-realism-512x
-
-- Licence: MIT, Copyright (c) 2025 darkyboys (see `DEMON_NATION_LICENSE.txt`).
-- Source of `leaves.png`, `leaves-blossom.png` (alpha-cutout `oak_leaves` /
-  `mangrove_leaves`, mapped onto the foliage clusters and the heart tree) and
-  `bark-albedo.jpg` (`dark_oak_log`, mapped onto trunks and branches).
-
-Textures are downscaled to 512 px and re-encoded (JPEG / paletted PNG) for web delivery;
+Textures are re-encoded at 1024 px (JPEG / paletted PNG) for web delivery;
 pack tick marks are steel-blue re-grades computed in linear light. Roughness maps are
 produced by inverting the packs' specular/smoothness channel; height maps were inspected
 but parallax occlusion mapping is not applied at this map's viewing distances.

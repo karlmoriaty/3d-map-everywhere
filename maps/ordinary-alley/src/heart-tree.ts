@@ -33,7 +33,8 @@ export function createHeartTree(pbr?: AlleyPbr) {
       ? {
           color: '#ffffff',
           map: tile(pbr.blossom.map, 2, 2),
-          alphaTest: 0.42,
+          alphaTest: 0.01,
+          alphaToCoverage: true,
           side: THREE.DoubleSide,
           roughness: 0.82,
         }

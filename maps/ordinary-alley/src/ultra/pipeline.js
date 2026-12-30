@@ -28,6 +28,7 @@ export class RealismPipeline {
       bloomClamp: 24,
       contrast: 1.18,
       saturation: 1.06,
+      sharp: 0.34,
     });
 
     const ao = this.ao = new GTAO(renderer);
@@ -35,8 +36,8 @@ export class RealismPipeline {
     ao.params.strength = 1.35;
 
     const dof = this.dof = new DOF(renderer);
-    dof.params.strength = 0.55;
-    dof.params.radius = 2.0;
+    dof.params.strength = 0.42;
+    dof.params.radius = 1.6;
 
     this.black = new THREE.DataTexture(new Uint8Array(4), 1, 1);
     this.black.needsUpdate = true;
@@ -75,13 +76,6 @@ export class RealismPipeline {
       this.scene.fog.density = 0.00014;
     }
     sky.update();
-  }
-
-  setSamples(samples) {
-    if (this.samples === samples) return;
-    this.samples = samples;
-    this.hdrRT?.dispose();
-    this.hdrRT = null;
   }
 
   setSize() {

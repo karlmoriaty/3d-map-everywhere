@@ -129,6 +129,8 @@ uniform float uDroplets;  // 0..1
 uniform float uTime;      // seconds, wraps at 4096
 uniform float uAspect;    // width / height
 uniform float uResY;      // height in pixels
+uniform vec2 uTexel;      // 1 / resolution, for the unsharp mask
+uniform float uSharp;     // unsharp amount (0 = off)
 
 const mat3 SRGB_TO_REC2020 = mat3(
   vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
@@ -239,6 +241,15 @@ void main() {
   }
 
   vec3 hdr = texture(tHdr, uv).rgb;
+  if (uSharp > 0.001) {
+    // light unsharp mask: keeps plaster grain, roof tiles and lattice edges crisp
+    // after the DOF and upscaling steps, with no extra pass.
+    vec3 nb = (
+      texture(tHdr, uv + vec2(uTexel.x, 0.0)).rgb + texture(tHdr, uv - vec2(uTexel.x, 0.0)).rgb +
+      texture(tHdr, uv + vec2(0.0, uTexel.y)).rgb + texture(tHdr, uv - vec2(0.0, uTexel.y)).rgb
+    ) * 0.25;
+    hdr = max(vec3(0.0), hdr + (hdr - nb) * uSharp);
+  }
   if (uAo > 0.5) hdr *= texture(tAo, vUv).r;
   vec3 c = (hdr + texture(tBloom, uv).rgb * uBloom
           + texture(tGlow, uv).rgb * uGlow + texture(tGlowWide, uv).rgb * uGlowWide) * (ex * (1.0 - dark));
@@ -270,6 +281,7 @@ export class PostFX {
     minExposure: 0.05, // metered exposure clamp (linear multipliers, ~ -4.3 .. +4.3 EV around 1)
     maxExposure: 20.0,
     bloomStrength: 0.06, bloomThreshold: 1.0, bloomClamp: 64.0, contrast: 1.12, saturation: 1.3,
+    sharp: 0.0, // unsharp mask amount applied to the DOF'd HDR frame
     droplets: 0.0, // 0..1 lens water droplets; 0 costs nothing
   };
 
@@ -300,6 +312,7 @@ export class PostFX {
       uExpo: { value: new THREE.Vector3(0.18, 0.05, 20) }, uBloom: { value: 0 }, uGlow: { value: 0 }, uGlowWide: { value: 0 },
       uLook: { value: new THREE.Vector2(1, 1) },
       uFrame: { value: 0 }, uDroplets: { value: 0 }, uTime: { value: 0 }, uAspect: { value: 1 }, uResY: { value: 1 },
+      uTexel: { value: new THREE.Vector2(1, 1) }, uSharp: { value: 0 },
     });
 
     // levels[i] is 1/2^(i+1) of the input; texel[0] is the HDR input, texel[i+1] is levels[i]
@@ -340,6 +353,7 @@ export class PostFX {
     let w = Math.max(1, Math.floor(width)), h = Math.max(1, Math.floor(height));
     this.matComp.uniforms.uAspect.value = w / h;
     this.matComp.uniforms.uResY.value = h;
+    this.matComp.uniforms.uTexel.value.set(1 / w, 1 / h);
     this._snap = true; // new framebuffer: re-meter instantly
     this.texel[0].set(1 / w, 1 / h);
     for (let i = 0; i < LEVELS; i++) {
@@ -413,6 +427,7 @@ export class PostFX {
     u.uExpo.value.set(p.keyValue, Math.min(p.minExposure, p.maxExposure), Math.max(p.minExposure, p.maxExposure));
     u.uLook.value.set(p.contrast, p.saturation);
     u.uBloom.value = p.bloomStrength;
+    u.uSharp.value = p.sharp;
     u.uFrame.value = this._frame;
     u.uDroplets.value = Math.min(Math.max(p.droplets, 0), 1);
     u.uTime.value = this._time;

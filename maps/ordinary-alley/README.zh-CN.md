@@ -22,11 +22,11 @@
 
 ## 展示图
 
-![日间爱心树与白墙黛瓦](./images/cover.jpg?v=2)
-![日间坊巷鸟瞰](./images/detail-aerial.jpg?v=2)
-![俯瞰青石黛瓦](./images/detail-topdown.jpg?v=2)
-![月夜灯火与爱心树](./images/detail-night.jpg?v=2)
-![月夜坊巷灯火](./images/detail-night-lanes.jpg?v=2)
+![日间爱心树与白墙黛瓦](./images/cover.jpg?v=4)
+![日间坊巷鸟瞰](./images/detail-aerial.jpg?v=4)
+![俯瞰青石黛瓦](./images/detail-topdown.jpg?v=4)
+![月夜灯火与爱心树](./images/detail-night.jpg?v=4)
+![月夜坊巷灯火](./images/detail-night-lanes.jpg?v=4)
 
 ## 技术栈
 
@@ -100,9 +100,9 @@ npm run build
 
 材质升级为 PBR：使用 Minecraft Java 资源包 xsrealism / xsrealism-pbr 的 1024–2048 px 贴图与法线、高光贴图，加工为黛瓦（`roof-*`）、青石板（`paving-*`）、粉墙（`plaster-*` 由石材质感提亮为石灰墙）、木构（`wood-*`）、台基与院墙（`stone-*`、`cobble-*`）、草地（`grass-*`）；树叶与树皮取自 demon-nation-realism-512x，以 alpha 镂空叶簇替换原来的纯色球簇，并为爱心树加上带黄花的树冠。建筑白墙沿墙面长度生成世界尺度 UV，屋顶随坡面铺设 0.3 m 级瓦片纹理；沿街立面增加了发光的木格窗与窗楣。贴图位于 `public/textures/`，加载逻辑在 `src/pbr.ts`。
 
-进一步写实化：粉墙、黛瓦与青石板贴图重新加工，加入雨痕、苔痕、瓦面色差与潮湿层次；马鞍墙增加黛瓦压顶，屋顶按栋赋色，墙面用顶点色做出勒脚潮湿与檐下污渍渐变；沿街立面改为六格木窗棂并加石窗台；南后街增设老字号招幌、盆栽与石凳，夜间增加街灯暖光。性能方面，阴影贴图只在日夜切换时重绘，并在帧时间超预算时自动降低渲染分辨率与 MSAA 采样，兼顾核显流畅度。
+进一步写实化：粉墙、黛瓦与青石板等 PBR 贴图以 1024 px 重新加工（雨痕、苔痕、瓦面色差、潮湿层次与更清晰的木纹），马鞍墙增加黛瓦压顶，屋顶按栋赋色，墙面用顶点色做出勒脚潮湿与檐下污渍渐变；沿街立面改为六格木窗棂并加石窗台；南后街增设老字号招幌、盆栽与石凳，夜间增加街灯暖光。画面清晰度方面：1× 屏幕以 1.25× 超采样渲染、最高支持 2× DPR，合成阶段加入轻度 unsharp mask，树叶用 alpha-to-coverage 抗锯齿，各向异性过滤提到 16×。性能方面，阴影贴图只在日夜切换时重绘；自适应分辨率只作为兜底（连续两个慢帧窗口才降档，最低保留基准的 85%，始终保留 4× MSAA），保证画面不会被明显降采样。
 
-第三方光影/资源包来源与许可见 `src/ultra/THIRD_PARTY_NOTICES.md`（Photon、Orion、Ultra-Water、xsrealism、xsrealism-pbr、demon-nation-realism-512x；jg-rtx 与 Shaderpack-Vanilla-PT 因许可证不兼容仅作参考，未拷贝代码或素材）。
+第三方光影/资源包来源与许可见 `src/ultra/THIRD_PARTY_NOTICES.md`（Photon、Orion、Ultra-Water、xsrealism、xsrealism-pbr；jg-rtx 与 Shaderpack-Vanilla-PT 因许可证不兼容仅作参考，未拷贝代码或素材）。
 
 ## 爱心树与实景照片
 

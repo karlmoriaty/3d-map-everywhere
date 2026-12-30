@@ -220,15 +220,15 @@ A Gothic metropolis sunk beneath cold blue water. Obsidian spires rise around a 
 
 A 3D walking tour of Nanhou Street in Fuzhou's Three Lanes and Seven Alleys (Sanfang Qixiang), built on real OpenStreetMap street and building footprints. White walls, tiled roofs, latticed gables, and trees are stylised models — not photographic panoramas, and not survey-grade reconstruction.
 
-![Nanhou Street](maps/ordinary-alley/images/cover.jpg?v=3)
+![Nanhou Street](maps/ordinary-alley/images/cover.jpg?v=4)
 
 | Daytime aerial lanes | Top-down tiled roofs |
 | :---: | :---: |
-| ![Daytime aerial view of the lanes](maps/ordinary-alley/images/detail-aerial.jpg?v=3) | ![Top-down view of bluestone lanes and tiled roofs](maps/ordinary-alley/images/detail-topdown.jpg?v=3) |
+| ![Daytime aerial view of the lanes](maps/ordinary-alley/images/detail-aerial.jpg?v=4) | ![Top-down view of bluestone lanes and tiled roofs](maps/ordinary-alley/images/detail-topdown.jpg?v=4) |
 
 | Moonlit heart tree | Night lanes |
 | :---: | :---: |
-| ![Moonlit heart tree with glowing windows and lanterns](maps/ordinary-alley/images/detail-night.jpg?v=3) | ![Night lanes lit by warm windows and lanterns](maps/ordinary-alley/images/detail-night-lanes.jpg?v=3) |
+| ![Moonlit heart tree with glowing windows and lanterns](maps/ordinary-alley/images/detail-night.jpg?v=4) | ![Night lanes lit by warm windows and lanterns](maps/ordinary-alley/images/detail-night-lanes.jpg?v=4) |
 
 **What you can do**
 

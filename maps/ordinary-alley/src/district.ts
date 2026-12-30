@@ -325,7 +325,8 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     new THREE.MeshStandardMaterial({
       color,
       map: leafTexture(),
-      alphaTest: 0.42,
+      alphaTest: 0.01,
+      alphaToCoverage: true,
       side: THREE.DoubleSide,
       roughness: 0.84,
     });
@@ -334,7 +335,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       color,
       map: pbr.plaster.map,
       normalMap: pbr.plaster.normalMap,
-      normalScale: new THREE.Vector2(0.6, 0.6),
+      normalScale: new THREE.Vector2(0.85, 0.85),
       roughness: 0.94,
     });
   const pavingMaterial = (color: string) => {
@@ -385,11 +386,11 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       roughness: 1,
     }),
     door: new THREE.MeshStandardMaterial({
-      color: "#8a6547",
+      color: "#9c7650",
       map: woodSet.map,
       normalMap: woodSet.normalMap,
       roughnessMap: woodSet.roughnessMap,
-      normalScale: new THREE.Vector2(0.6, 0.6),
+      normalScale: new THREE.Vector2(0.85, 0.85),
       roughness: 1,
     }),
     trim: new THREE.MeshStandardMaterial({

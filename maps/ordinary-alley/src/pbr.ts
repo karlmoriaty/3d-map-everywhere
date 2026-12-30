@@ -20,7 +20,7 @@ function loadTexture(loader: THREE.TextureLoader, file: string, srgb: boolean) {
       (texture) => {
         texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-        texture.anisotropy = 8;
+        texture.anisotropy = 16;
         resolve(texture);
       },
       undefined,

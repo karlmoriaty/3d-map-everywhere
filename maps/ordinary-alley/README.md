@@ -21,11 +21,11 @@ Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/
 
 ## Gallery
 
-![Heart tree, white walls and dark tiles in daylight](./images/cover.jpg?v=2)
-![Daytime aerial view of the lanes](./images/detail-aerial.jpg?v=2)
-![Top-down view of bluestone lanes and tiled roofs](./images/detail-topdown.jpg?v=2)
-![Moonlit heart tree with glowing windows and lanterns](./images/detail-night.jpg?v=2)
-![Night lanes lit by warm windows and lanterns](./images/detail-night-lanes.jpg?v=2)
+![Heart tree, white walls and dark tiles in daylight](./images/cover.jpg?v=4)
+![Daytime aerial view of the lanes](./images/detail-aerial.jpg?v=4)
+![Top-down view of bluestone lanes and tiled roofs](./images/detail-topdown.jpg?v=4)
+![Moonlit heart tree with glowing windows and lanterns](./images/detail-night.jpg?v=4)
+![Night lanes lit by warm windows and lanterns](./images/detail-night-lanes.jpg?v=4)
 
 ## Stack
 
@@ -97,9 +97,9 @@ Regenerate the GeoJSON with `python public/data/prepare_map.py`. After changing 
 
 The scene uses an HDR realism pipeline: `src/ultra/pipeline.js` renders to an HDR MSAA target with a depth texture, then runs GTAO (ported from the Photon Minecraft shaderpack), depth of field (Orion) and AgX tone mapping with bloom (Ultra-Water engine). A baked Hillaire atmosphere cube drives the sky, fog and image-based lighting; the night theme switches to a moonlit sky with lantern and window glow plus warm street lights along Nanhou Street.
 
-Materials are PBR sets built from Minecraft Java packs: xsrealism / xsrealism-pbr supply the 1024–2048 px albedo, normal and specular maps, reworked into weathered lime plaster (rain streaks, lichen), clay tiles (per-tile tone shifts, moss) and bluestone paving (damp and moss in the joints); foliage and bark come from demon-nation-realism-512x. Buildings add tile coping along the curved saddle walls, per-roof clay tints, damp plinth and eave grime gradients in vertex colour, six-pane timber lattice windows with stone sills, plus shop banners, potted shrubs and stone benches along Nanhou Street.
+Materials are PBR sets built from Minecraft Java packs at 1024 px: xsrealism / xsrealism-pbr supply the albedo, normal and specular maps, reworked into weathered lime plaster (rain streaks, lichen), clay tiles (per-tile tone shifts, moss), bluestone paving (damp and moss in the joints), timber, stone, foliage and bark; 1024 px leaf atlases from xsrealism replace the lower-resolution foliage. Buildings add tile coping along the curved saddle walls, per-roof clay tints, damp plinth and eave grime gradients in vertex colour, six-pane timber lattice windows with stone sills, plus shop banners, potted shrubs and stone benches along Nanhou Street.
 
-Third-party sources and licences are listed in `src/ultra/THIRD_PARTY_NOTICES.md` (Photon, Orion, Ultra-Water, xsrealism, xsrealism-pbr, demon-nation-realism-512x; jg-rtx and Shaderpack-Vanilla-PT are referenced for technique only because their licences are incompatible). For performance, the shadow map is cached and redrawn only on day/night changes, and the render scale plus MSAA sample count step down automatically when frame time exceeds budget.
+Third-party sources and licences are listed in `src/ultra/THIRD_PARTY_NOTICES.md` (Photon, Orion, Ultra-Water, xsrealism, xsrealism-pbr; jg-rtx and Shaderpack-Vanilla-PT are referenced for technique only because their licences are incompatible). For sharpness, 1× displays render with 1.25× supersampling (up to 2× DPR), the composite applies a light unsharp mask, foliage uses alpha-to-coverage, and texture anisotropy is 16×. For performance, the shadow map is cached and redrawn only on day/night changes, and adaptive resolution is a last-resort notch (two slow windows, never below 85% of the base ratio, 4× MSAA always kept).
 
 ## Heart tree and real photographs
 

@@ -76,6 +76,7 @@ let sun,
   perfTime = 0,
   perfFrames = 0,
   perfWarmup = 0,
+  perfSlow = 0,
   adaptiveScale = 1,
   adaptiveEnabled = true,
   frameId,
@@ -556,13 +557,17 @@ function renderMarkers() {
   $("#scale-bar").style.width = `${meters / metersPerPixel}px`;
 }
 
-// Adaptive render scale: integrated GPUs drop internal resolution a notch when
-// the frame budget is exceeded, and recover when there is headroom again.
+// Base pixel ratio: full device pixel ratio up to 2x, and a light 1.25x
+// supersample on 1x displays so edges and lattice lines stay crisp.
+const basePixelRatio = () =>
+  Math.min(Math.max(devicePixelRatio || 1, 1.25), 2);
+
+// Adaptive render scale: only a last-resort notch (never below 85% of the base
+// ratio) after two consecutive slow windows, so image quality is preserved.
 function applyRenderScale() {
   if (!renderer) return;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75) * adaptiveScale);
+  renderer.setPixelRatio(basePixelRatio() * adaptiveScale);
   renderer.setSize(stage.clientWidth, stage.clientHeight);
-  pipeline?.setSamples(adaptiveScale < 0.85 ? 2 : 4);
 }
 
 function animate(time) {
@@ -573,22 +578,27 @@ function animate(time) {
   lastRawTime = time;
   if (adaptiveEnabled && !document.hidden) {
     perfWarmup += rawDelta;
-    if (perfWarmup > 1.5) {
+    // ignore shader/texture warm-up during the first few seconds after load
+    if (perfWarmup > 4.0) {
       perfTime += rawDelta;
       perfFrames++;
       if (perfTime >= 1.5) {
         const avg = perfTime / perfFrames;
         perfTime = 0;
         perfFrames = 0;
-        if (avg > 0.045 && adaptiveScale > 0.56) {
-          adaptiveScale = Math.max(0.56, adaptiveScale - 0.14);
-          applyRenderScale();
-        } else if (avg > 0.036 && adaptiveScale > 0.56) {
-          adaptiveScale = Math.max(0.56, adaptiveScale - 0.07);
-          applyRenderScale();
-        } else if (avg < 0.024 && adaptiveScale < 1) {
-          adaptiveScale = Math.min(1, adaptiveScale + 0.06);
-          applyRenderScale();
+        if (avg > 0.055) {
+          perfSlow++;
+          if (perfSlow >= 2 && adaptiveScale > 0.85) {
+            adaptiveScale = Math.max(0.85, adaptiveScale - 0.08);
+            applyRenderScale();
+            perfSlow = 0;
+          }
+        } else {
+          perfSlow = 0;
+          if (avg < 0.03 && adaptiveScale < 1) {
+            adaptiveScale = Math.min(1, adaptiveScale + 0.05);
+            applyRenderScale();
+          }
         }
       }
     }
@@ -627,7 +637,7 @@ async function init() {
       antialias: true,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.setPixelRatio(basePixelRatio());
     renderer.setSize(stage.clientWidth, stage.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
