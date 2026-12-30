@@ -7,7 +7,7 @@ Created by [GloamingLegend engine](https://github.com/karlmoriaty/GloamingLegend
 
 **[🌸 Kyoto Street](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/)　·　[🕍 Cologne Cathedral](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/)　·　[⛪ Great Miracle](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/)**
 
-**[🍜 Konoha Night Festival](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🌃 Future Dream Street](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[🫧 Atlantis Resort](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🏮 Ordinary Alley](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
+**[🍜 Konoha Night Festival](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🌃 Future Dream Street](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[🫧 Atlantis Resort](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🏮 Nanhou Street](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
 
 <sub>中文版：[README.zh-CN.md](README.zh-CN.md)</sub>
 
@@ -214,13 +214,13 @@ A Gothic metropolis sunk beneath cold blue water. Obsidian spires rise around a 
 
 ---
 
-## 🏮 三坊七巷 · Ordinary Alley
+## 🏮 南后街 · Nanhou Street
 
-**三坊七巷** · Ordinary Alley ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [Source](maps/ordinary-alley/)
+**南后街** · Nanhou Street ｜ [Live demo](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [Source](maps/ordinary-alley/)
 
-A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenStreetMap street and building footprints. White walls, tiled roofs, latticed gables, and trees are stylised models — not photographic panoramas, and not survey-grade reconstruction.
+A 3D walking tour of Nanhou Street in Fuzhou's Three Lanes and Seven Alleys (Sanfang Qixiang), built on real OpenStreetMap street and building footprints. White walls, tiled roofs, latticed gables, and trees are stylised models — not photographic panoramas, and not survey-grade reconstruction.
 
-![Ordinary Alley](maps/ordinary-alley/images/cover.jpg?v=3)
+![Nanhou Street](maps/ordinary-alley/images/cover.jpg?v=3)
 
 | Daytime aerial lanes | Top-down tiled roofs |
 | :---: | :---: |
@@ -253,7 +253,7 @@ A 3D walking tour of Fuzhou's Three Lanes and Seven Alleys, built on real OpenSt
 | Kyoto Street | Three.js | Modular assets loaded on demand, five lighting states |
 | Chongqing My Hometown | Three.js | 1:150 cutaway with a procedural city ring (corridor blocks, shop-houses, rooftop penthouses), three climates, four views, exploded cutaway, WebAudio soundscape |
 | Naruto Uzumaki House | Three.js r160 (embedded) | Voxel modelling; models, textures, and particles all generated in code |
-| Ordinary Alley | Three.js | OpenStreetMap-driven; Minecraft pack PBR textures, Photon GTAO + Orion DOF + AgX pipeline, adaptive resolution; real photographs and attribution |
+| Nanhou Street | Three.js | OpenStreetMap-driven; Minecraft pack PBR textures, Photon GTAO + Orion DOF + AgX pipeline, adaptive resolution; real photographs and attribution |
 
 All ten maps are pure static sites: no backend, no database, no external CDN. Drop the build output on any static host and it runs — the two single-file cathedrals carry their own copy of Three.js.
 

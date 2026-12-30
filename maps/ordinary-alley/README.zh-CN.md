@@ -1,9 +1,9 @@
-# 三坊七巷 · Ordinary Alley
+# 南后街 · Nanhou Street
 
 
 > 版权所有 © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [作品集仓库](https://github.com/karlmoriaty/3d-map-everywhere)
 
-基于 Three.js 和真实 OpenStreetMap 街巷、建筑平面轮廓的交互式三维文化导览。白墙、瓦顶、窗棂、山墙和树木为风格化建模，并非摄影全景或测绘级实景模型。
+福州三坊七巷南后街的交互式三维文化导览，基于 Three.js 和真实 OpenStreetMap 街巷、建筑平面轮廓。白墙、瓦顶、窗棂、山墙和树木为风格化建模，并非摄影全景或测绘级实景模型。
 
 在线预览：<https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/>
 

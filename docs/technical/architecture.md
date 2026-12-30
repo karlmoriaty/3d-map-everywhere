@@ -21,7 +21,7 @@ The root script `scripts/build.mjs` collects ten independent projects into one s
 | Merry Christmas | three, spark, gltf-transform, meshoptimizer, sharp, playwright-core, vite |
 | Atlantis Resort | three, three-mesh-bvh, vite |
 | Konoha Night Festival | three, vite |
-| Ordinary Alley | three, vite |
+| Nanhou Street | three, vite |
 | Cologne / Great Miracle / Neon After Hours | none — single-file HTML |
 
 ## Rendering families

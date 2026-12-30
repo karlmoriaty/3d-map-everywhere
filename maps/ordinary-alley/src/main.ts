@@ -21,12 +21,12 @@ const reducedMotion = window.matchMedia(
 
 $("#app").innerHTML = `
   <header class="header">
-    <a class="brand" href="./" aria-label="三坊七巷首页"><span class="brand-seal">坊<br>巷</span><span class="brand-name">三坊七巷<small>SANFANG QIXIANG</small></span><span class="brand-divider"></span><span class="brand-sub">坊巷漫游<span>福州 · 中国</span></span></a>
+    <a class="brand" href="./" aria-label="南后街首页"><span class="brand-seal">坊<br>巷</span><span class="brand-name">南后街<small>NANHOU STREET</small></span><span class="brand-divider"></span><span class="brand-sub">三坊七巷<span>福州 · 中国</span></span></a>
     <nav class="main-nav" aria-label="导览导航"><button class="nav-item active" data-view="explore">${icon("compass")}全景导览</button><button class="nav-item" data-view="routes">${icon("route")}漫游路线</button><button class="nav-item" data-view="about">${icon("book")}关于坊巷</button></nav>
     <div class="header-actions"><span class="live-dot"></span><span class="header-caption">一片坊巷，半部近代史</span><button class="icon-button help-button" data-action="help" aria-label="操作指南" title="操作指南">${icon("info")}</button></div>
   </header>
   <main class="experience">
-    <div id="map-stage" tabindex="0" role="application" aria-label="三坊七巷三维地图。拖拽旋转，滚轮缩放，方向键平移；可通过景点目录选择地点。"><div id="labels"></div></div>
+    <div id="map-stage" tabindex="0" role="application" aria-label="南后街（三坊七巷）三维地图。拖拽旋转，滚轮缩放，方向键平移；可通过景点目录选择地点。"><div id="labels"></div></div>
     <div class="map-heading"><span class="overline">FUZHOU HERITAGE ATLAS</span><h1>坊巷之间，自有天地。</h1><p>循着青石板路，走进千年榕城</p></div>
     <aside class="explorer" aria-label="景点目录">
       <div class="explorer-heading"><div><span class="overline">EXPLORE THE NEIGHBORHOOD</span><h2>探访坊巷<span class="title-dot">.</span></h2></div><span class="collection-count">三坊 · 七巷</span></div>
@@ -230,7 +230,7 @@ function selectPlace(id, fromTour = false) {
     m.element.classList.toggle("selected", m.point.id === id),
   );
   $(".selection-card").innerHTML =
-    `<button class="selection-close icon-button" data-action="close-selection" aria-label="关闭景点详情">${icon("close")}</button><span class="overline">${categoryName[p.category]} <i>／</i> SANFANG QIXIANG</span><h2>${esc(p.name)}</h2>${photoMarkup(p.id)}<p>${esc(p.description)}</p><span class="place-address">${icon("pin")}${esc(p.address)}${p.coordinateAccuracy === "approximate" ? '<span class="approximate-label" title="根据公开地址定位至相应街段，非入口实测坐标">位置示意</span>' : ""}</span><div class="selection-footer"><span>${icon("eye")}正在探索此处</span><button data-action="home">返回全景 ${icon("arrow")}</button></div>`;
+    `<button class="selection-close icon-button" data-action="close-selection" aria-label="关闭景点详情">${icon("close")}</button><span class="overline">${categoryName[p.category]} <i>／</i> NANHOU STREET</span><h2>${esc(p.name)}</h2>${photoMarkup(p.id)}<p>${esc(p.description)}</p><span class="place-address">${icon("pin")}${esc(p.address)}${p.coordinateAccuracy === "approximate" ? '<span class="approximate-label" title="根据公开地址定位至相应街段，非入口实测坐标">位置示意</span>' : ""}</span><div class="selection-footer"><span>${icon("eye")}正在探索此处</span><button data-action="home">返回全景 ${icon("arrow")}</button></div>`;
   $(".selection-card").classList.remove("hidden");
   if (window.innerWidth <= 720) $(".explorer").classList.remove("mobile-open");
   $("#view-state").textContent = "景点近览";
@@ -411,7 +411,7 @@ function toggleTheme() {
 function openDialog(kind) {
   const content = {
     help: `<span class="overline">YOUR GUIDE TO EXPLORING</span><h2>自在漫游，从这里开始</h2><div class="help-grid"><span>${icon("mouse")}<strong>滚轮缩放</strong><p>滚动鼠标滚轮，拉近细节或俯瞰全景。</p></span><span>${icon("move")}<strong>拖拽探索</strong><p>左键拖拽旋转，右键拖拽平移。触屏可单指旋转、双指缩放。</p></span><span>${icon("pin")}<strong>点击飞往</strong><p>点击地图标记或景点目录，镜头将自动飞到目的地。</p></span><span>${icon("route")}<strong>空中漫游</strong><p>沿精选地标依次游览，可随时暂停、跳转下一站或结束。</p></span></div><p class="dialog-note">键盘：方向键平移，+ / − 缩放，Home 恢复全景，/ 搜索，Esc 关闭弹窗。</p>`,
-    about: `<span class="overline">A CITY'S MEMORY, IN ITS LANES</span><h2>三坊七巷，千年福州的缩影。</h2><div class="about-art">${courtyardArt(2)}<span>白墙黛瓦<br>榕荫深巷</span></div><p>以南后街为轴，西侧是衣锦坊、文儒坊、光禄坊，东侧是杨桥巷、郎官巷、塔巷、黄巷、安民巷、宫巷、吉庇巷。坊与巷相连，古厝与庭院相望。</p><p>这里保留着福州传统里坊街区的历史肌理，也与林则徐、严复、林觉民、冰心等人的故事紧紧相连。</p><div class="about-facts"><span><strong>3</strong>座历史坊</span><span><strong>7</strong>条古街巷</span><span><strong>1</strong>条南后街</span></div><p class="dialog-note">本页面是交互式文化导览。建筑采用风格化复原，具体开放时间和游览安排请以景区现场公告为准。</p>`,
+    about: `<span class="overline">A CITY'S MEMORY, IN ITS LANES</span><h2>南后街，千年福州的缩影。</h2><div class="about-art">${courtyardArt(2)}<span>白墙黛瓦<br>榕荫深巷</span></div><p>以南后街为轴，西侧是衣锦坊、文儒坊、光禄坊，东侧是杨桥巷、郎官巷、塔巷、黄巷、安民巷、宫巷、吉庇巷。坊与巷相连，古厝与庭院相望。</p><p>这里保留着福州传统里坊街区的历史肌理，也与林则徐、严复、林觉民、冰心等人的故事紧紧相连。</p><div class="about-facts"><span><strong>3</strong>座历史坊</span><span><strong>7</strong>条古街巷</span><span><strong>1</strong>条南后街</span></div><p class="dialog-note">本页面是交互式文化导览。建筑采用风格化复原，具体开放时间和游览安排请以景区现场公告为准。</p>`,
     sources: `<span class="overline">MAP & REFERENCE</span><h2>有据可循的坊巷</h2><p>道路与原有建筑平面轮廓来自 OpenStreetMap，另补充了经 TopoExport 导出的 216 个 Overture Buildings 2026 建筑轮廓。街区历史格局参考 UNESCO 与公开文献。建筑高度、屋顶和植被为艺术化表达；近似景点坐标已在详情中标注“位置示意”。</p><ul class="source-links"><li><a href="https://www.openstreetmap.org/#map=17/26.085/119.2916" target="_blank" rel="noopener noreferrer">OpenStreetMap · 三坊七巷区域 ${icon("arrow")}</a></li><li><a href="https://whc.unesco.org/en/tentativelists/5808/" target="_blank" rel="noopener noreferrer">UNESCO · 三坊七巷历史格局 ${icon("arrow")}</a></li><li><a href="${import.meta.env.BASE_URL}sources.md" target="_blank" rel="noopener noreferrer">查看本项目的数据与建模说明 ${icon("arrow")}</a></li></ul><p class="dialog-note">地图数据 © OpenStreetMap contributors，采用 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">ODbL 许可</a>。建筑补充数据由 Overture Maps Foundation 提供，经 TopoExport 导出，遵循 ODbL。模型为风格化表达，详情照片为实景摄影；虚线表示参观顺序，不代表步行路径。</p>`,
   };
   $("#dialog-content").innerHTML = content[kind] || content.help;

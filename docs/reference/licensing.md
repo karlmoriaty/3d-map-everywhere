@@ -26,7 +26,7 @@ Runtime assets and third-party materials follow their own terms.
 | Some material textures | codex AI |
 | Libraries | Three.js, Draco |
 
-### Ordinary Alley
+### Nanhou Street
 
 | Asset | Source |
 | :--- | :--- |
@@ -42,7 +42,7 @@ Neon After Hours, Chongqing My Hometown, Kyoto Street, Naruto Uzumaki House, and
 
 ## Boundaries
 
-- Ordinary Alley is **stylised modelling**, not photographic or survey-grade. Approximate coordinates are marked "indicative position".
+- Nanhou Street is **stylised modelling**, not photographic or survey-grade. Approximate coordinates are marked "indicative position".
 - Kyoto Street's store name, signage, posters, packaging, and labels are entirely invented.
 - Great Miracle's timeline follows published milestones with indicative interpolation. "2026" refers to the Jesus Tower's external completion, not the whole basilica.
 - Cologne Cathedral follows official dimensions; surrounding blocks are artistic design.

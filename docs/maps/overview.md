@@ -13,7 +13,7 @@ The ten maps, ordered by date added. Each links to its live scene and source dir
 | [Kyoto Street](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/) | 2026-12-05 | Three.js r186 + Vite 7 | 102 asset modules, 39 headless verification scripts |
 | [Chongqing My Hometown](https://karlmoriaty.github.io/3d-map-everywhere/play/myhometown-chongqing/) | 2026-12-05 | Three.js + singlefile plugin | 1:150 three-tier cross-section, procedural soundscape |
 | [Naruto Uzumaki House](https://karlmoriaty.github.io/3d-map-everywhere/play/narutouzumaki-house/) | 2026-12-05 | Three.js r160, inlined | Voxel miniature, physical knob interaction |
-| [Ordinary Alley](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) | 2026-12-05 | Three.js + Vite 6 | OSM-driven Fuzhou alley guide, 20 CC BY-SA photos |
+| [Nanhou Street](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) | 2026-12-05 | Three.js + Vite 6 | OSM-driven Fuzhou alley guide, 20 CC BY-SA photos |
 
 ## Two families
 

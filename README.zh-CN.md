@@ -8,7 +8,7 @@
 
 **[🌸 樱花街角](https://karlmoriaty.github.io/3d-map-everywhere/play/kyoto-street/)　·　[🕍 科隆教堂](https://karlmoriaty.github.io/3d-map-everywhere/play/colognecathedral-germanylegacy/)　·　[⛪ 奇迹再现](https://karlmoriaty.github.io/3d-map-everywhere/play/great-miracle/)**
 
-**[🍜 木叶祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🌃 赛博朋克](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[🫧 海底世界](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🏮 三坊七巷 · 坊巷漫游](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
+**[🍜 木叶祭典](https://karlmoriaty.github.io/3d-map-everywhere/play/konoha-night-festival/)　·　[🌃 赛博朋克](https://karlmoriaty.github.io/3d-map-everywhere/play/futuredream-street/)　·　[🫧 海底世界](https://karlmoriaty.github.io/3d-map-everywhere/play/atlantis-resort/)　·　[🏮 南后街](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/)**
 
 ---
 
@@ -213,13 +213,13 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 ---
 
-## 🏮 三坊七巷 · 坊巷漫游
+## 🏮 南后街 · Nanhou Street
 
-**三坊七巷** · Ordinary Alley ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [源码](maps/ordinary-alley/)
+**南后街** · Nanhou Street ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [源码](maps/ordinary-alley/)
 
-基于真实 OpenStreetMap 街巷与建筑轮廓的福州三坊七巷三维导览。白墙瓦顶、窗棂山墙与树木为风格化建模，不是摄影全景，也不是测绘级实景。
+基于真实 OpenStreetMap 街巷与建筑轮廓的福州三坊七巷南后街三维导览。白墙瓦顶、窗棂山墙与树木为风格化建模，不是摄影全景，也不是测绘级实景。
 
-![三坊七巷](maps/ordinary-alley/images/cover.jpg?v=3)
+![南后街](maps/ordinary-alley/images/cover.jpg?v=3)
 
 | 日间坊巷鸟瞰 | 俯瞰青石黛瓦 |
 | :---: | :---: |
@@ -254,7 +254,7 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 | 樱花街角 | Three.js | 模块化资产按需加载、五种天色 |
 | 山城重庆 | Three.js | 1:150 立体剖面与外围程序化城周（筒子楼/底商楼/屋顶楼梯间）、三档气候、四个视角、剖面拆解、WebAudio 原声 |
 | 一乐面馆 | Three.js r160（内嵌） | 体素建模，模型/纹理/粒子全部代码生成 |
-| 三坊七巷 | Three.js | OpenStreetMap 数据驱动；MC 资源包 PBR 贴图、Photon GTAO + Orion DOF + AgX 管线、自适应分辨率；实景照片与出处 |
+| 南后街 | Three.js | OpenStreetMap 数据驱动；MC 资源包 PBR 贴图、Photon GTAO + Orion DOF + AgX 管线、自适应分辨率；实景照片与出处 |
 
 十张地图都是纯静态站点：零后端、零数据库、零外部 CDN。构建产物丢到任何静态托管上就能跑——两座教堂的单文件版本自带一份 Three.js。
 

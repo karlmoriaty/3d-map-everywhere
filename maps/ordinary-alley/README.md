@@ -1,8 +1,8 @@
-# 三坊七巷 · Ordinary Alley — A Walk Through the Lanes
+# 南后街 · Nanhou Street — A Walk Through the Lanes
 
 > Copyright © 2026 karlmoriaty · [GitHub](https://github.com/karlmoriaty) · [Portfolio repository](https://github.com/karlmoriaty/3d-map-everywhere)
 
-An interactive 3D cultural guide to Fuzhou's Three Lanes and Seven Alleys, built on real OpenStreetMap street and building footprints with Three.js. White walls, tiled roofs, window tracery, gables, and trees are stylised models — not photographic panoramas and not survey-grade reconstructions.
+An interactive 3D cultural guide to Nanhou Street in Fuzhou's Three Lanes and Seven Alleys (Sanfang Qixiang), built on real OpenStreetMap street and building footprints with Three.js. White walls, tiled roofs, window tracery, gables, and trees are stylised models — not photographic panoramas and not survey-grade reconstructions.
 
 Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/>
 
