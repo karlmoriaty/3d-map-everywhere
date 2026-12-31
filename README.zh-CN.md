@@ -217,17 +217,19 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 
 **南后街** · Nanhou Street ｜ [进入试玩](https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/) ｜ [源码](maps/ordinary-alley/)
 
-基于真实 OpenStreetMap 街巷与建筑轮廓的福州三坊七巷南后街三维导览。白墙瓦顶、窗棂山墙与树木为风格化建模，不是摄影全景，也不是测绘级实景。
+基于真实 OpenStreetMap 街巷与建筑轮廓的福州三坊七巷南后街三维导览。白墙瓦顶、窗棂山墙与树木为风格化建模，不是摄影全景，也不是测绘级实景。近期更新加入举折曲面屋顶与翘角屋脊、两种马鞍墙轮廓、带匾额的沿街木构铺面、街边摊位、行人游客、南北牌坊、水榭亭与廊亭、荷塘、运河石拱桥，以及院落古井与竹丛。
 
-![南后街](maps/ordinary-alley/images/cover.jpg?v=5)
+![南后街](maps/ordinary-alley/images/cover.jpg?v=6)
 
 | 日间坊巷鸟瞰 | 俯瞰青石黛瓦 |
 | :---: | :---: |
-| ![日间坊巷鸟瞰](maps/ordinary-alley/images/detail-aerial.jpg?v=5) | ![俯瞰青石黛瓦](maps/ordinary-alley/images/detail-topdown.jpg?v=5) |
+| ![日间坊巷鸟瞰](maps/ordinary-alley/images/detail-aerial.jpg?v=6) | ![俯瞰青石黛瓦](maps/ordinary-alley/images/detail-topdown.jpg?v=6) |
 
 | 月夜灯火与爱心树 | 月夜坊巷灯火 |
 | :---: | :---: |
-| ![月夜灯火与爱心树](maps/ordinary-alley/images/detail-night.jpg?v=5) | ![月夜坊巷灯火](maps/ordinary-alley/images/detail-night-lanes.jpg?v=5) |
+| ![月夜灯火与爱心树](maps/ordinary-alley/images/detail-night.jpg?v=6) | ![月夜坊巷灯火](maps/ordinary-alley/images/detail-night-lanes.jpg?v=6) |
+
+![南后街牌坊与行人](maps/ordinary-alley/images/detail-arch.jpg?v=6)
 
 **可以在里面做什么**
 
@@ -254,7 +256,7 @@ https://github.com/user-attachments/assets/d104f9ab-0374-421d-83c3-30c92667b59e
 | 樱花街角 | Three.js | 模块化资产按需加载、五种天色 |
 | 山城重庆 | Three.js | 1:150 立体剖面与外围程序化城周（筒子楼/底商楼/屋顶楼梯间）、三档气候、四个视角、剖面拆解、WebAudio 原声 |
 | 一乐面馆 | Three.js r160（内嵌） | 体素建模，模型/纹理/粒子全部代码生成 |
-| 南后街 | Three.js | OpenStreetMap 数据驱动；MC 资源包 PBR 贴图、举折屋顶、马鞍墙、沿街木构铺面、叶片卡片树冠、Photon GTAO + Orion DOF + AgX 管线、自适应分辨率；实景照片与出处 |
+| 南后街 | Three.js | OpenStreetMap 数据驱动；MC 资源包 PBR 贴图、举折屋顶、马鞍墙、沿街木构铺面、叶片卡片树冠、牌坊、摊位与行人、水榭亭与荷塘、Photon GTAO + Orion DOF + AgX 管线、自适应分辨率；实景照片与出处 |
 
 十张地图都是纯静态站点：零后端、零数据库、零外部 CDN。构建产物丢到任何静态托管上就能跑——两座教堂的单文件版本自带一份 Three.js。
 

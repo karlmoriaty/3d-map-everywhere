@@ -238,6 +238,42 @@ function makeLeafCards() {
   return mergeGeometries(parts);
 }
 
+// Low-poly pedestrian: capsule limbs and torso merged into one geometry with
+// the feet at y = 0.
+function makePersonBody() {
+  const parts = [];
+  const capsule = (r, len, x, y, z, flat = 1) => {
+    const g = new THREE.CapsuleGeometry(r, len, 2, 6);
+    if (flat !== 1) g.scale(1, 1, flat);
+    g.translate(x, y, z);
+    parts.push(g);
+  };
+  capsule(0.08, 0.62, -0.1, 0.4, 0);
+  capsule(0.08, 0.62, 0.1, 0.4, 0);
+  capsule(0.2, 0.42, 0, 1.13, 0, 0.72);
+  capsule(0.065, 0.46, -0.27, 1.08, 0);
+  capsule(0.065, 0.46, 0.27, 1.08, 0);
+  return mergeGeometries(parts);
+}
+
+// Weathered garden rock (假山): noise-displaced icosahedron.
+function makeRock() {
+  const geometry = new THREE.IcosahedronGeometry(1, 1);
+  const pos = geometry.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const n =
+      Math.sin(v.x * 3.1 + v.y * 2.3) * 0.22 +
+      Math.sin(v.y * 4.7 + v.z * 3.9) * 0.18 +
+      Math.cos(v.z * 5.3 + v.x * 2.7) * 0.16;
+    v.multiplyScalar(1 + n);
+    pos.setXYZ(i, v.x, v.y * 0.82, v.z);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function createBatches(group, materials) {
   const geometries = {
     box: new THREE.BoxGeometry(1, 1, 1),
@@ -250,6 +286,9 @@ function createBatches(group, materials) {
     eaveStrip: makeEaveStrip(),
     leaf: makeLeafPuff(),
     leafCard: makeLeafCards(),
+    body: makePersonBody(),
+    rock: makeRock(),
+    disc: new THREE.CylinderGeometry(1, 1, 1, 10),
     trunk: new THREE.CylinderGeometry(0.7, 1, 1, 6),
     sphere: new THREE.SphereGeometry(1, 7, 5),
     pot: new THREE.CylinderGeometry(0.36, 0.27, 0.62, 8),
@@ -712,6 +751,64 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     emissiveMap.anisotropy = 4;
     return { map, emissiveMap };
   };
+  // Striped cloth awning for street stalls (two stripes per tile, so UV 0..6
+  // across a 3 m stall gives twelve stripes).
+  const makeAwningTexture = (stripeA: string, stripeB: string) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    g.fillStyle = stripeA;
+    g.fillRect(0, 0, 64, 128);
+    g.fillStyle = stripeB;
+    g.fillRect(64, 0, 64, 128);
+    g.strokeStyle = "rgba(0,0,0,0.12)";
+    g.lineWidth = 2;
+    for (let y = 0; y < 128; y += 16) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(128, y);
+      g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  };
+  // Horizontal lacquer shop plaque (匾额): gold characters on dark wood.
+  const makePlaqueTexture = (text: string, bg = "#2a1a12", fg = "#d9b05c") => {
+    const c = document.createElement("canvas");
+    c.width = 384;
+    c.height = 128;
+    const g = c.getContext("2d")!;
+    const bgGrad = g.createLinearGradient(0, 0, 0, 128);
+    bgGrad.addColorStop(0, bg);
+    bgGrad.addColorStop(1, "#120a06");
+    g.fillStyle = bgGrad;
+    g.fillRect(0, 0, 384, 128);
+    g.strokeStyle = fg;
+    g.lineWidth = 5;
+    g.strokeRect(9, 9, 366, 110);
+    g.lineWidth = 2;
+    g.strokeRect(17, 17, 350, 94);
+    g.fillStyle = fg;
+    const size = text.length > 3 ? 58 : 72;
+    g.font = `700 ${size}px 'Songti SC','SimSun','Noto Serif CJK SC',serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const chars = [...text];
+    const step = Math.min(size + 8, 330 / chars.length);
+    const start = 192 - (step * (chars.length - 1)) / 2;
+    chars.forEach((ch, i) => g.fillText(ch, start + i * step, 66));
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  };
+  const awnings = [
+    makeAwningTexture("#b5442f", "#e8d9b8"),
+    makeAwningTexture("#33586b", "#e4dcc6"),
+    makeAwningTexture("#b0842f", "#efe2c4"),
+  ];
   const doorTexture = makeDoorTexture();
   const lanternSet = makeLanternTexture();
   const latticeA = makeLatticeWindow(false);
@@ -800,10 +897,52 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     leafCard3: leafCardMaterial("#c0d3a6"),
     leafCard4: leafCardMaterial("#a8c08f"),
     water: new THREE.MeshStandardMaterial({
-      color: "#2f5752",
-      roughness: 0.07,
+      color: "#2a4d48",
+      roughness: 0.05,
       metalness: 0,
-      envMapIntensity: 1.7,
+      envMapIntensity: 1.8,
+    }),
+    lacquer: new THREE.MeshStandardMaterial({
+      color: "#8a3226",
+      roughness: 0.58,
+    }),
+    cloth1: new THREE.MeshStandardMaterial({ color: "#3d5a6c", roughness: 0.9 }),
+    cloth2: new THREE.MeshStandardMaterial({ color: "#7c3b2c", roughness: 0.9 }),
+    cloth3: new THREE.MeshStandardMaterial({ color: "#d6cbb4", roughness: 0.9 }),
+    cloth4: new THREE.MeshStandardMaterial({ color: "#4d5a3c", roughness: 0.9 }),
+    cloth5: new THREE.MeshStandardMaterial({ color: "#9a7a3a", roughness: 0.9 }),
+    skin: new THREE.MeshStandardMaterial({ color: "#d6ab88", roughness: 0.85 }),
+    hair: new THREE.MeshStandardMaterial({ color: "#241b16", roughness: 0.9 }),
+    goods1: new THREE.MeshStandardMaterial({ color: "#c9893a", roughness: 0.8 }),
+    goods2: new THREE.MeshStandardMaterial({ color: "#a93a2b", roughness: 0.8 }),
+    goods3: new THREE.MeshStandardMaterial({ color: "#6f8f3f", roughness: 0.8 }),
+    goods4: new THREE.MeshStandardMaterial({ color: "#e2d3b4", roughness: 0.8 }),
+    flower1: new THREE.MeshStandardMaterial({ color: "#d8574a", roughness: 0.75 }),
+    flower2: new THREE.MeshStandardMaterial({ color: "#e8c34a", roughness: 0.75 }),
+    flower3: new THREE.MeshStandardMaterial({ color: "#e6a0bd", roughness: 0.75 }),
+    flower4: new THREE.MeshStandardMaterial({ color: "#ece4d0", roughness: 0.75 }),
+    lotus: new THREE.MeshStandardMaterial({
+      color: "#4c7a48",
+      roughness: 0.8,
+      side: THREE.DoubleSide,
+    }),
+    lotusFlower: new THREE.MeshStandardMaterial({ color: "#e6a2b6", roughness: 0.75 }),
+    reed: new THREE.MeshStandardMaterial({ color: "#7c8f52", roughness: 0.9 }),
+    bamboo: new THREE.MeshStandardMaterial({ color: "#78974e", roughness: 0.85 }),
+    awning1: new THREE.MeshStandardMaterial({
+      map: awnings[0],
+      side: THREE.DoubleSide,
+      roughness: 0.92,
+    }),
+    awning2: new THREE.MeshStandardMaterial({
+      map: awnings[1],
+      side: THREE.DoubleSide,
+      roughness: 0.92,
+    }),
+    awning3: new THREE.MeshStandardMaterial({
+      map: awnings[2],
+      side: THREE.DoubleSide,
+      roughness: 0.92,
     }),
     lantern: new THREE.MeshStandardMaterial({
       color: "#ffffff",
@@ -845,6 +984,41 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
   materials.windowA.userData.nightGlowScale = 0.58;
   materials.windowB.userData.nightGlow = true;
   materials.windowB.userData.nightGlowScale = 0.58;
+  // Shop plaques (匾额) hung above Nanhou Street shop doors.
+  const plaqueSpecs = [
+    "聚春园",
+    "同利肉燕",
+    "永和鱼丸",
+    "茉莉花茶",
+    "油纸伞",
+    "寿山石",
+    "牛角梳",
+    "福州漆器",
+    "闽都茶庄",
+    "榕城书坊",
+  ];
+  const plaqueMats = plaqueSpecs.map((text) => {
+    const map = makePlaqueTexture(text);
+    return new THREE.MeshStandardMaterial({
+      map,
+      roughness: 0.55,
+      emissive: new THREE.Color("#ffd9a0"),
+      emissiveMap: map,
+      emissiveIntensity: 0.03,
+    });
+  });
+  const plaqueGeo = new THREE.PlaneGeometry(1.5, 0.5);
+  let plaqueIndex = 0;
+  // Archway name board, readable from both ends of the street.
+  const archMap = makePlaqueTexture("南后街", "#1b2a44", "#e0b866");
+  const archMat = new THREE.MeshStandardMaterial({
+    map: archMap,
+    roughness: 0.5,
+    emissive: new THREE.Color("#ffd9a0"),
+    emissiveMap: archMap,
+    emissiveIntensity: 0.03,
+  });
+  const archGeo = new THREE.PlaneGeometry(2.7, 0.9);
   const { add, finish } = createBatches(group, materials);
   const rng = random(1966);
   const roadFeatures = (map.features || []).filter(
@@ -1119,14 +1293,14 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         rng() * 6,
       );
       // Leaf cards break up the smooth puff silhouette into individual leaves.
-      for (let c = 0; c < 2; c++) {
-        const cs = scale * (1.05 + rng() * 0.3);
+      for (let c = 0; c < 4; c++) {
+        const cs = scale * (0.42 + rng() * 0.25);
         add(
           "leafCard",
           `leafCard${1 + Math.floor(rng() * 4)}`,
-          cx + (rng() - 0.5) * scale * 0.7,
-          cy + (rng() - 0.5) * scale * 0.45,
-          cz + (rng() - 0.5) * scale * 0.7,
+          cx + (rng() - 0.5) * scale * 0.8,
+          cy + (rng() - 0.5) * scale * 0.5,
+          cz + (rng() - 0.5) * scale * 0.8,
           cs,
           cs * 0.85,
           cs,
@@ -1134,6 +1308,73 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         );
       }
     }
+  };
+
+  const bamboo = (x, z, count = 7, scale = 1) => {
+    for (let i = 0; i < count; i++) {
+      const a = rng() * Math.PI * 2,
+        r = rng() * 1.1;
+      const px = x + Math.cos(a) * r,
+        pz = z + Math.sin(a) * r;
+      const h = (4.4 + rng() * 2.4) * scale;
+      add("trunk", "bamboo", px, 0.15 + h / 2, pz, 0.085 * scale, h, 0.085 * scale, rng() * 6);
+      for (let k = 0; k < 2; k++) {
+        const cs = (0.65 + rng() * 0.5) * scale;
+        add(
+          "leafCard",
+          `leafCard${1 + Math.floor(rng() * 4)}`,
+          px + (rng() - 0.5) * 0.8,
+          0.15 + h * (0.72 + rng() * 0.3),
+          pz + (rng() - 0.5) * 0.8,
+          cs,
+          cs * 0.9,
+          cs,
+          rng() * 6,
+        );
+      }
+    }
+  };
+
+  const flowers = (x, z, radius = 1.2, count = 8) => {
+    const mats = ["flower1", "flower2", "flower3", "flower4"];
+    for (let i = 0; i < count; i++) {
+      const a = rng() * Math.PI * 2,
+        r = Math.sqrt(rng()) * radius;
+      const px = x + Math.cos(a) * r,
+        pz = z + Math.sin(a) * r;
+      add(
+        "leaf",
+        `leaf${1 + Math.floor(rng() * 4)}`,
+        px,
+        0.36,
+        pz,
+        0.42 + rng() * 0.2,
+        0.3,
+        0.42 + rng() * 0.2,
+        rng() * 6,
+      );
+      add(
+        "sphere",
+        mats[Math.floor(rng() * mats.length)],
+        px,
+        0.55 + rng() * 0.18,
+        pz,
+        0.14 + rng() * 0.08,
+        0.12,
+        0.14 + rng() * 0.08,
+      );
+    }
+  };
+
+  const well = (x, z) => {
+    add("pot", "trim", x, 0.36, z, 2.1, 1.15, 2.1);
+    add("disc", "water", x, 0.7, z, 0.62, 0.03, 0.62);
+    for (const side of [-1, 1])
+      add("box", "timber", x + side * 0.95, 1.0, z, 0.14, 2.0, 0.14);
+    add("box", "timber", x, 1.95, z, 2.15, 0.14, 0.16);
+    add("roof", "roof", x, 2.35, z, 2.9, 0.55, 1.5);
+    add("box", "ridge", x, 2.93, z, 2.8, 0.14, 0.2);
+    add("pot", "pot", x + 0.24, 0.92, z, 0.9, 0.6, 0.9);
   };
 
   const house = (x, z, w, d, height, angle = 0, special = false) => {
@@ -1281,12 +1522,16 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         0.7,
       );
     }
+    const gardenSide = rng() < 0.5 ? -1 : 1;
     if (rng() > 0.35 || special) {
-      const tx = x + (rng() < 0.5 ? -1 : 1) * w * 0.13,
+      const tx = x + gardenSide * w * 0.13,
         tz = z + d * 0.03;
       add("box", "garden", tx, 0.38, tz, w * 0.17, 0.35, d * 0.16);
       tree(tx, tz, special ? 4.3 : 2.8 + rng() * 1.3);
+      flowers(tx, tz, Math.min(1.8, w * 0.06), 7);
+      if (rng() < 0.5) bamboo(tx - gardenSide * 2.2, tz + d * 0.07, 6);
     }
+    if (rng() < 0.4) well(x - gardenSide * w * 0.17, z + d * 0.09);
     // Front gatehouse (门楼): piers, a timber double gate, lanterns and a tiled
     // roof close the gap between the two front wall segments.
     const frontZ = z + d / 2;
@@ -1368,6 +1613,18 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         [x + w / 2, z + d / 2],
         [x - w / 2, z + d / 2],
       ].every((p) => inPolygon(p[0], p[1], polygon))
+    )
+      return true;
+    // Keep water bodies and park lawns clear for the landscape features.
+    if (
+      landscapePolygons.some(
+        (p) =>
+          inPolygon(x, z, p.ring) ||
+          inPolygon(x - w / 2, z - d / 2, p.ring) ||
+          inPolygon(x + w / 2, z - d / 2, p.ring) ||
+          inPolygon(x + w / 2, z + d / 2, p.ring) ||
+          inPolygon(x - w / 2, z + d / 2, p.ring),
+      )
     )
       return true;
     return roads.some((r) =>
@@ -1711,7 +1968,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                   const bz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.2;
                   const bayW = length / bays - 0.4;
                   add("box", "shopfront", bx, 2.2, bz, bayW, 3.3, 0.14, angle);
-                  if (j % 2 === 0)
+                  if (j % 2 === 0) {
                     add(
                       "box",
                       "door",
@@ -1723,7 +1980,18 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                       0.12,
                       angle,
                     );
-                  else
+                    // Shop plaque (匾额) above the door, in front of the planks.
+                    if (plaqueIndex < 26 && rng() < 0.55) {
+                      const pmat = plaqueMats[plaqueIndex++ % plaqueMats.length];
+                      const qx = bx + nx * 0.34,
+                        qz = bz + nz * 0.34;
+                      add("box", "timber", qx - nx * 0.04, 3.1, qz - nz * 0.04, 1.58, 0.56, 0.07, angle);
+                      const plaque = new THREE.Mesh(plaqueGeo, pmat);
+                      plaque.position.set(qx, 3.1, qz);
+                      plaque.rotation.y = Math.atan2(nx, nz);
+                      group.add(plaque);
+                    }
+                  } else
                     add(
                       "box",
                       "timber",
@@ -2256,6 +2524,414 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
           }
         }
     }
+  // ---------------------------------------------------------------------------
+  // Street life, landmark structures, water and greenery
+  // ---------------------------------------------------------------------------
+  const boxLocal = (cx, cz, th, dx, dz) => [
+    cx + Math.cos(th) * dx + Math.sin(th) * dz,
+    cz - Math.sin(th) * dx + Math.cos(th) * dz,
+  ];
+  const roadMetrics = (road) => {
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < road.path.length; i++) {
+      const a = road.path[i - 1],
+        b = road.path[i];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 0.01) continue;
+      segs.push({ a, b, len, start: total });
+      total += len;
+    }
+    return { segs, total };
+  };
+  const sampleRoad = (metrics, s) => {
+    let seg = metrics.segs[metrics.segs.length - 1];
+    for (const item of metrics.segs)
+      if (s >= item.start && s <= item.start + item.len) {
+        seg = item;
+        break;
+      }
+    const t = Math.min(1, Math.max(0, (s - seg.start) / seg.len));
+    return {
+      x: seg.a[0] + (seg.b[0] - seg.a[0]) * t,
+      z: seg.a[1] + (seg.b[1] - seg.a[1]) * t,
+      dx: (seg.b[0] - seg.a[0]) / seg.len,
+      dz: (seg.b[1] - seg.a[1]) / seg.len,
+    };
+  };
+  const ringCrossingsX = (ring, zc) => {
+    const xs = [];
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i],
+        b = ring[(i + 1) % ring.length];
+      if ((a[1] <= zc && b[1] > zc) || (b[1] <= zc && a[1] > zc))
+        xs.push(a[0] + ((b[0] - a[0]) * (zc - a[1])) / (b[1] - a[1]));
+    }
+    return xs.sort((p, q) => p - q);
+  };
+
+  const mainRoad = roads.find((r) => r.main);
+  if (mainRoad) {
+    const mm = roadMetrics(mainRoad);
+    // Pedestrians strolling along Nanhou Street and the side lanes.
+    const clothMats = ["cloth1", "cloth2", "cloth3", "cloth4", "cloth5"];
+    const addPerson = (x, z, yaw, scale) => {
+      const cloth = clothMats[Math.floor(rng() * clothMats.length)];
+      add("body", cloth, x, 0.115, z, scale, scale, scale, yaw);
+      add("sphere", "skin", x, 0.115 + 1.56 * scale, z, 0.27 * scale, 0.29 * scale, 0.27 * scale);
+      add("sphere", "hair", x, 0.115 + 1.65 * scale, z, 0.29 * scale, 0.17 * scale, 0.29 * scale);
+    };
+    for (let i = 0; i < 86; i++) {
+      const p = sampleRoad(mm, (0.04 + rng() * 0.92) * mm.total);
+      const off = (rng() - 0.5) * 2 * (mainRoad.width / 2 - 1.7);
+      const scale = (rng() < 0.09 ? 0.62 : 0.93) + rng() * 0.12;
+      addPerson(p.x - p.dz * off, p.z + p.dx * off, rng() * Math.PI * 2, scale);
+    }
+    for (const road of roads.filter((r) => !r.main && r.width <= 11 && r.width >= 5)) {
+      const m2 = roadMetrics(road);
+      if (m2.total < 45) continue;
+      for (let k = 0; k < 3; k++) {
+        const p = sampleRoad(m2, rng() * m2.total);
+        const off = (rng() - 0.5) * 2 * Math.max(0.8, road.width / 2 - 1.4);
+        addPerson(p.x - p.dz * off, p.z + p.dx * off, rng() * Math.PI * 2, 0.92 + rng() * 0.12);
+      }
+    }
+    // Market stalls with striped cloth awnings and baskets of goods.
+    const awningMats = ["awning1", "awning2", "awning3"];
+    const goodsMats = ["goods1", "goods2", "goods3", "goods4"];
+    const stallSpots = 8;
+    for (let k = 0; k < stallSpots; k++) {
+      const p = sampleRoad(mm, (0.07 + ((k + 0.5) / stallSpots) * 0.86) * mm.total);
+      const side = k % 2 ? 1 : -1;
+      const off = side * (mainRoad.width / 2 - 3.0);
+      const cx = p.x - p.dz * off,
+        cz = p.z + p.dx * off;
+      const inX = p.dz * side,
+        inZ = -p.dx * side;
+      const th = Math.atan2(inX, inZ);
+      add("box", "timber", cx, 0.88, cz, 2.5, 0.1, 1.0, th);
+      for (const [ox, oz] of [[-1.1, -0.4], [1.1, -0.4], [-1.1, 0.4], [1.1, 0.4]]) {
+        const [px, pz] = boxLocal(cx, cz, th, ox, oz);
+        add("box", "timber", px, 0.44, pz, 0.1, 0.86, 0.1, th);
+      }
+      for (const [ox, oz] of [[-1.28, -0.56], [1.28, -0.56], [-1.28, 0.56], [1.28, 0.56]]) {
+        const [px, pz] = boxLocal(cx, cz, th, ox, oz);
+        add("box", "timber", px, 1.3, pz, 0.08, 2.6, 0.08, th);
+      }
+      add("eaveStrip", awningMats[k % 3], cx - inX * 0.9, 2.62, cz - inZ * 0.9, 3.0, 1.0, 1.8, th);
+      for (let g = 0; g < 3; g++) {
+        const [gx, gz] = boxLocal(cx, cz, th, -0.8 + g * 0.8, g % 2 ? 0.18 : -0.14);
+        if (g === 1) add("pot", "pot", gx, 1.08, gz, 1.25, 0.5, 1.25);
+        else add("sphere", goodsMats[(k + g) % 4], gx, 1.0, gz, 0.34, 0.2, 0.34);
+      }
+    }
+    // Paifang archways (牌坊) at the north and south mouths of the street.
+    const paifang = (x, z, th, s = 1) => {
+      for (const off of [-6.4, -2.7, 2.7, 6.4]) {
+        const [cx, cz] = boxLocal(x, z, th, off * s, 0);
+        add("box", "trim", cx, 0.45, cz, 0.95 * s, 0.9, 0.95 * s, th);
+        add("box", "lacquer", cx, 3.1 * s, cz, 0.44 * s, 5.3 * s, 0.44 * s, th);
+      }
+      for (const [y, h] of [[4.55, 0.34], [5.45, 0.42]])
+        add("box", "lacquer", x, y * s, z, 5.7 * s, h * s, 0.36 * s, th);
+      add("roof", "roof", x, 6.05 * s, z, 6.9 * s, 1.25 * s, 2.1 * s, th);
+      add("box", "ridge", x, 7.34 * s, z, 6.7 * s, 0.22 * s, 0.3 * s, th);
+      for (const side of [-1, 1]) {
+        const [hx, hz] = boxLocal(x, z, th, side * 3.35 * s, 0);
+        add(
+          "ridgeEnd",
+          "ridge",
+          hx,
+          7.15 * s,
+          hz,
+          0.8 * s,
+          0.75 * s,
+          2.2,
+          th + (side < 0 ? Math.PI : 0),
+        );
+      }
+      for (const side of [-1, 1]) {
+        const [bx, bz] = boxLocal(x, z, th, side * 4.55 * s, 0);
+        add("box", "lacquer", bx, 3.85 * s, bz, 3.4 * s, 0.3 * s, 0.34 * s, th);
+        add("box", "lacquer", bx, 4.55 * s, bz, 3.4 * s, 0.32 * s, 0.34 * s, th);
+        add("roof", "roof", bx, 5.05 * s, bz, 4.3 * s, 1.0 * s, 1.8 * s, th);
+        add("box", "ridge", bx, 6.09 * s, bz, 4.2 * s, 0.2 * s, 0.26 * s, th);
+        const [hx, hz] = boxLocal(x, z, th, side * 6.65 * s, 0);
+        add(
+          "ridgeEnd",
+          "ridge",
+          hx,
+          5.95 * s,
+          hz,
+          0.65 * s,
+          0.62 * s,
+          2.0,
+          th + (side < 0 ? Math.PI : 0),
+        );
+        add("sphere", "lantern", bx, 3.25 * s, bz, 0.42 * s, 0.52 * s, 0.42 * s);
+        add("box", "timber", bx, 3.62 * s, bz, 0.05, 0.24 * s, 0.05);
+      }
+      // Name board readable from both ends of the street.
+      const alongX = Math.sin(th),
+        alongZ = Math.cos(th);
+      for (const flip of [0, Math.PI]) {
+        const board = new THREE.Mesh(archGeo, archMat);
+        board.position.set(
+          x + alongX * (flip ? -0.2 : 0.2) * s,
+          5.0 * s,
+          z + alongZ * (flip ? -0.2 : 0.2) * s,
+        );
+        board.rotation.y = th + flip;
+        board.scale.setScalar(s);
+        group.add(board);
+      }
+    };
+    if (mm.total > 120) {
+      const pn = sampleRoad(mm, 46);
+      paifang(pn.x, pn.z, Math.atan2(pn.dx, pn.dz), 1);
+      const ps = sampleRoad(mm, mm.total - 46);
+      paifang(ps.x, ps.z, Math.atan2(ps.dx, ps.dz), 1);
+    }
+  }
+
+  const pavilion = (x, z, size = 4.2, th = 0, raised = 0.45) => {
+    add("box", "trim", x, raised / 2, z, size + 0.7, raised, size + 0.7, th);
+    const half = size / 2 - 0.28;
+    for (const [ox, oz] of [[-half, -half], [half, -half], [-half, half], [half, half]]) {
+      const [cx, cz] = boxLocal(x, z, th, ox, oz);
+      add("box", "trim", cx, raised + 0.16, cz, 0.42, 0.32, 0.42, th);
+      add("box", "lacquer", cx, raised + 1.85, cz, 0.24, 3.1, 0.24, th);
+    }
+    for (const side of [-1, 1]) {
+      const [bx, bz] = boxLocal(x, z, th, 0, side * half);
+      add("box", "lacquer", bx, raised + 3.3, bz, size - 0.4, 0.2, 0.2, th);
+      const [cx2, cz2] = boxLocal(x, z, th, side * half, 0);
+      add("box", "lacquer", cx2, raised + 3.3, cz2, 0.2, 0.2, size - 0.4, th);
+    }
+    const roofY = raised + 3.42;
+    add("roof", "roof", x, roofY + 0.9, z, size + 2.2, 1.5, size + 2.2, th);
+    add("box", "ridge", x, roofY + 0.9 + 1.55, z, size + 2.0, 0.22, 0.28, th);
+    for (const side of [-1, 1]) {
+      const [hx, hz] = boxLocal(x, z, th, (side * (size + 2.0)) / 2, 0);
+      add(
+        "ridgeEnd",
+        "ridge",
+        hx,
+        roofY + 0.9 + 1.32,
+        hz,
+        0.7,
+        0.68,
+        2.2,
+        th + (side < 0 ? Math.PI : 0),
+      );
+    }
+    for (const side of [-1, 1]) {
+      const [bx, bz] = boxLocal(x, z, th, 0, side * (half - 0.1));
+      add("box", "timber", bx, raised + 0.42, bz, size - 1.0, 0.1, 0.42, th);
+      const [cx2, cz2] = boxLocal(x, z, th, side * (half - 0.1), 0);
+      add("box", "timber", cx2, raised + 0.42, cz2, 0.42, 0.1, size - 1.0, th);
+    }
+    add("box", "timber", x, roofY + 1.55, z, 0.05, 0.5, 0.05);
+    add("sphere", "lantern", x, roofY + 1.2, z, 0.34, 0.44, 0.34);
+  };
+
+  const corridor = (x1, z1, x2, z2, width = 2.8) => {
+    const dx = x2 - x1,
+      dz = z2 - z1,
+      len = Math.hypot(dx, dz);
+    const ux = dx / len,
+      uz = dz / len;
+    const th = -Math.atan2(uz, ux);
+    const n = Math.max(2, Math.round(len / 3.4));
+    const step = len / n;
+    for (let i = 0; i <= n; i++) {
+      const t = i * step;
+      const cx = x1 + ux * t,
+        cz = z1 + uz * t;
+      for (const side of [-1, 1]) {
+        const px = cx - uz * side * (width / 2),
+          pz = cz + ux * side * (width / 2);
+        add("box", "trim", px, 0.22, pz, 0.36, 0.44, 0.36, th);
+        add("box", "lacquer", px, 1.7, pz, 0.2, 2.7, 0.2, th);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) * step;
+      const cx = x1 + ux * t,
+        cz = z1 + uz * t;
+      add("roof", "roof", cx, 3.35, cz, step + 0.7, 0.95, width + 1.9, th);
+      add("box", "ridge", cx, 4.33, cz, step + 0.6, 0.18, 0.24, th);
+      for (const side of [-1, 1]) {
+        const bx = cx - uz * side * (width / 2 - 0.15),
+          bz = cz + ux * side * (width / 2 - 0.15);
+        add("box", "timber", bx, 0.56, bz, step - 0.2, 0.1, 0.42, th);
+        add("box", "timber", bx, 0.86, bz, step - 0.2, 0.1, 0.08, th);
+      }
+    }
+  };
+
+  // Water bodies: stone embankments, lotus pads, flowers and reeds.
+  const waterPolys = landscapePolygons.filter((p) => p.kind === "water");
+  for (const poly of waterPolys) {
+    const ring = poly.ring;
+    const isCanal = ring.length > 30;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i],
+        b = ring[(i + 1) % ring.length];
+      const dx = b[0] - a[0],
+        dz = b[1] - a[1],
+        len = Math.hypot(dx, dz);
+      if (len < 0.2) continue;
+      const mx = (a[0] + b[0]) / 2,
+        mz = (a[1] + b[1]) / 2;
+      add("box", "trim", mx, 0.22, mz, len + 0.25, 0.5, 0.55, -Math.atan2(dz, dx));
+      let inX = -dz / len,
+        inZ = dx / len;
+      if (!inPolygon(mx + inX * 1.2, mz + inZ * 1.2, ring)) {
+        inX = -inX;
+        inZ = -inZ;
+      }
+      for (let k = 0; k < (isCanal ? 2 : 3); k++) {
+        if (rng() > (isCanal ? 0.55 : 0.85)) continue;
+        const t = rng();
+        const depth = 0.6 + rng() * (isCanal ? 2.8 : 1.8);
+        const px = a[0] + dx * t + inX * depth,
+          pz = a[1] + dz * t + inZ * depth;
+        if (!inPolygon(px, pz, ring)) continue;
+        const r = 0.32 + rng() * 0.5;
+        add("disc", "lotus", px, 0.18, pz, r, 0.035, r, rng() * 6);
+        if (rng() < 0.22)
+          add("sphere", "lotusFlower", px + r * 0.3, 0.3, pz + r * 0.2, 0.16, 0.18, 0.16);
+      }
+      if (rng() < (isCanal ? 0.42 : 0.6)) {
+        const t = rng();
+        const px = a[0] + dx * t + inX * (0.35 + rng() * 0.5),
+          pz = a[1] + dz * t + inZ * (0.35 + rng() * 0.5);
+        if (inPolygon(px, pz, ring))
+          for (let s = 0; s < 3; s++) {
+            const h = 1.1 + rng() * 1.2;
+            const rx = px + (rng() - 0.5) * 0.5,
+              rz = pz + (rng() - 0.5) * 0.5;
+            add("trunk", "reed", rx, 0.15 + h * 0.5, rz, 0.05, h, 0.05, rng() * 6);
+            add(
+              "leafCard",
+              `leafCard${1 + Math.floor(rng() * 4)}`,
+              rx,
+              0.15 + h * 0.95,
+              rz,
+              0.7 + rng() * 0.4,
+              0.9 + rng() * 0.5,
+              0.7,
+              rng() * 6,
+            );
+          }
+      }
+    }
+  }
+
+  // Waterside pavilion (水榭) on the pond near the southern lanes, linked to
+  // the west bank by a zigzag stone bridge.
+  const pond = waterPolys.find((p) => {
+    const xs = p.ring.map((q) => q[0]),
+      zs = p.ring.map((q) => q[1]);
+    return Math.max(...xs) < 80 && Math.min(...zs) > 90 && Math.max(...zs) < 160;
+  });
+  if (pond) {
+    const ring = pond.ring;
+    const cx = ring.reduce((s, q) => s + q[0], 0) / ring.length;
+    const cz = ring.reduce((s, q) => s + q[1], 0) / ring.length;
+    let px = cx,
+      pz = cz;
+    if (!inPolygon(px, pz, ring)) {
+      outer: for (let dx = -8; dx <= 8; dx += 1)
+        for (let dz = -12; dz <= 12; dz += 1)
+          if (inPolygon(cx + dx, cz + dz, ring)) {
+            px = cx + dx;
+            pz = cz + dz;
+            break outer;
+          }
+    }
+    pavilion(px, pz, 3.6, 0, 0.42);
+    const xs = ringCrossingsX(ring, pz);
+    let leftBank = px - 2.2;
+    for (let i = 0; i + 1 < xs.length; i += 2)
+      if (px >= xs[i] && px <= xs[i + 1]) leftBank = xs[i];
+    const slabs = 4;
+    const bx0 = px - 2.1,
+      bx1 = leftBank - 1.1;
+    for (let i = 0; i < slabs; i++) {
+      const t = (i + 0.5) / slabs;
+      add(
+        "box",
+        "trim",
+        bx0 + (bx1 - bx0) * t,
+        0.3,
+        pz + (i % 2 ? 0.5 : -0.5),
+        Math.abs(bx1 - bx0) / slabs + 0.4,
+        0.16,
+        1.35,
+        0,
+      );
+    }
+    add("rock", "trim", leftBank - 1.6, 0.5, pz + 2.2, 1.1, 1.3, 1.0, 0.6);
+    add("rock", "trim", leftBank - 1.2, 0.35, pz - 2.0, 0.8, 0.9, 0.75, 1.7);
+    bamboo(leftBank - 2.4, pz - 3.0, 6, 0.9);
+    flowers(leftBank - 2.0, pz + 3.0, 1.1, 6);
+  }
+
+  // Stone arch bridge across the western canal.
+  const canal = waterPolys.find((p) => p.ring.length > 30);
+  if (canal) {
+    const zc = 100;
+    const xs = ringCrossingsX(canal.ring, zc);
+    if (xs.length >= 2) {
+      const x0 = xs[0] - 1.8,
+        x1 = xs[1] + 1.8;
+      const n = 11;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n;
+        const x = x0 + (x1 - x0) * t;
+        const y = 0.42 + Math.sin(Math.PI * t) * 1.75;
+        const w = (x1 - x0) / n + 0.12;
+        add("box", "trim", x, y, zc, w, 0.3, 3.0);
+        for (const side of [-1, 1]) {
+          add("box", "trim", x, y + 0.62, zc + side * 1.32, 0.16, 0.8, 0.16);
+          add("box", "trim", x, y + 1.0, zc + side * 1.32, w + 0.06, 0.12, 0.16);
+        }
+      }
+      for (const side of [-1, 1]) {
+        const ex = side < 0 ? x0 - 1.2 : x1 + 1.2;
+        for (let k = 0; k < 2; k++)
+          add("box", "trim", ex + side * k * 1.3, 0.3 - k * 0.12, zc, 1.4, 0.24, 3.0);
+      }
+    }
+  }
+
+  // Park: a pavilion with a covered corridor, banyans, bamboo and rockery.
+  const park = landscapePolygons.find((p) => p.kind === "park");
+  if (park) {
+    const ring = park.ring;
+    const cx = ring.reduce((s, q) => s + q[0], 0) / ring.length;
+    const cz = ring.reduce((s, q) => s + q[1], 0) / ring.length;
+    pavilion(cx + 4, cz + 2, 4.4, 0.15, 0.42);
+    corridor(cx + 8, cz + 2, cx + 26, cz + 6, 2.8);
+    for (const [ox, oz, sz, banyan] of [
+      [-22, -12, 6.6, true],
+      [16, -18, 5.2, true],
+      [-26, 14, 4.6, false],
+      [24, 20, 5.4, false],
+    ] as [number, number, number, boolean][]) {
+      const tx = cx + ox,
+        tz = cz + oz;
+      if (inPolygon(tx, tz, ring)) tree(tx, tz, sz, banyan);
+    }
+    bamboo(cx - 18, cz - 2, 9, 1.1);
+    bamboo(cx - 10, cz + 16, 7, 1.0);
+    flowers(cx - 2, cz - 8, 1.8, 9);
+    add("rock", "trim", cx - 3, 0.6, cz + 8, 1.5, 1.7, 1.2, 0.4);
+    add("rock", "trim", cx + 1, 0.4, cz + 9.5, 1.0, 1.1, 0.9, 1.3);
+  }
+
   const heartPoint = points.find((p) => p.id === "heart-tree");
   if (heartPoint) {
     const heartTree = createHeartTree(pbr);

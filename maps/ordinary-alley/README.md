@@ -21,11 +21,12 @@ Live demo: <https://karlmoriaty.github.io/3d-map-everywhere/play/ordinary-alley/
 
 ## Gallery
 
-![Heart tree, white walls and dark tiles in daylight](./images/cover.jpg?v=5)
-![Daytime aerial view of the lanes](./images/detail-aerial.jpg?v=5)
-![Top-down view of bluestone lanes and tiled roofs](./images/detail-topdown.jpg?v=5)
-![Moonlit heart tree with glowing windows and lanterns](./images/detail-night.jpg?v=5)
-![Night lanes lit by warm windows and lanterns](./images/detail-night-lanes.jpg?v=5)
+![Heart tree, white walls and dark tiles in daylight](./images/cover.jpg?v=6)
+![Daytime aerial view of the lanes](./images/detail-aerial.jpg?v=6)
+![Top-down view of bluestone lanes and tiled roofs](./images/detail-topdown.jpg?v=6)
+![Moonlit heart tree with glowing windows and lanterns](./images/detail-night.jpg?v=6)
+![Night lanes lit by warm windows and lanterns](./images/detail-night-lanes.jpg?v=6)
+![Nanhou Street paifang archway with pedestrians](./images/detail-arch.jpg?v=6)
 
 ## Stack
 
@@ -102,6 +103,8 @@ Materials are PBR sets built from Minecraft Java packs at 1024 px: xsrealism / x
 Third-party sources and licences are listed in `src/ultra/THIRD_PARTY_NOTICES.md` (Photon, Orion, Ultra-Water, xsrealism, xsrealism-pbr; jg-rtx and Shaderpack-Vanilla-PT are referenced for technique only because their licences are incompatible). For sharpness, 1× displays render with 1.25× supersampling (up to 2× DPR), the composite applies a light unsharp mask, foliage uses alpha-to-coverage, and texture anisotropy is 16×. For performance, the shadow map is cached and redrawn only on day/night changes, and adaptive resolution is a last-resort notch (two slow windows, never below 85% of the base ratio, 4× MSAA always kept).
 
 Geometry follows the same direction: roofs are no longer flat planes but concave 举折 profiles (six clipped bands per slope) with overhanging tile skirts and dark fascia boards at the eaves, upturned ridge-end horns, and two saddle-gable profiles (curved and stepped, each with a tile coping). Along Nanhou Street shopfronts get timber posts, waist eaves, plank infill, panelled double-leaf doors and ribbed paper lanterns, with a timber belt course and lattice windows on the upper storey; other walls carry panelled doors with stone lintels and thresholds. Courtyards close their front wall with a tiled gatehouse, and foliage adds noise-displaced puffs with alpha-cutout leaf cards plus a ring of blossom cards around the heart tree.
+
+The street itself is inhabited: capsule-figure pedestrians walk Nanhou Street and the side lanes, eight market stalls with striped cloth awnings and baskets of goods line the kerbs, and lacquer shop plaques (匾额) hang above the shop doors. Two red-columned paifang archways with a 南后街 name board mark the north and south mouths of the street. Water and greenery were expanded too: a waterside pavilion on the southern pond is reached by a zigzag stone bridge, the western canal gets stone embankments, lotus pads and reeds plus a stepped stone arch bridge, and the park holds a pavilion with a covered corridor, banyans, bamboo and rockery; courtyards add wells, flower beds and bamboo, and the water and park polygons are kept clear of procedural courtyard lots.
 
 ## Heart tree and real photographs
 
