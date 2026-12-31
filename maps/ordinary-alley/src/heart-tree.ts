@@ -27,7 +27,7 @@ export function createHeartTree(pbr?: AlleyPbr) {
         }
       : { color: '#a7a38b', roughness: 1 },
   );
-  // Blossom leaf atlas from demon-nation-realism-512x, alpha-cutout so the puffs read as foliage
+  // Blossom leaf atlas from xsrealism, alpha-cutout so the puffs read as foliage
   const leaves = new THREE.MeshStandardMaterial(
     pbr
       ? {
@@ -70,7 +70,24 @@ export function createHeartTree(pbr?: AlleyPbr) {
     const depth = (random() - .5) * 6.5 * Math.sqrt(Math.max(.15, 1 - (x / 1.3) ** 2));
     clusters.push([x * 8.2, 14.2 + y * 7.2, depth]);
   }
-  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leaves, clusters.length);
+  // Noise-displaced puffs give the canopy an irregular leafy surface instead of
+  // smooth icosahedrons.
+  const puffGeo = new THREE.IcosahedronGeometry(1, 1);
+  {
+    const pos = puffGeo.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const n =
+        Math.sin(v.x * 5.3 + v.y * 3.1) * 0.14 +
+        Math.sin(v.y * 6.7 + v.z * 4.3) * 0.12 +
+        Math.sin(v.z * 4.1 + v.x * 7.3) * 0.1;
+      v.multiplyScalar(1 + n);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    puffGeo.computeVertexNormals();
+  }
+  const crown = new THREE.InstancedMesh(puffGeo, leaves, clusters.length);
   const dummy = new THREE.Object3D();
   const palette = pbr
     ? ['#b9cd9e', '#a3bb8a', '#c7d8ae', '#93ad7c', '#d3e0b8']
@@ -86,6 +103,46 @@ export function createHeartTree(pbr?: AlleyPbr) {
   });
   crown.castShadow = crown.receiveShadow = true;
   tree.add(crown);
+  // Alpha-cutout leaf cards over the canopy rim: individual leaves and blossoms
+  // break up the silhouette and catch backlight.
+  const cardMat = new THREE.MeshStandardMaterial(
+    pbr
+      ? {
+          color: '#eef6dc',
+          map: tile(pbr.blossom.map, 1, 1),
+          alphaTest: 0.34,
+          alphaToCoverage: true,
+          side: THREE.DoubleSide,
+          roughness: 0.84,
+        }
+      : { color: '#ffffff', roughness: 0.92 },
+  );
+  const cardCount = 1500;
+  const cards = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), cardMat, cardCount);
+  let cardN = 0;
+  for (let i = 0; i < 12000 && cardN < cardCount; i++) {
+    const x = (random() - .5) * 2.35, y = (random() - .5) * 2.5;
+    if ((x*x + y*y - 1) ** 3 - x*x*y*y*y > 0) continue;
+    // Prefer the outer shell so cards fringe the crown rather than fill its core.
+    if (Math.sqrt(x * x + y * y) < 0.4 && random() < 0.75) continue;
+    const depth = (random() - .5) * 6.5 * Math.sqrt(Math.max(.15, 1 - (x / 1.3) ** 2));
+    dummy.position.set(
+      x * 8.35 + (random() - .5) * .6,
+      14.3 + y * 7.35 + (random() - .5) * .6,
+      depth * 1.06,
+    );
+    const size = .85 + random() * .8;
+    dummy.scale.set(size, size, size);
+    dummy.rotation.set(random() * Math.PI, random() * Math.PI, random() * Math.PI);
+    dummy.updateMatrix();
+    cards.setMatrixAt(cardN, dummy.matrix);
+    cards.setColorAt(cardN, new THREE.Color(palette[Math.floor(random() * palette.length)]));
+    cardN++;
+  }
+  cards.count = cardN;
+  cards.castShadow = false;
+  cards.receiveShadow = true;
+  tree.add(cards);
   for (let i = 0; i < 20; i++) {
     const x = (random() - .5) * 10, z = (random() - .5) * 3;
     const y = 10 + random() * 3;

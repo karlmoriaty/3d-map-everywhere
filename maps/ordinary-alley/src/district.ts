@@ -97,7 +97,8 @@ function makeSaddleCap() {
       ]);
     }
   };
-  pts.push([-0.54, 0.2]);
+  // Ends curl slightly upward (燕尾收翘) like real Fujian coping.
+  pts.push([-0.565, 0.3]);
   quad([-0.54, 0.2], [-0.45, 0.31], [-0.36, 0.21], 2);
   quad([-0.36, 0.21], [-0.24, 0.26], [-0.17, 0.55], 2);
   pts.push([-0.1, 0.55]);
@@ -105,7 +106,7 @@ function makeSaddleCap() {
   pts.push([0.17, 0.55]);
   quad([0.17, 0.55], [0.24, 0.26], [0.36, 0.21], 2);
   quad([0.36, 0.21], [0.45, 0.31], [0.54, 0.2], 2);
-  pts.push([0.552, 0.2]);
+  pts.push([0.565, 0.3]);
   const shape = new THREE.Shape();
   shape.moveTo(pts[0][0], pts[0][1] + 0.02);
   for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1] + 0.02);
@@ -120,13 +121,135 @@ function makeSaddleCap() {
   return geometry;
 }
 
+// Alternative stepped saddle gable (马鞍墙叠涩式). Mixing two profiles stops every
+// roofline from reading as the same extruded outline.
+function makeSaddleWallB() {
+  const shape = new THREE.Shape();
+  const steps = [
+    [-0.54, -0.08], [-0.54, 0.28], [-0.46, 0.28], [-0.46, 0.36], [-0.38, 0.36],
+    [-0.38, 0.45], [-0.29, 0.45], [-0.29, 0.55], [-0.2, 0.55], [-0.2, 0.66],
+    [-0.11, 0.66], [-0.11, 0.78], [0.11, 0.78], [0.11, 0.66], [0.2, 0.66],
+    [0.2, 0.55], [0.29, 0.55], [0.29, 0.45], [0.38, 0.45], [0.38, 0.36],
+    [0.46, 0.36], [0.46, 0.28], [0.54, 0.28], [0.54, -0.08],
+  ];
+  shape.moveTo(steps[0][0], steps[0][1]);
+  for (let i = 1; i < steps.length; i++) shape.lineTo(steps[i][0], steps[i][1]);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.045,
+    bevelEnabled: false,
+  });
+  geometry.rotateY(Math.PI / 2);
+  geometry.translate(-0.0225, 0, 0);
+  return geometry;
+}
+
+function makeSaddleCapB() {
+  const pts = [
+    [-0.565, 0.33], [-0.54, 0.28], [-0.46, 0.28], [-0.46, 0.36], [-0.38, 0.36],
+    [-0.38, 0.45], [-0.29, 0.45], [-0.29, 0.55], [-0.2, 0.55], [-0.2, 0.66],
+    [-0.11, 0.66], [-0.11, 0.78], [0.11, 0.78], [0.11, 0.66], [0.2, 0.66],
+    [0.2, 0.55], [0.29, 0.55], [0.29, 0.45], [0.38, 0.45], [0.38, 0.36],
+    [0.46, 0.36], [0.46, 0.28], [0.54, 0.28], [0.565, 0.33],
+  ];
+  const shape = new THREE.Shape();
+  shape.moveTo(pts[0][0], pts[0][1] + 0.015);
+  for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1] + 0.015);
+  for (let i = pts.length - 1; i >= 0; i--) shape.lineTo(pts[i][0], pts[i][1] - 0.05);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.06,
+    bevelEnabled: false,
+  });
+  geometry.rotateY(Math.PI / 2);
+  geometry.translate(-0.03, 0, 0);
+  return geometry;
+}
+
+// Ridge-end horn (翘角): 0.6 m long, 0.82 m tall, extruded across the ridge.
+function makeRidgeEnd() {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.lineTo(0.6, 0);
+  shape.quadraticCurveTo(0.66, 0.2, 0.42, 0.28);
+  shape.quadraticCurveTo(0.26, 0.4, 0.1, 0.82);
+  shape.lineTo(0, 0.74);
+  shape.quadraticCurveTo(0.14, 0.42, 0, 0.26);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.16,
+    bevelEnabled: false,
+    curveSegments: 3,
+  });
+  geometry.translate(0, 0, -0.08);
+  return geometry;
+}
+
+// Waist eave (腰檐): a 1 m lean-to tile strip that slopes from the wall down
+// toward the street. Local +Z points outward; scaled per shopfront edge.
+function makeEaveStrip() {
+  const positions = [
+    -0.5, 0.16, 0, 0.5, 0.16, 0, 0.5, 0, 1,
+    -0.5, 0.16, 0, 0.5, 0, 1, -0.5, 0, 1,
+    -0.5, 0, 1, 0.5, 0, 1, 0.5, -0.14, 1,
+    -0.5, 0, 1, 0.5, -0.14, 1, -0.5, -0.14, 1,
+  ];
+  const uvs = [
+    0, 0, 6, 0, 6, 2.4, 0, 0, 6, 2.4, 0, 2.4,
+    0, 2.4, 6, 2.4, 6, 2.62, 0, 2.4, 6, 2.62, 0, 2.62,
+  ];
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// Leaf cluster with a noise-displaced surface, so foliage silhouettes read as
+// irregular leafy puffs instead of smooth icosahedrons.
+function makeLeafPuff() {
+  const geometry = new THREE.IcosahedronGeometry(1, 1);
+  const pos = geometry.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const n =
+      Math.sin(v.x * 5.3 + v.y * 3.1) * 0.13 +
+      Math.sin(v.y * 6.7 + v.z * 4.3) * 0.12 +
+      Math.sin(v.z * 4.1 + v.x * 7.3) * 0.1;
+    v.multiplyScalar(1 + n);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// Three crossed alpha-cutout quads: leaf cards that break up the canopy edge.
+function makeLeafCards() {
+  const parts = [];
+  const horizontal = new THREE.PlaneGeometry(1, 1);
+  horizontal.rotateX(Math.PI / 2);
+  parts.push(horizontal);
+  for (const ry of [0, Math.PI / 2]) {
+    const vertical = new THREE.PlaneGeometry(1, 1);
+    vertical.rotateY(ry);
+    parts.push(vertical);
+  }
+  return mergeGeometries(parts);
+}
+
 function createBatches(group, materials) {
   const geometries = {
     box: new THREE.BoxGeometry(1, 1, 1),
     roof: makeRoofGeometry(),
     saddle: makeSaddleWall(),
+    saddleB: makeSaddleWallB(),
     saddleCap: makeSaddleCap(),
-    leaf: new THREE.IcosahedronGeometry(1, 1),
+    saddleCapB: makeSaddleCapB(),
+    ridgeEnd: makeRidgeEnd(),
+    eaveStrip: makeEaveStrip(),
+    leaf: makeLeafPuff(),
+    leafCard: makeLeafCards(),
     trunk: new THREE.CylinderGeometry(0.7, 1, 1, 6),
     sphere: new THREE.SphereGeometry(1, 7, 5),
     pot: new THREE.CylinderGeometry(0.36, 0.27, 0.62, 8),
@@ -166,7 +289,7 @@ function createBatches(group, materials) {
         });
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
-      mesh.castShadow = geometry !== "sphere";
+      mesh.castShadow = geometry !== "sphere" && geometry !== "leafCard";
       mesh.receiveShadow = true;
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
@@ -330,6 +453,19 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       side: THREE.DoubleSide,
       roughness: 0.84,
     });
+  // Alpha-cutout leaf cards for canopy edges: one un-tiled atlas per quad.
+  const leafCardMaterial = (color: string) => {
+    const texture = pbr.leaves.map.clone();
+    texture.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({
+      color,
+      map: texture,
+      alphaTest: 0.32,
+      alphaToCoverage: true,
+      side: THREE.DoubleSide,
+      roughness: 0.86,
+    });
+  };
   const plasterMaterial = (color: string) =>
     new THREE.MeshStandardMaterial({
       color,
@@ -367,6 +503,219 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     metalness: 0,
     side: THREE.DoubleSide,
   };
+  // Double-leaf timber door: panelled leaves, battens, studs and brass rings,
+  // painted to a canvas once so every door carries real joinery detail without
+  // extra geometry.
+  const makeDoorTexture = () => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 384;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#5c3d27";
+    g.fillRect(0, 0, 256, 384);
+    let s = 17;
+    const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < 140; i++) {
+      const x = rnd() * 256;
+      g.strokeStyle = `rgba(${rnd() < 0.5 ? "28,16,9" : "150,112,74"},${0.04 + rnd() * 0.09})`;
+      g.lineWidth = 1 + rnd() * 1.6;
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.bezierCurveTo(x + (rnd() - 0.5) * 14, 128, x + (rnd() - 0.5) * 14, 256, x + (rnd() - 0.5) * 8, 384);
+      g.stroke();
+    }
+    g.strokeStyle = "#382214";
+    g.lineWidth = 18;
+    g.strokeRect(9, 9, 238, 366);
+    // recessed panels on each leaf
+    for (const lx of [20, 140]) {
+      for (const [py, ph] of [[26, 104], [144, 92], [250, 108]]) {
+        g.strokeStyle = "rgba(30,17,9,0.85)";
+        g.lineWidth = 6;
+        g.strokeRect(lx, py, 96, ph);
+        g.strokeStyle = "rgba(255,214,160,0.14)";
+        g.lineWidth = 2;
+        g.strokeRect(lx + 4, py + 4, 88, ph - 8);
+      }
+    }
+    g.fillStyle = "#33200f";
+    g.fillRect(126, 14, 5, 356);
+    g.fillRect(14, 136, 228, 9);
+    g.fillRect(14, 244, 228, 9);
+    // brass ring handles and studs
+    for (const hx of [104, 152]) {
+      g.strokeStyle = "#b98d3e";
+      g.lineWidth = 5;
+      g.beginPath();
+      g.arc(hx, 192, 13, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = "#b98d3e";
+      g.beginPath();
+      g.arc(hx, 178, 5, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (const sx of [34, 102, 154, 222])
+      for (const sy of [54, 288])
+        if (Math.abs(sx - 128) > 30) {
+          g.fillStyle = "#9d7836";
+          g.beginPath();
+          g.arc(sx, sy, 4.5, 0, Math.PI * 2);
+          g.fill();
+        }
+    const gr = g.createLinearGradient(0, 320, 0, 384);
+    gr.addColorStop(0, "rgba(0,0,0,0)");
+    gr.addColorStop(1, "rgba(0,0,0,0.32)");
+    g.fillStyle = gr;
+    g.fillRect(0, 320, 256, 64);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  };
+
+  // Timber lattice windows (木格窗): warm paper panes behind a carved lattice,
+  // with a matching emissive map for night glow.
+  const makeLatticeWindow = (diagonal: boolean) => {
+    const size = 384;
+    const albedo = document.createElement("canvas");
+    const emissive = document.createElement("canvas");
+    albedo.width = albedo.height = emissive.width = emissive.height = size;
+    const a = albedo.getContext("2d")!;
+    const e = emissive.getContext("2d")!;
+    const ag = a.createRadialGradient(192, 180, 24, 192, 192, 260);
+    ag.addColorStop(0, "#b69c72");
+    ag.addColorStop(0.65, "#93795a");
+    ag.addColorStop(1, "#6b563f");
+    a.fillStyle = ag;
+    a.fillRect(0, 0, size, size);
+    e.fillStyle = "#000000";
+    e.fillRect(0, 0, size, size);
+    const eg = e.createRadialGradient(192, 180, 20, 192, 192, 260);
+    eg.addColorStop(0, "#eab068");
+    eg.addColorStop(0.6, "#b9743a");
+    eg.addColorStop(1, "#5c3418");
+    e.fillStyle = eg;
+    e.fillRect(0, 0, size, size);
+    const drawLattice = (ctx: CanvasRenderingContext2D, wood: string, edge: string) => {
+      ctx.strokeStyle = wood;
+      ctx.fillStyle = wood;
+      ctx.lineCap = "butt";
+      // outer frame
+      ctx.lineWidth = 34;
+      ctx.strokeRect(17, 17, size - 34, size - 34);
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(37, 37, size - 74, size - 74);
+      ctx.strokeStyle = wood;
+      const inner = size - 76;
+      const ox = 38, oy = 38;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ox, oy, inner, inner);
+      ctx.clip();
+      if (diagonal) {
+        ctx.lineWidth = 13;
+        for (let k = -inner; k < inner * 2; k += 66) {
+          ctx.beginPath();
+          ctx.moveTo(ox + k, oy);
+          ctx.lineTo(ox + k + inner, oy + inner);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(ox + k, oy + inner);
+          ctx.lineTo(ox + k + inner, oy);
+          ctx.stroke();
+        }
+      } else {
+        // 步步锦: 3x4 grid with an inner square in alternating cells
+        ctx.lineWidth = 14;
+        for (const fx of [1 / 3, 2 / 3]) {
+          ctx.beginPath();
+          ctx.moveTo(ox + inner * fx, oy);
+          ctx.lineTo(ox + inner * fx, oy + inner);
+          ctx.stroke();
+        }
+        for (const fy of [0.25, 0.5, 0.75]) {
+          ctx.beginPath();
+          ctx.moveTo(ox, oy + inner * fy);
+          ctx.lineTo(ox + inner, oy + inner * fy);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 9;
+        const cw = inner / 3, ch = inner / 4;
+        for (let cx = 0; cx < 3; cx++)
+          for (let cy = 0; cy < 4; cy++) {
+            if ((cx + cy) % 2) continue;
+            ctx.strokeRect(ox + cx * cw + cw * 0.24, oy + cy * ch + ch * 0.24, cw * 0.52, ch * 0.52);
+          }
+      }
+      ctx.restore();
+    };
+    drawLattice(a, "#3d2514", "rgba(20,12,6,0.6)");
+    drawLattice(e, "#000000", "#000000");
+    const map = new THREE.CanvasTexture(albedo);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    const emissiveMap = new THREE.CanvasTexture(emissive);
+    emissiveMap.colorSpace = THREE.SRGBColorSpace;
+    emissiveMap.anisotropy = 8;
+    return { map, emissiveMap };
+  };
+  // Ribbed paper lantern: vertical ribs and dark lacquer caps, with a matching
+  // emissive map so the ribs stay visible when the lantern glows at night.
+  const makeLanternTexture = () => {
+    const size = 128;
+    const albedo = document.createElement("canvas");
+    const emissive = document.createElement("canvas");
+    albedo.width = albedo.height = emissive.width = emissive.height = size;
+    const a = albedo.getContext("2d")!;
+    const e = emissive.getContext("2d")!;
+    const body = a.createLinearGradient(0, 0, 0, size);
+    body.addColorStop(0, "#8f3a20");
+    body.addColorStop(0.28, "#c25a30");
+    body.addColorStop(0.5, "#d06a3a");
+    body.addColorStop(0.72, "#b44e2a");
+    body.addColorStop(1, "#7d3019");
+    a.fillStyle = body;
+    a.fillRect(0, 0, size, size);
+    const glow = e.createLinearGradient(0, 0, 0, size);
+    glow.addColorStop(0, "#5a240f");
+    glow.addColorStop(0.35, "#ffb463");
+    glow.addColorStop(0.5, "#ffd08a");
+    glow.addColorStop(0.65, "#ffa552");
+    glow.addColorStop(1, "#4a1d0c");
+    e.fillStyle = glow;
+    e.fillRect(0, 0, size, size);
+    for (let x = 0; x < size; x += 16) {
+      a.strokeStyle = "rgba(60,22,10,0.55)";
+      a.lineWidth = 2;
+      a.beginPath();
+      a.moveTo(x + 1, 0);
+      a.lineTo(x + 1, size);
+      a.stroke();
+      e.strokeStyle = "rgba(40,16,6,0.6)";
+      e.lineWidth = 2;
+      e.beginPath();
+      e.moveTo(x + 1, 0);
+      e.lineTo(x + 1, size);
+      e.stroke();
+    }
+    for (const ctx of [a, e]) {
+      ctx.fillStyle = ctx === a ? "#2c1a10" : "#120804";
+      ctx.fillRect(0, 0, size, 13);
+      ctx.fillRect(0, size - 13, size, 13);
+    }
+    const map = new THREE.CanvasTexture(albedo);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    const emissiveMap = new THREE.CanvasTexture(emissive);
+    emissiveMap.colorSpace = THREE.SRGBColorSpace;
+    emissiveMap.anisotropy = 4;
+    return { map, emissiveMap };
+  };
+  const doorTexture = makeDoorTexture();
+  const lanternSet = makeLanternTexture();
+  const latticeA = makeLatticeWindow(false);
+  const latticeB = makeLatticeWindow(true);
   const materials: any = {
     wall: plasterMaterial("#eae4d6"),
     warmWall: plasterMaterial("#ddd3bd"),
@@ -386,7 +735,15 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       roughness: 1,
     }),
     door: new THREE.MeshStandardMaterial({
-      color: "#9c7650",
+      color: "#ffffff",
+      map: doorTexture,
+      normalMap: woodSet.normalMap,
+      roughnessMap: woodSet.roughnessMap,
+      normalScale: new THREE.Vector2(0.7, 0.7),
+      roughness: 0.92,
+    }),
+    shopfront: new THREE.MeshStandardMaterial({
+      color: "#96744e",
       map: woodSet.map,
       normalMap: woodSet.normalMap,
       roughnessMap: woodSet.roughnessMap,
@@ -438,6 +795,10 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     leaf2: leafMaterial("#92ab7a"),
     leaf3: leafMaterial("#b6ca9c"),
     leaf4: leafMaterial("#9cb685"),
+    leafCard1: leafCardMaterial("#b3c998"),
+    leafCard2: leafCardMaterial("#9db684"),
+    leafCard3: leafCardMaterial("#c0d3a6"),
+    leafCard4: leafCardMaterial("#a8c08f"),
     water: new THREE.MeshStandardMaterial({
       color: "#2f5752",
       roughness: 0.07,
@@ -445,16 +806,28 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       envMapIntensity: 1.7,
     }),
     lantern: new THREE.MeshStandardMaterial({
-      color: "#b0522c",
-      emissive: "#ff8a3a",
+      color: "#ffffff",
+      map: lanternSet.map,
+      emissive: "#ffffff",
+      emissiveMap: lanternSet.emissiveMap,
       emissiveIntensity: 0.15,
       roughness: 0.72,
     }),
-    window: new THREE.MeshStandardMaterial({
-      color: "#3a3328",
-      emissive: "#ffb254",
-      emissiveIntensity: 0.09,
-      roughness: 0.35,
+    windowA: new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      map: latticeA.map,
+      emissiveMap: latticeA.emissiveMap,
+      emissive: "#ffffff",
+      emissiveIntensity: 0.06,
+      roughness: 0.55,
+    }),
+    windowB: new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      map: latticeB.map,
+      emissiveMap: latticeB.emissiveMap,
+      emissive: "#ffffff",
+      emissiveIntensity: 0.06,
+      roughness: 0.55,
     }),
     gold: new THREE.MeshStandardMaterial({
       color: "#b89757",
@@ -467,7 +840,11 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     }),
   };
   materials.lantern.userData.nightGlow = true;
-  materials.window.userData.nightGlow = true;
+  materials.lantern.userData.nightGlowScale = 0.72;
+  materials.windowA.userData.nightGlow = true;
+  materials.windowA.userData.nightGlowScale = 0.58;
+  materials.windowB.userData.nightGlow = true;
+  materials.windowB.userData.nightGlowScale = 0.58;
   const { add, finish } = createBatches(group, materials);
   const rng = random(1966);
   const roadFeatures = (map.features || []).filter(
@@ -727,17 +1104,35 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       const a = k * 2.399,
         reach = size * (k ? 0.44 : 0),
         scale = size * (0.65 + rng() * 0.15);
+      const cx = x + Math.cos(a) * reach,
+        cy = h + (k ? rng() * size * 0.45 : size * 0.35),
+        cz = z + Math.sin(a) * reach;
       add(
         "leaf",
         `leaf${1 + Math.floor(rng() * 4)}`,
-        x + Math.cos(a) * reach,
-        h + (k ? rng() * size * 0.45 : size * 0.35),
-        z + Math.sin(a) * reach,
+        cx,
+        cy,
+        cz,
         scale,
         scale * 0.76,
         scale,
         rng() * 6,
       );
+      // Leaf cards break up the smooth puff silhouette into individual leaves.
+      for (let c = 0; c < 2; c++) {
+        const cs = scale * (1.05 + rng() * 0.3);
+        add(
+          "leafCard",
+          `leafCard${1 + Math.floor(rng() * 4)}`,
+          cx + (rng() - 0.5) * scale * 0.7,
+          cy + (rng() - 0.5) * scale * 0.45,
+          cz + (rng() - 0.5) * scale * 0.7,
+          cs,
+          cs * 0.85,
+          cs,
+          rng() * 6,
+        );
+      }
     }
   };
 
@@ -756,10 +1151,27 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
     const rh = Math.min(5.8, d * 0.29);
     add("roof", "roof", x, height + 0.8, z, w + 1.7, rh, d + 1.7, angle);
     add("box", "ridge", x, height + rh + 0.92, z, w + 1.55, 0.34, 0.4, angle);
+    // Upturned ridge ends (翘角) on both gables.
+    for (const side of [-1, 1]) {
+      const [hx, hz] = local(side * ((w + 1.55) / 2), 0);
+      add(
+        "ridgeEnd",
+        "ridge",
+        hx,
+        height + rh + 0.8,
+        hz,
+        0.95,
+        0.85,
+        2.2,
+        angle + (side < 0 ? Math.PI : 0),
+      );
+    }
+    const saddleGeo = rng() < 0.42 ? "saddleB" : "saddle";
+    const saddleCapGeo = saddleGeo === "saddleB" ? "saddleCapB" : "saddleCap";
     for (const side of [-1, 1]) {
       const [sx, sz] = local(side * w * 0.49, 0);
       add(
-        "saddle",
+        saddleGeo,
         wallMaterial,
         sx,
         height + 0.5,
@@ -770,7 +1182,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         angle,
       );
       add(
-        "saddleCap",
+        saddleCapGeo,
         "roofTrim",
         sx,
         height + 0.5,
@@ -784,26 +1196,30 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       add("box", "timber", ex, height * 0.82, ez, w * 0.94, 0.32, 0.22, angle);
       for (let j = -1; j <= 1; j++) {
         const [wx, wz] = local(j * w * 0.26, side * (d / 2 + 0.11));
+        const dw = Math.min(1.9, w * 0.12),
+          dh = height * 0.34;
+        add("box", "door", wx, height * 0.44, wz, dw, dh, 0.14, angle);
+        // stone lintel above and a threshold slab below each door
         add(
           "box",
-          "door",
+          "trim",
           wx,
-          height * 0.44,
+          height * 0.44 + dh / 2 + 0.13,
           wz,
-          Math.min(1.9, w * 0.12),
-          height * 0.36,
-          0.14,
+          dw + 0.44,
+          0.24,
+          0.3,
           angle,
         );
         add(
           "box",
-          "timber",
+          "trim",
           wx,
-          height * 0.44,
+          height * 0.44 - dh / 2 - 0.06,
           wz,
-          0.13,
-          height * 0.38,
-          0.2,
+          dw + 0.3,
+          0.16,
+          0.34,
           angle,
         );
       }
@@ -871,19 +1287,76 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
       add("box", "garden", tx, 0.38, tz, w * 0.17, 0.35, d * 0.16);
       tree(tx, tz, special ? 4.3 : 2.8 + rng() * 1.3);
     }
-    if (special) {
-      add("box", "gold", x, h * 0.72, z + d * 0.465, w * 0.22, 1.15, 0.25);
-      for (const side of [-1, 1])
+    // Front gatehouse (门楼): piers, a timber double gate, lanterns and a tiled
+    // roof close the gap between the two front wall segments.
+    const frontZ = z + d / 2;
+    const gateW = Math.min(5.4, w * 0.22);
+    const gateH = h * 0.44;
+    const gateDoorH = Math.min(3.4, gateH * 0.82);
+    const fillW = Math.max(0, w * 0.255 - gateW / 2);
+    for (const side of [-1, 1]) {
+      if (fillW > 0.2)
         add(
-          "sphere",
-          "lantern",
-          x + side * w * 0.13,
-          h * 0.51,
-          z + d * 0.475,
-          0.65,
-          0.8,
-          0.65,
+          "box",
+          "whiteWall",
+          x + side * (gateW / 2 + fillW / 2),
+          h * 0.21,
+          frontZ,
+          fillW + 0.06,
+          h * 0.42,
+          0.7,
         );
+      add("box", "whiteWall", x + (side * gateW) / 2, gateH / 2, frontZ, 0.9, gateH, 1.0);
+      add("box", "roofTrim", x + (side * gateW) / 2, gateH + 0.14, frontZ, 1.1, 0.26, 1.2);
+      add(
+        "sphere",
+        "lantern",
+        x + side * (gateW / 2 - 0.75),
+        gateH * 0.66,
+        frontZ + 0.62,
+        0.4,
+        0.5,
+        0.4,
+      );
+      add(
+        "box",
+        "timber",
+        x + side * (gateW / 2 - 0.75),
+        gateH * 0.66 + 0.42,
+        frontZ + 0.62,
+        0.05,
+        0.3,
+        0.05,
+      );
+    }
+    add("box", "door", x, gateDoorH / 2, frontZ, gateW - 1.6, gateDoorH, 0.2);
+    add("box", "trim", x, gateDoorH + 0.14, frontZ, gateW - 0.6, 0.28, 0.36);
+    add("box", "trim", x, 0.16, frontZ + 0.24, gateW - 0.8, 0.2, 0.9);
+    add("roof", "roof", x, gateH + 0.5, frontZ, gateW + 1.8, 1.3, 2.8);
+    add("box", "ridge", x, gateH + 0.5 + 1.36, frontZ, gateW + 1.7, 0.24, 0.3);
+    for (const side of [-1, 1])
+      add(
+        "ridgeEnd",
+        "ridge",
+        x + (side * (gateW + 1.7)) / 2,
+        gateH + 0.5 + 1.22,
+        frontZ,
+        0.5,
+        0.5,
+        1.5,
+        side < 0 ? Math.PI : 0,
+      );
+    if (special) {
+      add(
+        "box",
+        "gold",
+        x,
+        gateDoorH + 0.62,
+        frontZ + 0.22,
+        Math.min(2.4, gateW * 0.5),
+        0.86,
+        0.12,
+      );
     }
   };
 
@@ -1052,8 +1525,12 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
           23,
         );
         const rh = Math.min(5.8, bd * 0.28);
-        const roofY = (v) =>
-          h + 0.2 + Math.max(0, 1 - Math.abs(v - midV) / (bd / 2)) * rh;
+        // Concave 举折 roof profile: flatter at the eaves, steeper toward the ridge.
+        const roofY = (v) => {
+          const s = Math.max(0, 1 - Math.abs(v - midV) / (bd / 2));
+          return h + 0.2 + Math.pow(s, 1.32) * rh;
+        };
+        const saddleB = rng() < 0.42;
         const world = (u, v) => [u * ux + v * vx, u * uz + v * vz];
         const tone = rng();
         white.set(
@@ -1079,39 +1556,80 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
         roofTint.multiplyScalar(0.82 + rng() * 0.26);
         // Walls use the exact OSM outer and inner rings. A procedural roof pitch
         // is fitted to each footprint; heights and architectural details are illustrative.
-        for (const local of localRings)
+        for (const local of localRings) {
+          const winding =
+            Math.sign(
+              local.reduce((sum, p, j) => {
+                const q = local[(j + 1) % local.length];
+                return sum + p[0] * q[1] - q[0] * p[1];
+              }, 0),
+            ) || 1;
           for (let i = 0; i < local.length; i++) {
             const a = local[i],
               b = local[(i + 1) % local.length];
-            const split = [a];
-            if ((a[1] - midV) * (b[1] - midV) < 0) {
-              const t = (midV - a[1]) / (b[1] - a[1]);
-              split.push([a[0] + (b[0] - a[0]) * t, midV]);
+            const ts = [0, 1];
+            const vLo = Math.min(a[1], b[1]),
+              vHi = Math.max(a[1], b[1]);
+            for (const cut of [
+              midV - bd * 0.3,
+              midV - bd * 0.12,
+              midV,
+              midV + bd * 0.12,
+              midV + bd * 0.3,
+            ]) {
+              if (cut > vLo + 1e-4 && cut < vHi - 1e-4)
+                ts.push((cut - a[1]) / (b[1] - a[1]));
             }
-            split.push(b);
-            for (let j = 1; j < split.length; j++) {
-              const pa = world(split[j - 1][0], split[j - 1][1]),
-                pb = world(split[j][0], split[j][1]),
-                ya = roofY(split[j - 1][1]),
-                yb = roofY(split[j][1]);
+            ts.sort((p, q) => p - q);
+            for (let j = 1; j < ts.length; j++) {
+              const t0 = ts[j - 1], t1 = ts[j];
+              const la = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0];
+              const lb = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1];
+              const pa = world(la[0], la[1]),
+                pb = world(lb[0], lb[1]),
+                ya = roofY(la[1]),
+                yb = roofY(lb[1]);
               const length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
               // World-scaled UVs: one plaster tile per 2.6 m of wall
               appendWallEdge(pa, pb, ya, yb, length / 2.6, white);
-              if (Math.abs(ya - yb) < 0.2 && length > 2)
+              if (Math.abs(ya - yb) < 0.05 && length > 2) {
+                // Eave edge: overhanging tile skirt + dark fascia board below.
+                const tx = (pb[0] - pa[0]) / length,
+                  tz = (pb[1] - pa[1]) / length;
+                const nxE = tz * winding,
+                  nzE = -tx * winding;
+                const pushRoofVert = (x: number, y: number, z: number) => {
+                  roofVertices.push(x, y, z);
+                  roofUvs.push(x / 3.2, z / 3.2);
+                  roofColors.push(roofTint.r, roofTint.g, roofTint.b);
+                };
+                const o1x = pa[0] + nxE * 0.72,
+                  o1z = pa[1] + nzE * 0.72;
+                const o2x = pb[0] + nxE * 0.72,
+                  o2z = pb[1] + nzE * 0.72;
+                pushRoofVert(pa[0], ya + 0.04, pa[1]);
+                pushRoofVert(pb[0], yb + 0.04, pb[1]);
+                pushRoofVert(o2x, yb - 0.14, o2z);
+                pushRoofVert(pa[0], ya + 0.04, pa[1]);
+                pushRoofVert(o2x, yb - 0.14, o2z);
+                pushRoofVert(o1x, ya - 0.14, o1z);
                 add(
                   "box",
-                  "ridge",
-                  (pa[0] + pb[0]) / 2,
-                  (ya + yb) / 2,
-                  (pa[1] + pb[1]) / 2,
-                  length + 0.5,
-                  0.35,
-                  0.6,
-                  -Math.atan2(pb[1] - pa[1], pb[0] - pa[0]),
+                  "roofTrim",
+                  (o1x + o2x) / 2,
+                  (ya + yb) / 2 - 0.2,
+                  (o1z + o2z) / 2,
+                  length + 0.3,
+                  0.2,
+                  0.12,
+                  -Math.atan2(tz, tx),
                 );
+              }
             }
             const pa = world(a[0], a[1]),
               pb = world(b[0], b[1]),
+              ya = roofY(a[1]),
+              yb = roofY(b[1]),
               length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
             if (length > 4) {
               const angle = -Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
@@ -1126,102 +1644,218 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                 0.45,
                 angle,
               );
-              const winding =
-                Math.sign(
-                  local.reduce((sum, p, j) => {
-                    const q = local[(j + 1) % local.length];
-                    return sum + p[0] * q[1] - q[0] * p[1];
-                  }, 0),
-                ) || 1;
               const nx = ((pb[1] - pa[1]) / length) * winding,
                 nz = (-(pb[0] - pa[0]) / length) * winding;
-              const count = Math.min(8, Math.floor(length / 6));
-              for (let j = 1; j <= count; j++) {
-                const t = j / (count + 1),
-                  wx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.14,
-                  wz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.14;
+              const nearMain = (() => {
+                if (Math.abs(ya - yb) > 0.05) return false;
+                const ox = (pa[0] + pb[0]) / 2 + nx * 3.0;
+                const oz = (pa[1] + pb[1]) / 2 + nz * 3.0;
+                for (const road of roads) {
+                  if (!road.main) continue;
+                  if (
+                    pointRoadDistance(ox, oz, [road]).distance <
+                    road.width / 2 + 2.4
+                  )
+                    return true;
+                }
+                return false;
+              })();
+              if (nearMain) {
+                // Nanhou Street shopfront: timber posts carrying a waist eave,
+                // timber infill panels, shop doors and hanging lanterns.
+                const stripDepth = 1.15;
+                add(
+                  "eaveStrip",
+                  "roof",
+                  (pa[0] + pb[0]) / 2 + nx * stripDepth * 0.5,
+                  4.12,
+                  (pa[1] + pb[1]) / 2 + nz * stripDepth * 0.5,
+                  length + 0.5,
+                  1,
+                  stripDepth,
+                  Math.atan2(nx, nz),
+                );
                 add(
                   "box",
-                  "door",
-                  wx,
-                  h * 0.47,
-                  wz,
-                  1.5,
-                  h * 0.26,
-                  0.19,
+                  "roofTrim",
+                  (pa[0] + pb[0]) / 2 + nx * stripDepth,
+                  3.95,
+                  (pa[1] + pb[1]) / 2 + nz * stripDepth,
+                  length + 0.5,
+                  0.16,
+                  0.12,
                   angle,
                 );
                 add(
                   "box",
                   "timber",
-                  wx,
-                  h * 0.47,
-                  wz,
-                  0.12,
-                  h * 0.27,
-                  0.23,
+                  (pa[0] + pb[0]) / 2 + nx * 0.18,
+                  3.86,
+                  (pa[1] + pb[1]) / 2 + nz * 0.18,
+                  length + 0.1,
+                  0.22,
+                  0.34,
                   angle,
                 );
-              }
-              // Glowing timber lattice windows on the upper floor (bloom at night)
-              if (h > 7.5) {
-                const winCount = Math.min(5, Math.floor(length / 8));
-                const tx = (pb[0] - pa[0]) / length,
-                  tz = (pb[1] - pa[1]) / length;
-                for (let j = 1; j <= winCount; j++) {
-                  const t = j / (winCount + 1),
-                    wx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.16,
-                    wz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.16;
-                  add("box", "window", wx, h * 0.68, wz, 1.02, 1.08, 0.18, angle);
-                  add("box", "timber", wx, h * 0.68, wz, 1.3, 0.11, 0.24, angle);
-                  add("box", "timber", wx, h * 0.68, wz, 0.11, 1.34, 0.24, angle);
-                  add("box", "timber", wx, h * 0.68 + 0.62, wz, 1.34, 0.12, 0.26, angle);
-                  // Side muntins turn the cross into a six-pane lattice window;
-                  // a stone sill catches light beneath it.
-                  for (const off of [-0.27, 0.27]) {
+                const bays = Math.max(2, Math.round(length / 3.0));
+                for (let j = 0; j <= bays; j++) {
+                  const t = j / bays;
+                  const px = pa[0] + (pb[0] - pa[0]) * t + nx * 0.92;
+                  const pz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.92;
+                  add("box", "timber", px, 2.0, pz, 0.26, 3.78, 0.26, angle);
+                  add("box", "trim", px, 0.34, pz, 0.36, 0.5, 0.36, angle);
+                }
+                for (let j = 0; j < bays; j++) {
+                  const t = (j + 0.5) / bays;
+                  const bx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.2;
+                  const bz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.2;
+                  const bayW = length / bays - 0.4;
+                  add("box", "shopfront", bx, 2.2, bz, bayW, 3.3, 0.14, angle);
+                  if (j % 2 === 0)
+                    add(
+                      "box",
+                      "door",
+                      bx + nx * 0.1,
+                      1.5,
+                      bz + nz * 0.1,
+                      Math.min(1.55, bayW * 0.62),
+                      2.3,
+                      0.12,
+                      angle,
+                    );
+                  else
                     add(
                       "box",
                       "timber",
-                      wx + tx * off,
-                      h * 0.68,
-                      wz + tz * off,
-                      0.075,
-                      1.3,
-                      0.22,
+                      bx + nx * 0.1,
+                      2.62,
+                      bz + nz * 0.1,
+                      bayW * 0.92,
+                      0.12,
+                      0.16,
                       angle,
                     );
+                }
+                for (let j = 0; j <= bays; j += 2) {
+                  const t = j / bays;
+                  const lx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.72;
+                  const lz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.72;
+                  add("box", "timber", lx, 3.62, lz, 0.06, 0.34, 0.06, angle);
+                  add("sphere", "lantern", lx, 3.26, lz, 0.3, 0.4, 0.3);
+                }
+                // Upper storey above the waist eave: a timber belt course and a
+                // row of lattice windows break up the tall street wall.
+                if (h > 8.2) {
+                  const bayW2 = length / bays - 0.4;
+                  const winW = Math.min(1.2, bayW2 * 0.55);
+                  const winY = 6.4;
+                  const winMat2 = rng() < 0.5 ? "windowB" : "windowA";
+                  for (let j = 0; j < bays; j++) {
+                    const t = (j + 0.5) / bays;
+                    const wx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.08;
+                    const wz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.08;
+                    add("box", winMat2, wx, winY, wz, winW, 1.05, 0.08, angle);
+                    add("box", "timber", wx, winY - 0.6, wz, winW + 0.16, 0.09, 0.2, angle);
                   }
-                  add("box", "trim", wx, h * 0.68 - 0.6, wz, 1.44, 0.1, 0.34, angle);
+                  add(
+                    "box",
+                    "timber",
+                    (pa[0] + pb[0]) / 2 + nx * 0.1,
+                    winY - 0.98,
+                    (pa[1] + pb[1]) / 2 + nz * 0.1,
+                    length + 0.1,
+                    0.18,
+                    0.24,
+                    angle,
+                  );
+                }
+              } else {
+                const count = Math.min(8, Math.floor(length / 6));
+                const doorH = Math.min(2.65, h * 0.28);
+                for (let j = 1; j <= count; j++) {
+                  const t = j / (count + 1),
+                    wx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.1,
+                    wz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.1;
+                  add("box", "door", wx, 0.25 + doorH / 2, wz, 1.42, doorH, 0.2, angle);
+                  // stone lintel above and a stepped threshold below
+                  add("box", "trim", wx, 0.25 + doorH + 0.14, wz, 1.84, 0.24, 0.34, angle);
+                  add(
+                    "box",
+                    "trim",
+                    wx + nx * 0.18,
+                    0.14,
+                    wz + nz * 0.18,
+                    1.72,
+                    0.18,
+                    0.62,
+                    angle,
+                  );
+                }
+                if (h > 7.5) {
+                  const winCount = Math.min(5, Math.floor(length / 8));
+                  const winMat = rng() < 0.45 ? "windowB" : "windowA";
+                  for (let j = 1; j <= winCount; j++) {
+                    const t = j / (winCount + 1),
+                      wx = pa[0] + (pb[0] - pa[0]) * t + nx * 0.14,
+                      wz = pa[1] + (pb[1] - pa[1]) * t + nz * 0.14;
+                    add("box", winMat, wx, h * 0.68, wz, 1.12, 1.05, 0.08, angle);
+                    // timber sill catches light beneath the lattice
+                    add("box", "timber", wx, h * 0.68 - 0.6, wz, 1.3, 0.09, 0.2, angle);
+                  }
                 }
               }
             }
           }
+        }
         const flat = localRings.flat();
         const faces = THREE.ShapeUtils.triangulateShape(
           localRings[0].map((p) => new THREE.Vector2(...p)),
           localRings.slice(1).map((r) => r.map((p) => new THREE.Vector2(...p))),
         );
-        const clip = (triangle, side) => {
-          const out = [];
-          for (let i = 0; i < triangle.length; i++) {
-            const a = triangle[i],
-              b = triangle[(i + 1) % triangle.length],
-              insideA = (a[1] - midV) * side >= -0.0001,
-              insideB = (b[1] - midV) * side >= -0.0001;
-            if (insideA) out.push(a);
-            if (insideA !== insideB) {
-              const t = (midV - a[1]) / (b[1] - a[1]);
-              out.push([a[0] + (b[0] - a[0]) * t, midV]);
+        // The roof surface is curved across the slope (举折), so each triangle
+        // is clipped into narrow bands and re-heighted at every vertex.
+        const cutLines = [
+          midV - bd * 0.3,
+          midV - bd * 0.12,
+          midV,
+          midV + bd * 0.12,
+          midV + bd * 0.3,
+        ];
+        const clipBand = (triangle, lo, hi) => {
+          let poly = triangle;
+          for (const [edge, keepAbove] of [
+            [lo, true],
+            [hi, false],
+          ] as [number, boolean][]) {
+            if (!Number.isFinite(edge)) continue;
+            const next = [];
+            for (let i = 0; i < poly.length; i++) {
+              const a = poly[i],
+                b = poly[(i + 1) % poly.length],
+                inA = keepAbove ? a[1] >= edge - 1e-4 : a[1] <= edge + 1e-4,
+                inB = keepAbove ? b[1] >= edge - 1e-4 : b[1] <= edge + 1e-4;
+              if (inA) next.push(a);
+              if (inA !== inB) {
+                const t = (edge - a[1]) / (b[1] - a[1]);
+                next.push([a[0] + (b[0] - a[0]) * t, edge]);
+              }
             }
+            poly = next;
           }
-          return out;
+          return poly;
         };
-        for (const face of faces)
-          for (const side of [-1, 1]) {
-            const vertices = clip(
-              face.map((index) => flat[index]),
-              side,
-            );
+        const bands: [number, number][] = [
+          [-Infinity, cutLines[0]],
+          [cutLines[0], cutLines[1]],
+          [cutLines[1], cutLines[2]],
+          [cutLines[2], cutLines[3]],
+          [cutLines[3], cutLines[4]],
+          [cutLines[4], Infinity],
+        ];
+        for (const face of faces) {
+          const tri = face.map((index) => flat[index]);
+          for (const [lo, hi] of bands) {
+            const vertices = clipBand(tri, lo, hi);
             for (let i = 1; i < vertices.length - 1; i++)
               for (const p of [vertices[0], vertices[i], vertices[i + 1]]) {
                 const wp = world(p[0], p[1]);
@@ -1230,6 +1864,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
                 roofColors.push(roofTint.r, roofTint.g, roofTint.b);
               }
           }
+        }
         // Only ridge portions that lie over a real roof receive a ridge cap.
         const intersections = [];
         for (const local of localRings)
@@ -1242,6 +1877,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
               );
           }
         intersections.sort((a, b) => a - b);
+        const ridgeAngle = -Math.atan2(uz, ux);
         for (let i = 0; i < intersections.length - 1; i += 2) {
           const p = world((intersections[i] + intersections[i + 1]) / 2, midV);
           add(
@@ -1253,8 +1889,26 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
             intersections[i + 1] - intersections[i] + 0.3,
             0.38,
             0.48,
-            -Math.atan2(uz, ux),
+            ridgeAngle,
           );
+          // Upturned ridge-end horns (脊端翘角) at both gable ends.
+          for (const [side, u] of [
+            [-1, intersections[i]],
+            [1, intersections[i + 1]],
+          ] as [number, number][]) {
+            const ep = world(u, midV);
+            add(
+              "ridgeEnd",
+              "ridge",
+              ep[0],
+              h + rh + 0.2,
+              ep[1],
+              0.9,
+              0.82,
+              2.4,
+              ridgeAngle + (side < 0 ? Math.PI : 0),
+            );
+          }
         }
         const area =
           Math.abs(
@@ -1269,10 +1923,12 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
           bd < 31 &&
           bw < 65
         ) {
+          const gSaddle = saddleB ? "saddleB" : "saddle";
+          const gSaddleCap = saddleB ? "saddleCapB" : "saddleCap";
           for (const u of [minU + 0.3, maxU - 0.3]) {
             const p = world(u, midV);
             add(
-              "saddle",
+              gSaddle,
               "whiteWall",
               p[0],
               h,
@@ -1283,7 +1939,7 @@ export async function createDistrict({ scene, onProgress = (_p: number) => {} }:
               -Math.atan2(uz, ux),
             );
             add(
-              "saddleCap",
+              gSaddleCap,
               "roofTrim",
               p[0],
               h,

@@ -393,7 +393,8 @@ function applyTheme() {
     const list = Array.isArray(obj.material) ? obj.material : [obj.material];
     for (const material of list) {
       if (material?.emissive && material.userData?.nightGlow) {
-        material.emissiveIntensity = isNight ? 3.2 : 0.12;
+        const glow = material.userData.nightGlowScale ?? 1;
+        material.emissiveIntensity = (isNight ? 3.0 : 0.06) * glow;
       }
     }
   });
